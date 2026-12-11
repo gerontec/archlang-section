@@ -49,7 +49,10 @@ plan "Haus" {
   # @datum 0
   # floor build-up top -> bottom in mm; level -1 = basement ground slab, level 2 = ceiling above OG.
   # Total 320 incl. floor finish confirmed 2026-11-06; only the split 80 / 240 is assumed.
-  # @floor 0 Belag+Estrich:80 Stahlbeton:240
+  # Ground floor (ceiling KG|EG) measured 2026-12-09 by the owner: top of the concrete slab to
+  # top finished floor 140 = insulation 40 + screed + timber boards 24 (boards 240 x 6000 / 4000)
+  # -> screed 76, concrete 320 - 140 = 180
+  # @floor 0 Dielen:24 Estrich:76 Dämmung:40 Stahlbeton:180
   # @floor 1 Belag+Estrich:80 Stahlbeton:240
   # @floor 2 Belag+Estrich:80 Stahlbeton:240
   # terrain roughly 0,2 m below FFB EG, estimated from the photo, not measured
@@ -103,7 +106,7 @@ plan "Haus" {
     window at (3615, YS) width 1060 wall exterior
     window at (XW, 4740) width 1070 wall exterior   # kitchen: 1070 wide, two casements 470 each; 610 from the south wall face y 5885 (measured)
     window at (XW, 6810) width 1150 wall exterior
-    window at (5720, YS) width 1050 wall exterior
+    # room SE south wall: per level (window 1050 in KG/OG, terrace door on the ground floor)
     window at (XE, 10635) width 1000 wall exterior
     window at (XE, 5560) width 1050 wall exterior
     window at (XE, 2035) width 1000 wall exterior
@@ -130,7 +133,7 @@ plan "Haus" {
     dim clear (XM, 9400) -> (XE, 9400) offset 0           # room SE
     dim clear (8300, YNE) -> (8300, YS) offset 0
     dim clear (XW, 9600) -> (XM, 9600) offset 0           # living room
-    dim clear (2950, YLR) -> (2950, YS) offset 0
+    dim clear (4820, YLR) -> (4820, YS) offset 0           # east of the door swing (to x 4695) and of the dining bench (to x 3745)
 
     # doors
     # west door of the living room: per level (terrace door 2000 double on the ground floor)
@@ -146,13 +149,16 @@ plan "Haus" {
     # hall -> lobby: open passage, no door leaf
     opening at (XM, 3168) width 1035 wall partition
 
-    # stair along the north wall, climbs west -> east, winders at the top turn south
-    # (ArchLang has no winders: modelled as quarter landing + short flight)
+    # stair along the north wall, climbs west -> east, winders at the top turn south; the real stair
+    # ENDS in the stair eye with the last winder (its back edge = slab edge y 1140), nothing south of it.
+    # ArchLang (1.73.0 too) refuses a stair ending on a landing (E_STAIR_PIECES), so the short flight
+    # y 1140-1700 is compiler-only; arch_export.py covers it (# @hide), keeping the winders' edge at y 1140.
     stair id=tr dir up width 1000 {
       flight at (1195, 140) size 2700x1000
-      landing at (3895, 140) size 1000x1000
+      landing at (3895, 140) size 1000x1000 winders 4
       flight at (3895, 1140) size 1000x560
     }
+    # @hide level=all rect=3884,1146,4906,1712 layer=A-FLOR-STRS
     # chimney on the wall kitchen | room W: 1200 x 420 mm into room W (measured), flush with the
     # hall wall (the room door rests on its face). ArchLang has no chimney symbol: three brick
     # cells of 400 (1200 / 3), each with a stainless flue pipe of 100 mm in its centre (measured),
@@ -169,6 +175,7 @@ plan "Haus" {
     grundriss(-1)
     door at (XH, 6855) width 800 wall partition swing into zw   # open leaf rests flush on the chimney face (y 6455)
     door at (XW, 10985) width 1000 wall exterior swing into wz
+    window at (5720, YS) width 1050 wall exterior
     # the shaft stands on the basement floor: no hole in it, so drawn as its footprint
     furniture shaft at (SX, SY) size 410x410 label "Schacht"
   }
@@ -176,13 +183,40 @@ plan "Haus" {
     grundriss(0)
     # the shaft passes through this storey's floor slab
     void id=schacht at (SX, SY) size 410x410
-    # room W (Stube, parlour): the door to the hall is walled up; instead an archway 2000 wide to the living
-    # room, centred in room W's clear width (faces x 140 and 3545 -> centre 1842,5, grid 5 -> 1845).
+    # room W (Stube, parlour): the door to the hall is walled up; instead an archway 1800 wide (owner,
+    # 2026-12-09; drawn 2000 before) to the living room, centred in room W's clear width (faces x 140
+    # and 3545 -> centre 1842,5, grid 5 -> 1845): x 945-2745.
     # ArchLang has no arch shape: drawn as a leaf-less opening, head = wall height
-    opening at (1845, YLR) width 2000 wall partition
-    # terrace door, west wall of the living room: widened to 2000, two leaves of 1000 opening
-    # inward, centre kept at y 10985 (y 9985-11985); the leaves sweep x 140-1140
-    door double at (XW, 10985) width 2000 wall exterior swing into wz
+    opening at (1845, YLR) width 1800 wall partition
+    # timber boards 240 x 24, joint 1 along the long edges, laid north-south through the archway:
+    # Stube (y 6035-8835) + archway (y 8835-8985) + living room (y 8985-12860) = 6825.
+    # DECIDED by the owner 2026-12-11 ("beste Fassung, so machen wir es"); 7000 long boards are not
+    # available. Through the archway 8 boards of 6000: eight cover the archway (x 945-2745, 1800 =
+    # 7.5 pitches) when a JOINT lies on its axis x 1845, so a board centre is at x 1965.5 (the eight
+    # run x 881-2809). Each is a 6000 board plus a rest of 825, strictly alternating: owner's rule,
+    # never two neighbouring boards with the joint on the north side. `flip=all` takes the alternation
+    # that starts with a north joint at the westernmost board, so the north joints (y 6860) of boards
+    # x 1001, 1484 and 1966 lie under the corner sofa (north leg y 6035-6935, x 140-2040), the one of
+    # x 2448 in the Stube; the south joints (y 12035) of x 1242, 1724, 2206, 2688 in the living
+    # room. All other boards are shorter than their room
+    # (2800 / 3875, from 4000 stock) and have no end joint. ArchLang has no board pattern:
+    # floor_boards.py (called by arch_export.py) draws the joints under the furniture.
+    # Regions = clear floor faces x0,y0,x1,y1:
+    # @boards level=0 dir=y width=240 joint=1 length=6000 origin=1965.5 flip=all region=140,6035,3545,8835 region=945,8835,2745,8985 region=140,8985,4945,12860
+    # terrace door, west wall of the living room: SLIDING door (owner), before a double door 2000
+    # wide at y 9985-11985. Owner 2026-12-11: widened by 150 towards north, the south jamb stays:
+    # opening y 9835-11985, width 2150, centre y 10910. The moving panel slides north: on this
+    # wall that is `slide right` (checked in the drawing, ArchLang 1.73.0 PR floor-boards).
+    door id=terrasstuer sliding at (XW, 10910) width 2150 wall exterior slide right
+    # its dimensions, a chain outside the west wall: north pier from the living room's inner face
+    # y 8985, the opening, south pier to the inner face y 12860
+    dim (-140, 8985) -> (-140, 9835) offset 500
+    dim (-140, 9835) -> (-140, 11985) offset 500 text "Schiebetür 2150"
+    dim (-140, 11985) -> (-140, 12860) offset 500
+    # terrace door, south wall of room SE (2026-12-09): in place of the window, moved 620 east
+    # (centre x 5720 -> 6340) and 1060 wide (x 5810-6870); one leaf opening inward, hinge side
+    # not given
+    door at (6340, YS) width 1060 wall exterior swing into zso
     # corner sofa in the Stube (room W), north-west corner: long side 2350 on the west wall (faces x 140,
     # y 6035), short side 1900 on the kitchen wall towards the chimney (305 clear of it), 900 deep;
     # 450 left between its end and the south wall at the archway. The sofa_l symbol fixes its seat
@@ -208,16 +242,17 @@ plan "Haus" {
     # -> 6932,5, grid 5 -> 6935); its foot end at y 5675 stays clear of the door leaf (to y 5635)
     furniture double_bed at (6035, 5675) size 1800x1900 label "Doppelbett 2 x 90/190" rotate 180
     # living room: dining table at right angles to the south window (window x 3085-4145),
-    # 2000 x 900, y 10360-12360. Bench for 4 (2000 x 400) against the east wall (face x 4945),
-    # the wall is its backrest; the table 50 off the bench, x 3595-4495, so it overlaps the
-    # window width by 550. Three chairs on its west side and one at the south head, its back on
-    # the window wall (y 12410-12860); the north head stays free.
-    furniture id=esstisch table at (3595, 10360) size 900x2000 label "Esstisch"
-    furniture bench at (4545, 10360) size 400x2000 label "Bank"
-    furniture chair at (3095, 10468) size 450x450 facing esstisch
-    furniture chair at (3095, 11135) size 450x450 facing esstisch
-    furniture chair at (3095, 11802) size 450x450 facing esstisch
-    furniture chair at (3820, 12410) size 450x450 facing esstisch
+    # 2000 x 900, y 10360-12360. The whole group moved 1200 west (2026-11-07): bench for 4
+    # (2000 x 400) at x 3345-3745, now free-standing 1200 off the east wall (face x 4945); the
+    # table 50 off the bench, x 2395-3295. Three chairs on its west side (x 1895-2345, 755 clear
+    # of the terrace door leaves sweeping to x 1140) and one at the south head, its back on the
+    # window wall (y 12410-12860); the north head stays free.
+    furniture id=esstisch table at (2395, 10360) size 900x2000 label "Esstisch"
+    furniture bench at (3345, 10360) size 400x2000 label "Bank"
+    furniture chair at (1895, 10468) size 450x450 facing esstisch
+    furniture chair at (1895, 11135) size 450x450 facing esstisch
+    furniture chair at (1895, 11802) size 450x450 facing esstisch
+    furniture chair at (2620, 12410) size 450x450 facing esstisch
     # kitchen: U-shaped, 600 deep, open to the east (door to the hall on the east wall, y 3855-4655).
     # Clear faces: west x 140, east x 3545, north y 2525, south y 5885.
     # Base of the U on the west wall with the sink under the window (y 4205-5275): sink unit
@@ -290,12 +325,18 @@ plan "Haus" {
     grundriss(1)
     door at (XH, 6855) width 800 wall partition swing into zw   # open leaf rests flush on the chimney face (y 6455)
     door at (XW, 10985) width 1000 wall exterior swing into wz
+    window at (5720, YS) width 1050 wall exterior
     # the shaft passes through this storey's floor slab
     void id=schacht at (SX, SY) size 410x410
+    # west balcony along the west wall from the north-west outer corner (y -140), stopping 300
+    # short of the south-west outer corner (y YS + 140 - 300 = 12840), 1200 deep from the outer
+    # wall face (x -140 -> -1340); railing 900 high (ArchLang draws the rail without a height)
+    # on the three free edges (derived)
+    outdoor id=balkon balcony at (-1340, -140) size 1200x(YS - 20) label "Balkon"
   }
 
   notes "Wände aller Geschosse identisch, Raumnutzung je Geschoss"
-        "Raumhöhen und Deckenaufbau gemessen 2026-11-06, Aufteilung Estrich/Beton angenommen"
+        "Raumhöhen und Deckenaufbau gemessen 2026-11-06; EG-Bodenaufbau gemessen 2026-12-09, KG/OG-Aufteilung angenommen"
         "EG Küche: Abluft DN 100 vom Dunstabzug zur Westwand, 10 cm unter der Decke"
   title { project "Haus KG/EG/OG" drawn_by "GH" date "2026-11-06" }
 }
