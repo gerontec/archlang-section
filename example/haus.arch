@@ -120,8 +120,8 @@ plan "Haus" {
     dim clear (5900, YN) -> (5900, YWC) offset 0
     dim clear (XM, 2450) -> (XB, 2450) offset 0           # lobby
     dim clear (5300, YWC) -> (5300, YBA) offset 0
-    dim clear (XB, 2000) -> (XE, 2000) offset 0           # bath
-    dim clear (7250, YN) -> (7250, YBA) offset 0
+    dim clear (XB, 1700) -> (XE, 1700) offset 0           # bath (between the shower, to y 1540, and the bath, from y 2095)
+    dim clear (7600, YN) -> (7600, YBA) offset 0           # between the shower wall (to x 7335) and the WC (from x 7970)
     dim clear (XW, 3700) -> (XH, 3700) offset 0           # kitchen
     dim clear (2000, YST) -> (2000, YKI) offset 0
     dim clear (XH, 6500) -> (XM, 6500) offset 0           # hall
@@ -303,23 +303,25 @@ plan "Haus" {
     dim (-70, 4270) -> (262, 4602) offset 0 text "45°"
     dim (-70, 5210) -> (262, 4878) offset 0 text "45°"
     # bath fittings: ground floor only
-    # bath fittings (measured): a level-access shower 90 x 90 in the north-east corner,
-    # a corner bath with 130 cm legs in the north-west corner. ArchLang has no corner bath:
-    # placeholder = the 45 deg triangle of its legs, inner corner (6335, 140): the legs are the
-    # wall faces, the hypotenuse is drawn as a labelled dimension line (a wall there would
-    # cut the triangle off the room)
-    furniture shower in bad anchor top-right flush size 900x900 label "Dusche bodengleich 90/90"
-    dim (7635, 140) -> (6335, 1440) offset 0 text "Eckwanne 130/130"
-    # pre-wall on the bath's south wall (measured): 130 deep, 1300 high, the drains of WC and
-    # basin run in it (drawn open); the Geberit frame in it sits 300 from the west wall and is
-    # 500 wide, x 6635-7135 (drawn hatched)
-    wall id=vormauer1 prewall thickness 130 material none height 1300 { (6335, 3730) (6635, 3730) }
-    wall id=geberit prewall thickness 130 material poche height 1300 { (6635, 3730) (7135, 3730) }
-    wall id=vormauer2 prewall thickness 130 material none height 1300 { (7135, 3730) (8770, 3730) }
-    # shower WC hung on the pre-wall, centred on the frame
-    furniture wc at (6685, 3065) size 400x600 label "Dusch-WC" rotate 180
-    # basin on the pre-wall (position chosen: centre x 7700, 315 clear of the WC, 770 from the east wall)
-    furniture basin at (7400, 3215) size 600x450 label "Waschbecken" rotate 180
+    # bath, new layout (owner 2026-12-11; before: shower 90 x 90 north-east, corner bath 130/130
+    # north-west, WC on a Geberit frame in the south pre-wall). Clear faces x 6335-8770, y 140-3795.
+    # shower north-west: 900 east x 1400 south from the corner (x 6335-7235, y 140-1540)
+    furniture shower at (6335, 140) size 900x1400 label "Dusche 90/140"
+    # then a wall 600 long towards south on the shower's east side (thickness 100 assumed, face on
+    # the shower edge x 7235): x 7235-7335, y 140-740
+    wall id=duschwand partition thickness 100 { (7285, 140) (7285, 740) }
+    # shower WC on the north wall, 400 clear of the east wall (owner: first 500, then 100 further
+    # east): x 7970-8370
+    furniture wc at (7970, 140) size 400x600 label "Dusch-WC"
+    # bath 1700 x 750 on the east wall, from the south wall towards north, under the window
+    # (window y 1535-2535): x 8020-8770, y 2095-3795
+    furniture bathtub at (8020, 2095) size 750x1700 label "Badewanne 170/75" rotate 90
+    # pre-wall on the south wall (measured 130 deep, 1300 high) kept for the basin, now ending at
+    # the bath (x 6335-8020); the Geberit frame in it is gone with the WC
+    wall id=vormauer1 prewall thickness 130 material none height 1300 { (6335, 3730) (8020, 3730) }
+    # basin on the pre-wall, 400 nearer the door to the west than first drawn (owner): x 6820-7420,
+    # 600 clear of the bath
+    furniture basin at (6820, 3215) size 600x450 label "Waschbecken" rotate 180
   }
   level 1 "Obergeschoss" height OG_CLEAR + OG_SLAB {
     grundriss(1)
