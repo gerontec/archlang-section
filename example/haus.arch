@@ -146,8 +146,10 @@ plan "Haus" {
     door at (4295, YST) width 800 wall partition swing into flur     # flat entrance: opens inward, into the hall
     door at (5595, YWC) width 800 wall partition swing into wc
     door at (XB, 2610) width 750 wall partition swing into bad
-    # hall -> lobby: open passage, no door leaf
-    opening at (XM, 3168) width 1035 wall partition
+    # hall -> lobby: open passage, no door leaf. Its south jamb is flush with the installation
+    # shaft's north face y 3385 (owner 2026-12-11; was 1035 wide to y 3685), the north jamb stays
+    # at y 2650: y 2650-3385 = 735 wide
+    opening at (XM, 3017.5) width 735 wall partition
 
     # stair along the north wall, climbs west -> east, winders at the top turn south; the real stair
     # ENDS in the stair eye with the last winder (its back edge = slab edge y 1140), nothing south of it.
