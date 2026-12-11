@@ -237,10 +237,10 @@ plan "Haus" {
     # The symbol is too thin to carry its label at 1:50: labelled by a dimension line in front of it
     furniture tv at (3485, 7490) size 60x1340 label "TV 60 Zoll" rotate 90
     dim (3445, 7490) -> (3445, 8830) offset 0 text "TV 60 Zoll"
-    # bedroom: double bed, two mattresses 90 x 190 (footprint 1800 x 1900 = mattresses, no frame),
-    # head end on the south wall (face y 7575), centred in the clear width (faces x 5095 / 8770
-    # -> 6932,5, grid 5 -> 6935); its foot end at y 5675 stays clear of the door leaf (to y 5635)
-    furniture double_bed at (6035, 5675) size 1800x1900 label "Doppelbett 2 x 90/190" rotate 180
+    # bedroom: double bed 1800 x 2000 (owner 2026-12-11; 1800 x 1900 before), head end on the south
+    # wall (face y 7575), centred in the clear width (faces x 5095 / 8770 -> 6932,5, grid 5 -> 6935):
+    # x 6035-7835, y 5575-7575; the door leaf sweeps x 5095-5895, so 140 stay between it and the bed
+    furniture double_bed at (6035, 5575) size 1800x2000 label "Doppelbett 180/200" rotate 180
     # on the north wall (face y 3945, clear x 5095-8770), both 600 deep (owner 2026-12-11): the wardrobe
     # from the west corner, to its right towards east a desk 1100 wide in the north-east corner;
     # wardrobe width = what is left (assumed): x 5095-7670 = 2575, desk x 7670-8770, y 3945-4545.
