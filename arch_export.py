@@ -5,6 +5,7 @@ Writes, for plan.arch into OUTDIR:
   plan.arch                             a copy of the source
   plan_arch.L<n>.svg|png|pdf|dxf        floor plans, one per level (ArchLang compile)
   plan_schnitt_<name>.svg|png|dxf       sections (arch_section.py, one per # @section)
+Floor-board joints of `# @boards` lines are drawn into their level (floor_boards.py).
 
 Before anything is drawn every quarter-turn stair runs through stair_check.py (the
 winder construction of stair_quarter_turn.py, variants 3 to 6 winders): its table and
@@ -22,6 +23,7 @@ Requires: node + `npm install` in this directory (ArchLang), Python 3 with
 Pillow (PNG), pypdf + reportlab (PDF), plus what arch_section.py needs.
 """
 import argparse
+import time
 import glob
 import os
 import re
@@ -142,14 +144,70 @@ def main():
         for line in r.stderr.splitlines():
             if line.strip() and not line.startswith("✓"):
                 print(line, file=sys.stderr)          # compiler warnings, shown once per format
-    paper_w = {}
+    # floor-board joints (# @boards lines) before the footer: the level's PNG/PDF are re-rendered from its SVG
+    sys.path.insert(0, HERE)
+    import floor_boards
     for svg in sorted(glob.glob(os.path.join(outdir, f"{stem}_arch.L*.svg"))):
-        m = re.search(r'\bwidth="([\d.]+)mm"', open(svg, encoding="utf-8").read(2000))
-        paper_w[os.path.splitext(svg)[0]] = float(m.group(1))
+        m = re.search(r"\.L(-?\d+)\.svg$", svg)
+        if m:                                       # a level's own sheet, not an earlier variant copy
+            floor_boards.apply(arch, os.path.splitext(svg)[0], int(m.group(1)))
+    # `# @hide level=0,1|all rect=x0,y0,x1,y1 [layer=A-FLOR-STRS] [fill=#rrggbb]` lines: cover a compiler-only
+    # part of the drawing with the room's floor colour (default #fbfaf7, ArchLang's room fill) (e.g. the short flight ArchLang needs after a winder landing although the
+    # real stair ends there). Done on the SVG, so the PDF and PNG made from it below show it too; DXF not.
+    import xml.etree.ElementTree as ET
+    hides = re.findall(r"#\s*@hide\s+(.*)", open(arch, encoding="utf-8").read())
+    if hides:
+        ET.register_namespace("", "http://www.w3.org/2000/svg")
+        for svg in sorted(glob.glob(os.path.join(outdir, f"{stem}_arch.L*.svg"))):
+            lvl = re.search(r"\.L(-?\d+)(?:_.+)?\.svg$", svg).group(1)
+            tree = ET.parse(svg)
+            root = tree.getroot()
+            for h in hides:
+                kv = dict(re.findall(r"(\w+)=(\S+)", h))
+                if kv.get("level", "all") != "all" and lvl not in kv["level"].split(","):
+                    continue
+                parent = next((e for e in root.iter() if e.get("id") == kv.get("layer")), root)
+                x0, y0, x1, y1 = (float(v) for v in kv["rect"].split(","))
+                ET.SubElement(parent, "{http://www.w3.org/2000/svg}rect", {
+                    "x": f"{x0:g}", "y": f"{y0:g}", "width": f"{x1 - x0:g}", "height": f"{y1 - y0:g}",
+                    "fill": kv.get("fill", "#fbfaf7"), "stroke": "none"})
+            tree.write(svg, encoding="utf-8", xml_declaration=True)
+    # two pages per sheet (user rule): PDF page 1 = the drawing filling the paper, page 2 = legend;
+    # PNG = page 1. The SVG keeps ArchLang's full sheet and gets the footer.
+    import json
+    import two_page
+    from PIL import Image
+    desc = json.loads(run(["node", CLI, "describe", arch, "--json"], cwd=ARCHLANG_DIR).stdout)
+    src = open(arch, encoding="utf-8").read()
+    title = dict(re.findall(r'(\w+) "([^"]*)"', (re.search(r"\btitle \{([^}]*)\}", src) or re.search("()", "")).group(1)))
+    nm = re.search(r'\n\s*notes((?:\s*"[^"]*")+)', src)
+    notes = re.findall(r'"([^"]*)"', nm.group(1)) if nm else []
+    floors = {int(n): v for n, v in re.findall(r"#\s*@floor\s+(-?\d+)\s+(.*)", src)}
+    # version of the compiler actually used (npm package or a git checkout via ARCHLANG_CLI), with the commit if any
+    pkg_dir = os.path.dirname(os.path.dirname(os.path.abspath(CLI)))
+    version = json.load(open(os.path.join(pkg_dir, "package.json")))["version"]
+    rev = subprocess.run(["git", "-C", pkg_dir, "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    if rev.returncode == 0 and os.path.isdir(os.path.join(pkg_dir, ".git")):
+        version += "+" + rev.stdout.strip()
+    for svg in sorted(glob.glob(os.path.join(outdir, f"{stem}_arch.L*.svg"))):
+        base = os.path.splitext(svg)[0]
+        m = re.search(r"\.L(-?\d+)(?:_(.+))?$", base)
+        lvl, variant = int(m.group(1)), m.group(2)
+        lv = next((x for x in desc.get("levels", []) if x["level"] == lvl), desc)
+        layers = [f"{a} {b}" for a, b in re.findall(r"([^\s:]+):(\d+)", floors.get(lvl, ""))]
+        info = {
+            "project": title.get("project", stem),
+            "storey": f"Ebene {lvl}: {lv.get('name', '')}" + (f" – Variante {variant}" if variant else ""),
+            "drawn": f"{title.get('drawn_by', '')}, {title.get('date', '')}; Stand {time.strftime('%d.%m.%Y')}, ArchLang {version}",
+            "rooms": [(r["no"], r["name"], r["net_area_m2"]) for r in lv.get("schedule", [])],
+            "floor": [" / ".join(layers) + f" mm = {sum(int(b) for b in re.findall(r':(\d+)', floors[lvl]))} mm "
+                      "(von oben, Fertigfußboden bis Unterkante Decke darunter)"] if lvl in floors else [],
+            "notes": notes,
+        }
+        png_w = Image.open(base + ".png").width if os.path.exists(base + ".png") else 1123
+        two_page.make(svg, info, footer_text(cmd, os.path.basename(base) + ".pdf"),
+                      footer_text(cmd, os.path.basename(base) + ".png"), png_w)
         stamp_svg(svg, footer_text(cmd, os.path.basename(svg)))
-    for base, w_mm in paper_w.items():
-        stamp_png(base + ".png", footer_text(cmd, os.path.basename(base) + ".png"), w_mm)
-        stamp_pdf(base + ".pdf", footer_text(cmd, os.path.basename(base) + ".pdf"))
 
     # sections: arch_section.py writes the footer itself, showing this command
     run([sys.executable, os.path.join(HERE, "arch_section.py"), arch, "-o", outdir, "--footer", cmd])

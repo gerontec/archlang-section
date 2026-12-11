@@ -19,6 +19,15 @@ compiler still accepts the file unchanged:
   # @datum 0                         level whose finished floor is +-0.00 (default 0)
   # @stairwell closed                default open: slab above a cut stair is left out
   # @stair tr goings 9 1             goings per flight (default: shared by run); winders as planned
+  # @roof level=2 ridge=x:4455 pitch=26 top=3077 t=300 overhang=500
+        gable roof over level 2: ridge line at x = 4455 (runs along y; ridge=y:... runs
+        along x), pitch in degrees, top = underside of the rafters at the ridge (top of
+        the ridge purlin) above that level's finished floor, t = roof build-up measured
+        square to the slope, overhang = eaves and verge beyond the outer wall faces.
+        That level gets no ceiling slab; its walls stop at the rafters' underside.
+  # @chimney x=2345:3545 y=5860:6280 above=1600
+        chimney footprint (plan mm) rising through the roof, its top `above` mm over the
+        roof surface at the chimney's centre; cut where the line crosses it, else in view
 
 Usage:
   arch_section.py plan.arch [--section A] [-o outdir] [--scale 50] [--no-png] [--no-dxf]
@@ -32,7 +41,7 @@ Requires: node + `npm install` in this directory (ArchLang), Python 3 with ezdxf
 
 Limits (rudimentary): only rooms + walls derived by `walls from rooms`, openings
 cut in walls crossing the line, stairs (flights, landings, winders) cut and in view;
-nothing else beyond the cut plane is projected; roofs are not modelled.
+nothing else beyond the cut plane is projected; a roof only from @roof (gable roof).
 """
 import argparse
 import json
@@ -95,7 +104,8 @@ def load_plan(arch):
 
 
 def parse_directives(arch):
-    d = {"sections": {}, "floors": {}, "ground": None, "datum": 0, "stairwell": "open", "stair_goings": {}}
+    d = {"sections": {}, "floors": {}, "ground": None, "datum": 0, "stairwell": "open", "stair_goings": {},
+         "roof": None, "chimneys": []}
     for no, line in enumerate(open(arch, encoding="utf-8"), 1):
         m = re.match(r"\s*#\s*@(\w+)\s*(.*)$", line)
         if not m:
@@ -128,7 +138,26 @@ def parse_directives(arch):
                 d["stair_goings"][tok[0]] = [int(x) for x in tok[2:]]
             elif key == "stairwell":
                 d["stairwell"] = rest.lower()
-        except (ValueError, IndexError) as e:
+            elif key == "roof":
+                kv = dict(re.findall(r"(\w+)=(\S+)", rest))
+                if "level" not in kv and ":" not in kv.get("ridge", ""):
+                    # another tool's @roof (e.g. eaves=… ridge=<mm>, drawn by a project's own export
+                    # script): not this gable-roof form, leave it alone
+                    print(f"{arch}:{no}: @roof without level=/ridge=x:|y: — not a gable roof for "
+                          f"arch_section.py, ignored", file=sys.stderr)
+                    continue
+                ax, rp = kv["ridge"].split(":")
+                if ax not in ("x", "y"):
+                    raise ValueError("ridge=x:<mm> or ridge=y:<mm>")
+                d["roof"] = {"level": int(kv["level"]), "axis": ax, "pos": float(rp),
+                             "pitch": float(kv["pitch"]), "top": float(kv["top"]),
+                             "t": float(kv.get("t", 300)), "overhang": float(kv.get("overhang", 500))}
+            elif key == "chimney":
+                kv = dict(re.findall(r"(\w+)=(\S+)", rest))
+                xa, xb = (float(v) for v in kv["x"].split(":"))
+                ya, yb = (float(v) for v in kv["y"].split(":"))
+                d["chimneys"].append({"x": (xa, xb), "y": (ya, yb), "above": float(kv["above"])})
+        except (ValueError, IndexError, KeyError) as e:
             sys.exit(f"{arch}:{no}: bad @{key}: {e}")
     return d
 
@@ -708,6 +737,27 @@ def build_section(levels, d, name):
         floors[n] = {"layers": layers or [("Decke (Annahme)", DEFAULT_SLAB)], "assumed": not layers}
     tot = {n: sum(t for _, t in floors[n]["layers"]) for n in slab_levels}
 
+    # gable roof over the top storey (@roof): no ceiling slab there, walls stop at the rafters
+    roof = d["roof"] if d["roof"] and d["roof"]["level"] == top["n"] else None
+    if roof:
+        slab_levels.remove(top["n"] + 1)
+        floors.pop(top["n"] + 1)
+        tot[top["n"] + 1] = 0
+        tan = math.tan(math.radians(roof["pitch"]))
+        dz_roof = roof["t"] / math.cos(math.radians(roof["pitch"]))   # build-up, vertical
+        z_ridge = elev[roof["level"]] + roof["top"]                    # rafter underside at the ridge
+        varies = axis != roof["axis"]          # the cut crosses the ridge line: gable profile
+
+        def under(u):
+            """Underside of the rafters above sheet position u (mm above datum)."""
+            c = sign * u if varies else pos
+            return z_ridge - abs(c - roof["pos"]) * tan
+
+        def under_max(ua, ub):
+            if varies and min(sign * ua, sign * ub) <= roof["pos"] <= max(sign * ua, sign * ub):
+                return z_ridge
+            return max(under(ua), under(ub))
+
     def extent(n):
         """Outer faces of the walls of level n on the cut, as (u_min, u_max)."""
         c = cuts.get(n)
@@ -725,7 +775,8 @@ def build_section(levels, d, name):
         c = cuts[n]
         for w in c["walls"]:
             u, t = U(w["c"]), w["t"]
-            segs = [(z0, z1)]
+            zw = min(z1, under(u - t / 2), under(u + t / 2)) if roof and n == roof["level"] else z1
+            segs = [(z0, zw)]
             for o in w["openings"]:
                 sill = o.get("sill", 0) if o["kind"] == "window" else 0
                 head = min(o.get("head", 2100), z1 - z0)
@@ -774,6 +825,11 @@ def build_section(levels, d, name):
             uc = (fa + fb) / 2 if fb - fa >= 800 else (ua + ub) / 2
             # upper part of the room; lower down where a stair climbs to the ceiling
             stair_here = any(ta < ub and tb > ua for ta, tb in taken)
+            if roof and n == roof["level"]:          # under the roof: highest clear height in the room
+                zt = z0 + 0.45 * (min(under(uc), z1) - z0)
+                els["texts"].append((uc, zt + 120, r["label"], "room"))
+                els["texts"].append((uc, zt - 180, f"LH max {fmt_len(min(under_max(ua, ub), z1) - z0)}", "small"))
+                continue
             zt = z0 + (0.5 if stair_here else 0.78) * (z1 - z0)
             els["texts"].append((uc, zt + 120, r["label"], "room"))
             els["texts"].append((uc, zt - 180, f"LH {fmt_len(z1 - z0)}", "small"))
@@ -784,7 +840,12 @@ def build_section(levels, d, name):
                 return not any(ta < ub and tb > ua for ta, tb in taken)
             r = max(c["rooms"], key=lambda r: (clear(r), r["c1"] - r["c0"]))
             ua, ub = sorted((U(r["c0"]), U(r["c1"])))
-            els["dims"].append(("v", ua + 0.2 * (ub - ua), z0, z1))
+            ud = ua + 0.2 * (ub - ua)
+            if roof and n == roof["level"]:          # up to the rafters, at the room's high end
+                ud = ub - 0.2 * (ub - ua) if under(ub) > under(ua) else ud
+                els["dims"].append(("v", ud, z0, min(under(ud), z1)))
+            else:
+                els["dims"].append(("v", ud, z0, z1))
 
     # slabs
     for n in slab_levels:
@@ -827,13 +888,42 @@ def build_section(levels, d, name):
             lay_txt = " / ".join(f"{nm} {t:g}" for nm, t in floors[n]["layers"]) + f" = {tot[n]:g} mm"
         els["texts"].append((ua - 400, ztop - tot[n] / 2 - 60, lay_txt,
                              "layers_todo" if floors[n]["assumed"] else "layers"))
+    els["roof"], els["chimneys"] = [], []
+    if roof:
+        ex = extent(roof["level"])
+        if ex:
+            ua, ub = ex[0] - roof["overhang"], ex[1] + roof["overhang"]
+            us = [ua, ub]
+            if varies and ua < sign * roof["pos"] < ub:
+                us.insert(1, sign * roof["pos"])
+            low = [(u, under(u)) for u in us]
+            els["roof"] = low + [(u, z + dz_roof) for u, z in reversed(low)]
+            els["marks"].append((z_ridge, "OK Firstpfette", fmt_m(z_ridge), ub))
+        for ch in d["chimneys"]:
+            (xa, xb), (ya, yb) = ch["x"], ch["y"]
+            across, along = ((xa, xb), (ya, yb)) if axis == "x" else ((ya, yb), (xa, xb))
+            cut = across[0] <= pos <= across[1]
+            ahead = across[0] > pos if look in ("east", "south") else across[1] < pos
+            if not (cut or ahead):
+                continue
+            ca, cb = sorted((U(along[0]), U(along[1])))
+            cc = (xa + xb) / 2 if roof["axis"] == "x" else (ya + yb) / 2
+            z_top = z_ridge - abs(cc - roof["pos"]) * tan + dz_roof + ch["above"]
+            # in view only the part above the roof (below it, kneewalls and walls hide it): from
+            # the roof surface on the chimney's low side; cut, from the attic floor
+            ra, rb = (xa, xb) if roof["axis"] == "x" else (ya, yb)
+            z_low = z_ridge - max(abs(ra - roof["pos"]), abs(rb - roof["pos"])) * tan + dz_roof
+            els["chimneys"].append((ca, elev[roof["level"]] if cut else z_low, cb, z_top, cut))
+            els["marks"].append((z_top, "OK Kamin", fmt_m(z_top), cb))
     allx = [e[0] for e in els["walls"]] + [e[2] for e in els["walls"]] + [s[0] for s in els["slabs"]] + [s[2] for s in els["slabs"]]
     allz = [e[1] for e in els["walls"]] + [e[3] for e in els["walls"]] + [s[1] for s in els["slabs"]] + [s[3] for s in els["slabs"]]
+    allx += [p[0] for p in els["roof"]] + [c[0] for c in els["chimneys"]] + [c[2] for c in els["chimneys"]]
+    allz += [p[1] for p in els["roof"]] + [c[3] for c in els["chimneys"]]
     bb = (min(allx), min(allz), max(allx), max(allz))
     els["dims"].append(("h", bb[0], bb[2], bb[1] - 700))
     look_de = {"north": "Norden", "south": "Süden", "east": "Osten", "west": "Westen"}[look]
     title = f"Schnitt {name}-{name}  ({axis} = {fmt_len(pos)} m, Blick nach {look_de})"
-    return {"els": els, "bb": bb, "ground": d["ground"], "title": title, "floors": floors}
+    return {"els": els, "bb": bb, "ground": d["ground"], "title": title, "floors": floors, "roof": bool(roof)}
 
 
 # ----------------------------------------------------------------- SVG ---
@@ -892,6 +982,17 @@ def render_svg(sec, scale, footer=None):
         for off in (-t / 6, t / 6):
             out.append(f'<line x1="{u + off:.0f}" y1="{-a:.0f}" x2="{u + off:.0f}" y2="{-b:.0f}" stroke="#1060c0" stroke-width="{0.18 * S:.0f}"/>')
         out.append(f'<rect x="{u - t / 2:.0f}" y="{-a - 0.4 * S:.0f}" width="{t:.0f}" height="{0.4 * S:.0f}" fill="#1060c0"/>')
+    for a, b, c, d_, cut in els.get("chimneys", []):   # chimney behind the cut: outline, the roof covers it
+        if not cut:
+            out.append(f'<rect x="{a:.0f}" y="{-d_:.0f}" width="{c - a:.0f}" height="{d_ - b:.0f}" fill="none" '
+                       f'stroke="#000" stroke-width="{0.25 * S:.0f}"/>')
+    if els.get("roof"):
+        out.append('<polygon points="' + " ".join(f"{u:.0f},{-z:.0f}" for u, z in els["roof"])
+                   + f'" fill="url(#wood)" stroke="#000" stroke-width="{0.5 * S:.0f}"/>')
+    for a, b, c, d_, cut in els.get("chimneys", []):   # cut chimney: brick, over the roof
+        if cut:
+            out.append(f'<rect x="{a:.0f}" y="{-d_:.0f}" width="{c - a:.0f}" height="{d_ - b:.0f}" fill="#b5654a" '
+                       f'stroke="#000" stroke-width="{0.5 * S:.0f}"/>')
     for (ua, za), (ub, zb) in els["hidden"]:           # hidden tread edges: dashed, thin
         out.append(f'<line x1="{ua:.0f}" y1="{-za:.0f}" x2="{ub:.0f}" y2="{-zb:.0f}" stroke="#000" '
                    f'stroke-width="{0.25 * S:.0f}" stroke-dasharray="{2 * S:.0f} {1 * S:.0f}"/>')
@@ -940,7 +1041,8 @@ def render_svg(sec, scale, footer=None):
             out.append(f'<text x="{(a + b) / 2:.0f}" y="{-z - 0.5 * txt:.0f}" font-size="{txt * 0.8:.0f}" text-anchor="middle">{fmt_len(b - a)}</text>')
     out.append(f'<text x="{x0:.0f}" y="{vy + 1.6 * txt:.0f}" font-size="{txt * 1.4:.0f}" font-weight="bold">{escape(sec["title"])}</text>')
     out.append(f'<text x="{x0:.0f}" y="{vy + vh - 0.8 * txt:.0f}" font-size="{txt * 0.7:.0f}">M 1:{scale:g} · arch_section.py '
-               f'(rudimentär: nur Schnittebene, Ansicht dahinter nur Treppen, verdeckte Stufenkanten gestrichelt, Dach nicht modelliert)</text>')
+               f'(rudimentär: nur Schnittebene, Ansicht dahinter nur Treppen{" und Kamin" if sec.get("roof") else ""}, verdeckte Stufenkanten gestrichelt, '
+               f'{"Satteldach aus @roof" if sec.get("roof") else "Dach nicht modelliert"})</text>')
     if footer:                          # the caption above moved up by the extra padding
         out[-1] = out[-1].replace(f'y="{vy + vh - 0.8 * txt:.0f}"', f'y="{vy + vh - 0.8 * txt - 2.5 * scale:.0f}"')
         out.append(f'<text x="{x0:.0f}" y="{vy + vh - 0.8 * txt:.0f}" font-size="{txt * 0.6:.0f}" fill="#555">{escape(footer)}</text>')
@@ -953,7 +1055,7 @@ def render_dxf(sec, path):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     msp = doc.modelspace()
-    for lay, col in (("S_WAND", 7), ("S_DECKE", 8), ("S_DECKE_ANNAHME", 1), ("S_GLAS", 5), ("S_TREPPE", 9), ("S_TREPPE_ANSICHT", 8), ("S_TREPPE_VERDECKT", 8), ("S_TEXT", 7), ("S_GELAENDE", 3)):
+    for lay, col in (("S_WAND", 7), ("S_DECKE", 8), ("S_DECKE_ANNAHME", 1), ("S_GLAS", 5), ("S_TREPPE", 9), ("S_TREPPE_ANSICHT", 8), ("S_TREPPE_VERDECKT", 8), ("S_TEXT", 7), ("S_GELAENDE", 3), ("S_DACH", 30), ("S_KAMIN", 1)):
         doc.layers.add(lay, color=col)
 
     def box(a, b, c, d_, layer, hatch=None):
@@ -970,6 +1072,13 @@ def render_dxf(sec, path):
         box(a, b, c, d_, "S_DECKE_ANNAHME" if assumed else "S_DECKE", pat)
     for a, b, c, d_, _k in els["walls"]:
         box(a, b, c, d_, "S_WAND", "SOLID")
+    if els.get("roof"):
+        msp.add_lwpolyline(els["roof"], close=True, dxfattribs={"layer": "S_DACH"})
+        h = msp.add_hatch(dxfattribs={"layer": "S_DACH"})
+        h.set_pattern_fill("ANSI32", scale=10)
+        h.paths.add_polyline_path(els["roof"], is_closed=True)
+    for a, b, c, d_, cut in els.get("chimneys", []):
+        box(a, b, c, d_, "S_KAMIN", "ANSI31" if cut else None)
     for u, t, a, b in els["glass"]:
         for off in (-t / 6, t / 6):
             msp.add_line((u + off, a), (u + off, b), dxfattribs={"layer": "S_GLAS"})
