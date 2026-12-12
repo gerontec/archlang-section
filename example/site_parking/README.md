@@ -8,6 +8,8 @@ tests two features on ArchLang `main` (2026-12-12, 1.73.0 + main at 561f8719e, n
 - `schedule outdoor` grouped by `zone` (ChanMeng666/archlang#1383, PR #1464): one zone per owner unit,
   plus the aisle as common property (Gemeinschaftseigentum)
 
+All words on the sheet are English (ArchLang defaults, labels translated from the German original).
+
 Frame: x = s, measured along the south boundary from its west end. y = t, measured perpendicular to
 it into the lot. Both are in mm. ArchLang's y axis points down the page, so the boundary is at the
 top and the plan says `north down`.
@@ -15,6 +17,6 @@ top and the plan says `north down`.
 The `.arch` file is generated from the project's Python sheet (matplotlib/ezdxf, kept private), so
 both sheets share one geometry. Rendered with
 
-    node archlang/dist/cli.js compile Baltenstr6_6a_6b_Stellplaetze.arch -f svg|pdf|png|dxf
+    node archlang/dist/cli.js compile Baltenstr6_6a_6b_parking.arch -f svg|pdf|png|dxf
 
 The author of ArchLang may use this plan (source and renderings), for example as a test case or an example.
