@@ -1,441 +1,441 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="420mm" height="297mm" viewBox="-67501 -11300 210000 148500" font-family="Helvetica, Arial, sans-serif">
-<defs><pattern id="hatch-paving" patternUnits="userSpaceOnUse" width="3000" height="3000"><line x1="0" y1="1500" x2="3000" y2="1500" stroke="#b9b1a4" stroke-width="65"/><line x1="1500" y1="0" x2="1500" y2="3000" stroke="#b9b1a4" stroke-width="65"/></pattern><pattern id="poche" patternUnits="userSpaceOnUse" width="600" height="600" patternTransform="rotate(45)"><rect width="600" height="600" fill="#e9e4db"/><line x1="0" y1="0" x2="0" y2="600" stroke="#b9b1a4" stroke-width="63"/></pattern><pattern id="hatch-tarmac" patternUnits="userSpaceOnUse" width="1560" height="1560"><circle cx="280.8" cy="967.2" r="39" fill="#b9b1a4"/><circle cx="717.6" cy="312" r="39" fill="#b9b1a4"/><circle cx="1248" cy="686.4" r="39" fill="#b9b1a4"/><circle cx="967.2" cy="1341.6" r="39" fill="#b9b1a4"/><circle cx="468" cy="499.2" r="39" fill="#b9b1a4"/></pattern><mask id="arch-knockout-1jd1ifm-4y8-0" maskUnits="userSpaceOnUse" x="55550" y="0" width="2500" height="5000"><rect x="55550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 54708.13,2350 L 60391.87,2350 L 60391.87,3750 L 54708.13,3750 Z M 55894.09,3555 L 59205.91,3555 L 59205.91,4745 L 55894.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-1" maskUnits="userSpaceOnUse" x="53050" y="0" width="2500" height="5000"><rect x="53050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 52208.13,100 L 57891.87,100 L 57891.87,1500 L 52208.13,1500 Z M 53394.09,1305 L 56705.91,1305 L 56705.91,2495 L 53394.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-2" maskUnits="userSpaceOnUse" x="63020" y="20000" width="5000" height="2500"><rect x="63020" y="20000" width="5000" height="2500" fill="#ffffff"/><path d="M 62903.39,19975 L 68136.61,19975 L 68136.61,21375 L 62903.39,21375 Z M 63864.09,21180 L 67175.91,21180 L 67175.91,22370 L 63864.09,22370 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-3" maskUnits="userSpaceOnUse" x="62909" y="17500" width="5000" height="2500"><rect x="62909" y="17500" width="5000" height="2500" fill="#ffffff"/><path d="M 62792.39,17475 L 68025.61,17475 L 68025.61,18875 L 62792.39,18875 Z M 63753.09,18680 L 67064.91,18680 L 67064.91,19870 L 63753.09,19870 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-4" maskUnits="userSpaceOnUse" x="63242" y="25000" width="5000" height="2500"><rect x="63242" y="25000" width="5000" height="2500" fill="#ffffff"/><path d="M 63125.39,24975 L 68358.61,24975 L 68358.61,26375 L 63125.39,26375 Z M 64086.09,26180 L 67397.91,26180 L 67397.91,27370 L 64086.09,27370 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-5" maskUnits="userSpaceOnUse" x="63131" y="22500" width="5000" height="2500"><rect x="63131" y="22500" width="5000" height="2500" fill="#ffffff"/><path d="M 63014.39,22475 L 68247.61,22475 L 68247.61,23875 L 63014.39,23875 Z M 63975.09,23680 L 67286.91,23680 L 67286.91,24870 L 63975.09,24870 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-6" maskUnits="userSpaceOnUse" x="58050" y="0" width="2500" height="5000"><rect x="58050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 57458.13,100 L 63141.87,100 L 63141.87,1500 L 57458.13,1500 Z M 58644.09,1305 L 61955.91,1305 L 61955.91,2495 L 58644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-7" maskUnits="userSpaceOnUse" x="63354" y="27500" width="5000" height="2500"><rect x="63354" y="27500" width="5000" height="2500" fill="#ffffff"/><path d="M 63237.39,27475 L 68470.61,27475 L 68470.61,28875 L 63237.39,28875 Z M 64198.09,28680 L 67509.91,28680 L 67509.91,29870 L 64198.09,29870 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-8" maskUnits="userSpaceOnUse" x="10550" y="0" width="2500" height="5000"><rect x="10550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 10985.74,2350 L 12614.26,2350 L 12614.26,3750 L 10985.74,3750 Z M 10144.09,3555 L 13455.91,3555 L 13455.91,4745 L 10144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-9" maskUnits="userSpaceOnUse" x="13050" y="0" width="2500" height="5000"><rect x="13050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 13485.74,100 L 15114.26,100 L 15114.26,1500 L 13485.74,1500 Z M 12644.09,1305 L 15955.91,1305 L 15955.91,2495 L 12644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-10" maskUnits="userSpaceOnUse" x="15550" y="0" width="2500" height="5000"><rect x="15550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 15985.74,2350 L 17614.26,2350 L 17614.26,3750 L 15985.74,3750 Z M 15144.09,3555 L 18455.91,3555 L 18455.91,4745 L 15144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-11" maskUnits="userSpaceOnUse" x="18050" y="0" width="2500" height="5000"><rect x="18050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 18485.74,100 L 20114.26,100 L 20114.26,1500 L 18485.74,1500 Z M 17644.09,1305 L 20955.91,1305 L 20955.91,2495 L 17644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-12" maskUnits="userSpaceOnUse" x="20550" y="0" width="2500" height="5000"><rect x="20550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 20985.74,2350 L 22614.26,2350 L 22614.26,3750 L 20985.74,3750 Z M 20144.09,3555 L 23455.91,3555 L 23455.91,4745 L 20144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-13" maskUnits="userSpaceOnUse" x="23050" y="0" width="2500" height="5000"><rect x="23050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 23204.98,100 L 25395.02,100 L 25395.02,1500 L 23204.98,1500 Z M 22644.09,1305 L 25955.91,1305 L 25955.91,2495 L 22644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-14" maskUnits="userSpaceOnUse" x="25550" y="0" width="2500" height="5000"><rect x="25550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 25704.98,2350 L 27895.02,2350 L 27895.02,3750 L 25704.98,3750 Z M 25144.09,3555 L 28455.91,3555 L 28455.91,4745 L 25144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-15" maskUnits="userSpaceOnUse" x="28050" y="0" width="2500" height="5000"><rect x="28050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 28204.98,100 L 30395.02,100 L 30395.02,1500 L 28204.98,1500 Z M 27644.09,1305 L 30955.91,1305 L 30955.91,2495 L 27644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-16" maskUnits="userSpaceOnUse" x="830" y="10500" width="5000" height="2500"><rect x="830" y="10500" width="5000" height="2500" fill="#ffffff"/><path d="M 2377.24,10537.5 L 4282.76,10537.5 L 4282.76,11937.5 L 2377.24,11937.5 Z M 1674.09,11742.5 L 4985.91,11742.5 L 4985.91,12932.5 L 1674.09,12932.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-17" maskUnits="userSpaceOnUse" x="952" y="13000" width="5000" height="2500"><rect x="952" y="13000" width="5000" height="2500" fill="#ffffff"/><path d="M 2499.24,13037.5 L 4404.76,13037.5 L 4404.76,14437.5 L 2499.24,14437.5 Z M 1796.09,14242.5 L 5107.91,14242.5 L 5107.91,15432.5 L 1796.09,15432.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-18" maskUnits="userSpaceOnUse" x="1073" y="15500" width="5000" height="2500"><rect x="1073" y="15500" width="5000" height="2500" fill="#ffffff"/><path d="M 2620.24,15537.5 L 4525.76,15537.5 L 4525.76,16937.5 L 2620.24,16937.5 Z M 1917.09,16742.5 L 5228.91,16742.5 L 5228.91,17932.5 L 1917.09,17932.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-19" maskUnits="userSpaceOnUse" x="1194" y="18000" width="5000" height="2500"><rect x="1194" y="18000" width="5000" height="2500" fill="#ffffff"/><path d="M 2741.24,18037.5 L 4646.76,18037.5 L 4646.76,19437.5 L 2741.24,19437.5 Z M 2038.09,19242.5 L 5349.91,19242.5 L 5349.91,20432.5 L 2038.09,20432.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-20" maskUnits="userSpaceOnUse" x="1316" y="20500" width="5000" height="2500"><rect x="1316" y="20500" width="5000" height="2500" fill="#ffffff"/><path d="M 2863.24,20537.5 L 4768.76,20537.5 L 4768.76,21937.5 L 2863.24,21937.5 Z M 2160.09,21742.5 L 5471.91,21742.5 L 5471.91,22932.5 L 2160.09,22932.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-21" maskUnits="userSpaceOnUse" x="0" y="0" width="3050" height="5000"><rect x="0" y="0" width="3050" height="5000" fill="#ffffff"/><path d="M -1345.26,1600 L 4395.26,1600 L 4395.26,3000 L -1345.26,3000 Z M -130.91,2805 L 3180.91,2805 L 3180.91,3995 L -130.91,3995 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-22" maskUnits="userSpaceOnUse" x="3050" y="0" width="2500" height="5000"><rect x="3050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 3485.74,100 L 5114.26,100 L 5114.26,1500 L 3485.74,1500 Z M 2644.09,1305 L 5955.91,1305 L 5955.91,2495 L 2644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-23" maskUnits="userSpaceOnUse" x="5550" y="0" width="2500" height="5000"><rect x="5550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 5985.74,2350 L 7614.26,2350 L 7614.26,3750 L 5985.74,3750 Z M 5144.09,3555 L 8455.91,3555 L 8455.91,4745 L 5144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-24" maskUnits="userSpaceOnUse" x="8050" y="0" width="2500" height="5000"><rect x="8050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 8485.74,100 L 10114.26,100 L 10114.26,1500 L 8485.74,1500 Z M 7644.09,1305 L 10955.91,1305 L 10955.91,2495 L 7644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-25" maskUnits="userSpaceOnUse" x="30550" y="0" width="2500" height="5000"><rect x="30550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 30704.98,2350 L 32895.02,2350 L 32895.02,3750 L 30704.98,3750 Z M 30144.09,3555 L 33455.91,3555 L 33455.91,4745 L 30144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-26" maskUnits="userSpaceOnUse" x="33050" y="0" width="2500" height="5000"><rect x="33050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 33204.98,100 L 35395.02,100 L 35395.02,1500 L 33204.98,1500 Z M 32644.09,1305 L 35955.91,1305 L 35955.91,2495 L 32644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-27" maskUnits="userSpaceOnUse" x="35550" y="0" width="2500" height="5000"><rect x="35550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 35704.98,2350 L 37895.02,2350 L 37895.02,3750 L 35704.98,3750 Z M 35144.09,3555 L 38455.91,3555 L 38455.91,4745 L 35144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-28" maskUnits="userSpaceOnUse" x="38050" y="0" width="2500" height="5000"><rect x="38050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 38204.98,100 L 40395.02,100 L 40395.02,1500 L 38204.98,1500 Z M 37644.09,1305 L 40955.91,1305 L 40955.91,2495 L 37644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-29" maskUnits="userSpaceOnUse" x="40550" y="0" width="2500" height="5000"><rect x="40550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 40704.98,2350 L 42895.02,2350 L 42895.02,3750 L 40704.98,3750 Z M 40144.09,3555 L 43455.91,3555 L 43455.91,4745 L 40144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-30" maskUnits="userSpaceOnUse" x="43050" y="0" width="2500" height="5000"><rect x="43050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 43204.98,100 L 45395.02,100 L 45395.02,1500 L 43204.98,1500 Z M 42644.09,1305 L 45955.91,1305 L 45955.91,2495 L 42644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-31" maskUnits="userSpaceOnUse" x="45550" y="0" width="2500" height="5000"><rect x="45550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 45704.98,2350 L 47895.02,2350 L 47895.02,3750 L 45704.98,3750 Z M 45144.09,3555 L 48455.91,3555 L 48455.91,4745 L 45144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-32" maskUnits="userSpaceOnUse" x="48050" y="0" width="2500" height="5000"><rect x="48050" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 48204.98,100 L 50395.02,100 L 50395.02,1500 L 48204.98,1500 Z M 47644.09,1305 L 50955.91,1305 L 50955.91,2495 L 47644.09,2495 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-33" maskUnits="userSpaceOnUse" x="50550" y="0" width="2500" height="5000"><rect x="50550" y="0" width="2500" height="5000" fill="#ffffff"/><path d="M 50704.98,2350 L 52895.02,2350 L 52895.02,3750 L 50704.98,3750 Z M 50144.09,3555 L 53455.91,3555 L 53455.91,4745 L 50144.09,4745 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-34" maskUnits="userSpaceOnUse" x="66100" y="0" width="1000" height="9000"><rect x="66100" y="0" width="1000" height="9000" fill="#ffffff"/><path d="M 62124.92,2250 L 71875.08,2250 L 71875.08,3650 L 62124.92,3650 Z M 65582.73,3455 L 68417.27,3455 L 68417.27,4645 L 65582.73,4645 Z" fill="#000000"/></mask><mask id="arch-knockout-1jd1ifm-4y8-35" maskUnits="userSpaceOnUse" x="0" y="5000" width="67909" height="12500"><rect x="0" y="5000" width="67909" height="12500" fill="#ffffff"/><path d="M 33836.2,7543.79 L 36626.2,7543.79 L 36626.2,8943.79 L 33836.2,8943.79 Z M 33336.64,8748.79 L 37125.77,8748.79 L 37125.77,9938.79 L 33336.64,9938.79 Z" fill="#000000"/></mask></defs>
-<rect x="-67501" y="-11300" width="210000" height="148500" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="420mm" height="297mm" viewBox="-67501 -41300 210000 148500" font-family="Helvetica, Arial, sans-serif">
+<defs><pattern id="hatch-paving" patternUnits="userSpaceOnUse" width="3000" height="3000"><line x1="0" y1="1500" x2="3000" y2="1500" stroke="#b9b1a4" stroke-width="65"/><line x1="1500" y1="0" x2="1500" y2="3000" stroke="#b9b1a4" stroke-width="65"/></pattern><pattern id="poche" patternUnits="userSpaceOnUse" width="600" height="600" patternTransform="rotate(45)"><rect width="600" height="600" fill="#e9e4db"/><line x1="0" y1="0" x2="0" y2="600" stroke="#b9b1a4" stroke-width="63"/></pattern><pattern id="hatch-tarmac" patternUnits="userSpaceOnUse" width="1560" height="1560"><circle cx="280.8" cy="967.2" r="39" fill="#b9b1a4"/><circle cx="717.6" cy="312" r="39" fill="#b9b1a4"/><circle cx="1248" cy="686.4" r="39" fill="#b9b1a4"/><circle cx="967.2" cy="1341.6" r="39" fill="#b9b1a4"/><circle cx="468" cy="499.2" r="39" fill="#b9b1a4"/></pattern><mask id="arch-knockout-1qq1sba-59c-0" maskUnits="userSpaceOnUse" x="55550" y="-5000" width="2500" height="5000"><rect x="55550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 54958.13,-2650 L 60641.87,-2650 L 60641.87,-1250 L 54958.13,-1250 Z M 56144.09,-1445 L 59455.91,-1445 L 59455.91,-255 L 56144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-1" maskUnits="userSpaceOnUse" x="53050" y="-5000" width="2500" height="5000"><rect x="53050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 52458.13,-2650 L 58141.87,-2650 L 58141.87,-1250 L 52458.13,-1250 Z M 53644.09,-1445 L 56955.91,-1445 L 56955.91,-255 L 53644.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-2" maskUnits="userSpaceOnUse" x="63020" y="-22500" width="5000" height="2500"><rect x="63020" y="-22500" width="5000" height="2500" fill="#ffffff"/><path d="M 62903.39,-22525 L 68136.61,-22525 L 68136.61,-21125 L 62903.39,-21125 Z M 63864.09,-21320 L 67175.91,-21320 L 67175.91,-20130 L 63864.09,-20130 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-3" maskUnits="userSpaceOnUse" x="62909" y="-20000" width="5000" height="2500"><rect x="62909" y="-20000" width="5000" height="2500" fill="#ffffff"/><path d="M 62792.39,-20025 L 68025.61,-20025 L 68025.61,-18625 L 62792.39,-18625 Z M 63753.09,-18820 L 67064.91,-18820 L 67064.91,-17630 L 63753.09,-17630 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-4" maskUnits="userSpaceOnUse" x="63242" y="-27500" width="5000" height="2500"><rect x="63242" y="-27500" width="5000" height="2500" fill="#ffffff"/><path d="M 63125.39,-27525 L 68358.61,-27525 L 68358.61,-26125 L 63125.39,-26125 Z M 64086.09,-26320 L 67397.91,-26320 L 67397.91,-25130 L 64086.09,-25130 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-5" maskUnits="userSpaceOnUse" x="63131" y="-25000" width="5000" height="2500"><rect x="63131" y="-25000" width="5000" height="2500" fill="#ffffff"/><path d="M 63014.39,-25025 L 68247.61,-25025 L 68247.61,-23625 L 63014.39,-23625 Z M 63975.09,-23820 L 67286.91,-23820 L 67286.91,-22630 L 63975.09,-22630 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-6" maskUnits="userSpaceOnUse" x="58050" y="-5000" width="2500" height="5000"><rect x="58050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 56458.13,-4900 L 62141.87,-4900 L 62141.87,-3500 L 56458.13,-3500 Z M 57644.09,-3695 L 60955.91,-3695 L 60955.91,-2505 L 57644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-7" maskUnits="userSpaceOnUse" x="63354" y="-30000" width="5000" height="2500"><rect x="63354" y="-30000" width="5000" height="2500" fill="#ffffff"/><path d="M 63237.39,-30025 L 68470.61,-30025 L 68470.61,-28625 L 63237.39,-28625 Z M 64198.09,-28820 L 67509.91,-28820 L 67509.91,-27630 L 64198.09,-27630 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-8" maskUnits="userSpaceOnUse" x="10550" y="-5000" width="2500" height="5000"><rect x="10550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 10985.74,-2650 L 12614.26,-2650 L 12614.26,-1250 L 10985.74,-1250 Z M 10144.09,-1445 L 13455.91,-1445 L 13455.91,-255 L 10144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-9" maskUnits="userSpaceOnUse" x="13050" y="-5000" width="2500" height="5000"><rect x="13050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 13485.74,-4900 L 15114.26,-4900 L 15114.26,-3500 L 13485.74,-3500 Z M 12644.09,-3695 L 15955.91,-3695 L 15955.91,-2505 L 12644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-10" maskUnits="userSpaceOnUse" x="15550" y="-5000" width="2500" height="5000"><rect x="15550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 15985.74,-2650 L 17614.26,-2650 L 17614.26,-1250 L 15985.74,-1250 Z M 15144.09,-1445 L 18455.91,-1445 L 18455.91,-255 L 15144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-11" maskUnits="userSpaceOnUse" x="18050" y="-5000" width="2500" height="5000"><rect x="18050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 18485.74,-4900 L 20114.26,-4900 L 20114.26,-3500 L 18485.74,-3500 Z M 17644.09,-3695 L 20955.91,-3695 L 20955.91,-2505 L 17644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-12" maskUnits="userSpaceOnUse" x="20550" y="-5000" width="2500" height="5000"><rect x="20550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 20985.74,-2650 L 22614.26,-2650 L 22614.26,-1250 L 20985.74,-1250 Z M 20144.09,-1445 L 23455.91,-1445 L 23455.91,-255 L 20144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-13" maskUnits="userSpaceOnUse" x="23050" y="-5000" width="2500" height="5000"><rect x="23050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 23204.98,-4900 L 25395.02,-4900 L 25395.02,-3500 L 23204.98,-3500 Z M 22644.09,-3695 L 25955.91,-3695 L 25955.91,-2505 L 22644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-14" maskUnits="userSpaceOnUse" x="25550" y="-5000" width="2500" height="5000"><rect x="25550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 25704.98,-2650 L 27895.02,-2650 L 27895.02,-1250 L 25704.98,-1250 Z M 25144.09,-1445 L 28455.91,-1445 L 28455.91,-255 L 25144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-15" maskUnits="userSpaceOnUse" x="28050" y="-5000" width="2500" height="5000"><rect x="28050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 28204.98,-4900 L 30395.02,-4900 L 30395.02,-3500 L 28204.98,-3500 Z M 27644.09,-3695 L 30955.91,-3695 L 30955.91,-2505 L 27644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-16" maskUnits="userSpaceOnUse" x="830" y="-13000" width="5000" height="2500"><rect x="830" y="-13000" width="5000" height="2500" fill="#ffffff"/><path d="M 2377.24,-12962.5 L 4282.76,-12962.5 L 4282.76,-11562.5 L 2377.24,-11562.5 Z M 1674.09,-11757.5 L 4985.91,-11757.5 L 4985.91,-10567.5 L 1674.09,-10567.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-17" maskUnits="userSpaceOnUse" x="952" y="-15500" width="5000" height="2500"><rect x="952" y="-15500" width="5000" height="2500" fill="#ffffff"/><path d="M 2499.24,-15462.5 L 4404.76,-15462.5 L 4404.76,-14062.5 L 2499.24,-14062.5 Z M 1796.09,-14257.5 L 5107.91,-14257.5 L 5107.91,-13067.5 L 1796.09,-13067.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-18" maskUnits="userSpaceOnUse" x="1073" y="-18000" width="5000" height="2500"><rect x="1073" y="-18000" width="5000" height="2500" fill="#ffffff"/><path d="M 2620.24,-17962.5 L 4525.76,-17962.5 L 4525.76,-16562.5 L 2620.24,-16562.5 Z M 1917.09,-16757.5 L 5228.91,-16757.5 L 5228.91,-15567.5 L 1917.09,-15567.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-19" maskUnits="userSpaceOnUse" x="1194" y="-20500" width="5000" height="2500"><rect x="1194" y="-20500" width="5000" height="2500" fill="#ffffff"/><path d="M 2741.24,-20462.5 L 4646.76,-20462.5 L 4646.76,-19062.5 L 2741.24,-19062.5 Z M 2038.09,-19257.5 L 5349.91,-19257.5 L 5349.91,-18067.5 L 2038.09,-18067.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-20" maskUnits="userSpaceOnUse" x="1316" y="-23000" width="5000" height="2500"><rect x="1316" y="-23000" width="5000" height="2500" fill="#ffffff"/><path d="M 2863.24,-22962.5 L 4768.76,-22962.5 L 4768.76,-21562.5 L 2863.24,-21562.5 Z M 2160.09,-21757.5 L 5471.91,-21757.5 L 5471.91,-20567.5 L 2160.09,-20567.5 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-21" maskUnits="userSpaceOnUse" x="0" y="-5000" width="3050" height="5000"><rect x="0" y="-5000" width="3050" height="5000" fill="#ffffff"/><path d="M -1345.26,-3400 L 4395.26,-3400 L 4395.26,-2000 L -1345.26,-2000 Z M -130.91,-2195 L 3180.91,-2195 L 3180.91,-1005 L -130.91,-1005 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-22" maskUnits="userSpaceOnUse" x="3050" y="-5000" width="2500" height="5000"><rect x="3050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 3485.74,-4900 L 5114.26,-4900 L 5114.26,-3500 L 3485.74,-3500 Z M 2644.09,-3695 L 5955.91,-3695 L 5955.91,-2505 L 2644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-23" maskUnits="userSpaceOnUse" x="5550" y="-5000" width="2500" height="5000"><rect x="5550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 5985.74,-2650 L 7614.26,-2650 L 7614.26,-1250 L 5985.74,-1250 Z M 5144.09,-1445 L 8455.91,-1445 L 8455.91,-255 L 5144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-24" maskUnits="userSpaceOnUse" x="8050" y="-5000" width="2500" height="5000"><rect x="8050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 8485.74,-4900 L 10114.26,-4900 L 10114.26,-3500 L 8485.74,-3500 Z M 7644.09,-3695 L 10955.91,-3695 L 10955.91,-2505 L 7644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-25" maskUnits="userSpaceOnUse" x="30550" y="-5000" width="2500" height="5000"><rect x="30550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 30704.98,-2650 L 32895.02,-2650 L 32895.02,-1250 L 30704.98,-1250 Z M 30144.09,-1445 L 33455.91,-1445 L 33455.91,-255 L 30144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-26" maskUnits="userSpaceOnUse" x="33050" y="-5000" width="2500" height="5000"><rect x="33050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 33204.98,-4900 L 35395.02,-4900 L 35395.02,-3500 L 33204.98,-3500 Z M 32644.09,-3695 L 35955.91,-3695 L 35955.91,-2505 L 32644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-27" maskUnits="userSpaceOnUse" x="35550" y="-5000" width="2500" height="5000"><rect x="35550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 35704.98,-2650 L 37895.02,-2650 L 37895.02,-1250 L 35704.98,-1250 Z M 35144.09,-1445 L 38455.91,-1445 L 38455.91,-255 L 35144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-28" maskUnits="userSpaceOnUse" x="38050" y="-5000" width="2500" height="5000"><rect x="38050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 38204.98,-4900 L 40395.02,-4900 L 40395.02,-3500 L 38204.98,-3500 Z M 37644.09,-3695 L 40955.91,-3695 L 40955.91,-2505 L 37644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-29" maskUnits="userSpaceOnUse" x="40550" y="-5000" width="2500" height="5000"><rect x="40550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 40704.98,-2650 L 42895.02,-2650 L 42895.02,-1250 L 40704.98,-1250 Z M 40144.09,-1445 L 43455.91,-1445 L 43455.91,-255 L 40144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-30" maskUnits="userSpaceOnUse" x="43050" y="-5000" width="2500" height="5000"><rect x="43050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 43204.98,-4900 L 45395.02,-4900 L 45395.02,-3500 L 43204.98,-3500 Z M 42644.09,-3695 L 45955.91,-3695 L 45955.91,-2505 L 42644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-31" maskUnits="userSpaceOnUse" x="45550" y="-5000" width="2500" height="5000"><rect x="45550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 45704.98,-2650 L 47895.02,-2650 L 47895.02,-1250 L 45704.98,-1250 Z M 45144.09,-1445 L 48455.91,-1445 L 48455.91,-255 L 45144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-32" maskUnits="userSpaceOnUse" x="48050" y="-5000" width="2500" height="5000"><rect x="48050" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 48204.98,-4900 L 50395.02,-4900 L 50395.02,-3500 L 48204.98,-3500 Z M 47644.09,-3695 L 50955.91,-3695 L 50955.91,-2505 L 47644.09,-2505 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-33" maskUnits="userSpaceOnUse" x="50550" y="-5000" width="2500" height="5000"><rect x="50550" y="-5000" width="2500" height="5000" fill="#ffffff"/><path d="M 50704.98,-2650 L 52895.02,-2650 L 52895.02,-1250 L 50704.98,-1250 Z M 50144.09,-1445 L 53455.91,-1445 L 53455.91,-255 L 50144.09,-255 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-34" maskUnits="userSpaceOnUse" x="66100" y="-9000" width="1000" height="9000"><rect x="66100" y="-9000" width="1000" height="9000" fill="#ffffff"/><path d="M 62124.92,-8100 L 71875.08,-8100 L 71875.08,-6700 L 62124.92,-6700 Z M 65582.73,-6895 L 68417.27,-6895 L 68417.27,-5705 L 65582.73,-5705 Z" fill="#000000"/></mask><mask id="arch-knockout-1qq1sba-59c-35" maskUnits="userSpaceOnUse" x="0" y="-17500" width="67909" height="12500"><rect x="0" y="-17500" width="67909" height="12500" fill="#ffffff"/><path d="M 33836.2,-9343.79 L 36626.2,-9343.79 L 36626.2,-7943.79 L 33836.2,-7943.79 Z M 33336.64,-8138.79 L 37125.77,-8138.79 L 37125.77,-6948.79 L 33336.64,-6948.79 Z" fill="#000000"/></mask></defs>
+<rect x="-67501" y="-41300" width="210000" height="148500" fill="#ffffff"/>
 <g id="A-FLOR" inkscape:groupmode="layer" inkscape:label="A-FLOR">
-<polygon points="12680,15380 58250,15380 58250,26565 12680,26565" fill="#fbfaf7"/>
-<polygon points="60670,120 65980,120 65980,8880 60670,8880" fill="#fbfaf7"/>
+<polygon points="12680,-26565 58250,-26565 58250,-15380 12680,-15380" fill="#fbfaf7"/>
+<polygon points="60670,-8880 65980,-8880 65980,-120 60670,-120" fill="#fbfaf7"/>
 </g>
 <g id="L-SITE" inkscape:groupmode="layer" inkscape:label="L-SITE">
-<polygon points="55550,0 58050,0 58050,5000 55550,5000" fill="#f1efeb"/>
-<path d="M 55550,0 L 58050,0 L 58050,5000 L 55550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-0)"/>
-<polygon points="55550,0 58050,0 58050,5000 55550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="53050,0 55550,0 55550,5000 53050,5000" fill="#f1efeb"/>
-<path d="M 53050,0 L 55550,0 L 55550,5000 L 53050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-1)"/>
-<polygon points="53050,0 55550,0 55550,5000 53050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="63020,20000 68020,20000 68020,22500 63020,22500" fill="#f1efeb"/>
-<path d="M 63020,20000 L 68020,20000 L 68020,22500 L 63020,22500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-2)"/>
-<polygon points="63020,20000 68020,20000 68020,22500 63020,22500" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="62909,17500 67909,17500 67909,20000 62909,20000" fill="#f1efeb"/>
-<path d="M 62909,17500 L 67909,17500 L 67909,20000 L 62909,20000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-3)"/>
-<polygon points="62909,17500 67909,17500 67909,20000 62909,20000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="63242,25000 68242,25000 68242,27500 63242,27500" fill="#f1efeb"/>
-<path d="M 63242,25000 L 68242,25000 L 68242,27500 L 63242,27500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-4)"/>
-<polygon points="63242,25000 68242,25000 68242,27500 63242,27500" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="63131,22500 68131,22500 68131,25000 63131,25000" fill="#f1efeb"/>
-<path d="M 63131,22500 L 68131,22500 L 68131,25000 L 63131,25000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-5)"/>
-<polygon points="63131,22500 68131,22500 68131,25000 63131,25000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="58050,0 60550,0 60550,5000 58050,5000" fill="#f1efeb"/>
-<path d="M 58050,0 L 60550,0 L 60550,5000 L 58050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-6)"/>
-<polygon points="58050,0 60550,0 60550,5000 58050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="63354,27500 68354,27500 68354,30000 63354,30000" fill="#f1efeb"/>
-<path d="M 63354,27500 L 68354,27500 L 68354,30000 L 63354,30000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-7)"/>
-<polygon points="63354,27500 68354,27500 68354,30000 63354,30000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="10550,0 13050,0 13050,5000 10550,5000" fill="#f1efeb"/>
-<path d="M 10550,0 L 13050,0 L 13050,5000 L 10550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-8)"/>
-<polygon points="10550,0 13050,0 13050,5000 10550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="13050,0 15550,0 15550,5000 13050,5000" fill="#f1efeb"/>
-<path d="M 13050,0 L 15550,0 L 15550,5000 L 13050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-9)"/>
-<polygon points="13050,0 15550,0 15550,5000 13050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="15550,0 18050,0 18050,5000 15550,5000" fill="#f1efeb"/>
-<path d="M 15550,0 L 18050,0 L 18050,5000 L 15550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-10)"/>
-<polygon points="15550,0 18050,0 18050,5000 15550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="18050,0 20550,0 20550,5000 18050,5000" fill="#f1efeb"/>
-<path d="M 18050,0 L 20550,0 L 20550,5000 L 18050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-11)"/>
-<polygon points="18050,0 20550,0 20550,5000 18050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="20550,0 23050,0 23050,5000 20550,5000" fill="#f1efeb"/>
-<path d="M 20550,0 L 23050,0 L 23050,5000 L 20550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-12)"/>
-<polygon points="20550,0 23050,0 23050,5000 20550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="23050,0 25550,0 25550,5000 23050,5000" fill="#f1efeb"/>
-<path d="M 23050,0 L 25550,0 L 25550,5000 L 23050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-13)"/>
-<polygon points="23050,0 25550,0 25550,5000 23050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="25550,0 28050,0 28050,5000 25550,5000" fill="#f1efeb"/>
-<path d="M 25550,0 L 28050,0 L 28050,5000 L 25550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-14)"/>
-<polygon points="25550,0 28050,0 28050,5000 25550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="28050,0 30550,0 30550,5000 28050,5000" fill="#f1efeb"/>
-<path d="M 28050,0 L 30550,0 L 30550,5000 L 28050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-15)"/>
-<polygon points="28050,0 30550,0 30550,5000 28050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="830,10500 5830,10500 5830,13000 830,13000" fill="#f1efeb"/>
-<path d="M 830,10500 L 5830,10500 L 5830,13000 L 830,13000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-16)"/>
-<polygon points="830,10500 5830,10500 5830,13000 830,13000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="952,13000 5952,13000 5952,15500 952,15500" fill="#f1efeb"/>
-<path d="M 952,13000 L 5952,13000 L 5952,15500 L 952,15500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-17)"/>
-<polygon points="952,13000 5952,13000 5952,15500 952,15500" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="1073,15500 6073,15500 6073,18000 1073,18000" fill="#f1efeb"/>
-<path d="M 1073,15500 L 6073,15500 L 6073,18000 L 1073,18000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-18)"/>
-<polygon points="1073,15500 6073,15500 6073,18000 1073,18000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="1194,18000 6194,18000 6194,20500 1194,20500" fill="#f1efeb"/>
-<path d="M 1194,18000 L 6194,18000 L 6194,20500 L 1194,20500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-19)"/>
-<polygon points="1194,18000 6194,18000 6194,20500 1194,20500" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="1316,20500 6316,20500 6316,23000 1316,23000" fill="#f1efeb"/>
-<path d="M 1316,20500 L 6316,20500 L 6316,23000 L 1316,23000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-20)"/>
-<polygon points="1316,20500 6316,20500 6316,23000 1316,23000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="0,0 3050,0 3050,5000 0,5000" fill="#f1efeb"/>
-<path d="M 0,0 L 3050,0 L 3050,5000 L 0,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-21)"/>
-<polygon points="0,0 3050,0 3050,5000 0,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="3050,0 5550,0 5550,5000 3050,5000" fill="#f1efeb"/>
-<path d="M 3050,0 L 5550,0 L 5550,5000 L 3050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-22)"/>
-<polygon points="3050,0 5550,0 5550,5000 3050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="5550,0 8050,0 8050,5000 5550,5000" fill="#f1efeb"/>
-<path d="M 5550,0 L 8050,0 L 8050,5000 L 5550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-23)"/>
-<polygon points="5550,0 8050,0 8050,5000 5550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="8050,0 10550,0 10550,5000 8050,5000" fill="#f1efeb"/>
-<path d="M 8050,0 L 10550,0 L 10550,5000 L 8050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-24)"/>
-<polygon points="8050,0 10550,0 10550,5000 8050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="30550,0 33050,0 33050,5000 30550,5000" fill="#f1efeb"/>
-<path d="M 30550,0 L 33050,0 L 33050,5000 L 30550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-25)"/>
-<polygon points="30550,0 33050,0 33050,5000 30550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="33050,0 35550,0 35550,5000 33050,5000" fill="#f1efeb"/>
-<path d="M 33050,0 L 35550,0 L 35550,5000 L 33050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-26)"/>
-<polygon points="33050,0 35550,0 35550,5000 33050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="35550,0 38050,0 38050,5000 35550,5000" fill="#f1efeb"/>
-<path d="M 35550,0 L 38050,0 L 38050,5000 L 35550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-27)"/>
-<polygon points="35550,0 38050,0 38050,5000 35550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="38050,0 40550,0 40550,5000 38050,5000" fill="#f1efeb"/>
-<path d="M 38050,0 L 40550,0 L 40550,5000 L 38050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-28)"/>
-<polygon points="38050,0 40550,0 40550,5000 38050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="40550,0 43050,0 43050,5000 40550,5000" fill="#f1efeb"/>
-<path d="M 40550,0 L 43050,0 L 43050,5000 L 40550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-29)"/>
-<polygon points="40550,0 43050,0 43050,5000 40550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="43050,0 45550,0 45550,5000 43050,5000" fill="#f1efeb"/>
-<path d="M 43050,0 L 45550,0 L 45550,5000 L 43050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-30)"/>
-<polygon points="43050,0 45550,0 45550,5000 43050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="45550,0 48050,0 48050,5000 45550,5000" fill="#f1efeb"/>
-<path d="M 45550,0 L 48050,0 L 48050,5000 L 45550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-31)"/>
-<polygon points="45550,0 48050,0 48050,5000 45550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="48050,0 50550,0 50550,5000 48050,5000" fill="#f1efeb"/>
-<path d="M 48050,0 L 50550,0 L 50550,5000 L 48050,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-32)"/>
-<polygon points="48050,0 50550,0 50550,5000 48050,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="50550,0 53050,0 53050,5000 50550,5000" fill="#f1efeb"/>
-<path d="M 50550,0 L 53050,0 L 53050,5000 L 50550,5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-33)"/>
-<polygon points="50550,0 53050,0 53050,5000 50550,5000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="66100,0 67100,0 67100,9000 66100,9000" fill="#f1efeb"/>
-<path d="M 66100,0 L 67100,0 L 67100,9000 L 66100,9000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-34)"/>
-<polygon points="66100,0 67100,0 67100,9000 66100,9000" fill="none" stroke="#9a9488" stroke-width="65"/>
-<polygon points="0,5000 60550,5000 60550,9000 67100,9000 67909,17500 53050,10500 0,10500" fill="#f1efeb"/>
-<path d="M 0,5000 L 60550,5000 L 60550,9000 L 67100,9000 L 67909,17500 L 53050,10500 L 0,10500 Z" fill="url(#hatch-tarmac)" fill-rule="nonzero" mask="url(#arch-knockout-1jd1ifm-4y8-35)"/>
-<polygon points="0,5000 60550,5000 60550,9000 67100,9000 67909,17500 53050,10500 0,10500" fill="none" stroke="#9a9488" stroke-width="65"/>
-<text x="57550" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S23 &gt; flat 1</text>
-<text x="57550" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="55050" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S22 &gt; flat 2</text>
-<text x="55050" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="65520" y="20675" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q2 &gt; flat 3</text>
-<text x="65520" y="21775" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="65409" y="18175" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q1 &gt; flat 4</text>
-<text x="65409" y="19275" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="65742" y="25675" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q4 &gt; flat 5</text>
-<text x="65742" y="26775" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="65631" y="23175" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q3 &gt; flat 6</text>
-<text x="65631" y="24275" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="60300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S24 &gt; flat 7</text>
-<text x="60300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="65854" y="28175" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q5 &gt; flat 7</text>
-<text x="65854" y="29275" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="11800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S5</text>
-<text x="11800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="14300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S6</text>
-<text x="14300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="16800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S7</text>
-<text x="16800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="19300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S8</text>
-<text x="19300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="21800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S9</text>
-<text x="21800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="24300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S10</text>
-<text x="24300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="26800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S11</text>
-<text x="26800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="29300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S12</text>
-<text x="29300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="3330" y="11237.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W1</text>
-<text x="3330" y="12337.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="3452" y="13737.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W2</text>
-<text x="3452" y="14837.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="3573" y="16237.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W3</text>
-<text x="3573" y="17337.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="3694" y="18737.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W4</text>
-<text x="3694" y="19837.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="3816" y="21237.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W5</text>
-<text x="3816" y="22337.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="1525" y="2300" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S1 with rim</text>
-<text x="1525" y="3400" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">15.3 m²</text>
-<text x="4300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S2</text>
-<text x="4300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="6800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S3</text>
-<text x="6800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="9300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S4</text>
-<text x="9300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="31800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S13</text>
-<text x="31800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="34300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S14</text>
-<text x="34300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="36800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S15</text>
-<text x="36800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="39300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S16</text>
-<text x="39300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="41800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S17</text>
-<text x="41800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="44300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S18</text>
-<text x="44300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="46800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S19</text>
-<text x="46800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="49300" y="800" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S20</text>
-<text x="49300" y="1900" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="51800" y="3050" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S21</text>
-<text x="51800" y="4150" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
-<text x="67000" y="2950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Strip east of garage</text>
-<text x="67000" y="4050" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">9.0 m²</text>
-<text x="35231.2" y="8243.79" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Aisle</text>
-<text x="35231.2" y="9343.79" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">392.6 m²</text>
+<polygon points="55550,0 58050,0 58050,-5000 55550,-5000" fill="#f1efeb"/>
+<path d="M 55550,0 L 58050,0 L 58050,-5000 L 55550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-0)"/>
+<polygon points="55550,0 58050,0 58050,-5000 55550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="53050,0 55550,0 55550,-5000 53050,-5000" fill="#f1efeb"/>
+<path d="M 53050,0 L 55550,0 L 55550,-5000 L 53050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-1)"/>
+<polygon points="53050,0 55550,0 55550,-5000 53050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="63020,-20000 68020,-20000 68020,-22500 63020,-22500" fill="#f1efeb"/>
+<path d="M 63020,-20000 L 68020,-20000 L 68020,-22500 L 63020,-22500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-2)"/>
+<polygon points="63020,-20000 68020,-20000 68020,-22500 63020,-22500" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="62909,-17500 67909,-17500 67909,-20000 62909,-20000" fill="#f1efeb"/>
+<path d="M 62909,-17500 L 67909,-17500 L 67909,-20000 L 62909,-20000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-3)"/>
+<polygon points="62909,-17500 67909,-17500 67909,-20000 62909,-20000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="63242,-25000 68242,-25000 68242,-27500 63242,-27500" fill="#f1efeb"/>
+<path d="M 63242,-25000 L 68242,-25000 L 68242,-27500 L 63242,-27500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-4)"/>
+<polygon points="63242,-25000 68242,-25000 68242,-27500 63242,-27500" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="63131,-22500 68131,-22500 68131,-25000 63131,-25000" fill="#f1efeb"/>
+<path d="M 63131,-22500 L 68131,-22500 L 68131,-25000 L 63131,-25000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-5)"/>
+<polygon points="63131,-22500 68131,-22500 68131,-25000 63131,-25000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="58050,0 60550,0 60550,-5000 58050,-5000" fill="#f1efeb"/>
+<path d="M 58050,0 L 60550,0 L 60550,-5000 L 58050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-6)"/>
+<polygon points="58050,0 60550,0 60550,-5000 58050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="63354,-27500 68354,-27500 68354,-30000 63354,-30000" fill="#f1efeb"/>
+<path d="M 63354,-27500 L 68354,-27500 L 68354,-30000 L 63354,-30000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-7)"/>
+<polygon points="63354,-27500 68354,-27500 68354,-30000 63354,-30000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="10550,0 13050,0 13050,-5000 10550,-5000" fill="#f1efeb"/>
+<path d="M 10550,0 L 13050,0 L 13050,-5000 L 10550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-8)"/>
+<polygon points="10550,0 13050,0 13050,-5000 10550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="13050,0 15550,0 15550,-5000 13050,-5000" fill="#f1efeb"/>
+<path d="M 13050,0 L 15550,0 L 15550,-5000 L 13050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-9)"/>
+<polygon points="13050,0 15550,0 15550,-5000 13050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="15550,0 18050,0 18050,-5000 15550,-5000" fill="#f1efeb"/>
+<path d="M 15550,0 L 18050,0 L 18050,-5000 L 15550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-10)"/>
+<polygon points="15550,0 18050,0 18050,-5000 15550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="18050,0 20550,0 20550,-5000 18050,-5000" fill="#f1efeb"/>
+<path d="M 18050,0 L 20550,0 L 20550,-5000 L 18050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-11)"/>
+<polygon points="18050,0 20550,0 20550,-5000 18050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="20550,0 23050,0 23050,-5000 20550,-5000" fill="#f1efeb"/>
+<path d="M 20550,0 L 23050,0 L 23050,-5000 L 20550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-12)"/>
+<polygon points="20550,0 23050,0 23050,-5000 20550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="23050,0 25550,0 25550,-5000 23050,-5000" fill="#f1efeb"/>
+<path d="M 23050,0 L 25550,0 L 25550,-5000 L 23050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-13)"/>
+<polygon points="23050,0 25550,0 25550,-5000 23050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="25550,0 28050,0 28050,-5000 25550,-5000" fill="#f1efeb"/>
+<path d="M 25550,0 L 28050,0 L 28050,-5000 L 25550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-14)"/>
+<polygon points="25550,0 28050,0 28050,-5000 25550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="28050,0 30550,0 30550,-5000 28050,-5000" fill="#f1efeb"/>
+<path d="M 28050,0 L 30550,0 L 30550,-5000 L 28050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-15)"/>
+<polygon points="28050,0 30550,0 30550,-5000 28050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="830,-10500 5830,-10500 5830,-13000 830,-13000" fill="#f1efeb"/>
+<path d="M 830,-10500 L 5830,-10500 L 5830,-13000 L 830,-13000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-16)"/>
+<polygon points="830,-10500 5830,-10500 5830,-13000 830,-13000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="952,-13000 5952,-13000 5952,-15500 952,-15500" fill="#f1efeb"/>
+<path d="M 952,-13000 L 5952,-13000 L 5952,-15500 L 952,-15500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-17)"/>
+<polygon points="952,-13000 5952,-13000 5952,-15500 952,-15500" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="1073,-15500 6073,-15500 6073,-18000 1073,-18000" fill="#f1efeb"/>
+<path d="M 1073,-15500 L 6073,-15500 L 6073,-18000 L 1073,-18000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-18)"/>
+<polygon points="1073,-15500 6073,-15500 6073,-18000 1073,-18000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="1194,-18000 6194,-18000 6194,-20500 1194,-20500" fill="#f1efeb"/>
+<path d="M 1194,-18000 L 6194,-18000 L 6194,-20500 L 1194,-20500 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-19)"/>
+<polygon points="1194,-18000 6194,-18000 6194,-20500 1194,-20500" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="1316,-20500 6316,-20500 6316,-23000 1316,-23000" fill="#f1efeb"/>
+<path d="M 1316,-20500 L 6316,-20500 L 6316,-23000 L 1316,-23000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-20)"/>
+<polygon points="1316,-20500 6316,-20500 6316,-23000 1316,-23000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="0,0 3050,0 3050,-5000 0,-5000" fill="#f1efeb"/>
+<path d="M 0,0 L 3050,0 L 3050,-5000 L 0,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-21)"/>
+<polygon points="0,0 3050,0 3050,-5000 0,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="3050,0 5550,0 5550,-5000 3050,-5000" fill="#f1efeb"/>
+<path d="M 3050,0 L 5550,0 L 5550,-5000 L 3050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-22)"/>
+<polygon points="3050,0 5550,0 5550,-5000 3050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="5550,0 8050,0 8050,-5000 5550,-5000" fill="#f1efeb"/>
+<path d="M 5550,0 L 8050,0 L 8050,-5000 L 5550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-23)"/>
+<polygon points="5550,0 8050,0 8050,-5000 5550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="8050,0 10550,0 10550,-5000 8050,-5000" fill="#f1efeb"/>
+<path d="M 8050,0 L 10550,0 L 10550,-5000 L 8050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-24)"/>
+<polygon points="8050,0 10550,0 10550,-5000 8050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="30550,0 33050,0 33050,-5000 30550,-5000" fill="#f1efeb"/>
+<path d="M 30550,0 L 33050,0 L 33050,-5000 L 30550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-25)"/>
+<polygon points="30550,0 33050,0 33050,-5000 30550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="33050,0 35550,0 35550,-5000 33050,-5000" fill="#f1efeb"/>
+<path d="M 33050,0 L 35550,0 L 35550,-5000 L 33050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-26)"/>
+<polygon points="33050,0 35550,0 35550,-5000 33050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="35550,0 38050,0 38050,-5000 35550,-5000" fill="#f1efeb"/>
+<path d="M 35550,0 L 38050,0 L 38050,-5000 L 35550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-27)"/>
+<polygon points="35550,0 38050,0 38050,-5000 35550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="38050,0 40550,0 40550,-5000 38050,-5000" fill="#f1efeb"/>
+<path d="M 38050,0 L 40550,0 L 40550,-5000 L 38050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-28)"/>
+<polygon points="38050,0 40550,0 40550,-5000 38050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="40550,0 43050,0 43050,-5000 40550,-5000" fill="#f1efeb"/>
+<path d="M 40550,0 L 43050,0 L 43050,-5000 L 40550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-29)"/>
+<polygon points="40550,0 43050,0 43050,-5000 40550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="43050,0 45550,0 45550,-5000 43050,-5000" fill="#f1efeb"/>
+<path d="M 43050,0 L 45550,0 L 45550,-5000 L 43050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-30)"/>
+<polygon points="43050,0 45550,0 45550,-5000 43050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="45550,0 48050,0 48050,-5000 45550,-5000" fill="#f1efeb"/>
+<path d="M 45550,0 L 48050,0 L 48050,-5000 L 45550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-31)"/>
+<polygon points="45550,0 48050,0 48050,-5000 45550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="48050,0 50550,0 50550,-5000 48050,-5000" fill="#f1efeb"/>
+<path d="M 48050,0 L 50550,0 L 50550,-5000 L 48050,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-32)"/>
+<polygon points="48050,0 50550,0 50550,-5000 48050,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="50550,0 53050,0 53050,-5000 50550,-5000" fill="#f1efeb"/>
+<path d="M 50550,0 L 53050,0 L 53050,-5000 L 50550,-5000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-33)"/>
+<polygon points="50550,0 53050,0 53050,-5000 50550,-5000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="66100,0 67100,0 67100,-9000 66100,-9000" fill="#f1efeb"/>
+<path d="M 66100,0 L 67100,0 L 67100,-9000 L 66100,-9000 Z" fill="url(#hatch-paving)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-34)"/>
+<polygon points="66100,0 67100,0 67100,-9000 66100,-9000" fill="none" stroke="#9a9488" stroke-width="65"/>
+<polygon points="0,-5000 60550,-5000 60550,-9000 67100,-9000 67909,-17500 53050,-10500 0,-10500" fill="#f1efeb"/>
+<path d="M 0,-5000 L 60550,-5000 L 60550,-9000 L 67100,-9000 L 67909,-17500 L 53050,-10500 L 0,-10500 Z" fill="url(#hatch-tarmac)" fill-rule="nonzero" mask="url(#arch-knockout-1qq1sba-59c-35)"/>
+<polygon points="0,-5000 60550,-5000 60550,-9000 67100,-9000 67909,-17500 53050,-10500 0,-10500" fill="none" stroke="#9a9488" stroke-width="65"/>
+<text x="57800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S23 &gt; flat 1</text>
+<text x="57800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="55300" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S22 &gt; flat 2</text>
+<text x="55300" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="65520" y="-21825" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q2 &gt; flat 3</text>
+<text x="65520" y="-20725" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="65409" y="-19325" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q1 &gt; flat 4</text>
+<text x="65409" y="-18225" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="65742" y="-26825" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q4 &gt; flat 5</text>
+<text x="65742" y="-25725" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="65631" y="-24325" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q3 &gt; flat 6</text>
+<text x="65631" y="-23225" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="59300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S24 &gt; flat 7</text>
+<text x="59300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="65854" y="-29325" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Q5 &gt; flat 7</text>
+<text x="65854" y="-28225" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="11800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S5</text>
+<text x="11800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="14300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S6</text>
+<text x="14300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="16800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S7</text>
+<text x="16800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="19300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S8</text>
+<text x="19300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="21800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S9</text>
+<text x="21800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="24300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S10</text>
+<text x="24300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="26800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S11</text>
+<text x="26800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="29300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S12</text>
+<text x="29300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="3330" y="-12262.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W1</text>
+<text x="3330" y="-11162.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="3452" y="-14762.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W2</text>
+<text x="3452" y="-13662.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="3573" y="-17262.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W3</text>
+<text x="3573" y="-16162.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="3694" y="-19762.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W4</text>
+<text x="3694" y="-18662.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="3816" y="-22262.5" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">W5</text>
+<text x="3816" y="-21162.5" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="1525" y="-2700" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S1 with rim</text>
+<text x="1525" y="-1600" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">15.3 m²</text>
+<text x="4300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S2</text>
+<text x="4300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="6800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S3</text>
+<text x="6800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="9300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S4</text>
+<text x="9300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="31800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S13</text>
+<text x="31800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="34300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S14</text>
+<text x="34300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="36800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S15</text>
+<text x="36800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="39300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S16</text>
+<text x="39300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="41800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S17</text>
+<text x="41800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="44300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S18</text>
+<text x="44300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="46800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S19</text>
+<text x="46800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="49300" y="-4200" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S20</text>
+<text x="49300" y="-3100" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="51800" y="-1950" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">S21</text>
+<text x="51800" y="-850" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">12.5 m²</text>
+<text x="67000" y="-7400" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Strip east of garage</text>
+<text x="67000" y="-6300" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">9.0 m²</text>
+<text x="35231.2" y="-8643.79" font-size="1000" fill="#9a9488" text-anchor="middle" dominant-baseline="central" font-weight="600">Aisle</text>
+<text x="35231.2" y="-7543.79" font-size="850" fill="#9a9488" text-anchor="middle" dominant-baseline="central">392.6 m²</text>
 </g>
 <g id="A-WALL" inkscape:groupmode="layer" inkscape:label="A-WALL">
-<path d="M 12530,15230 L 58400,15230 L 58400,26715 L 12530,26715 Z M 12830,15530 L 12830,26415 L 58100,26415 L 58100,15530 Z M 60550,0 L 66100,0 L 66100,9000 L 65075,9000 L 65075,8760 L 65860,8760 L 65860,240 L 60790,240 L 60790,8760 L 61575,8760 L 61575,9000 L 60550,9000 Z" fill="url(#poche)" fill-rule="nonzero"/>
-<path d="M 12530,15230 L 58400,15230 L 58400,26715 L 12530,26715 Z M 12830,15530 L 12830,26415 L 58100,26415 L 58100,15530 Z M 60550,0 L 66100,0 L 66100,9000 L 65075,9000 L 65075,8760 L 65860,8760 L 65860,240 L 60790,240 L 60790,8760 L 61575,8760 L 61575,9000 L 60550,9000 Z" fill="none" stroke="#1b1b1b" stroke-width="250" stroke-linejoin="miter" stroke-miterlimit="4"/>
+<path d="M 12530,-15230 L 12530,-26715 L 58400,-26715 L 58400,-15230 Z M 12830,-15530 L 58100,-15530 L 58100,-26415 L 12830,-26415 Z M 60550,-9000 L 61575,-9000 L 61575,-8760 L 60790,-8760 L 60790,-240 L 65860,-240 L 65860,-8760 L 65075,-8760 L 65075,-9000 L 66100,-9000 L 66100,0 L 60550,0 Z" fill="url(#poche)" fill-rule="nonzero"/>
+<path d="M 12530,-15230 L 12530,-26715 L 58400,-26715 L 58400,-15230 Z M 12830,-15530 L 58100,-15530 L 58100,-26415 L 12830,-26415 Z M 60550,-9000 L 61575,-9000 L 61575,-8760 L 60790,-8760 L 60790,-240 L 65860,-240 L 65860,-8760 L 65075,-8760 L 65075,-9000 L 66100,-9000 L 66100,0 L 60550,0 Z" fill="none" stroke="#1b1b1b" stroke-width="250" stroke-linejoin="miter" stroke-miterlimit="4"/>
 </g>
 <g id="A-DOOR" inkscape:groupmode="layer" inkscape:label="A-DOOR">
-<polygon points="65075,8760 61575,8760 61575,9000 65075,9000" fill="none"/>
-<polygon points="65075,8910 61575,8910 61575,8850 65075,8850" fill="#ffffff" stroke="#555555" stroke-width="117"/>
-<line x1="65075" y1="8940" x2="65075" y2="8820" stroke="#555555" stroke-width="90"/>
-<line x1="61575" y1="8940" x2="61575" y2="8820" stroke="#555555" stroke-width="90"/>
-<polygon points="65075,8760 61575,8760 61575,7560 65075,7560" fill="none" stroke="#555555" stroke-width="90" stroke-dasharray="540 360"/>
+<polygon points="65075,-9000 61575,-9000 61575,-8760 65075,-8760" fill="none"/>
+<polygon points="65075,-8850 61575,-8850 61575,-8910 65075,-8910" fill="#ffffff" stroke="#555555" stroke-width="117"/>
+<line x1="65075" y1="-8820" x2="65075" y2="-8940" stroke="#555555" stroke-width="90"/>
+<line x1="61575" y1="-8820" x2="61575" y2="-8940" stroke="#555555" stroke-width="90"/>
+<polygon points="65075,-7560 61575,-7560 61575,-8760 65075,-8760" fill="none" stroke="#555555" stroke-width="90" stroke-dasharray="540 360"/>
 </g>
 <g id="A-ANNO-TEXT" inkscape:groupmode="layer" inkscape:label="A-ANNO-TEXT">
-<text x="35465" y="20622.5" font-size="1750" fill="#222222" text-anchor="middle" dominant-baseline="central" font-weight="600">Baltenstr. 6 · 6a · 6b</text>
-<text x="35465" y="22547.5" font-size="1250" fill="#7a7a7a" text-anchor="middle" dominant-baseline="central">492.8 m²</text>
-<text x="63325" y="5614" font-size="1000" fill="#222222" text-anchor="middle" dominant-baseline="central" font-weight="600"><tspan x="63325" y="5014">Garage G</tspan><tspan font-size="0" xml:space="preserve"> </tspan><tspan x="63325" y="6214">(unit 11)</tspan></text>
-<text x="63325" y="7314" font-size="1000" fill="#7a7a7a" text-anchor="middle" dominant-baseline="central">43.2 m²</text>
+<text x="35465" y="-21322.5" font-size="1750" fill="#222222" text-anchor="middle" dominant-baseline="central" font-weight="600">Baltenstr. 6 · 6a · 6b</text>
+<text x="35465" y="-19397.5" font-size="1250" fill="#7a7a7a" text-anchor="middle" dominant-baseline="central">492.8 m²</text>
+<text x="63325" y="-4700" font-size="1000" fill="#222222" text-anchor="middle" dominant-baseline="central" font-weight="600"><tspan x="63325" y="-6500">Garage</tspan><tspan font-size="0" xml:space="preserve"> </tspan><tspan x="63325" y="-5300">G</tspan><tspan font-size="0" xml:space="preserve"> </tspan><tspan x="63325" y="-4100">(unit</tspan><tspan font-size="0" xml:space="preserve"> </tspan><tspan x="63325" y="-2900">11)</tspan></text>
+<text x="63325" y="-1800" font-size="1000" fill="#7a7a7a" text-anchor="middle" dominant-baseline="central">43.2 m²</text>
 </g>
 <g id="L-SITE-SERV" inkscape:groupmode="layer" inkscape:label="L-SITE-SERV">
-<line x1="60900" y1="9000" x2="60900" y2="13500" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
-<line x1="60900" y1="13500" x2="57400" y2="13500" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
-<line x1="57400" y1="13500" x2="57400" y2="15230" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
-<text x="62400" y="11250" font-size="1250" fill="#333333" text-anchor="middle" dominant-baseline="central" transform="rotate(90 62400 11250)">Services</text>
+<line x1="60900" y1="-9000" x2="60900" y2="-13500" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
+<line x1="60900" y1="-13500" x2="57400" y2="-13500" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
+<line x1="57400" y1="-13500" x2="57400" y2="-15230" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
+<text x="59400" y="-11250" font-size="1250" fill="#333333" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 59400 -11250)">Services</text>
 </g>
 <g id="A-ANNO" inkscape:groupmode="layer" inkscape:label="A-ANNO">
-<polygon points="0,44200 22662,44200 22662,130900 0,130900" fill="none" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="45050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">OUTDOOR SCHEDULE</text>
-<line x1="0" y1="45900" x2="22662" y2="45900" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="46750" font-size="760" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">NAME</text>
-<text x="10453.24" y="46750" font-size="760" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">KIND</text>
-<text x="22208.76" y="46750" font-size="760" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">AREA (m²)</text>
-<line x1="10000" y1="45900" x2="10000" y2="47600" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="45900" x2="15662" y2="47600" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="47600" x2="22662" y2="47600" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="48450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Flats 1-7 (house 6b)</text>
-<text x="453.24" y="50150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S23 &gt; flat 1</text>
-<text x="10453.24" y="50150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="50150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="51000" x2="22662" y2="51000" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="51850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S22 &gt; flat 2</text>
-<text x="10453.24" y="51850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="51850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="52700" x2="22662" y2="52700" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="53550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q2 &gt; flat 3</text>
-<text x="10453.24" y="53550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="53550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="54400" x2="22662" y2="54400" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="55250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q1 &gt; flat 4</text>
-<text x="10453.24" y="55250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="55250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="56100" x2="22662" y2="56100" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="56950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q4 &gt; flat 5</text>
-<text x="10453.24" y="56950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="56950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="57800" x2="22662" y2="57800" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="58650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q3 &gt; flat 6</text>
-<text x="10453.24" y="58650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="58650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="59500" x2="22662" y2="59500" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="60350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S24 &gt; flat 7</text>
-<text x="10453.24" y="60350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="60350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="61200" x2="22662" y2="61200" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="62050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q5 &gt; flat 7</text>
-<text x="10453.24" y="62050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="62050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="10000" y1="49300" x2="10000" y2="62900" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="49300" x2="15662" y2="64600" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="62900" x2="22662" y2="62900" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="63750" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
-<text x="22208.76" y="63750" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">100.00</text>
-<line x1="0" y1="64600" x2="22662" y2="64600" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="65450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 8 (house 6a)</text>
-<text x="453.24" y="67150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S5</text>
-<text x="10453.24" y="67150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="67150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="68000" x2="22662" y2="68000" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="68850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S6</text>
-<text x="10453.24" y="68850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="68850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="69700" x2="22662" y2="69700" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="70550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S7</text>
-<text x="10453.24" y="70550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="70550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="71400" x2="22662" y2="71400" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="72250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S8</text>
-<text x="10453.24" y="72250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="72250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="73100" x2="22662" y2="73100" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="73950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S9</text>
-<text x="10453.24" y="73950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="73950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="74800" x2="22662" y2="74800" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="75650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S10</text>
-<text x="10453.24" y="75650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="75650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="76500" x2="22662" y2="76500" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="77350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S11</text>
-<text x="10453.24" y="77350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="77350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="78200" x2="22662" y2="78200" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="79050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S12</text>
-<text x="10453.24" y="79050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="79050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="10000" y1="66300" x2="10000" y2="79900" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="66300" x2="15662" y2="81600" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="79900" x2="22662" y2="79900" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="80750" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
-<text x="22208.76" y="80750" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">100.00</text>
-<line x1="0" y1="81600" x2="22662" y2="81600" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="82450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 9 (house 6)</text>
-<text x="453.24" y="84150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W1</text>
-<text x="10453.24" y="84150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="84150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="85000" x2="22662" y2="85000" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="85850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W2</text>
-<text x="10453.24" y="85850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="85850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="86700" x2="22662" y2="86700" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="87550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W3</text>
-<text x="10453.24" y="87550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="87550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="88400" x2="22662" y2="88400" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="89250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W4</text>
-<text x="10453.24" y="89250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="89250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="90100" x2="22662" y2="90100" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="90950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W5</text>
-<text x="10453.24" y="90950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="90950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="91800" x2="22662" y2="91800" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="92650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S1 with rim</text>
-<text x="10453.24" y="92650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="92650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">15.25</text>
-<line x1="0" y1="93500" x2="22662" y2="93500" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="94350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S2</text>
-<text x="10453.24" y="94350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="94350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="95200" x2="22662" y2="95200" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="96050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S3</text>
-<text x="10453.24" y="96050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="96050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="96900" x2="22662" y2="96900" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="97750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S4</text>
-<text x="10453.24" y="97750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="97750" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="10000" y1="83300" x2="10000" y2="98600" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="83300" x2="15662" y2="100300" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="98600" x2="22662" y2="98600" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="99450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
-<text x="22208.76" y="99450" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">115.25</text>
-<line x1="0" y1="100300" x2="22662" y2="100300" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="101150" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 10 (free sale)</text>
-<text x="453.24" y="102850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S13</text>
-<text x="10453.24" y="102850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="102850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="103700" x2="22662" y2="103700" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="104550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S14</text>
-<text x="10453.24" y="104550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="104550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="105400" x2="22662" y2="105400" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="106250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S15</text>
-<text x="10453.24" y="106250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="106250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="107100" x2="22662" y2="107100" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="107950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S16</text>
-<text x="10453.24" y="107950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="107950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="108800" x2="22662" y2="108800" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="109650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S17</text>
-<text x="10453.24" y="109650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="109650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="110500" x2="22662" y2="110500" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="111350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S18</text>
-<text x="10453.24" y="111350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="111350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="112200" x2="22662" y2="112200" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="113050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S19</text>
-<text x="10453.24" y="113050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="113050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="113900" x2="22662" y2="113900" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="114750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S20</text>
-<text x="10453.24" y="114750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="114750" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="0" y1="115600" x2="22662" y2="115600" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="116450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S21</text>
-<text x="10453.24" y="116450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="116450" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
-<line x1="10000" y1="102000" x2="10000" y2="117300" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="102000" x2="15662" y2="119000" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="117300" x2="22662" y2="117300" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="118150" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
-<text x="22208.76" y="118150" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">112.50</text>
-<line x1="0" y1="119000" x2="22662" y2="119000" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="119850" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 11 (garage, free sale)</text>
-<text x="453.24" y="121550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Strip east o...</text>
-<text x="10453.24" y="121550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<text x="22208.76" y="121550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">9.00</text>
-<line x1="10000" y1="120700" x2="10000" y2="122400" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="120700" x2="15662" y2="124100" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="122400" x2="22662" y2="122400" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="123250" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
-<text x="22208.76" y="123250" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">9.00</text>
-<line x1="0" y1="124100" x2="22662" y2="124100" stroke="#333333" stroke-width="90"/>
-<text x="453.24" y="124950" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Common property</text>
-<text x="453.24" y="126650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Aisle</text>
-<text x="10453.24" y="126650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">driveway</text>
-<text x="22208.76" y="126650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">392.63</text>
-<line x1="10000" y1="125800" x2="10000" y2="127500" stroke="#333333" stroke-width="65"/>
-<line x1="15662" y1="125800" x2="15662" y2="129200" stroke="#333333" stroke-width="65"/>
-<line x1="0" y1="127500" x2="22662" y2="127500" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="128350" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
-<text x="22208.76" y="128350" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">392.63</text>
-<line x1="0" y1="129200" x2="22662" y2="129200" stroke="#333333" stroke-width="90"/>
-<line x1="15662" y1="129200" x2="15662" y2="130900" stroke="#333333" stroke-width="65"/>
-<text x="453.24" y="130050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">TOTAL</text>
-<text x="22208.76" y="130050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central" font-weight="600">829.38</text>
-<polygon points="24162,44200 41748,44200 41748,52700 24162,52700" fill="none" stroke="#333333" stroke-width="90"/>
-<text x="24513.72" y="45050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">LEGEND</text>
-<line x1="24162" y1="45900" x2="41748" y2="45900" stroke="#333333" stroke-width="90"/>
-<path d="M 601.72,990 L 2398.28,990 L 2398.28,2010 L 601.72,2010 Z" transform="translate(23912 45250) scale(1)" fill="url(#hatch-paving)" fill-rule="nonzero"/>
-<polygon points="24513.72,46240 26310.28,46240 26310.28,47260 24513.72,47260" fill="none" stroke="#333333" stroke-width="90"/>
-<text x="27013.72" y="46750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
-<line x1="24162" y1="47600" x2="41748" y2="47600" stroke="#333333" stroke-width="65"/>
-<path d="M 24513.72,47940 L 26310.28,47940 L 26310.28,48960 L 24513.72,48960 Z" fill="url(#poche)" fill-rule="nonzero"/>
-<polygon points="24513.72,47940 26310.28,47940 26310.28,48960 24513.72,48960" fill="none" stroke="#333333" stroke-width="90"/>
-<text x="27013.72" y="48450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">poche</text>
-<line x1="24162" y1="49300" x2="41748" y2="49300" stroke="#333333" stroke-width="65"/>
-<path d="M -467.61,71.67 L 2027.61,71.67 L 2027.61,1488.33 L -467.61,1488.33 Z" transform="translate(24850.4 49588.4) scale(0.72)" fill="url(#hatch-tarmac)" fill-rule="nonzero"/>
-<polygon points="24513.72,49640 26310.28,49640 26310.28,50660 24513.72,50660" fill="none" stroke="#333333" stroke-width="90"/>
-<text x="27013.72" y="50150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">tarmac</text>
-<line x1="24162" y1="51000" x2="41748" y2="51000" stroke="#333333" stroke-width="65"/>
-<line x1="24513.72" y1="51850" x2="26310.28" y2="51850" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
-<text x="27013.72" y="51850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">utility trench (planned)</text>
-<polygon points="43248,44200 79998,44200 79998,57800 43248,57800" fill="none" stroke="#333333" stroke-width="90"/>
-<text x="43983" y="45050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">NOTES</text>
-<line x1="43248" y1="45900" x2="79998" y2="45900" stroke="#333333" stroke-width="90"/>
-<text x="44263" y="46750" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">1.</text>
-<text x="44998" y="46750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">s = distance along the south boundary from its west end,</text>
-<text x="44998" y="48450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">t = perpendicular to it (x = s, y = t, mm)</text>
-<text x="44263" y="50150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">2.</text>
-<text x="44998" y="50150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Garage G: a 49.95 m² room (not in the outdoor schedule),</text>
-<text x="44998" y="51850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">plus the strip east of it up to the street</text>
-<text x="44263" y="53550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">3.</text>
-<text x="44998" y="53550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Utility trench garage &gt; house 6b (water, sewage, power,</text>
-<text x="44998" y="55250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Ethernet), 9.73 m: position schematic, survey after</text>
-<text x="44998" y="56950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">construction</text>
+<polygon points="0,14200 22662,14200 22662,100900 0,100900" fill="none" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="15050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">OUTDOOR SCHEDULE</text>
+<line x1="0" y1="15900" x2="22662" y2="15900" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="16750" font-size="760" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">NAME</text>
+<text x="10453.24" y="16750" font-size="760" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">KIND</text>
+<text x="22208.76" y="16750" font-size="760" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">AREA (m²)</text>
+<line x1="10000" y1="15900" x2="10000" y2="17600" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="15900" x2="15662" y2="17600" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="17600" x2="22662" y2="17600" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="18450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Flats 1-7 (house 6b)</text>
+<text x="453.24" y="20150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S23 &gt; flat 1</text>
+<text x="10453.24" y="20150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="20150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="21000" x2="22662" y2="21000" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="21850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S22 &gt; flat 2</text>
+<text x="10453.24" y="21850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="21850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="22700" x2="22662" y2="22700" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="23550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q2 &gt; flat 3</text>
+<text x="10453.24" y="23550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="23550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="24400" x2="22662" y2="24400" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="25250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q1 &gt; flat 4</text>
+<text x="10453.24" y="25250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="25250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="26100" x2="22662" y2="26100" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="26950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q4 &gt; flat 5</text>
+<text x="10453.24" y="26950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="26950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="27800" x2="22662" y2="27800" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="28650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q3 &gt; flat 6</text>
+<text x="10453.24" y="28650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="28650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="29500" x2="22662" y2="29500" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="30350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S24 &gt; flat 7</text>
+<text x="10453.24" y="30350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="30350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="31200" x2="22662" y2="31200" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="32050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Q5 &gt; flat 7</text>
+<text x="10453.24" y="32050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="32050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="10000" y1="19300" x2="10000" y2="32900" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="19300" x2="15662" y2="34600" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="32900" x2="22662" y2="32900" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="33750" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
+<text x="22208.76" y="33750" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">100.00</text>
+<line x1="0" y1="34600" x2="22662" y2="34600" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="35450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 8 (house 6a)</text>
+<text x="453.24" y="37150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S5</text>
+<text x="10453.24" y="37150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="37150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="38000" x2="22662" y2="38000" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="38850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S6</text>
+<text x="10453.24" y="38850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="38850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="39700" x2="22662" y2="39700" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="40550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S7</text>
+<text x="10453.24" y="40550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="40550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="41400" x2="22662" y2="41400" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="42250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S8</text>
+<text x="10453.24" y="42250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="42250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="43100" x2="22662" y2="43100" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="43950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S9</text>
+<text x="10453.24" y="43950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="43950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="44800" x2="22662" y2="44800" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="45650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S10</text>
+<text x="10453.24" y="45650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="45650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="46500" x2="22662" y2="46500" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="47350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S11</text>
+<text x="10453.24" y="47350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="47350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="48200" x2="22662" y2="48200" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="49050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S12</text>
+<text x="10453.24" y="49050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="49050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="10000" y1="36300" x2="10000" y2="49900" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="36300" x2="15662" y2="51600" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="49900" x2="22662" y2="49900" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="50750" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
+<text x="22208.76" y="50750" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">100.00</text>
+<line x1="0" y1="51600" x2="22662" y2="51600" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="52450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 9 (house 6)</text>
+<text x="453.24" y="54150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W1</text>
+<text x="10453.24" y="54150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="54150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="55000" x2="22662" y2="55000" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="55850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W2</text>
+<text x="10453.24" y="55850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="55850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="56700" x2="22662" y2="56700" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="57550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W3</text>
+<text x="10453.24" y="57550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="57550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="58400" x2="22662" y2="58400" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="59250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W4</text>
+<text x="10453.24" y="59250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="59250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="60100" x2="22662" y2="60100" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="60950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">W5</text>
+<text x="10453.24" y="60950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="60950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="61800" x2="22662" y2="61800" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="62650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S1 with rim</text>
+<text x="10453.24" y="62650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="62650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">15.25</text>
+<line x1="0" y1="63500" x2="22662" y2="63500" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="64350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S2</text>
+<text x="10453.24" y="64350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="64350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="65200" x2="22662" y2="65200" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="66050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S3</text>
+<text x="10453.24" y="66050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="66050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="66900" x2="22662" y2="66900" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="67750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S4</text>
+<text x="10453.24" y="67750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="67750" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="10000" y1="53300" x2="10000" y2="68600" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="53300" x2="15662" y2="70300" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="68600" x2="22662" y2="68600" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="69450" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
+<text x="22208.76" y="69450" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">115.25</text>
+<line x1="0" y1="70300" x2="22662" y2="70300" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="71150" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 10 (free sale)</text>
+<text x="453.24" y="72850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S13</text>
+<text x="10453.24" y="72850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="72850" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="73700" x2="22662" y2="73700" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="74550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S14</text>
+<text x="10453.24" y="74550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="74550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="75400" x2="22662" y2="75400" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="76250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S15</text>
+<text x="10453.24" y="76250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="76250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="77100" x2="22662" y2="77100" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="77950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S16</text>
+<text x="10453.24" y="77950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="77950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="78800" x2="22662" y2="78800" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="79650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S17</text>
+<text x="10453.24" y="79650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="79650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="80500" x2="22662" y2="80500" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="81350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S18</text>
+<text x="10453.24" y="81350" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="81350" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="82200" x2="22662" y2="82200" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="83050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S19</text>
+<text x="10453.24" y="83050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="83050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="83900" x2="22662" y2="83900" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="84750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S20</text>
+<text x="10453.24" y="84750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="84750" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="0" y1="85600" x2="22662" y2="85600" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="86450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">S21</text>
+<text x="10453.24" y="86450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="86450" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">12.50</text>
+<line x1="10000" y1="72000" x2="10000" y2="87300" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="72000" x2="15662" y2="89000" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="87300" x2="22662" y2="87300" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="88150" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
+<text x="22208.76" y="88150" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">112.50</text>
+<line x1="0" y1="89000" x2="22662" y2="89000" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="89850" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Unit 11 (garage, free sale)</text>
+<text x="453.24" y="91550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Strip east o...</text>
+<text x="10453.24" y="91550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<text x="22208.76" y="91550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">9.00</text>
+<line x1="10000" y1="90700" x2="10000" y2="92400" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="90700" x2="15662" y2="94100" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="92400" x2="22662" y2="92400" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="93250" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
+<text x="22208.76" y="93250" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">9.00</text>
+<line x1="0" y1="94100" x2="22662" y2="94100" stroke="#333333" stroke-width="90"/>
+<text x="453.24" y="94950" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">Common property</text>
+<text x="453.24" y="96650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Aisle</text>
+<text x="10453.24" y="96650" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">driveway</text>
+<text x="22208.76" y="96650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">392.63</text>
+<line x1="10000" y1="95800" x2="10000" y2="97500" stroke="#333333" stroke-width="65"/>
+<line x1="15662" y1="95800" x2="15662" y2="99200" stroke="#333333" stroke-width="65"/>
+<line x1="0" y1="97500" x2="22662" y2="97500" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="98350" font-size="950" fill="#888888" text-anchor="start" dominant-baseline="central" font-weight="600">SUBTOTAL</text>
+<text x="22208.76" y="98350" font-size="950" fill="#888888" text-anchor="end" dominant-baseline="central" font-weight="600">392.63</text>
+<line x1="0" y1="99200" x2="22662" y2="99200" stroke="#333333" stroke-width="90"/>
+<line x1="15662" y1="99200" x2="15662" y2="100900" stroke="#333333" stroke-width="65"/>
+<text x="453.24" y="100050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">TOTAL</text>
+<text x="22208.76" y="100050" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central" font-weight="600">829.38</text>
+<polygon points="24162,14200 41748,14200 41748,22700 24162,22700" fill="none" stroke="#333333" stroke-width="90"/>
+<text x="24513.72" y="15050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">LEGEND</text>
+<line x1="24162" y1="15900" x2="41748" y2="15900" stroke="#333333" stroke-width="90"/>
+<path d="M 601.72,990 L 2398.28,990 L 2398.28,2010 L 601.72,2010 Z" transform="translate(23912 15250) scale(1)" fill="url(#hatch-paving)" fill-rule="nonzero"/>
+<polygon points="24513.72,16240 26310.28,16240 26310.28,17260 24513.72,17260" fill="none" stroke="#333333" stroke-width="90"/>
+<text x="27013.72" y="16750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">paving</text>
+<line x1="24162" y1="17600" x2="41748" y2="17600" stroke="#333333" stroke-width="65"/>
+<path d="M 24513.72,17940 L 26310.28,17940 L 26310.28,18960 L 24513.72,18960 Z" fill="url(#poche)" fill-rule="nonzero"/>
+<polygon points="24513.72,17940 26310.28,17940 26310.28,18960 24513.72,18960" fill="none" stroke="#333333" stroke-width="90"/>
+<text x="27013.72" y="18450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">poche</text>
+<line x1="24162" y1="19300" x2="41748" y2="19300" stroke="#333333" stroke-width="65"/>
+<path d="M -467.61,71.67 L 2027.61,71.67 L 2027.61,1488.33 L -467.61,1488.33 Z" transform="translate(24850.4 19588.4) scale(0.72)" fill="url(#hatch-tarmac)" fill-rule="nonzero"/>
+<polygon points="24513.72,19640 26310.28,19640 26310.28,20660 24513.72,20660" fill="none" stroke="#333333" stroke-width="90"/>
+<text x="27013.72" y="20150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">tarmac</text>
+<line x1="24162" y1="21000" x2="41748" y2="21000" stroke="#333333" stroke-width="65"/>
+<line x1="24513.72" y1="21850" x2="26310.28" y2="21850" stroke="#333333" stroke-width="90" stroke-dasharray="540 360"/>
+<text x="27013.72" y="21850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">utility trench (planned)</text>
+<polygon points="43248,14200 79998,14200 79998,27800 43248,27800" fill="none" stroke="#333333" stroke-width="90"/>
+<text x="43983" y="15050" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central" font-weight="600">NOTES</text>
+<line x1="43248" y1="15900" x2="79998" y2="15900" stroke="#333333" stroke-width="90"/>
+<text x="44263" y="16750" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">1.</text>
+<text x="44998" y="16750" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">s = distance along the south boundary from its west end,</text>
+<text x="44998" y="18450" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">t = perpendicular to it (x = s, y = -t, mm)</text>
+<text x="44263" y="20150" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">2.</text>
+<text x="44998" y="20150" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Garage G: a 49.95 m² room (not in the outdoor schedule),</text>
+<text x="44998" y="21850" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">plus the strip east of it up to the street</text>
+<text x="44263" y="23550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">3.</text>
+<text x="44998" y="23550" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Utility trench garage &gt; house 6b (water, sewage, power,</text>
+<text x="44998" y="25250" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">Ethernet), 9.73 m: position schematic, survey after</text>
+<text x="44998" y="26950" font-size="950" fill="#333333" text-anchor="start" dominant-baseline="central">construction</text>
 </g>
-<g><polygon points="66104,-6375 64979,-2775 66104,-3562.5 67229,-2775" fill="#333333" transform="rotate(180 66104 -4125)"/><text x="66104" y="-835" font-size="1300" fill="#333333" text-anchor="middle" dominant-baseline="central">N</text></g>
-<g><rect x="0" y="32500" width="5000" height="700" fill="#333333"/><rect x="5000" y="32500" width="5000" height="700" fill="none" stroke="#333333" stroke-width="90"/><text x="0" y="34200" font-size="1000" fill="#333333" text-anchor="start" dominant-baseline="central">0</text><text x="10000" y="34200" font-size="1000" fill="#333333" text-anchor="middle" dominant-baseline="central">10 m</text></g>
-<g><rect x="51354" y="32500" width="17000" height="9200" fill="none" stroke="#333333" stroke-width="90"/><text x="52204" y="33650" font-size="760" fill="#888888" dominant-baseline="central">PROJECT</text><text x="67504" y="33650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">Baltenstr. 6/6a/6b</text><text x="52204" y="35950" font-size="760" fill="#888888" dominant-baseline="central">DRAWN BY</text><text x="67504" y="35950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">GH</text><line x1="51354" y1="34800" x2="68354" y2="34800" stroke="#333333" stroke-width="45"/><text x="52204" y="38250" font-size="760" fill="#888888" dominant-baseline="central">DATE</text><text x="67504" y="38250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">2026-12-12</text><line x1="51354" y1="37100" x2="68354" y2="37100" stroke="#333333" stroke-width="45"/><text x="52204" y="40550" font-size="760" fill="#888888" dominant-baseline="central">SCALE</text><text x="67504" y="40550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">1:500</text><line x1="51354" y1="39400" x2="68354" y2="39400" stroke="#333333" stroke-width="45"/></g>
-<text x="-65001" y="135950" font-size="1250" fill="#333333" dominant-baseline="central">Room areas net of walls (* room outline)</text>
+<g><polygon points="66104,-36375 64979,-32775 66104,-33562.5 67229,-32775" fill="#333333" transform="rotate(0 66104 -34125)"/><text x="66104" y="-37415" font-size="1300" fill="#333333" text-anchor="middle" dominant-baseline="central">N</text></g>
+<g><rect x="0" y="2500" width="5000" height="700" fill="#333333"/><rect x="5000" y="2500" width="5000" height="700" fill="none" stroke="#333333" stroke-width="90"/><text x="0" y="4200" font-size="1000" fill="#333333" text-anchor="start" dominant-baseline="central">0</text><text x="10000" y="4200" font-size="1000" fill="#333333" text-anchor="middle" dominant-baseline="central">10 m</text></g>
+<g><rect x="51354" y="2500" width="17000" height="9200" fill="none" stroke="#333333" stroke-width="90"/><text x="52204" y="3650" font-size="760" fill="#888888" dominant-baseline="central">PROJECT</text><text x="67504" y="3650" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">Baltenstr. 6/6a/6b</text><text x="52204" y="5950" font-size="760" fill="#888888" dominant-baseline="central">DRAWN BY</text><text x="67504" y="5950" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">GH</text><line x1="51354" y1="4800" x2="68354" y2="4800" stroke="#333333" stroke-width="45"/><text x="52204" y="8250" font-size="760" fill="#888888" dominant-baseline="central">DATE</text><text x="67504" y="8250" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">2026-12-12</text><line x1="51354" y1="7100" x2="68354" y2="7100" stroke="#333333" stroke-width="45"/><text x="52204" y="10550" font-size="760" fill="#888888" dominant-baseline="central">SCALE</text><text x="67504" y="10550" font-size="950" fill="#333333" text-anchor="end" dominant-baseline="central">1:500</text><line x1="51354" y1="9400" x2="68354" y2="9400" stroke="#333333" stroke-width="45"/></g>
+<text x="-65001" y="105950" font-size="1250" fill="#333333" dominant-baseline="central">Room areas net of walls (* room outline)</text>
 </svg>
