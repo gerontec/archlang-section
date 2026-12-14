@@ -5,7 +5,8 @@ Writes, for plan.arch into OUTDIR:
   plan.arch                             a copy of the source
   plan_arch.L<n>.svg|png|pdf|dxf        floor plans, one per level (ArchLang compile)
   plan_schnitt_<name>.svg|png|dxf       sections (arch_section.py, one per # @section)
-Floor-board joints of `# @boards` lines are drawn into their level (floor_boards.py).
+Floor-board joints of `# @boards` lines are drawn into their level (floor_boards.py), underfloor-heating
+circuits of `# @fbh` lines into a copy plan_arch.L<n>_fbh.* (floor_heating.py).
 
 Before anything is drawn every quarter-turn stair runs through stair_check.py (the
 winder construction of stair_quarter_turn.py, variants 3 to 6 winders): its table and
@@ -144,8 +145,14 @@ def main():
         for line in r.stderr.splitlines():
             if line.strip() and not line.startswith("✓"):
                 print(line, file=sys.stderr)          # compiler warnings, shown once per format
-    # floor-board joints (# @boards lines) before the footer: the level's PNG/PDF are re-rendered from its SVG
     sys.path.insert(0, HERE)
+    # underfloor heating (# @fbh lines): its own sheet <base>_fbh.*, copied before the board joints are drawn
+    import floor_heating
+    for svg in sorted(glob.glob(os.path.join(outdir, f"{stem}_arch.L*.svg"))):
+        m = re.search(r"\.L(-?\d+)\.svg$", svg)
+        if m:
+            floor_heating.apply(arch, os.path.splitext(svg)[0], int(m.group(1)))
+    # floor-board joints (# @boards lines) before the footer: the level's PNG/PDF are re-rendered from its SVG
     import floor_boards
     for svg in sorted(glob.glob(os.path.join(outdir, f"{stem}_arch.L*.svg"))):
         m = re.search(r"\.L(-?\d+)\.svg$", svg)
