@@ -91,3 +91,62 @@ else:
     curve("Gebäude Kataster", d["buildings"], (0.15, 0.15, 0.15), 0.03, z=ground, cyclic=True)
 curve("Stützmauer", d["walls"], (0.45, 0.45, 0.45), 0.08)
 print("site: terrain faces", len(d["terrain"]["faces"]), "rotation", d["rotation_deg"], "residuals", d["fit_residuals_m"])
+
+if os.path.exists("/config/lod2.json"):
+    # LoD2 building models (Bayerische Vermessungsverwaltung, CC BY 4.0): neighbours with walls and
+    # roofs; for house 9 and the annexe (drawn in ArchLang) only the roofs
+    L = json.load(open("/config/lod2.json"))
+    old = bpy.data.collections.get("Gebäude LoD2 (Bayern)")
+    if old:
+        for o in list(old.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.collections.remove(old)
+    lc = bpy.data.collections.new("Gebäude LoD2 (Bayern)")
+    bpy.context.scene.collection.children.link(lc)
+    m_roof = mat("LoD2 Dach", (0.55, 0.22, 0.16))
+    m_wall = mat("LoD2 Wand", (0.86, 0.84, 0.80))
+    m_own = mat("LoD2 Dach eigenes Haus", (0.50, 0.20, 0.14))
+
+    def lod_mesh(name, polys_by_mat):
+        vs, fs, mi, mats = [], [], [], []
+        for m, polys in polys_by_mat:
+            if not polys:
+                continue
+            mats.append(m)
+            for poly in polys:
+                fs.append(tuple(range(len(vs), len(vs) + len(poly)))); vs += [tuple(p) for p in poly]; mi.append(len(mats) - 1)
+        if not fs:
+            return
+        me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); me.validate(); me.update()
+        for m in mats:
+            me.materials.append(m)
+        for p, k in zip(me.polygons, mi):
+            p.material_index = k
+        ob = bpy.data.objects.new(name, me); lc.objects.link(ob)
+        return ob
+
+    nb = [b for b in L["buildings"] if not b["own"]]
+    lod_mesh("Nachbargebäude LoD2", [(m_wall, [p for b in nb for p in b["walls"]]), (m_roof, [p for b in nb for p in b["roofs"]])])
+    # own houses: roof plus the LoD2 walls above the ArchLang model's top (knee wall, gables)
+    import bmesh
+    from mathutils import Vector
+    skip = {"Gelände (Vermessung)", "Gebäude LoD2 (Bayern)", "FBH EG", "Ansichten"}
+    model = [o for o in bpy.data.objects if o.type == "MESH" and not ({c.name for c in o.users_collection} & skip)]
+    m_kn = mat("LoD2 Kniestock/Giebel", (0.80, 0.78, 0.74))
+    for i, b in enumerate(x for x in L["buildings"] if x["own"]):
+        xs = [p[0] for g in b["roofs"] for p in g]; ys = [p[1] for g in b["roofs"] for p in g]
+        top = -1e9
+        for o in model:
+            for c in o.bound_box:
+                w = o.matrix_world @ Vector(c)
+                if min(xs) - 0.3 <= w.x <= max(xs) + 0.3 and min(ys) - 0.3 <= w.y <= max(ys) + 0.3:
+                    top = max(top, w.z)
+        ob = lod_mesh(f"Dach LoD2 eigenes Haus {i + 1} (Traufe {b['eave_min']:.2f}, First {b['ridge']:.2f} NHN)",
+                      [(m_own, b["roofs"]), (m_kn, b["walls"])])
+        if ob is None or top < -1e8:
+            continue
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, top), plane_no=(0, 0, 1), clear_inner=True)
+        bm.to_mesh(ob.data); bm.free(); ob.data.update()
+        print(f"site: own roof {i + 1} cut at model top z {top:.2f}")
+    print("site: LoD2 buildings", len(L["buildings"]))
