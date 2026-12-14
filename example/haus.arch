@@ -424,14 +424,23 @@ plan "Haus" {
     # north-west corner reaches y 210, so the balcony starts there (before: y -140, through it).
     place nord() as nord at (-1740, -8640)
 
-    # --- roofs: eaves outlines from the LoD2 building models (c) Bayerische Vermessungsverwaltung,
-    # CC BY 4.0, 2026-12-14; roofs from airborne laser scanning, about ±0,3 m) ---
-    # ArchLang's roof is the plan outline only; height and pitch, from LoD2:
-    #   Haus: gable roof, ridge north-south, pitch 26° both sides, eaves +6300, ridge +8610 (687,45 / 689,76 NHN)
-    #   Haus Nord: gable roof, ridge north-south, pitch 28° west / 18° east, eaves +4210, ridge +7270
-    #   (685,36 / 688,42 NHN)
-    roof polygon (-300, 13150) (-200, -390) (9200, -320) (9120, 13200)
-    roof polygon (-1830, -50) (-1780, -8870) (7720, -8810) (7650, -330) (-210, -40)
+    # --- roofs (2026-12-15): both gable roofs, ridge north-south, pitch 26° on both sides (owner),
+    # overhang 1200 past the outer walls at eaves and verges (owner: "bei uns überall 120 cm").
+    # Ridge position and height from the 2002 Tektur (Ansicht Nord, 1:100), which the owner confirms
+    # shows the buildings as built; read off the scan at 80,3 px/m (Haus Nord 9,50 m wall to wall).
+    # ArchLang's roof is the eaves outline only (no pitch, ridge or height), so those stay here:
+    #   Haus: ridge in the middle, x 4455; ridge +8780 (LoD2 +8610); eaves at the wall face +6540,
+    #     at the eaves edge +5950. Symmetric (also the section photo).
+    #   Haus Nord: ridge 3230 east of its west face, x 1490, so the east slope is the long one;
+    #     ridge +7310 (LoD2 +7270); eaves at the wall face west +5740 / east +4250, at the eaves
+    #     edge west +5150 / east +3670. Its OG lies under the low east slope.
+    #   LoD2 (Bayerische Vermessungsverwaltung, CC BY 4.0) had the Haus right but flush with the
+    #   walls, and Haus Nord's west slope at 18° (the Tektur shows 26°).
+    # Haus: outer faces x -140..9050, y -140..13140; plus 1200 (over the west balcony, too).
+    roof polygon (-1340, -1340) (10250, -1340) (10250, 14340) (-1340, 14340)
+    # Haus Nord: outer faces x -1740..7760, y -8640..-140 (it meets the Haus there, no overhang
+    # on that side); plus 1200 west, north and east.
+    roof polygon (-2940, -9840) (8960, -9840) (8960, -140) (-2940, -140)
   }
 
   notes "Wände aller Geschosse identisch, Raumnutzung je Geschoss"
