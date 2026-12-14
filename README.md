@@ -19,6 +19,15 @@ npm install                      # ArchLang (@chanmeng666/archlang)
 pip install --user ezdxf cairosvg
 ```
 
+`example/haus.arch` uses `site { datum … terrain { … } }`, which is on ArchLang `main` but not yet
+in the npm release 1.74.1 (until the next release, `lint` there stops at `datum`). Build `main`
+and install it without touching `package.json`:
+
+```sh
+git clone https://github.com/ChanMeng666/archlang && cd archlang && npm ci && npm run build && npm pack
+cd ../archlang-section && npm install --no-save ../archlang/chanmeng666-archlang-*.tgz
+```
+
 ## Use
 
 ```sh
