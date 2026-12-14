@@ -1,0 +1,54 @@
+# Haus Nord: ground floor = the existing double garage under the annexe's upper floor
+# (haus_nord.arch). Not underground: the existing part is "not unterkellert" (2021 plan).
+# Redrawn from the dimension chains of a 2021 ground-floor plan (DWG, metres); only the
+# EXISTING garage is drawn, the second garage planned west of it in 2021 is not (owner 2026-12-14).
+# haus.arch imports this file into its level 0 (Erdgeschoss) at the same point as the upper
+# floor: `place nord_eg() as nord_eg at (-1740, -8640)`. It also compiles on its own.
+#
+# Coordinates as haus_nord.arch: mm, origin = outer face of the west and north wall,
+# x right = east, y down = south. y 8500 = the north outer face of Haus; its north wall
+# (drawn by haus.arch) closes the garage on the south.
+#
+# Dimension chains of the 2021 plan (m):
+#   north   ,30 | 8,90 | ,30                 = 9,50 (same as the upper floor above)
+#   south   ,30 | 8,30 (from the gate pier)   (the inside narrows by ,60 at the south-west)
+#   east    ,30 | 8,20 | ,30 ; 8,50 from the north face to Haus's north face
+#   east wall, north -> south: ,415 | door 1,00 (h 2,00) | 1,615 | window 1,00 | ,195 |
+#           window 1,00 | 2,175 | door 1,00 (h 2,00) | ,10
+#   west    gate opening 5,53 (y 1550 - 7080 here)
+# Floor: "OK FFB EG +-0,00" = 680,96 m a.s.l. on the surveyor's plan, about 0,19 below Haus's
+# ground floor; drawn on Haus's ground floor here (ArchLang storeys share one floor level).
+plan "Haus Nord EG" {
+  units mm
+  paper A3 portrait
+  scale 1:50
+  north up
+  dims auto walls
+  sheet text { decimal "," total "SUMME" }
+  schedule rooms net
+  title { project "Haus Nord - EG (Garage)" drawn_by "Plan 2021" date "2026-12-14" }
+
+  let XW = 150        # west wall 30
+  let XE = 9350       # east wall 30
+  let YN = 150        # north wall 30
+  let YEX = 8640      # centerline of Haus's north wall (as in haus_nord.arch)
+
+  room id=ga at (XW, YN) size (XE - XW) x (YEX - YN) label "Garage" uses garage
+
+  # south-west piece (west of Haus, x 0 - 1600, ending on Haus's north-west wall corner at
+  # x 1740 = haus.arch (0, 0)), west, north and east walls; the rest of the south side is
+  # Haus's north wall (haus.arch)
+  wall id=gw exterior thickness 300 material brick { (1740, YEX) (XW, YEX) (XW, YN) (XE, YN) (XE, 8500) }
+
+  # two-car gate in the west wall, 5,53 clear (y 1550 - 7080)
+  door garage at (XW, 4315) width 5530 wall gw
+  # east wall: two doors 1,00 / 2,00 and two windows 1,00 x 1,00 (sill assumed 1,00)
+  door at (XE, 920) width 1000 head 2000 wall gw swing into ga
+  door at (XE, 7900) width 1000 head 2000 wall gw swing into ga
+  window at (XE, 3530) width 1000 sill 1000 head 2000 wall gw
+  window at (XE, 4730) width 1000 sill 1000 head 2000 wall gw
+
+  # two cars side by side, nose east (as drawn on the 2021 plan)
+  furniture car at (1500, 1800) size 4800x1900
+  furniture car at (1500, 4700) size 4800x1900
+}

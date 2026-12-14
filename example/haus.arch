@@ -6,6 +6,8 @@
 #   H_xx = clear height + slab build-up of the ceiling above.
 plan "Haus" {
   units mm
+  import "haus_nord.arch" as nord
+  import "haus_nord_eg.arch" as nord_eg
   grid 5
   paper A3 portrait
   scale 1:50
@@ -104,7 +106,9 @@ plan "Haus" {
 
     # windows (exterior, centre on the wall centerline); only the living room one is measured
     window at (3615, YS) width 1060 wall exterior
-    window at (XW, 4740) width 1070 wall exterior   # kitchen: 1070 wide, two casements 470 each; 610 from the south wall face y 5885 (measured)
+    # kitchen: 1070 wide, two casements 470 each; 610 from the south wall face y 5885 (measured);
+    # height 1170 (owner 2026-12-14), head kept at the default 2100 -> sill 930
+    window at (XW, 4740) width 1070 wall exterior sill 930 head 2100
     window at (XW, 6810) width 1150 wall exterior
     # room SE south wall: per level (window 1050 in KG/OG, terrace door on the ground floor)
     window at (XE, 10635) width 1000 wall exterior
@@ -122,8 +126,7 @@ plan "Haus" {
     dim clear (5300, YWC) -> (5300, YBA) offset 0
     dim clear (XB, 1700) -> (XE, 1700) offset 0           # bath (between the shower, to y 1540, and the bath, from y 2095)
     dim clear (7600, YN) -> (7600, YBA) offset 0           # between the shower wall (to x 7335) and the WC (from x 7970)
-    dim clear (XW, 3700) -> (XH, 3700) offset 0           # kitchen
-    dim clear (2000, YST) -> (2000, YKI) offset 0
+    dim clear (XW, 2680) -> (XH, 2680) offset 0           # kitchen width along the north wall (owner 2026-12-12; depth only in the exterior chain)
     dim clear (XH, 6500) -> (XM, 6500) offset 0           # hall
     dim clear (4000, YST) -> (4000, YLR) offset 0
     dim clear (XW, 8600) -> (XH, 8600) offset 0           # room W
@@ -138,7 +141,8 @@ plan "Haus" {
     # doors
     # west door of the living room: per level (terrace door 2000 double on the ground floor)
     door at (XW, 1735) width 900 wall exterior swing outward
-    door at (4295, YLR) width 800 wall partition swing into wz
+    # living-room door: hinged on its east jamb, the leaf opens towards the east wall (owner 2026-12-14)
+    door at (4295, YLR) width 800 wall partition hinge right swing into wz
     # door hall -> room W: per level (walled up on the ground floor)
     door at (XH, 4255) width 800 wall partition swing into kueche
     door at (XM, 8235) width 800 wall partition swing into zso
@@ -189,6 +193,8 @@ plan "Haus" {
     # 2026-12-09; drawn 2000 before) to the living room, centred in room W's clear width (faces x 140
     # and 3545 -> centre 1842,5, grid 5 -> 1845): x 945-2745.
     # ArchLang has no arch shape: drawn as a leaf-less opening, head = wall height
+    # real shape: segmental arch, crown 200 below the ceiling (2140 above the finished floor, owner
+    # 2026-12-14); rise taken as 250 (springing 1890) until measured. 3D: haus_blender.py adds the arch.
     opening at (1845, YLR) width 1800 wall partition
     # timber boards 240 x 24, joint 1 along the long edges, laid north-south through the archway:
     # Stube (y 6035-8835) + archway (y 8835-8985) + living room (y 8985-12860) = 6825.
@@ -205,6 +211,39 @@ plan "Haus" {
     # floor_boards.py (called by arch_export.py) draws the joints under the furniture.
     # Regions = clear floor faces x0,y0,x1,y1:
     # @boards level=0 dir=y width=240 joint=1 length=6000 origin=1965.5 flip=all region=140,6035,3545,8835 region=945,8835,2745,8985 region=140,8985,4945,12860
+    # underfloor heating (owner 2026-12-14): seven circuits Stube, living room west + east, room SE north +
+    # south (owner: two circuits there too), bedroom,
+    # bath, pipe 17 mm (owner), pitch 150; Stube and living room pitch 100, because 24 mm oak boards
+    # go on top (owner 2026-12-14). The manifold sits in the walled-up door hall -> Stube south of the
+    # chimney (wall x 3545-3675, door y 6455-7255 as in the basement); above it the new
+    # electrical distribution board, 4 rows. Its size is not given: the whole niche is drawn.
+    # Assumed (not given): spiral laying (bifilar), outer pipe 100 off the walls, no pipes under
+    # chimney, wardrobe/desk, shower, WC, bathtub and pre-wall.
+    # The hall stays free (owner): every connection runs through the rooms. One bundle of six pairs
+    # (lanes 130 apart, ports at the manifold 115 apart, none crossing) leaves the manifold west into the Stube, runs south along its
+    # east wall, through the archway into the living room (2a and 2b branch off), along its north and
+    # east wall, through the wall into room SE (3a and 3b branch off), north along its west wall into
+    # the bedroom (HK 4) and under the wardrobe into the bath: the bath circuit runs through all rooms
+    # and is the longest (owner). HK 1 leaves the manifold straight west, just south of the chimney.
+    # ArchLang has no heating: floor_heating.py (called by arch_export.py) draws them into the copy
+    # haus_arch.L0_fbh.*
+    # @fbh-manifold level=0 rect=3545,6455,3675,7255 label="HKV Fußbodenheizung, 7 HK" label2="darüber Elektroverteiler 4-reihig"
+    # the heating sheet leaves the double bed and the dining table, bench and chairs off, so the
+    # circuits can be read (owner 2026-12-14)
+    # @fbh-sheet level=0 hide=6035,5575,7835,7575 hide=1895,10360,3745,12860
+    # wall openings for the pipes (owner 2026-12-14: two core bores at the ends, broken out between
+    # with the hammer drill), all at the wall foot: from top of insulation (slab + 40) about 80 high
+    # @fbh-opening level=0 id=D1 rect=4945,10045,5095,10545 tag=5250,10800 text="Wohnzimmer | Zimmer SO, 8 Rohre: 2 Kernbohrungen Ø 50, Achsen 45 cm (1085 und 1535 ab Wohnzimmer-Nordwand), dazwischen ausbrechen -> 50 × 8 cm"
+    # @fbh-opening level=0 id=D2 rect=5125,7575,5355,7725 tag=5600,7860 text="Zimmer SO | Schlafzimmer, 4 Rohre: 2 Kernbohrungen Ø 50, Achsen 18 cm (55 und 235 ab Westwand), dazwischen ausbrechen -> 23 × 8 cm"
+    # @fbh-opening level=0 id=D3 rect=6450,3795,6550,3945 tag=6800,4150 text="Schlafzimmer | Bad (unter dem Kleiderschrank), 2 Rohre: 1 Kernbohrung Ø 100, Achse 165 ab Bad-Westwand"
+    # @fbh level=0 hk=1 name="Stube" region=140,6035,3545,8835 exclude=2345,6035,3545,6455 pipe=17 spacing=100 entry=2700,6510 dir=w via=3545,6510
+    # living room split into two circuits (owner 2026-12-14): one at pitch 100 would be ~179 m
+    # @fbh level=0 hk=2a name="Wohnzimmer West" region=140,8985,2545,12860 pipe=17 spacing=100 entry=2015,9400 dir=s via=3545,6625;2815,6625;2815,8105;2015,8105
+    # @fbh level=0 hk=2b name="Wohnzimmer Ost" region=2545,8985,4945,12860 pipe=17 spacing=100 entry=3200,9700 dir=s via=3545,6740;2945,6740;2945,8235;2145,8235;2145,9585;3200,9585
+    # @fbh level=0 hk=3a name="Zimmer SO Nord" region=5095,7725,8770,10420 pipe=17 entry=5700,10360 dir=e via=3545,6970;3205,6970;3205,8495;2405,8495;2405,9325;4605,9325;4605,10360
+    # @fbh level=0 hk=3b name="Zimmer SO Süd" region=5095,10420,8770,12860 pipe=17 entry=5700,10490 dir=e via=3545,6855;3075,6855;3075,8365;2275,8365;2275,9455;4475,9455;4475,10490
+    # @fbh level=0 hk=4 name="Schlafzimmer" region=5095,4545,8770,7575 pipe=17 entry=5500,6500 dir=e via=3545,7085;3335,7085;3335,8625;2535,8625;2535,9195;4735,9195;4735,10230;5305,10230;5305,6500
+    # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7335,1540 exclude=7970,140,8370,740 exclude=8020,2095,8770,3795 exclude=6335,3665,8020,3795 pipe=17 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
     # terrace door, west wall of the living room: SLIDING door (owner), before a double door 2000
     # wide at y 9985-11985. Owner 2026-12-11: widened by 150 towards north, the south jamb stays:
     # opening y 9835-11985, width 2150, centre y 10910. The moving panel slides north: on this
@@ -266,43 +305,74 @@ plan "Haus" {
     # Base of the U on the west wall with the sink under the window (y 4205-5275): sink unit
     # 1000 long, y 3955-4955, seen from the user (facing west) the deep basin 430 on the left
     # (south, y 4525-4955), the rest 570 on the right only a drainer (north, y 3955-4525). The
-    # basin is centred on the window centre y 4740, so its tap sits exactly mid-window and both
-    # casements open past it. ArchLang's sink symbol is symmetric: drawn as a single-bowl sink
+    # basin was centred on the window centre y 4740 (tap mid-window); since 2026-12-12 it sits
+    # further south (y 4805-5235, centre 5020), see the fit-out below: the tap is now in the
+    # sweep of the south casement. ArchLang's sink symbol is symmetric: drawn as a single-bowl sink
     # 430 plus a counter labelled as drainer. The two legs run along the north and south walls to the
     # east wall; 2160 clear between them, the door swing stays between the legs.
-    # Fit-out after the usual kitchen planning rules (DIN 18022, AMK): dishwasher right beside
-    # the sink, hob neither in a corner nor beside the tall unit, worktop on both sides of it,
-    # fridge as a tall unit at the end of a leg; work triangle sink-hob-fridge about 6 m.
-    # Hob + hood on the south leg near the west wall: the hood must be <= 1800 from the west
-    # wall (its duct, 100 mm, runs along the south wall to the outside through the west wall).
-    #   west leg:  corner counter 830 | dishwasher 600 | drainer 570 + basin 430 | counter 330 |
-    #              corner counter 600
-    #   south leg: counter 400 | hob 600 (centre x 1440 = 1300 from the west wall face) |
-    #              counter 1205 | fridge tall unit 600
-    #   north leg: counter run 1605 (storage), ends at x 2345; then a coffee corner for two:
-    #              table 600 x 600 flush against the counter end (x 2345-2945), two simple
-    #              stools 380 x 380 with a hand slot in the seat (ArchLang's stool symbol is round
-    #              and has no slot: noted in the label): one east of the table against the east
-    #              wall, one south of it (ends at y 3505, clear of the door swing from y 3855)
-    furniture counter at (140, 3955) size 600x570 label "Abtropffläche" rotate 270
-    furniture kitchen_sink at (140, 4525) size 600x430 label "Becken 43" rotate 270
-    furniture counter at (140, 4955) size 600x330 rotate 270
-    furniture counter at (140, 2525) size 600x830 rotate 270
-    furniture dishwasher at (140, 3355) size 600x600 label "GS" rotate 270
-    furniture counter at (140, 5285) size 600x600 rotate 270
-    furniture counter at (740, 2525) size 1605x600
-    furniture id=kaffeetisch table at (2345, 2525) size 600x600 label "Kaffeetisch"
-    furniture stool at (3165, 2635) size 380x380 label "Hocker mit Griffmulde"
-    furniture stool at (2455, 3125) size 380x380 label "Hocker mit Griffmulde"
-    furniture counter at (740, 5285) size 400x600 rotate 180
-    furniture stove at (1140, 5285) size 600x600 label "Kochfeld" rotate 180
-    furniture range_hood at (1140, 5385) size 600x500 label "Dunstabzug" rotate 180
-    furniture counter at (1740, 5285) size 1205x600 rotate 180
+    # Fit-out after the usual kitchen planning rules (DIN 18022, AMK), changed by the owner
+    # 2026-12-12: the hob moves to the west wall, right beside the window (seen from the user
+    # facing west: right = north), directly against the window's north edge y 4205. The dishwasher
+    # no longer fits on the west wall and moves to the south leg (assumed, not given by the owner).
+    # Hood above the hob on the west wall: the duct DN 100 goes straight out through the west wall.
+    # Re-planned the same day (owner): the washing machine goes on the NORTH wall as the first
+    # appliance right of the north-west corner cabinet, which has a carousel inside. The corner
+    # cabinet is drawn as the usual L-shaped carousel corner unit 900 x 900 (size assumed, not
+    # measured), its doors on x 740-1040 and y 3125-3425; washing machine x 1040-1640.
+    # The south-west corner cabinet has a carousel too (owner). Later the same day (owner): the
+    # sink moves south and an integrated (built-under) dishwasher goes between hob and sink:
+    # dishwasher y 4205-4805, basin 430 y 4805-5235 (still under the window y 4205-5275), filler
+    # 50, the drainer is gone. That leaves the south-west corner no L arm on the west wall: it is
+    # drawn as a corner cabinet opening to the south only (carousel reached through the door on
+    # x 740-1040), 900 along the south wall, x 140-1040, y 5285-5885 (assumed). The former
+    # dishwasher on the south leg becomes counter (assumed: one dishwasher only).
+    # ArchLang has no carousel symbol: the corners are labelled counter pieces.
+    #   west leg:  carousel corner (to y 3425) | filler counter 180 | hob 600 (y 3605-4205) |
+    #              dishwasher 600 | basin 430 | filler 50 | corner (from y 5285)
+    #   south leg: carousel corner (x 140-1040) | counter 1905 | fridge tall unit 600
+    #   north leg: carousel corner (x 140-1040) | washing machine 600 (x 1040-1640); then (owner
+    #              2026-12-12, replacing the coffee table and its two stools; the base unit right
+    #              of the washing machine dropped) a table top 500 wide flush against the washing
+    #              machine, reaching into the room towards south from the north wall face, lengthened
+    #              by 450 (owner) to 1650: x 1640-2140, y 2525-4175
+    #              then the tall cabinet 500 deep (owner: moved from the east wall onto the north
+    #              wall, immediately right of the long table top), its length 1290 kept:
+    #              x 2140-3430, y 2525-3025; 115 left to the east wall face x 3545.
+    #              drawn as ArchLang's tall_cabinet (tall-unit cross; before 2026-12-14 the wardrobe
+    #              symbol stood in for it)
+    furniture counter at (140, 2525) size 900x600 label "Eckschrank Karussell"
+    furniture counter at (140, 3125) size 600x300 rotate 270
+    furniture counter at (140, 3425) size 600x180 rotate 270
+    furniture stove at (140, 3605) size 600x600 label "Kochfeld" rotate 270
+    furniture range_hood at (140, 3605) size 500x600 label "Dunstabzug" rotate 270
+    furniture dishwasher at (140, 4205) size 600x600 label "GS Unterbau" rotate 270
+    furniture kitchen_sink at (140, 4805) size 600x430 label "Becken 43" rotate 270
+    furniture counter at (140, 5235) size 600x50 rotate 270
+    furniture counter at (140, 5285) size 900x600 label "Eckschrank Karussell" rotate 180
+    furniture washer at (1040, 2525) size 600x600 label "Waschmaschine"
+    furniture table at (1640, 2525) size 500x1650 label "Tischplatte 50/165"
+    furniture tall_cabinet at (2140, 2525) size 1290x500 label "Hochschrank"
+    furniture counter at (1040, 5285) size 1905x600 rotate 180
     furniture fridge at (2945, 5285) size 600x600 label "Kühlschrank" rotate 180
-    # exhaust duct DN 100 from the hood along the south wall, 100 below the ceiling (clear
-    # height 2340 -> at 2240 above the finished floor), to the outside through the west wall. ArchLang has no duct: drawn as a dimension line from the
-    # hood centre to the outer face of the west wall, labelled
-    dim (1440, 5835) -> (-140, 5835) offset 0 text "Abluft DN 100"
+    # wall cabinets (owner 2026-12-14): chains of mixed widths 500 / 600, 400 allowed, 350 deep,
+    # underside 1400, top 2100 (ArchLang upper_cabinet). None in front of the window (head 2100).
+    #   west wall, north of the hood (y 2525-3605, 1080 clear): 600 + 400, 80 open to the hood;
+    #     it takes the north-west corner, so the north chain starts at its front x 490
+    #   north wall, x 490-2140 (to the tall cabinet): 500 + 600 + 500 = 1600, filler 50
+    #   south wall over the counters, x 140-2945 (to the fridge): 600 + 500 + 600 + 500 + 600 = 2800
+    furniture upper_cabinet at (140, 2525) size 350x600 label "HS 60" rotate 270
+    furniture upper_cabinet at (140, 3125) size 350x400 label "HS 40" rotate 270
+    furniture upper_cabinet at (490, 2525) size 500x350 label "HS 50"
+    furniture upper_cabinet at (990, 2525) size 600x350 label "HS 60"
+    furniture upper_cabinet at (1590, 2525) size 500x350 label "HS 50"
+    furniture upper_cabinet at (140, 5535) size 600x350 label "HS 60" rotate 180
+    furniture upper_cabinet at (740, 5535) size 500x350 label "HS 50" rotate 180
+    furniture upper_cabinet at (1240, 5535) size 600x350 label "HS 60" rotate 180
+    furniture upper_cabinet at (1840, 5535) size 500x350 label "HS 50" rotate 180
+    furniture upper_cabinet at (2340, 5535) size 600x350 label "HS 60" rotate 180
+    # exhaust duct DN 100 from the hood centre straight west through the wall, 100 below the
+    # ceiling (2240 above the finished floor). ArchLang has no duct: a labelled dimension line
+    dim (390, 3905) -> (-140, 3905) offset 0 text "Abluft DN 100"
     # kitchen window, both casements drawn open at 45 deg for the window maker (does each leaf
     # pass the tap mid-window?): window 1070 = 2 x 65 frame + 2 leaves of 470 (measured), hinged
     # at y 4270 / 5210 on the frame: wall 280, inner reveal 210 deep to the frame (measured), so
@@ -330,6 +400,9 @@ plan "Haus" {
     # basin on the pre-wall, 400 nearer the door to the west than first drawn (owner): x 6820-7420,
     # 600 clear of the bath
     furniture basin at (6820, 3215) size 600x450 label "Waschbecken" rotate 180
+    # Haus Nord's ground floor: the existing double garage (haus_nord_eg.arch), same position as
+    # its upper floor on level 1
+    place nord_eg() as nord_eg at (-1740, -8640)
   }
   level 1 "Obergeschoss" height OG_CLEAR + OG_SLAB {
     grundriss(1)
@@ -342,11 +415,16 @@ plan "Haus" {
     # short of the south-west outer corner (y YS + 140 - 300 = 12840), 1200 deep from the outer
     # wall face (x -140 -> -1340); railing 900 high (ArchLang draws the rail without a height)
     # on the three free edges (derived)
-    outdoor id=balkon balcony at (-1340, -140) size 1200x(YS - 20) label "Balkon"
+    outdoor id=balkon balcony at (-1340, 210) size 1200x(YS - 370) label "Balkon"
+    # Haus Nord (the annexe's upper floor, haus_nord.arch) adjoins the north wall on this storey:
+    # its west outer face lies 1600 west of ours, its north outer face 8500 north of our north
+    # face (cadastral outlines of the surveyor's site plan, 2026-12-14). Its 1,60 wall west of our
+    # north-west corner reaches y 210, so the balcony starts there (before: y -140, through it).
+    place nord() as nord at (-1740, -8640)
   }
 
   notes "Wände aller Geschosse identisch, Raumnutzung je Geschoss"
         "Raumhöhen und Deckenaufbau gemessen 2026-11-06; EG-Bodenaufbau gemessen 2026-12-09, KG/OG-Aufteilung angenommen"
-        "EG Küche: Abluft DN 100 vom Dunstabzug zur Westwand, 10 cm unter der Decke"
+        "EG Küche: Kochfeld an der Westwand, Abluft DN 100 direkt durch die Westwand, 10 cm unter der Decke"
   title { project "Haus KG/EG/OG" drawn_by "GH" date "2026-11-06" }
 }

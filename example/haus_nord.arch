@@ -1,0 +1,178 @@
+# Haus Nord: upper floor (third flat) of the annexe that adjoins Haus (haus.arch) on its north side.
+# Redrawn from a 2002 permit drawing (Tektur, Grundriss 1:100; photo of the paper, so the
+# drawing itself is distorted: figures from the dimension chains win over the picture).
+# haus.arch imports this file into its level 1 (Obergeschoss): `import "haus_nord.arch" as nord`,
+# `place nord() as n at (-1740, -8640)`. It also compiles on its own.
+#
+# Coordinates: mm, origin = outer face of the west and north wall (x right = east, y down = south).
+# North is up: the outside stair on the north facade is the one in "Ansicht Nord".
+# Rooms are wall-CENTERLINE boxes (ArchLang convention).
+#
+# Position against Haus (checked 2026-12-14 against the surveyor's site plan, cadastral outlines):
+# Haus's west outer face = x 1600 here, its north outer face = y 8500 here (Haus: x -140, y -140).
+# Floor level: Haus's upper floor. The outside stair (15 x 19,0) climbs 2,85 from the garage
+# floor below; the garage floor lies 2,85 below Haus's upper floor (site plan heights).
+# The storey below (garage) is not drawn; whether there is a basement is not known.
+#
+# Dimension chains (m):
+#   north, overall   9,50
+#   north, rooms     ,30 | 5,43 | ,15 | 3,32 | ,30                       = 9,50
+#   north, openings  1,60 | 1,135 W | 1,455 | 1,135 door 2,11 | 1,45 | 1,135 W | 1,59  = 9,50
+#                    (plus ,04 render on either end)
+#   outside stair    ,60 | 3,36 (15 St 19,0/24,0) | 1,60 landing | 3,94 ; depth ,80
+#   east, rooms      ,30 | 3,205 | ,10 | 2,225 | ,10 | 2,42 | ,15         = 8,50
+#   west, balcony    slab 7,30, ending ,75 before the south face; projects ,65
+#   south            1,60 new wall, then door ,875/2,01 into the existing house
+#   distance to the north lot line: 3,96 m (west) / 3,74 m (east), >= 3,0 m
+# Areas on the 2002 sheet: Wohnzimmer 40,4, Schlafzimmer 10,6, Kueche 7,4, Bad/WC 8,0,
+# Balkon 7,2 (1,8 by DIN 283), Wohnung 68,4 m2.
+#
+# Not on the 2002 sheet, added 2026-11-26 (owner): Abstellkammer (named Waeschekammer) in the south-east corner of
+# the living room, walls 10 cm, from 15 cm south of the bath door to the south passage door;
+# washing machine 62 x 60 on its east side. Later the same day: south passage door walled up,
+# Kammer door moved into the Kammer's west wall.
+#
+# Reading the picture: the living room part reaches 0,35 further south than the bath; that
+# strip (y 8500-8850) is the north wall of the existing house (Haus), the 1,60 piece west of it is new.
+plan "Haus Nord OG" {
+  units mm
+  paper A3 portrait
+  scale 1:50
+  north up
+  dims auto all
+  sheet text { decimal "," total "SUMME" }
+  schedule rooms net
+  title { project "Haus Nord - OG" drawn_by "Tektur (2002)" date "2026-12-14" }
+
+  # --- centerlines ---
+  let XW = 150        # west wall 30
+  let XN = 770        # balcony niche wall 30 (outer face 620)
+  let XP = 5805       # partition living | east rooms, 15 (faces 5730 / 5880)
+  let XE = 9350       # east wall 30
+  let YN = 150        # north wall 30
+  let YSK = 3555      # bedroom | kitchen, 10 (3,205 clear)
+  let YKB = 5880      # kitchen | bath, 10 (2,225 clear)
+  let YSB = 8425      # bath south wall 15 (faces 8350 / 8500)
+  let YEX = 8640      # centerline of the existing north wall as haus.arch draws it (280, faces 8500 / 8780);
+                      # the 2002 sheet gives it 35 (faces 8500 / 8850, centerline 8675)
+  let YR1 = 1120      # niche return north (faces 970 / 1270)
+  let YR2 = 7750      # niche return south (faces 7600 / 7900)
+  # Waeschekammer: 10 cm walls
+  let XKW = 2970      # west wall, face 2920 = east jamb of the passage door (2040-2915)
+  let YKN = 7550      # north wall, face 7500 = bath door jamb 7350 + 150
+  # Vorraum at the entrance (owner 2026-11-26): 10 cm walls (assumed, like the Kammer)
+  let XVW = 3990      # west wall, east face 4040 = 150 west of the entrance door's west jamb 4190
+  let YVS = 1795      # south wall, north face 1745 = 150 north of the bedroom door's north jamb 1895
+
+  room id=wz polygon (XW, YN) (XVW, YN) (XVW, YVS) (XP, YVS) (XP, YKN) (XKW, YKN) (XKW, YEX) (XW, YEX) (XW, YR2) (XN, YR2) (XN, YR1) (XW, YR1) label "Wohnzimmer" uses living
+  room id=sz at (XP, YN) size (XE - XP) x (YSK - YN) label "Schlafzimmer" uses bedroom
+  room id=ku at (XP, YSK) size (XE - XP) x (YKB - YSK) label "Küche" uses kitchen
+  room id=bad at (XP, YKB) size (XE - XP) x (YSB - YKB) label "Bad/WC" uses bath
+  room id=vr at (XVW, YN) size (XP - XVW) x (YVS - YN) label "Vorraum" uses entry
+  room id=ak at (XKW, YKN) size (XP - XKW) x (YEX - YKN) label "Wäschekammer" uses utility
+
+  # --- walls ---
+  wall id=aw exterior thickness 300 material brick {
+    (XW, 8850) (XW, YR2) (XN, YR2) (XN, YR1) (XW, YR1) (XW, YN) (XE, YN) (XE, 8500)
+  }
+  wall id=sb exterior thickness 150 material brick { (XE + 150, YSB) (XP - 75, YSB) }
+  wall id=sw exterior thickness 350 material brick { (0, 8675) (1600, 8675) }
+  # the existing house (its north wall x 1600 - 10830 and the walls running south) is drawn by
+  # haus.arch, which places this file; drawn here it would overlap there
+  wall id=tw partition thickness 150 { (XP, 300) (XP, 8500) }
+  wall id=t1 partition thickness 100 { (5880, YSK) (9200, YSK) }
+  wall id=t2 partition thickness 100 { (5880, YKB) (9200, YKB) }
+  wall id=akw partition thickness 100 { (XKW, 8500) (XKW, YKN) (5730, YKN) }
+  wall id=vrw partition thickness 100 { (XVW, 300) (XVW, YVS) (5730, YVS) }
+
+  # --- openings ---
+  window at (2167.5, YN) width 1135 wall aw
+  door at (4757.5, YN) width 1135 wall aw swing into vr              # entrance from the outside stair, 2,11
+  window at (7342.5, YN) width 1135 wall aw
+  # balcony: French door 2 x 1,00 / 2,11 with a fixed side light either side
+  door double at (XN, 4450) width 2000 wall aw swing into wz
+  window fixed at (XN, 3175) width 550 wall aw
+  window fixed at (XN, 5725) width 550 wall aw
+  door at (XP, 2270) width 750 wall tw swing into sz
+  door at (XP, 4600) width 750 wall tw swing into ku
+  door at (XP, 6975) width 750 wall tw swing into bad                # jambs 6600 / 7350
+  # passage into the existing house (,875/2,01 at x 2040-2915): walled up 2026-11-26 (owner)
+  # Kammer door in its west wall (owner 2026-11-26): 900 clear between the north wall face 7600
+  # and the south face 8500; jambs >= 100 from both faces -> 700 wide, centred at y 8050
+  door at (XKW, 8050) width 700 wall akw swing into wz
+  # Vorraum -> Wohnzimmer: NOT given by the owner; drawn as a leaf-less opening 0,80 in the
+  # south wall, centred on the Vorraum (x 4040 - 5730 -> 4885). To be confirmed.
+  opening at (4885, YVS) width 800 wall vrw
+
+  # L-shaped kitchen (owner 2026-11-26) along the WHOLE east and south walls, 60 deep (assumed).
+  # Clear room: x 5880 - 9200, y 3605 - 5830. East run full height, south run west of it.
+  # Sink centred on the south wall's clear length (5880 - 9200 -> 7540).
+  # east run, north -> south (owner 2026-11-26; "left" = north when facing the east wall):
+  # tall unit with the oven at head height, 400 worktop, the hob in the worktop, then worktop
+  furniture pantry at (8600, 3605) size 600x600 label "Backofen (Kopfhöhe)" rotate 90
+  # 400 worktop between the tall unit and the hob (owner 2026-11-26)
+  furniture counter at (8600, 4205) size 600x400 rotate 90
+  furniture stove at (8600, 4605) size 600x600 label "Kochfeld" rotate 90
+  furniture counter at (8600, 5205) size 600x625 rotate 90
+  # fridge at the far right of the south wall when facing it = its WEST end (owner 2026-11-26);
+  # 60 wide assumed, height (under-counter or tall) not given
+  furniture fridge at (5880, 5230) size 600x600 label "Kühlschrank" rotate 180
+  furniture counter at (6480, 5230) size 660x600 rotate 180
+  furniture kitchen_sink at (7140, 5230) size 800x600 label "Spüle" rotate 180
+  furniture counter at (7940, 5230) size 660x600 rotate 180
+
+  # bathroom (owner 2026-11-26), clear room x 5880 - 9200, y 5930 - 8350. Along the south wall:
+  # shower in the south-west corner (90 x 90 assumed), bathtub up to the south-east corner
+  # (170 x 75 assumed), between them a standing towel radiator 1,60 m high (60 wide assumed,
+  # centred in the 72 cm gap x 6780 - 7500)
+  furniture shower at (5880, 7450) size 900x900 label "Dusche" rotate 180
+  furniture bathtub at (7500, 7600) size 1700x750 label "Badewanne" rotate 180
+  furniture towel_rail at (6840, 8250) size 600x100 label "HK 1,60 m" rotate 180
+  # wash basin on the north wall, "almost centred" (owner): drawn centred on x 7540, 60 x 45 assumed
+  furniture basin at (7240, 5930) size 600x450 label "Waschtisch"
+  # WC in the north-east corner, turned 45 deg (owner 2026-11-26), standing in front of a small
+  # 45 deg wall across the corner (owner's suggestion; 10 cm, from 40 cm along either wall).
+  # ArchLang furniture only turns in 90 deg steps, so the WC is drawn as an outline (closed
+  # 15 mm walls without poche; a `fence` draws posts): cistern 40 x 18 against the corner wall,
+  # bowl 36 wide, 44 long (sizes assumed)
+  wall id=wcv partition thickness 100 { (8800, 5930) (9200, 6330) }
+  wall id=wc1 partition thickness 15 material none { (8823, 6024) (9106, 6307) (8979, 6434) (8696, 6151) close }
+  wall id=wc2 partition thickness 15 material none { (8710, 6165) (8965, 6420) (8781, 6604) (8743, 6632) (8700, 6650) (8653, 6657) (8607, 6650) (8563, 6632) (8526, 6604) (8498, 6567) (8480, 6523) (8473, 6477) (8480, 6430) (8498, 6387) (8526, 6349) close }
+
+  # washing machine on the Kammer's east side, 620 along the wall x 600 deep
+  furniture washer at (5130, 7740) size 600x620 label "WM 62/60" rotate 90
+  # large Sharp LCD TV wall-mounted on the living-room face of the Kammer's north wall (face
+  # y 7500), centred on that face (x 2920-5730 -> 4325). Size not known: assumed 75" (16:9,
+  # about 1670 wide), 60 deep incl. bracket
+  furniture tv at (3490, 7440) size 1670x60 label "Sharp TV" rotate 180
+
+  # --- gallery (owner 2026-11-26): along the north wall, about 1,80 deep from the north wall's
+  # inner face (y 300) towards the south, floor about +2,30 above the OG floor. Width assumed =
+  # the living room: from the niche wall's inner face (x 920, the niche runs y 970 - 7900, so at
+  # the gallery edge the room starts there) to the partition (x 5730). Not on the 2002 sheet.
+  # It lies ABOVE the cut, so it is drawn only by its south edge (a `fence panel` line, like the
+  # balcony) plus dimensions, not as a room (a room would overlap the Wohnzimmer and double-count).
+  let YG = 300 + 1800   # gallery south edge
+  # bamboo curtain hanging along the gallery's south edge (owner 2026-11-26) = this line
+  fence panel { (920, YG) (5730, YG) }
+  # UNDER the gallery, on the OG floor, behind the curtain (sleeping niche, headroom ~2,30):
+  # double bed 1,40 x 2,00, headboard on the east side against the Vorraum's west wall
+  # (face x 3940), centred in the 1,80 depth (y 300 - 2100 -> 1200). On the gallery itself only
+  # sleeping mats.
+  furniture bed at (1940, 500) size 2000x1400 label "Bett 140" rotate 90
+  dim (5730, YG)->(920, YG) offset -350 text "Galerie darüber (Isomatten), Fußboden ca. +2,30 · Bambusvorhang"
+  dim (1400, YG)->(1400, 300) offset 0 text "1,80"
+
+  # --- outside ---
+  # outside wooden stair (Holztreppe, Gitterroststufen), 15 risers 19,0 / 24,0, climbs west -> east
+  stair id=at at (600, -800) size 3360x800 dir down
+  outdoor id=pod deck at (3960, -800) size 1600x800 label "Podest"
+  # balcony slab 7,30 x ,65 in front of the facade + the niche behind it: ONE plain floor
+  # (owner 2026-11-26: no hatch, slab and niche are one surface). ArchLang's outdoor kinds all
+  # hatch, so the balcony is drawn by its edge line alone (a `fence panel`: a wall there would
+  # count as building and push the 9,50 dimension chains out to 10,15)
+  fence panel { (0, 800) (-650, 800) (-650, 8100) (0, 8100) }
+  # lot line north of the building
+  fence post { (-800, -4000) (10500, -3780) }
+  notes "Neu gezeichnet nach einer Tektur vom 06.11.2002 (Grundriss 1:100); Maße aus den Maßketten." "Nördliche Grundstücksgrenze: Abstand 3,96 m (West) / 3,74 m (Ost), Auflage >= 3,0 m." "Wäschekammer und Waschmaschine nachgetragen 26.11.2026 (nicht im Plan 2002); Kammertür 0,70 m in der Westwand der Kammer." "Sharp-LCD-TV mittig an der Außenseite der Wäschekammer-Nordwand (Wohnzimmerseite); Größe angenommen 75 Zoll, ca. 1,67 m breit." "Durchgangstür Süd zum bestehenden Wohnhaus (0,875/2,01 laut Plan 2002) zugemauert, Stand 26.11.2026." "Balkon 7,2 m² (nach DIN 283 angerechnet 1,8 m²)." "Galerie über dem Wohnzimmer an der Nordwand, ca. 1,80 m tief, Fußboden ca. +2,30 m (Angabe Eigentümer 26.11.2026, Breite angenommen = Wohnzimmer 4,81 m; angesetzt als Nutzfläche ca. 6 m², keine Wohnfläche); Linie = Südkante der Galerie mit Bambusvorhang; dahinter unter der Galerie Doppelbett 1,40 × 2,00 m, Kopfteil Ostseite an der Vorraum-Westwand; auf der Galerie nur Isomatten." "Bad nachgetragen 26.11.2026: an der Südwand Dusche in der Westecke, Badewanne bis zur Ostecke, dazwischen stehender Handtuch-Heizkörper 1,60 m hoch; Waschtisch an der Nordwand fast mittig; WC in der Ecke Nord-/Ostwand, 45° gedreht vor einer kleinen 45°-Eckwand (WC als Umriss gezeichnet); Maße der Objekte angenommen." "L-Küche über die ganze Ost- und Südwand nachgetragen 26.11.2026 (Tiefe 60 cm angenommen), Spülbecken mittig an der Südwand; an der Ostwand links (Nord) Hochschrank mit Backofen in Kopfhöhe, rechts daneben mit 40 cm Arbeitsfläche Abstand das Kochfeld in der Arbeitsplatte; Kühlschrank an der Südwand ganz rechts (Westende)." "Vorraum an der Eingangstür nachgetragen 26.11.2026: Westwand 15 cm neben der Eingangstür, Südwand 15 cm vor der Schlafzimmertür; Wände 10 cm und Durchgang 0,80 m zum Wohnzimmer angenommen."
+}
