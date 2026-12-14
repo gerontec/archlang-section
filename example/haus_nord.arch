@@ -35,6 +35,9 @@
 # Reading the picture: the living room part reaches 0,35 further south than the bath; that
 # strip (y 8500-8850) is the north wall of the existing house (Haus), the 1,60 piece west of it is new.
 plan "Haus Nord OG" {
+  component aussentreppe() {
+    stair id=at at (0, 0) size 3360x800 dir down
+  }
   units mm
   paper A3 portrait
   scale 1:50
@@ -154,6 +157,8 @@ plan "Haus Nord OG" {
   # balcony) plus dimensions, not as a room (a room would overlap the Wohnzimmer and double-count).
   let YG = 300 + 1800   # gallery south edge
   # bamboo curtain hanging along the gallery's south edge (owner 2026-11-26) = this line
+  # (plan line only: the 3D build leaves both `fence panel`s of this file out, see build3d.sh on the
+  # Blender side, because a fence builds 1,80 m high)
   fence panel { (920, YG) (5730, YG) }
   # UNDER the gallery, on the OG floor, behind the curtain (sleeping niche, headroom ~2,30):
   # double bed 1,40 x 2,00, headboard on the east side against the Vorraum's west wall
@@ -165,14 +170,19 @@ plan "Haus Nord OG" {
 
   # --- outside ---
   # outside wooden stair (Holztreppe, Gitterroststufen), 15 risers 19,0 / 24,0, climbs west -> east
-  stair id=at at (600, -800) size 3360x800 dir down
+  # from the garage yard (x 600) to the landing (x 3960). A straight landscape `stair` rises
+  # towards the smaller x (west) in ArchLang v1, so the run is authored in a component and placed
+  # mirrored (the documented way to turn a run round); the garage plan (haus_nord_eg.arch) holds
+  # the same run with `dir up`.
+  place aussentreppe() as aussen at (3960, -800) mirror x
   outdoor id=pod deck at (3960, -800) size 1600x800 label "Podest"
   # balcony slab 7,30 x ,65 in front of the facade + the niche behind it: ONE plain floor
   # (owner 2026-11-26: no hatch, slab and niche are one surface). ArchLang's outdoor kinds all
   # hatch, so the balcony is drawn by its edge line alone (a `fence panel`: a wall there would
   # count as building and push the 9,50 dimension chains out to 10,15)
   fence panel { (0, 800) (-650, 800) (-650, 8100) (0, 8100) }
-  # lot line north of the building
-  fence post { (-800, -4000) (10500, -3780) }
+  # The lot line north of the building (3,96 / 3,74 m off) is not drawn: a `fence` builds a
+  # fence, and there is none (it stood in 3D on the upper floor's level). The distances are in
+  # the notes.
   notes "Neu gezeichnet nach einer Tektur vom 06.11.2002 (Grundriss 1:100); Maße aus den Maßketten." "Nördliche Grundstücksgrenze: Abstand 3,96 m (West) / 3,74 m (Ost), Auflage >= 3,0 m." "Wäschekammer und Waschmaschine nachgetragen 26.11.2026 (nicht im Plan 2002); Kammertür 0,70 m in der Westwand der Kammer." "Sharp-LCD-TV mittig an der Außenseite der Wäschekammer-Nordwand (Wohnzimmerseite); Größe angenommen 75 Zoll, ca. 1,67 m breit." "Durchgangstür Süd zum bestehenden Wohnhaus (0,875/2,01 laut Plan 2002) zugemauert, Stand 26.11.2026." "Balkon 7,2 m² (nach DIN 283 angerechnet 1,8 m²)." "Galerie über dem Wohnzimmer an der Nordwand, ca. 1,80 m tief, Fußboden ca. +2,30 m (Angabe Eigentümer 26.11.2026, Breite angenommen = Wohnzimmer 4,81 m; angesetzt als Nutzfläche ca. 6 m², keine Wohnfläche); Linie = Südkante der Galerie mit Bambusvorhang; dahinter unter der Galerie Doppelbett 1,40 × 2,00 m, Kopfteil Ostseite an der Vorraum-Westwand; auf der Galerie nur Isomatten." "Bad nachgetragen 26.11.2026: an der Südwand Dusche in der Westecke, Badewanne bis zur Ostecke, dazwischen stehender Handtuch-Heizkörper 1,60 m hoch; Waschtisch an der Nordwand fast mittig; WC in der Ecke Nord-/Ostwand, 45° gedreht vor einer kleinen 45°-Eckwand (WC als Umriss gezeichnet); Maße der Objekte angenommen." "L-Küche über die ganze Ost- und Südwand nachgetragen 26.11.2026 (Tiefe 60 cm angenommen), Spülbecken mittig an der Südwand; an der Ostwand links (Nord) Hochschrank mit Backofen in Kopfhöhe, rechts daneben mit 40 cm Arbeitsfläche Abstand das Kochfeld in der Arbeitsplatte; Kühlschrank an der Südwand ganz rechts (Westende)." "Vorraum an der Eingangstür nachgetragen 26.11.2026: Westwand 15 cm neben der Eingangstür, Südwand 15 cm vor der Schlafzimmertür; Wände 10 cm und Durchgang 0,80 m zum Wohnzimmer angenommen."
 }
