@@ -1,2 +1,11 @@
 node_modules/
 __pycache__/
+
+# blender/: site position and data stay local
+blender/site_fit.json
+blender/*.json
+blender/*.npz
+blender/*.tif
+blender/*.glb
+blender/*.blend
+blender/*.dxf

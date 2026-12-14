@@ -121,6 +121,11 @@ Only what the cut plane hits — nothing behind it is projected except the cut s
 rooms/walls from `walls from rooms` (authored `wall` statements are not read),
 and the cut line is not drawn in the floor plan (ArchLang has no element for it).
 
+## Blender scene
+
+[blender/](blender/README.md): the example house in Blender on a survey plus the public
+DGM1 of the Bavarian survey office (CC BY 4.0), with contours and a stream derived from it.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). ArchLang itself is a separate project under its own license.
