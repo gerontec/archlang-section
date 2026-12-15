@@ -620,6 +620,11 @@ plan "Haus" {
     # ASSUMED 160 -> pier 360 centred on the ridge (x 4275-4635); doors x 3475-4275 and 4635-5435
     door double at (3875, YS) width 800 wall dga swing into dgw
     door double at (5035, YS) width 800 wall dga swing into dgw
+    # shelving on the south wall, right of the balcony doors seen from the room (west): from the west
+    # wall's inner face (x 140) to the west storage wall's line (x 3335), 350 deep (owner
+    # 2026-12-15); it loses height towards the right, under the roof slope. ArchLang's bookshelf is
+    # 1800 high: the Blender scene replaces it with one whose top follows the slope (site_blender.py)
+    furniture bookshelf at (140, 12510) size 3195x350 label "Regal unter der Schräge" rotate 180
     outdoor id=dgbalkon balcony at (3335, YS + 140) size 2240x1200 label "Balkon DG" rail bottom   # sides: the storage walls
     # the balcony's two side storage spaces (owner 2026-12-15), under the roof overhang either side
     # of the balcony: the left (west) one ends in line with the house's west wall, the right (east)
