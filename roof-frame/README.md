@@ -102,7 +102,7 @@ Until ArchLang has a roof window of its own, roof windows are given here.
 
 The plan in [`../example/haus.arch`](../example/haus.arch) has a gable roof at 26° with its ridge
 along y at x 4455. With [`examples/haus.roof-frame.json`](examples/haus.roof-frame.json) the
-frame has 20 rafters a slope. The chimney cuts one rafter and is trimmed over two bays. The two
+frame has 20 rafters a slope. The chimney cuts one rafter and is trimmed over two bays. The three
 roof windows are 680 wide and each lies in one bay. `npm run example` writes it to `out/`.
 
 The second house in the same plan (Haus Nord, roof on level 1) has an asymmetric gable: its ridge
