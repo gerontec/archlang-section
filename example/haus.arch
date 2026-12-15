@@ -425,6 +425,19 @@ plan "Haus" {
     # towel radiator on the south wall, hung above the bath's south end (supplier's views;
     # W_FURNITURE_OVERLAP accepted)
     furniture towel_radiator at (8170, 3695) size 500x100 label "Handtuchheizkörper" rotate 180
+    # WC room beside the bath (owner 2026-12-15): clear faces x 5095-6145, y 140-1695; its door in
+    # the south wall (x 5195-5995) is hinged at the west jamb and opens inward along the west side
+    # (leaf sweep to radius 800 round (5195, 1770)). WC on the north wall opposite the door,
+    # centred (x 5420-5820); a small hand basin 400 x 220 on the east wall near the door, just
+    # outside the leaf's sweep and 300 clear of the doorway: x 5925-6145, y 995-1395. Sizes ASSUMED
+    furniture wc at (5420, 140) size 400x600 label "WC"
+    furniture basin at (5925, 995) size 220x400 label "Handwaschbecken" rotate 90
+    # built-in cupboard in the lobby niche beside the installation shaft (owner 2026-12-15): between
+    # the hall wall (face x 5095) and the shaft (x 5735), south of the passage's jamb (y 3385) to
+    # the wall to room NE (face y 3795): 640 wide, 410 deep, flush with the shaft, doors to the north,
+    # floor to ceiling
+    # (W_DOORWAY_BLOCKED accepted: it stands beside the hall passage, flush with its south jamb)
+    furniture wardrobe at (5095, 3385) size 640x410 label "Einbauschrank" rotate 180
     # Haus Nord's ground floor: the existing double garage (haus_nord_eg.arch), same position as
     # its upper floor on level 1
     # entrance landing in front of the front door (west wall, door y 1285-2185, opens inward):
