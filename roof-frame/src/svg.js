@@ -42,13 +42,16 @@ export function frameSvg(frame, o = {}) {
   out.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>`);
   const title = o.title ?? `Roof frame, level ${frame.level}${frame.levelName ? " (" + frame.levelName + ")" : ""}`;
   out.push(`<text x="${x0 + 10 * k}" y="${y0 + 9 * k}" font-size="${fs(5)}" font-weight="bold">${esc(title)}</text>`);
-  out.push(`<text x="${x0 + 10 * k}" y="${y0 + 15 * k}" font-size="${fs(3)}">gable roof ${frame.pitch}°, ridge ${axis === "y" ? "x" : "y"} = ${frame.ridge}, 1:${scale}</text>`);
+  out.push(`<text x="${x0 + 10 * k}" y="${y0 + 15 * k}" font-size="${fs(3)}">gable roof ${typeof frame.pitch === "number" ? frame.pitch + "°" : Object.entries(frame.pitch).map(([k, v]) => k + " " + v + "°").join(", ")}, ridge ${axis === "y" ? "x" : "y"} = ${frame.ridge}, 1:${scale}</text>`);
 
-  // the storey's walls, faint, for orientation
+  // the storey's walls, faint, for orientation; clipped to the roof outline, since a storey may
+  // also carry another building that this roof does not cover
+  out.push(`<clipPath id="roofclip"><polygon points="${frame.ring.map((p) => `${p.x},${p.y}`).join(" ")}"/></clipPath><g clip-path="url(#roofclip)">`);
   for (const wl of frame.walls) {
     const pts = wl.points.map((p) => `${p.x},${p.y}`).join(" ");
     out.push(`<poly${wl.closed ? "gon" : "line"} class="wall" stroke-width="${wl.thickness ?? 100}" points="${pts}"/>`);
   }
+  out.push("</g>");
   out.push(`<polygon class="ring" points="${frame.ring.map((p) => `${p.x},${p.y}`).join(" ")}"/>`);
   for (const op of frame.openings) out.push(rect(op, `open ${op.kind}`));
   for (const m of frame.members) if (m.type !== "ridge") out.push(rect(m, m.type));

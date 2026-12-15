@@ -80,7 +80,7 @@ cutListCsv(frame.cutList);
 | --- | --- |
 | `level` | The storey whose `roof` and chimneys are used (default: the top one) |
 | `ridge.axis`, `ridge.at` | The ridge runs along `x` or `y`, at this coordinate of the other axis |
-| `pitch` | Roof pitch in degrees, both slopes |
+| `pitch` | Roof pitch in degrees: one number for both slopes, or one per side (`{ "W": 26, "E": 32 }`) |
 | `ridgeBeam`, `rafter` | Sections in mm; `rafter.clear` is the clear spacing between rafters |
 | `align` | Along the ridge: the middle of one bay |
 | `chimneyClearance` | Gap round a chimney's outer face, mm (default 60) |
@@ -91,8 +91,10 @@ Until ArchLang has a roof window of its own, roof windows are given here.
 
 ## Limits
 
-- A plain gable roof: two slopes, one straight ridge, the same pitch both sides. A roof outline
-  that is not a rectangle is framed over its bounding box (with a warning). No hips, valleys,
+- A gable roof: two slopes and one straight ridge. The ridge may sit off centre and each
+  slope may have its own pitch (an asymmetric gable, see `examples/haus_nord.roof-frame.json`).
+  The eaves edges are the roof outline's edges, so an off-centre ridge gives two eaves heights.
+  A roof outline that is not a rectangle is framed over its bounding box (with a warning). No hips, valleys,
   dormers, purlins or collar ties yet.
 - Openings are rectangles in plan. A chimney is the bounding box of its `wall … chimney` ring.
 
@@ -102,6 +104,14 @@ The plan in [`../example/haus.arch`](../example/haus.arch) has a gable roof at 2
 along y at x 4455. With [`examples/haus.roof-frame.json`](examples/haus.roof-frame.json) the
 frame has 20 rafters a slope. The chimney cuts one rafter and is trimmed over two bays. The two
 roof windows are 680 wide and each lies in one bay. `npm run example` writes it to `out/`.
+
+The second house in the same plan (Haus Nord, roof on level 1) has an asymmetric gable: its ridge
+lies 3230 east of the west face, so at 26° both sides the east slope is 7390 long in plan, the
+west one 4350, and the eaves come out 3.6 m and 2.2 m below the ridge
+([`examples/haus_nord.roof-frame.json`](examples/haus_nord.roof-frame.json)). The other house's
+chimney stands on the same level but outside this roof and is left out.
+
+![Framing plan of the asymmetric gable](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof-frame/docs/framing-plan-asymmetric.png)
 
 ## License
 

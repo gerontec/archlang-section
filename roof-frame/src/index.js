@@ -48,7 +48,10 @@ export function planFrame(source, config, opts = {}) {
   if (!cfg.ridge || !["x", "y"].includes(cfg.ridge.axis) || typeof cfg.ridge.at !== "number") {
     throw new Error('config.ridge must be { "axis": "x" | "y", "at": <mm> }: ArchLang\'s roof has no ridge.');
   }
-  if (!(cfg.pitch > 0 && cfg.pitch < 75)) throw new Error("config.pitch must be the roof pitch in degrees: ArchLang's roof has no pitch.");
+  const okPitch = (p) => p > 0 && p < 75;
+  if (!(typeof cfg.pitch === "number" ? okPitch(cfg.pitch) : cfg.pitch && Object.values(cfg.pitch).length === 2 && Object.values(cfg.pitch).every(okPitch))) {
+    throw new Error('config.pitch must be the roof pitch in degrees, or one per side ({ "W": 26, "E": 32 }): ArchLang\'s roof has no pitch.');
+  }
 
   const { levels, diagnostics } = resolvePlan(source, { world: opts.world });
   const errors = diagnostics.filter((d) => d.severity === "error");
@@ -74,8 +77,10 @@ export function planFrame(source, config, opts = {}) {
   const openings = [];
 
   // chimneys: the plan's `wall … chimney` rings on this level, faces outside plus the clearance
+  // only chimneys under THIS roof (a level can carry several buildings' roofs)
   for (const w of ir.walls.filter((w) => w.category === "chimney")) {
     const pts = w.points.map((p) => loc(p.x, p.y));
+    if (!pts.every((p) => p.u > box.u0 && p.u < box.u1 && p.v > box.v0 && p.v < box.v1)) continue;
     const t = (w.thickness ?? 0) / 2 + cfg.chimneyClearance;
     const o = {
       label: `chimney ${w.id}`, kind: "chimney",
@@ -87,11 +92,12 @@ export function planFrame(source, config, opts = {}) {
   }
   // roof windows (until ArchLang has its own `roof_window`): centre `at` along the ridge, `across`
   // the plan position of its centre, `length` measured along the slope
-  const cos = Math.cos((cfg.pitch * Math.PI) / 180);
   for (const [i, rw] of cfg.roofWindows.entries()) {
+    const sd = rw.side ?? side(rw.across);
+    const cos = Math.cos(((typeof cfg.pitch === "number" ? cfg.pitch : cfg.pitch[sd]) * Math.PI) / 180);
     const run = (rw.length * cos) / 2;
     openings.push({
-      label: `roof window ${rw.label ?? i + 1}`, kind: "window", side: rw.side ?? side(rw.across),
+      label: `roof window ${rw.label ?? i + 1}`, kind: "window", side: sd,
       u0: rw.across - run, u1: rw.across + run, v0: rw.at - rw.width / 2, v1: rw.at + rw.width / 2,
     });
   }

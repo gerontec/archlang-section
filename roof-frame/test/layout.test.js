@@ -55,3 +55,20 @@ test("example house: 20 rafters a slope, chimney trimmed, both roof windows in o
   assert.ok(f.openings.filter((o) => o.kind === "window").every((o) => o.fits));
   assert.match(frameSvg(f), /^<svg/);
 });
+
+test("asymmetric gable: off-centre ridge and a pitch per side", () => {
+  const f = layoutFrame({ ...base, ridge: 2000, pitch: { W: 45, E: 30 }, align: 3000 });
+  const w = f.members.find((m) => m.type === "rafter" && m.side === "W");
+  const e = f.members.find((m) => m.type === "rafter" && m.side === "E");
+  assert.equal(w.length, Math.round((2000 - 80) / Math.cos(Math.PI / 4)));
+  assert.equal(e.length, Math.round((8000 - 2080) / Math.cos(Math.PI / 6)));
+  assert.ok(f.notes.some((n) => n.code === "N_ASYMMETRIC"));
+});
+
+test("Haus Nord: asymmetric ridge, the other house's chimney is not under this roof", () => {
+  const plan = fileURLToPath(new URL("../../example/haus.arch", import.meta.url));
+  const cfg = JSON.parse(readFileSync(new URL("../examples/haus_nord.roof-frame.json", import.meta.url), "utf8"));
+  const f = planFrame(readFileSync(plan, "utf8"), cfg, { world: nodeWorld(plan) });
+  assert.equal(f.openings.length, 0);
+  assert.equal(f.lines.length, 12);
+});

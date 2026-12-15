@@ -1,0 +1,8 @@
+{
+  "$comment": "Roof frame for Haus Nord in ../example/haus.arch (roof drawn on level 1): an asymmetric gable, ridge 3230 east of the west face (x 1490), so the east slope is the long one; 26° both sides (ridge +7310, eaves edges west +5150, east +3670). Sections and spacing ASSUMED, no roof windows or chimney known.",
+  "level": 1,
+  "ridge": { "axis": "y", "at": 1490 },
+  "pitch": { "W": 26, "E": 26 },
+  "ridgeBeam": { "width": 160, "depth": 240 },
+  "rafter": { "width": 100, "depth": 200, "clear": 680 }
+}

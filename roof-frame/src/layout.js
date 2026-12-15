@@ -53,7 +53,8 @@ const r1 = (x) => Math.round(x);
  * @param {{u0:number,u1:number,v0:number,v1:number}} o.box  roof outline (eaves edges) in the local frame
  * @param {"x"|"y"} o.axis          the axis the ridge runs along
  * @param {number} o.ridge          the ridge line's u coordinate
- * @param {number} o.pitch          roof pitch, degrees (both slopes)
+ * @param {number|object} o.pitch  roof pitch in degrees: one number for both slopes, or one per
+ *                                 side, e.g. { "W": 26, "E": 32 } (an asymmetric gable)
  * @param {{width:number,depth:number}} o.ridgeBeam
  * @param {{width:number,depth:number,clear:number}} o.rafter  clear = clear spacing between rafters
  * @param {number} [o.align]        v of the middle of one bay (e.g. a roof window's centre line)
@@ -62,7 +63,11 @@ const r1 = (x) => Math.round(x);
 export function layoutFrame(o) {
   const { box, axis, ridge, pitch } = o;
   const rb = o.ridgeBeam, ra = o.rafter;
-  const cos = Math.cos((pitch * Math.PI) / 180);
+  const [sideLo0, sideHi0] = sideNames(axis);
+  const pitchOf = (side) => (typeof pitch === "number" ? pitch : pitch[side]);
+  for (const sd of [sideLo0, sideHi0]) {
+    if (!(pitchOf(sd) > 0 && pitchOf(sd) < 75)) throw new Error(`pitch for side ${sd} must be in degrees (0-75).`);
+  }
   const centres = ra.width + ra.clear;
   const notes = [];
   const [sideLo, sideHi] = sideNames(axis);
@@ -90,6 +95,16 @@ export function layoutFrame(o) {
     { side: sideLo, from: box.u0, to: ridge - rb.width / 2 },
     { side: sideHi, from: ridge + rb.width / 2, to: box.u1 },
   ];
+  for (const s of slopes) s.cos = Math.cos((pitchOf(s.side) * Math.PI) / 180);
+  if (Math.abs((ridge - box.u0) - (box.u1 - ridge)) > 1 || pitchOf(sideLo) !== pitchOf(sideHi)) {
+    const h = (s) => ((s.to - s.from) * Math.tan(Math.acos(s.cos)));
+    notes.push({
+      code: "N_ASYMMETRIC",
+      message: `asymmetric gable: ${sideLo} ${pitchOf(sideLo)}° over ${r1(slopes[0].to - slopes[0].from)}, `
+        + `${sideHi} ${pitchOf(sideHi)}° over ${r1(slopes[1].to - slopes[1].from)} (plan runs); `
+        + `eaves edges ${r1(h(slopes[0]))} and ${r1(h(slopes[1]))} below the ridge beam's side.`,
+    });
+  }
   const openings = (o.openings ?? []).map((op) => ({ ...op }));
 
   for (const s of slopes) {
@@ -135,7 +150,7 @@ export function layoutFrame(o) {
           type: cut.length ? "rafter-cut" : "rafter", label: cut.length ? "rafter, cut at an opening" : "rafter",
           side: s.side, section: [ra.width, ra.depth],
           u0: p0, u1: p1, v0: c - ra.width / 2, v1: c + ra.width / 2,
-          length: r1((p1 - p0) / cos), // along the slope
+          length: r1((p1 - p0) / s.cos), // along the slope
         });
       }
     }
