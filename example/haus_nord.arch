@@ -175,6 +175,10 @@ plan "Haus Nord OG" {
   # mirrored (the documented way to turn a run round); the garage plan (haus_nord_eg.arch) holds
   # the same run with `dir up`.
   place aussentreppe() as aussen at (3960, -800) mirror x
+  # landing at the head of the stair, 2,85 above the yard, railed on its north and east edges and
+  # open to the west where the stair arrives. Drawn as a `deck`: a door onto a `balcony` is no
+  # entrance, so the flat would read as unreachable. The 3D build (build3d.sh) turns it into a
+  # `balcony ... rail top right`, the outdoor kind that carries a railing.
   outdoor id=pod deck at (3960, -800) size 1600x800 label "Podest"
   # balcony slab 7,30 x ,65 in front of the facade + the niche behind it: ONE plain floor
   # (owner 2026-11-26: no hatch, slab and niche are one surface). ArchLang's outdoor kinds all
