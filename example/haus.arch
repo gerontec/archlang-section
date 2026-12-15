@@ -413,6 +413,22 @@ plan "Haus" {
     # tread are drawn as paving; the Blender build (site_blender.py) gives them their heights.
     outdoor id=eingang paving at (-1340, 990) size 1200x1500 label "Podest"
     outdoor id=stufe paving at (-1640, 990) size 300x1500
+    # covered veranda outside the south-west corner (owner 2026-12-15), one shed roof wrapped round
+    # the corner in three weakly pitched faces, high edge 3,00 above FFB EG on the facade:
+    #   south face (the largest, over the living room's south window): falls south, wall edge
+    #     y 13140 from the corner to x XM (ASSUMED: the living room's east wall);
+    #   south-west face: falls south-west, a 45 deg chamfer between the two hips;
+    #   west face: falls west, only 400 along the west wall (y 12740-13140), the west balcony
+    #     of the upper floor takes the rest of that wall.
+    # 4,00 deep on every side (owner 2026-12-15: eaves y 17140 and x -4140). ASSUMED (not given):
+    # the pitch, about 7 deg (eaves 50 cm lower, 2,50), posts 120 x 120 under the eave beam.
+    # ArchLang has no roof outside a storey: the plan shows only the posts; the Blender build
+    # (site_blender.py) puts the roof and the eave beam on them.
+    column id=vp1 at (4900, 17080) size 120x120
+    column id=vp2 at (1600, 17080) size 120x120
+    column id=vp3 at (-1770, 17080) size 120x120
+    column id=vp4 at (-4080, 14770) size 120x120
+    column id=vp5 at (-4080, 12800) size 120x120
     place nord_eg() as nord_eg at (-1740, -8640)
   }
   level 1 "Obergeschoss" height OG_CLEAR + OG_SLAB {
@@ -462,8 +478,9 @@ plan "Haus" {
   # behind walls at x 1210 and 7700 (owner: standing height 1.60 at the side, timber boarding up
   # to the roof; the scan has the kitchen's west wall and the bath's back line there, within
   # 15 cm). The scan draws the sloped ceilings in plasterboard (Gipskartonverkleidung).
-  #   north-west: stair (from the upper floor) and the kitchen beside it; north-east: Abstellraum,
-  #   room NE with the bed platform (Podest, "Türe vorsehen!") over the installation shaft, bath; middle: Vorraum/Flur; south: one large room with the two
+  #   north-west: stair (from the upper floor) and the kitchen beside it; north-east: one bedroom
+  #   (SZ Nord) with the bed platform (Podest) over the installation shaft, bath; middle:
+  #   Vorraum/Flur; south: one large room with the two
   #   balcony doors either side of the ridge line. The scan's roof windows (DF) are not drawn
   #   (ArchLang has no roof window).
   # ASSUMED until measured: balcony doors 900, centres 1000 either side of the ridge; one hatch
@@ -471,40 +488,56 @@ plan "Haus" {
   level 2 "Dachgeschoss" height DG_H {
     room id=dgk at (1210, 1200) size 2580x4985 label "Küche" uses kitchen
     room id=dgf at (3790, 1200) size 1150x6570 label "Vorraum/Flur" uses hall
-    room id=dgabst at (4940, YN) size 2760x2790 label "Abstellraum" uses storage
-    room id=dgpod at (4940, 2790) size 2760x2295 label "Zimmer NO (Bettpodest)" uses bedroom
+    room id=dgpod at (4940, YN) size (XE - 4940) x 5085 label "SZ Nord (Bettpodest)" uses bedroom
     room id=dgbad at (4940, 5085) size 2760x2685 label "Bad" uses bath
-    room id=dgw polygon (1210, 6245) (2395, 6245) (2395, 6405) (3790, 6405) (3790, 7770) (7700, 7770) (7700, YS) (1210, YS) label "Wohnraum" uses living
-    room id=absw at (XW, YN) size 1210x(YS - YN) label "Abseite West" uses storage
-    room id=abso at (7700, YN) size (XE - 7700)x(YS - YN) label "Abseite Ost" uses storage
+    room id=abso at (7700, 5085) size (XE - 7700) x 2685 label "Abseite Ost" uses storage
+    room id=dgw polygon (XW, 6245) (2395, 6245) (2395, 6405) (3790, 6405) (3790, 7770) (XE, 7770) (XE, YS) (XW, YS) label "Wohnraum" uses living
+    room id=absw at (XW, YN) size 1210x6185 label "Abseite West" uses storage
     wall id=dga exterior thickness 280 { (XW, YN) (XE, YN) (XE, YS) (XW, YS) close }
+    # The storage spaces run only from the north wall to the chimney (west) and to the bath's south
+    # wall (east), owner 2026-12-15: south of them the room reaches the outer walls under the slopes
+    # (about 0.94 at the eaves). The north bedroom has none either (owner 2026-12-15): it reaches
+    # the east wall, so the east storage lies behind the bath only. Each is reached by a hatch from
+    # the room (ASSUMED 700 x 900).
+    # No Abstellraum (owner 2026-12-15, against the scan, which shows a wall and a second door
+    # "Türe vorsehen!"): the north-east is one bedroom, SZ Nord, entered only by the door from the
+    # Vorraum (y 1567).
     # the two storage spaces' walls: timber boarding on studs (80), from the floor up to the roof's
     # underside (1600 here); written 1800 high, the 3D build cuts them under the roof slope.
     # ArchLang has no timber hatch for walls, so they draw unhatched (material none).
-    wall id=kww partition thickness 80 material none height 1800 { (1210, YN) (1210, YS) }
-    wall id=kwo partition thickness 80 material none height 1800 { (7700, YN) (7700, YS) }
-    door at (1210, 10000) width 700 head 1200 wall kww swing into absw
-    door at (7700, 10000) width 700 head 1200 wall kwo swing into abso
+    wall id=kww partition thickness 80 material none height 1800 { (1210, YN) (1210, 6185) }
+    wall id=kwo2 partition thickness 80 material none height 1800 { (7700, 5085) (7700, 7770) }
+    door at (605, 6185) width 700 head 900 wall dgw5 swing into absw
+    door at (8305, 7770) width 700 head 900 wall dgw6 swing into abso
     # partitions 12 (scan)
     wall id=dgw1 partition thickness 120 { (4940, YN) (4940, 7770) }          # Vorraum/Flur | east rooms
     wall id=dgw2 partition thickness 120 { (1210, 1200) (3790, 1200) }        # stair | kitchen
     wall id=dgw3 partition thickness 120 { (3790, 1200) (3790, 2790) }        # kitchen | Vorraum
     wall id=dgw4 partition thickness 120 height 1250 { (3790, 2790) (3790, 3560) }   # "evtl. halbhohe Mauer 1,25 m"
-    wall id=dgw5 partition thickness 120 { (1210, 6185) (2395, 6185) }        # kitchen | room, with the vent pipe (Lüftungsrohr)
-    wall id=dgw6 partition thickness 120 { (3790, 6405) (3790, 7770) (7700, 7770) }   # Flur | room, bath | room
-    wall id=dgw7 partition thickness 120 { (4940, 2790) (7700, 2790) }        # Abstellraum | Podest
-    wall id=dgw8 partition thickness 120 { (4940, 5085) (7700, 5085) }        # Podest | bath
+    wall id=dgw5 partition thickness 120 { (XW, 6185) (2395, 6185) }          # west storage and kitchen | room, with the vent pipe (Lüftungsrohr)
+    wall id=dgw6 partition thickness 120 { (3790, 6405) (3790, 7770) (XE, 7770) }     # Flur | room, bath and east storage | room
+    wall id=dgw8 partition thickness 120 { (4940, 5085) (XE, 5085) }        # Podest | bath
     # the kitchen is open to the Flur between the half-height wall and the chimney (y 3560-6085):
     # a wall line with one opening over its whole length (ArchLang needs an opening to connect rooms)
     wall id=dgw9 partition thickness 120 { (3790, 3560) (3790, 6085) }
     opening at (3790, 4822) width 2405 wall dgw9
-    door at (4940, 1567) width 885 wall dgw1 swing into dgabst
-    door at (4940, 3685) width 760 wall dgw1 swing into dgpod                 # "Türe vorsehen!"
+    door at (4940, 1567) width 885 wall dgw1 swing into dgpod          # the only door of SZ Nord
+    # small north window just east of the wall under the ridge line (owner 2026-12-15); size and
+    # heights ASSUMED 600 wide, sill 1000, head 1800 (the gable is about 2.7 high there)
+    window at (5450, YN) width 600 wall exterior sill 1000 head 1800
+    # the distribution board for the whole attic, right of (east of) the north window (owner
+    # 2026-12-15); size and place ASSUMED: 550 wide, 150 deep, from x 5900
+    furniture electrical_panel at (5900, 140) size 550x150 label "Elektroverteiler DG"
     # the bed platform (scan: "Podest 2.05", hatched, at the east end of the room); the
     # installation shaft from the basement ends under it (owner 2026-12-15: waste water and the
     # underfloor-heating pipes run up there). The scan draws it dashed (hidden) at its south-west
     # corner, 15-30 cm off and smaller than the measured 410 x 410 below: the measured place is kept.
     void id=schacht at (SX, SY) size 410x410
+    # the platform itself: from the east wall (inner face 8770) west to 135 past the shaft
+    # (x 5600), 2050 deep after the scan's "Podest 2.05", from the bath wall (face 5025) north to
+    # y 2975, so it covers the shaft; height ASSUMED 400
+    furniture platform at (5600, 2975) size 3170x2050 label "Bettpodest"
+    furniture double_bed at (6770, 3200) size 2000x1600 label "Bett 160/200" rotate 90     # on the platform, ASSUMED
     door at (4940, 6560) width 760 wall dgw1 swing into dgbad
     door at (4365, 7770) width 885 wall dgw6 swing into dgw                   # "Tür mittig zum Flur"
     # the chimney passes through (as on the floors below)
