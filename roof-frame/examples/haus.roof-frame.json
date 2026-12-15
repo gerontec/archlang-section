@@ -41,6 +41,14 @@
       "across": 1100,
       "width": 680,
       "length": 1180
+    },
+    {
+      "label": "bath",
+      "side": "E",
+      "at": 6445,
+      "across": 7360,
+      "width": 680,
+      "length": 1180
     }
   ]
 }

@@ -504,6 +504,7 @@ plan "Haus" {
   #   inner face; the south wall is 340 thick there (drawn 280), so the window's centre is y 10346,
   #   opposite the bedroom SO window; floor to the rafter's underside 1850 at its upper edge, so it
   #   spans x 570-1630 (centre 1100). It stays free of the new PV modules on the west roof.
+  #   Bath (owner 2026-12-15): east roof at the kitchen window's height (x 7360, mirrored), y 6445.
   # ASSUMED until measured: the ridge beam 160 between the balcony doors; one hatch
   # 700 x 1200 into each storage space; kitchen and bath fixtures placed after the scan's symbols.
   level 2 "Dachgeschoss" height DG_H {
@@ -617,7 +618,8 @@ plan "Haus" {
     # washing machine on the room's wall
     furniture bathtub at (5950, 5145) size 1750x800 label "Badewanne 175/80"
     furniture shower at (5000, 5145) size 800x800 label "Dusche 80/80"
-    furniture wc at (7240, 6250) size 400x600 label "WC" rotate 90
+    # wall-hung WC on the storage wall, centred under the bath roof window (owner 2026-12-15, y 6445)
+    furniture wc at (7240, 6145) size 400x600 label "Wand-WC" rotate 90
     furniture basin at (6100, 7260) size 600x450 label "Waschbecken" rotate 180
     furniture washer at (5000, 7110) size 600x600 label "Waschmaschine" rotate 180
     # the stair from the upper floor arrives here (same run as below, `dir down`), into the Vorraum
