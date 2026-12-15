@@ -498,6 +498,12 @@ plan "Haus" {
   #   Vorraum at the top of the stair, Flur open to the kitchen; south: one large room with the two
   #   balcony doors either side of the ridge line, and the small bedroom SO in its east part (owner 2026-12-15). The scan's roof windows (DF) are not drawn
   #   (ArchLang has no roof window).
+  # Roof windows (drawn in the Blender scene until ArchLang has one), all 680 x 1180 in one rafter bay:
+  #   kitchen over the hob (west), bedroom SO (east, y 10345), and the existing west window over the
+  #   room south of the chimney (owner 2026-12-15): 2114 from its south edge to the south wall's
+  #   inner face; the south wall is 340 thick there (drawn 280), so the window's centre is y 10346,
+  #   opposite the bedroom SO window; floor to the rafter's underside 1850 at its upper edge, so it
+  #   spans x 570-1630 (centre 1100). It stays free of the new PV modules on the west roof.
   # ASSUMED until measured: the ridge beam 160 between the balcony doors; one hatch
   # 700 x 1200 into each storage space; kitchen and bath fixtures placed after the scan's symbols.
   level 2 "Dachgeschoss" height DG_H {
@@ -537,7 +543,12 @@ plan "Haus" {
     wall id=dgw2 partition thickness 120 { (1210, 1200) (3790, 1200) }        # stair | kitchen
     wall id=dgw3 partition thickness 120 { (3790, 1200) (3790, 2790) }        # kitchen | Vorraum
     wall id=dgw5 partition thickness 120 { (XW, 6185) (2395, 6185) }          # west storage and kitchen | room, with the vent pipe (Lüftungsrohr)
-    wall id=dgw6 partition thickness 120 { (3790, 6405) (3790, 7770) (XE, 7770) }     # Flur | room, bath and east storage | room
+    # Flur | room south of the chimney: only 1200 high (owner 2026-12-15); above it up to the ceiling
+    # a narrow 150 shelf with a single compartment, built in the Blender scene (site_blender.py).
+    # The half-height wall ends 1900 past the chimney (its south face y 6455 -> y 8355, owner), so it
+    # runs on past the cross wall into the room, where the double bed's head stands against it
+    wall id=dgw6f partition thickness 120 height 1200 { (3790, 6405) (3790, 8355) }   # Flur | room (low)
+    wall id=dgw6 partition thickness 120 { (3790, 7770) (XE, 7770) }     # Flur | room, bath and east storage | room
     wall id=dgw8 partition thickness 120 { (4940, 5085) (XE, 5085) }        # Podest | bath
     wall id=dgw10 partition thickness 120 { (6110, 7770) (6110, YS) }        # room | bedroom SO
     # two leaves of 1 m, one slides north, the other south, always open (owner 2026-12-15);
@@ -626,6 +637,18 @@ plan "Haus" {
     # 2026-12-15); it loses height towards the right, under the roof slope. ArchLang's bookshelf is
     # 1800 high: the Blender scene replaces it with one whose top follows the slope (site_blender.py)
     furniture bookshelf at (140, 12510) size 3195x350 label "Regal unter der Schräge" rotate 180
+    # double bed under the west slope (owner 2026-12-15): head against the half-height wall (west
+    # face x 3730), feet towards the low side; 1800 wide fits the wall's 1900 from the chimney (size
+    # ASSUMED 180/200), centred on it (y 6505-8305); headroom at the foot end about 1.85
+    furniture double_bed at (1730, 6505) size 2000x1800 label "Bett 180/200" rotate 90
+    # sofa 600 past the bed's foot side (bed y 8305 -> 8905), looking south to the shelf with the TV
+    # (owner 2026-12-15); size ASSUMED 2000 x 900, in line with the bed; the TV stands in the south
+    # shelf, where some compartments are left out (Blender scene, site_blender.py)
+    furniture sofa at (1730, 8905) size 2000x900 label "Sofa"
+    # LCD TV 55" (owner 2026-12-15) in the south shelf's east bay, where its compartments are left
+    # out (Blender scene); width ASSUMED 1230, hung against the wall inside the shelf's depth, so it
+    # overlaps the shelf on the plan (W_FURNITURE_OVERLAP accepted: it stands in the shelf)
+    furniture tv at (1925, 12710) size 1230x150 label "TV 55" rotate 180
     outdoor id=dgbalkon balcony at (3335, YS + 140) size 2240x1200 label "Balkon DG" rail bottom   # sides: the storage walls
     # the balcony's two side storage spaces (owner 2026-12-15), under the roof overhang either side
     # of the balcony: the left (west) one ends in line with the house's west wall, the right (east)

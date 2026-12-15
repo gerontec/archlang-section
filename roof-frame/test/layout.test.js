@@ -45,7 +45,7 @@ test("cut list groups by type, section and length", () => {
   assert.equal(rows.find((r) => r.type === "rafter").count, 2 * f.lines.length);
 });
 
-test("example house: 20 rafters a slope, chimney trimmed, both roof windows in one bay", () => {
+test("example house: 20 rafters a slope, chimney trimmed, all roof windows in one bay", () => {
   const plan = fileURLToPath(new URL("../../example/haus.arch", import.meta.url));
   const cfg = JSON.parse(readFileSync(new URL("../examples/haus.roof-frame.json", import.meta.url), "utf8"));
   const f = planFrame(readFileSync(plan, "utf8"), cfg, { world: nodeWorld(plan) });
