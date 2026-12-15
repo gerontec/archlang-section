@@ -257,7 +257,7 @@ plan "Haus" {
     # @fbh level=0 hk=3a name="Zimmer SO Nord" region=5095,7725,8770,10420 pipe=17 entry=5700,10360 dir=e via=3545,6970;3205,6970;3205,8495;2405,8495;2405,9325;4605,9325;4605,10360
     # @fbh level=0 hk=3b name="Zimmer SO Süd" region=5095,10420,8770,12860 pipe=17 entry=5700,10490 dir=e via=3545,6855;3075,6855;3075,8365;2275,8365;2275,9455;4475,9455;4475,10490
     # @fbh level=0 hk=4 name="Schlafzimmer" region=5095,4545,8770,7575 pipe=17 entry=5500,6500 dir=e via=3545,7085;3335,7085;3335,8625;2535,8625;2535,9195;4735,9195;4735,10230;5305,10230;5305,6500
-    # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7335,1540 exclude=7970,140,8370,740 exclude=8020,2095,8770,3795 exclude=6335,3665,8020,3795 pipe=17 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
+    # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7450,1540 exclude=7450,140,8770,290 exclude=7870,2095,8770,3795 exclude=6335,3480,7870,3795 pipe=17 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
     # terrace door, west wall of the living room: glazed SLIDING door (owner; glazed since 2026-12-15,
     # as in the City Apartment example), before a double door 2000
     # wide at y 9985-11985. Owner 2026-12-11: widened by 150 towards north, the south jamb stays:
@@ -396,25 +396,35 @@ plan "Haus" {
     dim (-70, 4270) -> (262, 4602) offset 0 text "45°"
     dim (-70, 5210) -> (262, 4878) offset 0 text "45°"
     # bath fittings: ground floor only
-    # bath, new layout (owner 2026-12-11; before: shower 90 x 90 north-east, corner bath 130/130
-    # north-west, WC on a Geberit frame in the south pre-wall). Clear faces x 6335-8770, y 140-3795.
-    # shower north-west: 900 east x 1400 south from the corner (x 6335-7235, y 140-1540)
-    furniture shower at (6335, 140) size 900x1400 label "Dusche 90/140"
-    # then a wall 600 long towards south on the shower's east side (thickness 100 assumed, face on
-    # the shower edge x 7235): x 7235-7335, y 140-740
-    wall id=duschwand partition thickness 100 { (7285, 140) (7285, 740) }
-    # shower WC on the north wall, 400 clear of the east wall (owner: first 500, then 100 further
-    # east): x 7970-8370
-    furniture wc at (7970, 140) size 400x600 label "Dusch-WC"
-    # bath 1700 x 750 on the east wall, from the south wall towards north, under the window
-    # (window y 1535-2535): x 8020-8770, y 2095-3795
-    furniture bathtub at (8020, 2095) size 750x1700 label "Badewanne 170/75" rotate 90
-    # pre-wall on the south wall (measured 130 deep, 1300 high) kept for the basin, now ending at
-    # the bath (x 6335-8020); the Geberit frame in it is gone with the WC
-    wall id=vormauer1 prewall thickness 130 material none height 1300 { (6335, 3730) (8020, 3730) }
-    # basin on the pre-wall, 400 nearer the door to the west than first drawn (owner): x 6820-7420,
-    # 600 clear of the bath
-    furniture basin at (6820, 3215) size 600x450 label "Waschbecken" rotate 180
+    # bath, as planned by the bathroom supplier (owner 2026-12-15, supplier's plan 1:25 of 14.12.2026;
+    # before: shower 90/140, Dusch-WC on the north wall, bath 170/75). Room 3640 x 2435 as on that
+    # plan (here: clear faces x 6335-8770, y 140-3795); its window wall is the east wall, its door
+    # wall the west one, its left end north. Its door and window are drawn only roughly there, so
+    # the fixtures are set from the corners by its dimensions; door and window stay as measured.
+    # shower 1400 x 1000 in the north-west corner (x 6335-7335, y 140-1540), glass on its south
+    # side (the supplier: "length may change in width and length"); entered from the east
+    furniture shower at (6335, 140) size 1000x1400 label "Dusche 140/100"
+    # a stub wall 115 thick between shower and WC, 700 from the north wall (x 7335-7450)
+    wall id=duschwand partition thickness 115 { (7392, 140) (7392, 840) }
+    # pre-wall 150 deep on the north wall from the stub wall to the east wall (1315, "131,5"), with a
+    # ledge; height ASSUMED 1200. The WC hangs on it, its centreline 400 from the east wall (the
+    # supplier's plan has about 385; 400 is the clearance ArchLang asks for)
+    wall id=vormauer_wc prewall thickness 150 material none height 1200 { (7450, 215) (8770, 215) }
+    furniture wc at (8185, 290) size 370x560 label "Wand-WC"
+    # bath 1700 x 900 ("89,8") on the east wall from the south wall north, partly under the window:
+    # x 7870-8770, y 2095-3795
+    furniture bathtub at (7870, 2095) size 900x1700 label "Badewanne 170/90" rotate 90
+    # south wall: pre-wall (measured 130 deep, 1300 high) between the tall cabinet and the bath,
+    # the vanity 1000 on it (x 6870-7870, 465 deep; drawn as a basin, which ArchLang counts as the
+    # room's wash basin, its unit below), the tall cabinet 510 in the south-west corner. The bath's
+    # side is free from y 2095 to the vanity (W_FURN_CLEARANCE accepted: the vanity stands beside
+    # the bath's foot end, as planned)
+    wall id=vormauer1 prewall thickness 130 material none height 1300 { (6845, 3730) (7870, 3730) }
+    furniture basin at (6870, 3200) size 1000x465 label "Waschtisch 100 mit Unterschrank" rotate 180
+    furniture tall_cabinet at (6335, 3480) size 510x315 label "Hochschrank" rotate 180
+    # towel radiator on the south wall, hung above the bath's south end (supplier's views;
+    # W_FURNITURE_OVERLAP accepted)
+    furniture towel_radiator at (8170, 3695) size 500x100 label "Handtuchheizkörper" rotate 180
     # Haus Nord's ground floor: the existing double garage (haus_nord_eg.arch), same position as
     # its upper floor on level 1
     # entrance landing in front of the front door (west wall, door y 1285-2185, opens inward):
@@ -609,7 +619,9 @@ plan "Haus" {
     # (north) a small door leads into the west storage space (owner 2026-12-15), so no unit stands
     # there; door ASSUMED 700 wide, head 1200, centred between the kitchen's north wall face
     # (y 1260) and the worktop (y 2500)
-    furniture counter at (1250, 2500) size 600x600 rotate 270
+    # the oven (Blender scene) stands on this worktop in the rafter bay north of the kitchen roof
+    # window (bay clear y 2205-2885, owner 2026-12-15), so the worktop runs north to y 2245
+    furniture counter at (1250, 2245) size 600x855 rotate 270
     door at (1210, 1880) width 700 head 1200 wall kww swing into absw
     furniture stove at (1250, 3100) size 600x600 label "Kochfeld" rotate 270
     furniture counter at (1250, 3700) size 600x1735 rotate 270
