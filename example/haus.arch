@@ -495,18 +495,26 @@ plan "Haus" {
   # 15 cm). The scan draws the sloped ceilings in plasterboard (Gipskartonverkleidung).
   #   north-west: stair (from the upper floor) and the kitchen beside it; north-east: one bedroom
   #   (SZ Nord) with the bed platform (Podest) over the installation shaft, bath; middle:
-  #   Vorraum/Flur; south: one large room with the two
-  #   balcony doors either side of the ridge line. The scan's roof windows (DF) are not drawn
+  #   Vorraum at the top of the stair, Flur open to the kitchen; south: one large room with the two
+  #   balcony doors either side of the ridge line, and the small bedroom SO in its east part (owner 2026-12-15). The scan's roof windows (DF) are not drawn
   #   (ArchLang has no roof window).
   # ASSUMED until measured: balcony doors 900, centres 1000 either side of the ridge; one hatch
   # 700 x 1200 into each storage space; kitchen and bath fixtures placed after the scan's symbols.
   level 2 "Dachgeschoss" height DG_H {
     room id=dgk at (1210, 1200) size 2580x4985 label "Küche" uses kitchen
-    room id=dgf at (3790, 1200) size 1150x6570 label "Vorraum/Flur" uses hall
+    # at the top of the stair a tiny Vorraum (owner 2026-12-15): its second door (besides SZ Nord's)
+    # leads straight on, south, into the attic flat; the Flur behind it has no wall to the kitchen,
+    # only the one to the bath
+    room id=dgv at (3790, 1200) size 1150x1590 label "Vorraum" uses hall
+    room id=dgf at (3790, 2790) size 1150x4980 label "Flur" uses hall
     room id=dgpod at (4940, YN) size (XE - 4940) x 5085 label "SZ Nord (Bettpodest)" uses bedroom
     room id=dgbad at (4940, 5085) size 2760x2685 label "Bad" uses bath
     room id=abso at (7700, 5085) size (XE - 7700) x 2685 label "Abseite Ost" uses storage
-    room id=dgw polygon (XW, 6245) (2395, 6245) (2395, 6405) (3790, 6405) (3790, 7770) (XE, 7770) (XE, YS) (XW, YS) label "Wohnraum" uses living
+    room id=dgw polygon (XW, 6245) (2395, 6245) (2395, 6405) (3790, 6405) (3790, 7770) (6110, 7770) (6110, YS) (XW, YS) label "Wohnraum" uses living
+    # the south-east corner is a small bedroom (owner 2026-12-15): 2.60 clear from the east wall's
+    # inner face (x 8770) to the sliding door, so its partition stands at x 6110 (east face 6170);
+    # one sliding door 2000 wide, centred between the faces y 7830 and 12860
+    room id=dgso at (6110, 7770) size (XE - 6110) x (YS - 7770) label "Schlafzimmer SO" uses bedroom
     room id=absw at (XW, YN) size 1210x6185 label "Abseite West" uses storage
     wall id=dga exterior thickness 280 { (XW, YN) (XE, YN) (XE, YS) (XW, YS) close }
     # The storage spaces run only from the north wall to the chimney (west) and to the bath's south
@@ -528,14 +536,20 @@ plan "Haus" {
     wall id=dgw1 partition thickness 120 { (4940, YN) (4940, 7770) }          # Vorraum/Flur | east rooms
     wall id=dgw2 partition thickness 120 { (1210, 1200) (3790, 1200) }        # stair | kitchen
     wall id=dgw3 partition thickness 120 { (3790, 1200) (3790, 2790) }        # kitchen | Vorraum
-    wall id=dgw4 partition thickness 120 height 1250 { (3790, 2790) (3790, 3560) }   # "evtl. halbhohe Mauer 1,25 m"
     wall id=dgw5 partition thickness 120 { (XW, 6185) (2395, 6185) }          # west storage and kitchen | room, with the vent pipe (Lüftungsrohr)
     wall id=dgw6 partition thickness 120 { (3790, 6405) (3790, 7770) (XE, 7770) }     # Flur | room, bath and east storage | room
     wall id=dgw8 partition thickness 120 { (4940, 5085) (XE, 5085) }        # Podest | bath
-    # the kitchen is open to the Flur between the half-height wall and the chimney (y 3560-6085):
-    # a wall line with one opening over its whole length (ArchLang needs an opening to connect rooms)
-    wall id=dgw9 partition thickness 120 { (3790, 3560) (3790, 6085) }
-    opening at (3790, 4822) width 2405 wall dgw9
+    wall id=dgw10 partition thickness 120 { (6110, 7770) (6110, YS) }        # room | bedroom SO
+    door sliding at (6110, 10345) width 2000 wall dgw10
+    # the Vorraum's door wall; its door is the second one there (SZ Nord's is the first), straight
+    # on from the stair; width ASSUMED 800 (the most the 1030 between the walls takes with 100 beside each jamb), centred
+    wall id=dgw11 partition thickness 120 { (3790, 2790) (4940, 2790) }
+    door at (4365, 2790) width 800 wall dgw11 swing into dgf
+    # no wall between the Flur and the kitchen (owner 2026-12-15): ArchLang joins rooms only through
+    # a door or an opening, so the line carries one opening face to face (y 2850-6035) up to the
+    # wall top; nothing of the wall is left standing
+    wall id=dgw9 partition thickness 120 { (3790, 2790) (3790, 6085) }
+    opening at (3790, 4442) width 3185 head 3300 wall dgw9
     door at (4940, 1567) width 885 wall dgw1 swing into dgpod          # the only door of SZ Nord
     # small north window just east of the wall under the ridge line (owner 2026-12-15); size and
     # heights ASSUMED 600 wide, sill 1000, head 1800 (the gable is about 2.7 high there)
@@ -557,11 +571,27 @@ plan "Haus" {
     door at (4365, 7770) width 885 wall dgw6 swing into dgw                   # "Tür mittig zum Flur"
     # the chimney passes through (as on the floors below)
     wall id=dgkamin chimney thickness 100 material brick { (2395, 6085) (3495, 6085) (3495, 6405) (2395, 6405) close }
-    # kitchen along the west wall (scan: hob, sink at the north end, a second bowl at the south end)
-    furniture kitchen_sink at (1250, 1500) size 600x800 label "Spüle" rotate 270
-    furniture counter at (1250, 2300) size 600x800 rotate 270
+    # kitchen: L-shaped (owner 2026-12-15). It starts at the chimney with the fridge; right of it
+    # (west, seen from the room) the sink with the waste sorting in the base unit below; right of
+    # that the corner base unit with a carousel (Drehkarussell); from there the run turns north
+    # along the west wall (hob after the scan). The south leg stands in front of the chimney's north
+    # face (y 6035), 600 deep; widths ASSUMED: fridge and sink 600, the corner unit takes the rest
+    # (1095) to the storage wall's face (x 1250).
+    furniture fridge at (2945, 5435) size 600x600 label "Kühlschrank" rotate 180
+    furniture kitchen_sink at (2345, 5435) size 600x600 label "Spüle, darunter Abfalltrennung" rotate 180
+    furniture counter at (1250, 5435) size 1095x600 label "Eckschrank Drehkarussell" rotate 180
+    # the worktop north of the hob is only the 600 under the oven (y 2500-3100); right of the oven
+    # (north) a small door leads into the west storage space (owner 2026-12-15), so no unit stands
+    # there; door ASSUMED 700 wide, head 1200, centred between the kitchen's north wall face
+    # (y 1260) and the worktop (y 2500)
+    furniture counter at (1250, 2500) size 600x600 rotate 270
+    door at (1210, 1880) width 700 head 1200 wall kww swing into absw
     furniture stove at (1250, 3100) size 600x600 label "Kochfeld" rotate 270
-    furniture counter at (1250, 3700) size 600x2400 rotate 270
+    furniture counter at (1250, 3700) size 600x1735 rotate 270
+    # north of the hob (right of it, seen from the room) the oven stands ON the worktop (y 2500-3100),
+    # a small timber fascia above it up to the roof slope; straight above the hob a roof window in
+    # the west roof (owner 2026-12-15). ArchLang has neither a piece standing on a worktop nor a roof
+    # window: both are drawn in the Blender scene (site_blender.py, private repo)
     # bath (scan): tub 175/80 and shower 80/80 on the Podest wall, WC on the storage wall, basin and
     # washing machine on the room's wall
     furniture bathtub at (5950, 5145) size 1750x800 label "Badewanne 175/80"
