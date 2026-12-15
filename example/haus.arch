@@ -419,11 +419,14 @@ plan "Haus" {
     #     y 13140 from the corner to x XM (ASSUMED: the living room's east wall);
     #   south-west face: falls south-west, a 45 deg chamfer between the two hips;
     #   west face: falls west, only 400 along the west wall (y 12740-13140), the west balcony
-    #     of the upper floor takes the rest of that wall.
+    #     of the upper floor takes the rest of that wall (it ends at y 12690, 50 short of it).
     # 4,00 deep on every side (owner 2026-12-15: eaves y 17140 and x -4140). ASSUMED (not given):
     # the pitch, about 7 deg (eaves 50 cm lower, 2,50), posts 120 x 120 under the eave beam.
-    # ArchLang has no roof outside a storey: the plan shows only the posts; the Blender build
-    # (site_blender.py) puts the roof and the eave beam on them.
+    # ArchLang's `roof` is a dashed outline only: the Blender build (site_blender.py) puts the
+    # pitched roof and the eave beam on the posts.
+    # the roof's outline, dashed (`roof polygon`, drawing only): what the veranda covers, hip feet
+    # 1657 from the corner (4000 x (sqrt 2 - 1)); the ground underneath is not given
+    roof polygon (XM, YS + 140) (XM, YS + 4140) (-1797, YS + 4140) (-4140, 14797) (-4140, 12740) (-140, 12740) (-140, YS + 140)
     column id=vp1 at (4900, 17080) size 120x120
     column id=vp2 at (1600, 17080) size 120x120
     column id=vp3 at (-1770, 17080) size 120x120
@@ -438,11 +441,11 @@ plan "Haus" {
     window at (5720, YS) width 1050 wall exterior
     # the shaft passes through this storey's floor slab
     void id=schacht at (SX, SY) size 410x410
-    # west balcony along the west wall from the north-west outer corner (y -140), stopping 300
-    # short of the south-west outer corner (y YS + 140 - 300 = 12840), 1200 deep from the outer
-    # wall face (x -140 -> -1340); railing 900 high (ArchLang draws the rail without a height)
+    # west balcony along the west wall from the north-west outer corner (y -140), stopping 450
+    # short of the south wall's outer face (owner 2026-12-15: y YS + 140 - 450 = 12690), 1200
+    # deep from the outer wall face (x -140 -> -1340); railing 900 high (ArchLang draws the rail without a height)
     # on the three free edges (derived)
-    outdoor id=balkon balcony at (-1340, 210) size 1200x(YS - 370) label "Balkon"
+    outdoor id=balkon balcony at (-1340, 210) size 1200x(YS - 520) label "Balkon"
     # Haus Nord (the annexe's upper floor, haus_nord.arch) adjoins the north wall on this storey:
     # its west outer face lies 1600 west of ours, its north outer face 8500 north of our north
     # face (cadastral outlines of the surveyor's site plan, 2026-12-14). Its 1,60 wall west of our
