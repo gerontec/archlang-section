@@ -1,0 +1,22 @@
+{
+  "name": "archlang-roof-frame",
+  "version": "0.1.0",
+  "description": "Timber roof frame for ArchLang plans: ridge beam, rafters at a clear spacing, trimmers round chimneys and roof windows, a framing plan and a cut list",
+  "keywords": ["archlang", "floor-plan", "roof", "rafters", "timber-frame", "carpentry", "framing-plan", "cut-list"],
+  "license": "MIT",
+  "author": "gerontec",
+  "repository": { "type": "git", "url": "git+https://github.com/gerontec/archlang-section.git", "directory": "roof-frame" },
+  "homepage": "https://github.com/gerontec/archlang-section/tree/main/roof-frame#readme",
+  "bugs": "https://github.com/gerontec/archlang-section/issues",
+  "type": "module",
+  "exports": { ".": "./src/index.js", "./package.json": "./package.json" },
+  "bin": { "archlang-roof-frame": "src/cli.js" },
+  "files": ["src", "examples", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "example": "node src/cli.js ../example/haus.arch --config examples/haus.roof-frame.json -o out/haus"
+  },
+  "peerDependencies": { "@chanmeng666/archlang": "^1.72.1" },
+  "devDependencies": { "@chanmeng666/archlang": "^1.74.1" }
+}

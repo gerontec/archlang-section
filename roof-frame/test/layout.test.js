@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { layoutFrame, cutList, planFrame, nodeWorld, frameSvg } from "../src/index.js";
+
+const base = {
+  box: { u0: 0, u1: 8000, v0: 0, v1: 6000 }, axis: "y", ridge: 4000, pitch: 30,
+  ridgeBeam: { width: 160, depth: 240 }, rafter: { width: 100, depth: 200, clear: 680 },
+};
+
+test("rafters sit on the grid, one bay centred on align", () => {
+  const f = layoutFrame({ ...base, align: 3000 });
+  assert.ok(f.lines.includes(3000 + 390) && f.lines.includes(3000 - 390));
+  for (let i = 1; i < f.lines.length; i++) assert.equal(Math.round(f.lines[i] - f.lines[i - 1]), 780);
+  assert.ok(f.lines[0] - 50 >= 0 && f.lines.at(-1) + 50 <= 6000);
+});
+
+test("a window as wide as the clear spacing in one bay cuts no rafter", () => {
+  const f = layoutFrame({ ...base, align: 3000, openings: [{ label: "w", kind: "window", side: "W", u0: 1500, u1: 2500, v0: 2660, v1: 3340 }] });
+  const op = f.openings[0];
+  assert.equal(op.cuts.length, 0);
+  assert.equal(f.members.filter((m) => m.type === "header").length, 2);
+  assert.equal(f.members.find((m) => m.type === "header").length, 680);
+  assert.equal(f.members.filter((m) => m.type === "rafter-cut").length, 0);
+});
+
+test("a wider opening cuts the rafter and is trimmed to the whole rafters beside it", () => {
+  const f = layoutFrame({ ...base, align: 3000, openings: [{ label: "c", kind: "chimney", side: "E", u0: 5000, u1: 5600, v0: 3200, v1: 3700 }] });
+  const op = f.openings[0];
+  assert.deepEqual(op.cuts, [3390]);
+  const hs = f.members.filter((m) => m.type === "header");
+  assert.equal(hs.length, 2);
+  assert.equal(hs[0].length, 1460); // 2 bays + 1 rafter between the carrying rafters' faces
+  const pieces = f.members.filter((m) => m.type === "rafter-cut");
+  assert.equal(pieces.length, 2);
+  assert.ok(pieces.every((p) => p.u1 <= 4900 || p.u0 >= 5700));
+  assert.ok(f.notes.some((n) => n.code === "N_CHIMNEY_TRIMMED"));
+});
+
+test("cut list groups by type, section and length", () => {
+  const f = layoutFrame({ ...base, align: 3000 });
+  const rows = cutList(f.members);
+  assert.equal(rows[0].type, "ridge");
+  assert.equal(rows.find((r) => r.type === "rafter").count, 2 * f.lines.length);
+});
+
+test("example house: 20 rafters a slope, chimney trimmed, both roof windows in one bay", () => {
+  const plan = fileURLToPath(new URL("../../example/haus.arch", import.meta.url));
+  const cfg = JSON.parse(readFileSync(new URL("../examples/haus.roof-frame.json", import.meta.url), "utf8"));
+  const f = planFrame(readFileSync(plan, "utf8"), cfg, { world: nodeWorld(plan) });
+  assert.equal(f.lines.length, 20);
+  const ch = f.openings.find((o) => o.kind === "chimney");
+  assert.equal(ch.cuts.length, 1);
+  assert.ok(f.openings.filter((o) => o.kind === "window").every((o) => o.fits));
+  assert.match(frameSvg(f), /^<svg/);
+});
