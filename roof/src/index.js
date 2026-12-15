@@ -1,4 +1,4 @@
-// archlang-roof-frame: a timber roof frame for an ArchLang plan.
+// archlang-roof: a timber roof frame for an ArchLang plan.
 //
 // ArchLang draws a roof as its eaves outline only (`roof polygon …` / `roof overhang …`), with no
 // pitch, ridge or structure. This package reads that outline and the plan's chimneys from the
@@ -12,9 +12,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { resolvePlan } from "@chanmeng666/archlang";
 import { layoutFrame, ringBox, isRectangle, sideNames, cutList } from "./layout.js";
+import { layoutPv } from "./pv.js";
 
 export { layoutFrame, cutList, ringBox } from "./layout.js";
 export { frameSvg } from "./svg.js";
+export { layoutPv } from "./pv.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */
 export function nodeWorld(planPath) {
@@ -112,7 +114,23 @@ export function planFrame(source, config, opts = {}) {
   frame.ring = roof.ring;
   frame.walls = ir.walls.map((w) => ({ points: w.points, closed: w.closed, thickness: w.thickness, category: w.category }));
   frame.cutList = cutList(frame.members);
+  // PV fields, one per entry of config.pv (a slope each)
+  frame.pv = (cfg.pv ?? []).map((p) => layoutPv(frame, p, cfg.ridgeBeam.width));
+  for (const f of frame.pv) frame.notes.push(...f.notes);
   return frame;
+}
+
+/** The PV modules as CSV: side, row, column, plan rectangle (x, y), slope distances, mm. */
+export function pvCsv(frame) {
+  const P = (u, v) => (frame.axis === "y" ? [u, v] : [v, u]);
+  const rows = ["side,row,col,x0,y0,x1,y1,slope_from,slope_to,wp"];
+  for (const f of frame.pv ?? []) {
+    for (const mo of f.modules) {
+      const [xa, ya] = P(mo.u0, mo.v0), [xb, yb] = P(mo.u1, mo.v1);
+      rows.push([f.side, mo.row, mo.col, xa, ya, xb, yb, mo.s0, mo.s1].map((x) => (typeof x === "number" ? Math.round(x) : x)).join(",") + "," + f.module.wp);
+    }
+  }
+  return rows.join("\n") + "\n";
 }
 
 /** The cut list as CSV (type, section, length mm, count). */

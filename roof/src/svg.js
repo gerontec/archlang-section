@@ -19,7 +19,7 @@ export function frameSvg(frame, o = {}) {
   };
 
   const xs = frame.ring.map((p) => p.x), ys = frame.ring.map((p) => p.y);
-  const margin = 25 * k, legendH = 62 * k;
+  const margin = 25 * k, legendH = (30 + (frame.cutList.length + 2) * 3.8 + ((frame.pv ?? []).length ? 6 : 0)) * k;
   const x0 = Math.min(...xs) - margin, y0 = Math.min(...ys) - margin - 14 * k;
   const w = Math.max(...xs) - Math.min(...xs) + 2 * margin;
   const h = Math.max(...ys) - Math.min(...ys) + 2 * margin + 14 * k + legendH;
@@ -38,6 +38,7 @@ export function frameSvg(frame, o = {}) {
     .open{fill:rgba(52,120,200,.12);stroke:#2f6fb5;stroke-width:${pen(0.3)};stroke-dasharray:${pen(1.2)} ${pen(0.8)}}
     .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
     .dim{stroke:#222;stroke-width:${pen(0.18)};fill:none}
+    .pv{fill:rgba(25,40,80,.55);stroke:#9aa6b8;stroke-width:${pen(0.18)}}
   </style>`);
   out.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>`);
   const title = o.title ?? `Roof frame, level ${frame.level}${frame.levelName ? " (" + frame.levelName + ")" : ""}`;
@@ -56,6 +57,7 @@ export function frameSvg(frame, o = {}) {
   for (const op of frame.openings) out.push(rect(op, `open ${op.kind}`));
   for (const m of frame.members) if (m.type !== "ridge") out.push(rect(m, m.type));
   for (const m of frame.members) if (m.type === "ridge") out.push(rect(m, "ridge"));
+  for (const f of frame.pv ?? []) for (const mo of f.modules) out.push(rect(mo, "pv"));
 
   // opening labels, outside the opening on the eaves side
   for (const op of frame.openings) {
@@ -84,6 +86,10 @@ export function frameSvg(frame, o = {}) {
     return `<rect class="${cls}" x="${x}" y="${ly}" width="${8 * k}" height="${3.5 * k}"/><text x="${x + 10 * k}" y="${ly + 3 * k}" font-size="${fs(2.6)}">${esc(label)}</text>`;
   };
   out.push(sw("ridge", "ridge beam", 0) + sw("rafter", "rafter", 1) + sw("header", "header (Wechsel)", 2) + sw("open", "opening", 3));
+  if ((frame.pv ?? []).length) {
+    ly += 6 * k;
+    out.push(sw("pv", frame.pv.map((f) => `PV ${f.side}: ${f.count} modules ${f.module.length} x ${f.module.width}, ${f.kwp.toFixed(2)} kWp`).join("; "), 0));
+  }
   ly += 9 * k;
   out.push(`<text x="${lx}" y="${ly}" font-size="${fs(2.8)}" font-weight="bold">Cut list</text>`);
   frame.cutList.forEach((r, i) => {
@@ -95,7 +101,7 @@ export function frameSvg(frame, o = {}) {
   });
   const cy = ly + (frame.cutList.length + 2) * 3.8 * k;
   out.push(`<text x="${lx}" y="${cy}" font-size="${fs(2.3)}" fill="#a00">Not a structural design or check: sections and spacing are as given; have the frame designed by a carpenter or engineer.</text>`);
-  out.push(`<text x="${lx}" y="${cy + 3.4 * k}" font-size="${fs(2.1)}" fill="#666">archlang-roof-frame, an independent community package, not part of ArchLang and not reviewed by its maintainers. Lengths along the slope, without cuts at ridge and eaves.</text>`);
+  out.push(`<text x="${lx}" y="${cy + 3.4 * k}" font-size="${fs(2.1)}" fill="#666">archlang-roof, an independent community package, not part of ArchLang and not reviewed by its maintainers. Lengths along the slope, without cuts at ridge and eaves.</text>`);
   out.push("</svg>");
   return out.join("\n");
 }

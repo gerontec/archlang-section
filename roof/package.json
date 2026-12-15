@@ -1,0 +1,54 @@
+{
+  "name": "archlang-roof",
+  "version": "0.1.0",
+  "description": "Roof for ArchLang plans: timber roof frame (ridge beam, rafters, headers round chimneys and roof windows) and PV module layout on a gable roof, with a framing plan, cut list and module list",
+  "keywords": [
+    "archlang",
+    "floor-plan",
+    "roof",
+    "rafters",
+    "timber-frame",
+    "carpentry",
+    "framing-plan",
+    "cut-list",
+    "pv",
+    "solar",
+    "photovoltaic"
+  ],
+  "license": "MIT",
+  "author": "gerontec",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gerontec/archlang-section.git",
+    "directory": "roof"
+  },
+  "homepage": "https://github.com/gerontec/archlang-section/tree/main/roof#readme",
+  "bugs": "https://github.com/gerontec/archlang-section/issues",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "archlang-roof": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "example": "node src/cli.js ../example/haus.arch --config examples/haus.roof.json -o out/haus --png"
+  },
+  "peerDependencies": {
+    "@chanmeng666/archlang": "^1.72.1"
+  },
+  "devDependencies": {
+    "@chanmeng666/archlang": "^1.74.1"
+  }
+}
