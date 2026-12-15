@@ -142,8 +142,19 @@ plan "Haus" {
     dim clear (4820, YLR) -> (4820, YS) offset 0           # east of the door swing (to x 4695) and of the dining bench (to x 3745)
 
     # doors
-    # west door of the living room: per level (terrace door 2000 double on the ground floor)
-    door at (XW, 1735) width 900 wall exterior swing outward
+    # west door of the stairwell (y 1285-2185), per storey: basement opening outward; ground floor
+    # the front door, opening inward, DIN right (owner 2026-12-15: hinged on the right seen from
+    # inside, i.e. on the north jamb); upper floor a balcony door, two leaves opening inward
+    if lvl == -1 {
+      door at (XW, 1735) width 900 wall exterior swing outward
+    }
+    if lvl == 0 {
+      door id=haustuer at (XW, 1735) width 900 wall exterior hinge right swing into treppe
+    }
+    if lvl == 1 {
+      door double at (XW, 1735) width 900 wall exterior swing into treppe
+    }
+    # west door of the living room: per level (terrace door on the ground floor)
     # living-room door: hinged on its east jamb, the leaf opens towards the east wall (owner 2026-12-14)
     door at (4295, YLR) width 800 wall partition hinge right swing into wz
     # door hall -> room W: per level (walled up on the ground floor)
@@ -406,7 +417,7 @@ plan "Haus" {
     furniture basin at (6820, 3215) size 600x450 label "Waschbecken" rotate 180
     # Haus Nord's ground floor: the existing double garage (haus_nord_eg.arch), same position as
     # its upper floor on level 1
-    # entrance landing in front of the front door (west wall, door y 1285-2185, opens outward):
+    # entrance landing in front of the front door (west wall, door y 1285-2185, opens inward):
     # 1,50 wide x 1,20 deep, top = ±0 (surveyor: "OK Eingangspodest 681,15" = FFB EG), the ground in
     # front lies 0,31-0,35 lower, so two risers of about 17 cm westwards: one tread 300 deep at -170,
     # then the ground. ArchLang has no outside steps (a `stair` joins two storeys), so landing and
@@ -437,7 +448,8 @@ plan "Haus" {
   level 1 "Obergeschoss" height OG_CLEAR + OG_SLAB {
     grundriss(1)
     door at (XH, 6855) width 800 wall partition swing into zw   # open leaf rests flush on the chimney face (y 6455)
-    door at (XW, 10985) width 1000 wall exterior swing into wz
+    # balcony door of the living room, two leaves opening inward (owner 2026-12-15)
+    door double at (XW, 10985) width 1000 wall exterior swing into wz
     window at (5720, YS) width 1050 wall exterior
     # the shaft passes through this storey's floor slab
     void id=schacht at (SX, SY) size 410x410
@@ -564,8 +576,9 @@ plan "Haus" {
       flight at (3895, 1140) size 1000x560
     }
     # south balcony and its two doors either side of the ridge line (x 4455)
-    door at (3455, YS) width 900 wall dga swing into dgw
-    door at (5455, YS) width 900 wall dga swing into dgw
+    # balcony doors: two leaves each, opening inward (owner 2026-12-15)
+    door double at (3455, YS) width 900 wall dga swing into dgw
+    door double at (5455, YS) width 900 wall dga swing into dgw
     outdoor id=dgbalkon balcony at (2865, YS + 140) size 3180x1200 label "Balkon DG" rail bottom   # sides: the storage walls
     # the balcony's two side storage spaces (owner 2026-12-15), under the roof overhang either side
     # of the balcony: the left (west) one ends in line with the house's west wall, the right (east)
