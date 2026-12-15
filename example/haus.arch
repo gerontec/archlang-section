@@ -246,11 +246,12 @@ plan "Haus" {
     # @fbh level=0 hk=3b name="Zimmer SO Süd" region=5095,10420,8770,12860 pipe=17 entry=5700,10490 dir=e via=3545,6855;3075,6855;3075,8365;2275,8365;2275,9455;4475,9455;4475,10490
     # @fbh level=0 hk=4 name="Schlafzimmer" region=5095,4545,8770,7575 pipe=17 entry=5500,6500 dir=e via=3545,7085;3335,7085;3335,8625;2535,8625;2535,9195;4735,9195;4735,10230;5305,10230;5305,6500
     # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7335,1540 exclude=7970,140,8370,740 exclude=8020,2095,8770,3795 exclude=6335,3665,8020,3795 pipe=17 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
-    # terrace door, west wall of the living room: SLIDING door (owner), before a double door 2000
+    # terrace door, west wall of the living room: glazed SLIDING door (owner; glazed since 2026-12-15,
+    # as in the City Apartment example), before a double door 2000
     # wide at y 9985-11985. Owner 2026-12-11: widened by 150 towards north, the south jamb stays:
     # opening y 9835-11985, width 2150, centre y 10910. The moving panel slides north: on this
     # wall that is `slide right` (checked in the drawing, ArchLang 1.73.0 PR floor-boards).
-    door id=terrasstuer sliding at (XW, 10910) width 2150 wall exterior slide right
+    door id=terrasstuer glazed_sliding at (XW, 10910) width 2150 wall exterior slide right
     # its dimensions, a chain outside the west wall: north pier from the living room's inner face
     # y 8985, the opening, south pier to the inner face y 12860
     dim (-140, 8985) -> (-140, 9835) offset 500
@@ -404,6 +405,13 @@ plan "Haus" {
     furniture basin at (6820, 3215) size 600x450 label "Waschbecken" rotate 180
     # Haus Nord's ground floor: the existing double garage (haus_nord_eg.arch), same position as
     # its upper floor on level 1
+    # entrance landing in front of the front door (west wall, door y 1285-2185, opens outward):
+    # 1,50 wide x 1,20 deep, top = ±0 (surveyor: "OK Eingangspodest 681,15" = FFB EG), the ground in
+    # front lies 0,31-0,35 lower, so two risers of about 17 cm westwards: one tread 300 deep at -170,
+    # then the ground. ArchLang has no outside steps (a `stair` joins two storeys), so landing and
+    # tread are drawn as paving; the Blender build (site_blender.py) gives them their heights.
+    outdoor id=eingang paving at (-1340, 990) size 1200x1500 label "Podest"
+    outdoor id=stufe paving at (-1640, 990) size 300x1500
     place nord_eg() as nord_eg at (-1740, -8640)
   }
   level 1 "Obergeschoss" height OG_CLEAR + OG_SLAB {
