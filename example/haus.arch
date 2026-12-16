@@ -598,6 +598,14 @@ plan "Haus" {
     # the south wall, 50 from the south wall's face; size ASSUMED as usual for 12000 BTU: 850 long,
     # 200 deep. archlang-3d hangs it at 2100-2400; under the roof slope the Blender scene lowers it
     # (site_blender.py, private repo)
+    # two posts 200 x 200 under the ridge beam (x 4455), so the roof carries a snow load (owner
+    # 2026-12-16): one in the Flur just north of the chimney (y 5735-5935, 100 short of its north face
+    # y 6035), where the Flur is open to the kitchen on its west side so it stays easy to pass; the
+    # other in the Wohnraum level with the north sliding leaf parked in the bedroom (y 8345-9345, the
+    # post centred on it). archlang-3d builds them the storey's height; the Blender scene ends them
+    # under the ridge beam (site_blender.py)
+    column id=dgst1 at (4355, 5735) size 200x200
+    column id=dgst2 at (4355, 8745) size 200x200
     furniture wall_ac at (5850, 11960) size 200x850 label "Klima 12000 BTU" rotate 90
     # double bed 160/200 (owner 2026-12-15): its head against the south wall (inner face y 12860);
     # across the room ASSUMED centred (x 6670-8270, under the roof window's line)
