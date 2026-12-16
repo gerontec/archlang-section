@@ -118,14 +118,14 @@ class Grid:
         d = (self.X.ravel()[ok] - x) ** 2 + (self.Y.ravel()[ok] - y) ** 2
         return ok[int(np.argmin(d))]
 
-    def graph(self, own):
+    def graph(self, own, cold=True):
         """Graph over (cell, heading) states: a step to the 4-neighbour in the heading costs its length
         (times the cell costs), turning on the spot costs TURN. So the cheapest route is straight runs
         with few corners, as pipes are laid, not a staircase."""
         cost = self.base.copy()
         for i, (c, _) in enumerate(self.rooms):
             f = COLD.get(c.get("mode", ""), 1.0)
-            if f != 1.0 and i != own:
+            if cold and f != 1.0 and i != own:
                 cost[self.room_of == i] *= f
         ok = self.free & ~self.blocked
         n = self.nx * self.ny
@@ -287,6 +287,8 @@ def main():
     ap.add_argument("--out", help="output directory (default: next to <base>)")
     ap.add_argument("--ports", type=int, default=8, help="outlets of the manifold (default 8)")
     ap.add_argument("--free-port", type=int, default=1, help="outlet left free, counted from the north (default 1)")
+    ap.add_argument("--suffix", default="_opt", help="name suffix of the outputs (default _opt)")
+    ap.add_argument("--stem", help="name of the outputs before the suffix (default: the .arch file's name)")
     a = ap.parse_args()
 
     circuits, manifolds = fh.parse(a.arch)
@@ -304,11 +306,11 @@ def main():
     routes = {circuits[i]["hk"]: (pts, entry_dir(circuits[i], pts[-1])) for i, pts in paths.items()}
 
     out_dir = a.out or os.path.dirname(os.path.abspath(a.base))
-    stem = os.path.splitext(os.path.basename(a.arch))[0]
-    arch_opt = os.path.join(out_dir, stem + "_opt.arch")
+    stem = a.stem or os.path.splitext(os.path.basename(a.arch))[0]
+    arch_opt = os.path.join(out_dir, stem + a.suffix + ".arch")
     write_arch(a.arch, arch_opt, a.level, routes)
 
-    base_opt = os.path.join(out_dir, os.path.basename(a.base) + "_opt")
+    base_opt = os.path.join(out_dir, os.path.basename(a.base) + a.suffix)
     for ext in (".svg", ".png", ".pdf", ".dxf"):
         if os.path.exists(a.base + ext):
             shutil.copy2(a.base + ext, base_opt + ext)
@@ -317,7 +319,7 @@ def main():
     for ext in (".svg", ".png", ".pdf", ".dxf"):               # the plain copies were only the canvas
         if os.path.exists(base_opt + ext):
             os.remove(base_opt + ext)
-    pdf = os.path.join(out_dir, stem + "_fbh_opt_A4.pdf")
+    pdf = os.path.join(out_dir, stem + "_fbh" + a.suffix + "_A4.pdf")
     subprocess.run([sys.executable, os.path.join(HERE, "fbh_a4.py"), arch_opt, base_opt + "_fbh.svg", "-o", pdf], check=True)
 
     hand, opt = built(a.arch, a.level), built(arch_opt, a.level)
