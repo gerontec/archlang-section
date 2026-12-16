@@ -124,6 +124,23 @@ under 100 mm, 2h + a outside 590 to 650) are advisory; `--strict` turns them int
 ./stair_check.py example/haus_winders.arch --min-winders 3 --max-winders 6 --inner-min 100
 ```
 
+## Rough structural check (statik.py)
+
+`statik.py` is a back-of-the-envelope check (in German) for a ridge beam carried by gable walls and
+intermediate posts, written to understand orders of magnitude before talking to a structural engineer.
+**It is not a structural proof.** It computes the ground snow load by zone and altitude (DIN EN 1991-1-3/NA),
+the roof's dead load, the post reactions of the ridge beam as a continuous beam, punching of the slab
+under the post (EC2, no shear reinforcement), cross-grain compression in the beam at the post head, and
+the bearing pressure on two hall walls. Wind, drifts, roof windows, PV, slab bending and post buckling
+are not included.
+
+```
+./statik.py --selftest
+./statik.py --hoehe 680 --breite 9.19 --laenge 13.0 --stuetzen-pos 5.835 8.845 \
+            --sparren-b 0.10 --sparren-h 0.20 --sparren-abstand 0.78 --wand1 0.13 --wand2 0.28
+./statik.py --help
+```
+
 ## Limits
 
 Only what the cut plane hits — nothing behind it is projected except the cut stair, no roofs, axis-aligned cuts only,
