@@ -447,6 +447,10 @@ plan "Haus" {
     # tread are drawn as paving; the Blender build (site_blender.py) gives them their heights.
     outdoor id=eingang paving at (-1340, 990) size 1200x1500 label "Podest"
     outdoor id=stufe paving at (-1640, 990) size 300x1500
+    # terrace along the west wall from the landing to the veranda (owner 2026-12-16), top = ±0 like
+    # the landing, 1,20 wide (the landing's width, under the OG west balcony); the Blender build
+    # (site_blender.py) joins it to the veranda's terrace and runs a small embankment along its west edge
+    outdoor id=terrasse_west paving at (-1340, 2490) size 1200x10250 label "Terrasse"
     # covered veranda outside the south-west corner (owner 2026-12-15), one shed roof wrapped round
     # the corner in three weakly pitched faces, high edge 3,00 above FFB EG on the facade:
     #   south face (the largest, over the living room's south window): falls south, wall edge
@@ -461,6 +465,15 @@ plan "Haus" {
     # the roof's outline, dashed (`roof polygon`, drawing only): what the veranda covers, hip feet
     # 1657 from the corner (4000 x (sqrt 2 - 1)); the ground underneath is not given
     roof polygon (XM, YS + 140) (XM, YS + 4140) (-1797, YS + 4140) (-4140, 14797) (-4140, 12740) (-140, 12740) (-140, YS + 140)
+    # L-shaped natural stone wall under the veranda's south and east flank (owner 2026-12-16):
+    # 450 wide, 550 high, the posts vp1 and vp2 stand on it (ASSUMED: centred under them, axis
+    # y 17140 = eave line and x 4960 = vp1's axis). South flank from the alignment of the west
+    # wall's outer face (x -140) to the south-east corner; east flank north to y 14340, leaving a
+    # 1,20 m passage to the house's south wall (outer face y 13140). ArchLang has no stone
+    # material: drawn as `brick`; the Blender build (site_blender.py) builds it in natural stone.
+    # ArchLang squares an open wall end half a thickness past its last point: the axis therefore
+    # starts 225 east of x -140 and ends 225 south of y 14340.
+    wall id=gartenmauer garden thickness 450 material brick height 550 { (85, YS + 4140) (4960, YS + 4140) (4960, YS + 1565) }
     column id=vp1 at (4900, 17080) size 120x120
     column id=vp2 at (1600, 17080) size 120x120
     column id=vp3 at (-1770, 17080) size 120x120
