@@ -289,6 +289,8 @@ def draw_svg(path, circuits, manifolds, hides=(), holes=()):
         for n, t in enumerate(note))
     i = s.rindex("</svg>")
     s = s[:i] + f'<g id="{LAYER}-TEXT" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">' + "".join(labels) + "</g>\n" + note_svg + s[i:]
+    if 'xmlns:inkscape=' not in s:       # a sheet re-serialised by ElementTree names the namespace ns1: declare our prefix
+        s = re.sub(r"<svg\b", '<svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"', s, count=1)
     open(path, "w", encoding="utf-8").write(s)
 
 

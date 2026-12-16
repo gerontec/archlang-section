@@ -6,6 +6,9 @@ Reads the heating sheet <base>_fbh.svg written by arch_export.py / floor_heating
 1:50 on A4 portrait (print at 100 %, no fit-to-page); page 2 lists the circuits, the legend and
 the assumptions, for duplex printing (long edge).
 
+Optional in the .arch source: `mode="…"` on a `# @fbh` line adds a column "Betrieb" (how the
+circuit is run), `note="…"` on `# @fbh-manifold` adds a line under "Verteiler".
+
 Usage: fbh_a4.py <plan.arch> <sheet_fbh.svg> -o <out.pdf> [--level 0] [--origin X,Y]
   --origin  plan mm at the page's top-left corner (default -800,-1125: the house with its dimensions)
 """
@@ -61,27 +64,33 @@ def back(arch, level, cmd):
     c.drawString(x, y, "Haus · Vorderseite: Grundriss EG, Maßstab 1:50 auf A4 (mit 100 % gedruckt)")
     y -= 14 * mm
 
-    cols = [x, x + 12 * mm, x + 52 * mm, x + 72 * mm, x + 90 * mm, x + 112 * mm, x + 138 * mm]
-    head = ["HK", "Raum", "Fläche", "VA", "im Raum", "Anbindung", "Rohr gesamt"]
+    modes = any(ci.get("mode") for ci in circuits)       # optional operating column, @fbh … mode="…"
+    if modes:
+        cols = [x, x + 10 * mm, x + 45 * mm, x + 62 * mm, x + 75 * mm, x + 93 * mm, x + 118 * mm, x + 136 * mm]
+        head = ["HK", "Raum", "Fläche", "VA", "im Raum", "Anbindung", "gesamt", "Betrieb"]
+    else:
+        cols = [x, x + 12 * mm, x + 52 * mm, x + 72 * mm, x + 90 * mm, x + 112 * mm, x + 138 * mm]
+        head = ["HK", "Raum", "Fläche", "VA", "im Raum", "Anbindung", "Rohr gesamt"]
+    tw = (170 if modes else 165) * mm
     c.setFont("DVB", 10)
     for cx, t in zip(cols, head):
         c.drawString(cx, y, t)
     y -= 2.5 * mm
     c.setStrokeColor(colors.black)
-    c.line(x, y, x + 165 * mm, y)
+    c.line(x, y, x + tw, y)
     y -= 5.5 * mm
     c.setFont("DV", 10)
     tot = [0.0, 0.0, 0.0]
     for ci in circuits:
         row = [ci["hk"], ci["name"], f"{ci['area']:.1f} m²", f"{ci['spacing'] / 10:g} cm", f"{ci['room_len']:.0f} m", f"{ci['conn_len']:.0f} m",
-               f"≈ {ci['room_len'] + ci['conn_len']:.0f} m"]
+               f"≈ {ci['room_len'] + ci['conn_len']:.0f} m"] + ([ci.get("mode", "")] if modes else [])
         for cx, t in zip(cols, row):
             c.drawString(cx, y, t)
         tot[0] += ci["area"]
         tot[1] += ci["room_len"]
         tot[2] += ci["conn_len"]
         y -= 6 * mm
-    c.line(x, y + 3.5 * mm, x + 165 * mm, y + 3.5 * mm)
+    c.line(x, y + 3.5 * mm, x + tw, y + 3.5 * mm)
     c.setFont("DVB", 10)
     for cx, t in zip(cols, ["", "Summe", f"{tot[0]:.1f} m²", "", f"{tot[1]:.0f} m", f"{tot[2]:.0f} m", f"≈ {tot[1] + tot[2]:.0f} m"]):
         c.drawString(cx, y - 1 * mm, t)
@@ -118,6 +127,8 @@ def back(arch, level, cmd):
         lines.append((f"{m.get('label', 'HKV')}: in der zugemauerten Tür Flur → Stube, südlich vom Kamin.", False))
         if m.get("label2"):
             lines.append((m["label2"][0].upper() + m["label2"][1:] + ".", False))
+        if m.get("note"):                                  # @fbh-manifold … note="…": operation, flow temperature
+            lines.append((m["note"], False))
     holes = floor_heating.openings(arch, level)
     if holes:
         lines += [("", False), ("Wanddurchbrüche (am Wandfuß, ab OK Dämmung = Rohbeton + 40 mm, ca. 8 cm hoch)", True)]

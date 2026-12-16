@@ -216,6 +216,7 @@ plan "Haus" {
     # real shape: segmental arch, crown 200 below the ceiling (2140 above the finished floor, owner
     # 2026-12-14); rise taken as 250 (springing 1890) until measured. 3D: haus_blender.py adds the arch.
     opening at (1845, YLR) width 1800 wall partition
+    # @fbh-passage level=0 rect=945,8835,2745,8985 text="Rundbogen Stube | Wohnzimmer, für optimizer.py"
     # timber boards 240 x 24, joint 1 along the long edges, laid north-south through the archway:
     # Stube (y 6035-8835) + archway (y 8835-8985) + living room (y 8985-12860) = 6825.
     # DECIDED by the owner 2026-12-11 ("beste Fassung, so machen wir es"); 7000 long boards are not
@@ -247,7 +248,7 @@ plan "Haus" {
     # and is the longest (owner). HK 1 leaves the manifold straight west, just south of the chimney.
     # ArchLang has no heating: floor_heating.py (called by arch_export.py) draws them into the copy
     # haus_arch.L0_fbh.*
-    # @fbh-manifold level=0 rect=3545,6455,3675,7255 label="HKV Fußbodenheizung, 7 HK" label2="darüber Elektroverteiler 4-reihig"
+    # @fbh-manifold level=0 rect=3545,6455,3675,7255 label="HKV Fußbodenheizung, 7 HK" label2="darüber Elektroverteiler 4-reihig" note="Vorlauf 35 °C für alle Kreise, auch für die 3 Heizkörper (Stube 1, Wohnzimmer 2); kein zweiter Hochtemperaturkreis. Abgang 1 (ganz links) frei."
     # the heating sheet leaves the double bed and the dining table, bench and chairs off, so the
     # circuits can be read (owner 2026-12-14)
     # @fbh-sheet level=0 hide=6035,5575,7835,7575 hide=1895,10360,3745,12860
@@ -256,14 +257,14 @@ plan "Haus" {
     # @fbh-opening level=0 id=D1 rect=4945,10045,5095,10545 tag=5250,10800 text="Wohnzimmer | Zimmer SO, 8 Rohre: 2 Kernbohrungen Ø 50, Achsen 45 cm (1085 und 1535 ab Wohnzimmer-Nordwand), dazwischen ausbrechen -> 50 × 8 cm"
     # @fbh-opening level=0 id=D2 rect=5125,7575,5355,7725 tag=5600,7860 text="Zimmer SO | Schlafzimmer, 4 Rohre: 2 Kernbohrungen Ø 50, Achsen 18 cm (55 und 235 ab Westwand), dazwischen ausbrechen -> 23 × 8 cm"
     # @fbh-opening level=0 id=D3 rect=6450,3795,6550,3945 tag=6800,4150 text="Schlafzimmer | Bad (unter dem Kleiderschrank), 2 Rohre: 1 Kernbohrung Ø 100, Achse 165 ab Bad-Westwand"
-    # @fbh level=0 hk=1 name="Stube" region=140,6035,3545,8835 exclude=2345,6035,3545,6455 pipe=17 spacing=100 entry=2700,6510 dir=w via=3545,6510
+    # @fbh level=0 hk=1 name="Stube" region=140,6035,3545,8835 exclude=2345,6035,3545,6455 mode="im Winter an" pipe=17 spacing=100 entry=2700,6510 dir=w via=3545,6510
     # living room split into two circuits (owner 2026-12-14): one at pitch 100 would be ~179 m
-    # @fbh level=0 hk=2a name="Wohnzimmer West" region=140,8985,2545,12860 pipe=17 spacing=100 entry=2015,9400 dir=s via=3545,6625;2815,6625;2815,8105;2015,8105
-    # @fbh level=0 hk=2b name="Wohnzimmer Ost" region=2545,8985,4945,12860 pipe=17 spacing=100 entry=3200,9700 dir=s via=3545,6740;2945,6740;2945,8235;2145,8235;2145,9585;3200,9585
-    # @fbh level=0 hk=3a name="Zimmer SO Nord" region=5095,7725,8770,10420 pipe=17 entry=5700,10360 dir=e via=3545,6970;3205,6970;3205,8495;2405,8495;2405,9325;4605,9325;4605,10360
-    # @fbh level=0 hk=3b name="Zimmer SO Süd" region=5095,10420,8770,12860 pipe=17 entry=5700,10490 dir=e via=3545,6855;3075,6855;3075,8365;2275,8365;2275,9455;4475,9455;4475,10490
-    # @fbh level=0 hk=4 name="Schlafzimmer" region=5095,4545,8770,7575 pipe=17 entry=5500,6500 dir=e via=3545,7085;3335,7085;3335,8625;2535,8625;2535,9195;4735,9195;4735,10230;5305,10230;5305,6500
-    # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7450,1540 exclude=7450,140,8770,290 exclude=7870,2095,8770,3795 exclude=6335,3480,7870,3795 pipe=17 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
+    # @fbh level=0 hk=2a name="Wohnzimmer West" region=140,8985,2545,12860 mode="im Winter an" pipe=17 spacing=100 entry=2015,9400 dir=s via=3545,6625;2815,6625;2815,8105;2015,8105
+    # @fbh level=0 hk=2b name="Wohnzimmer Ost" region=2545,8985,4945,12860 mode="im Winter an" pipe=17 spacing=100 entry=3200,9700 dir=s via=3545,6740;2945,6740;2945,8235;2145,8235;2145,9585;3200,9585
+    # @fbh level=0 hk=3a name="Zimmer SO Nord" region=5095,7725,8770,10420 mode="selten an" pipe=17 entry=5700,10360 dir=e via=3545,6970;3205,6970;3205,8495;2405,8495;2405,9325;4605,9325;4605,10360
+    # @fbh level=0 hk=3b name="Zimmer SO Süd" region=5095,10420,8770,12860 mode="selten an" pipe=17 entry=5700,10490 dir=e via=3545,6855;3075,6855;3075,8365;2275,8365;2275,9455;4475,9455;4475,10490
+    # @fbh level=0 hk=4 name="Schlafzimmer" region=5095,3945,8770,7575 exclude=5095,3945,8770,4545 mode="aus" pipe=17 entry=5500,6500 dir=e via=3545,7085;3335,7085;3335,8625;2535,8625;2535,9195;4735,9195;4735,10230;5305,10230;5305,6500
+    # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7450,1540 exclude=7450,140,8770,290 exclude=7870,2095,8770,3795 exclude=6335,3480,7870,3795 mode="immer an" pipe=17 spacing=100 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
     # terrace door, west wall of the living room: glazed SLIDING door (owner; glazed since 2026-12-15,
     # as in the City Apartment example), before a double door 2000
     # wide at y 9985-11985. Owner 2026-12-11: widened by 150 towards north, the south jamb stays:
