@@ -19,8 +19,11 @@ plan "Haus" {
 
   # centerline grid (x right, y down)
   let XW = 0
-  let XH = 3610      # west rooms | hall
-  let XM = 5020      # hall | east rooms
+  # XH and XM approximated (owner 2026-12-16, ±20 mm is fine): the hall measures 1267 clear between
+  # its walls on the upper floor, so with the 28 cm pumice wall on XM the hall lines were moved
+  # apart by 45 (XH 3610 -> 3585, XM 5020 -> 5040); hall now 1250 clear
+  let XH = 3585      # west rooms | hall
+  let XM = 5040      # hall | east rooms
   let XB = 6240      # WC/lobby | bath
   let XE = 8910
   let YN = 0
@@ -165,7 +168,7 @@ plan "Haus" {
     door at (XM, 8235) width 800 wall partition swing into zso
     door at (XM, 5235) width 800 wall partition swing into zno
     door at (4295, YST) width 800 wall partition swing into flur     # flat entrance: opens inward, into the hall
-    door at (5595, YWC) width 800 wall partition swing into wc
+    door at (5615, YWC) width 800 wall partition swing into wc     # 20 east with XM (2026-12-16)
     door at (XB, 2610) width 750 wall partition swing into bad
     # hall -> lobby: open passage, no door leaf. Its south jamb is flush with the installation
     # shaft's north face y 3385 (owner 2026-12-11; was 1035 wide to y 3685), the north jamb stays
@@ -302,10 +305,10 @@ plan "Haus" {
     furniture double_bed at (6035, 5575) size 1800x2000 label "Doppelbett 180/200" rotate 180
     # on the north wall (face y 3945, clear x 5095-8770), both 600 deep (owner 2026-12-11): the wardrobe
     # from the west corner, to its right towards east a desk 1100 wide in the north-east corner;
-    # wardrobe width = what is left (assumed): x 5160-7670 = 2510 (the west wall is 28 cm pumice
-    # block, face x 5160, owner 2026-12-16), desk x 7670-8770, y 3945-4545.
+    # wardrobe width = what is left (assumed): x 5180-7670 = 2490 (the west wall is 28 cm pumice
+    # block, face x 5180, owner 2026-12-16), desk x 7670-8770, y 3945-4545.
     # The door (west wall, y 4835-5635) stays clear of both.
-    furniture wardrobe at (5160, 3945) size 2510x600 label "Kleiderschrank"
+    furniture wardrobe at (5180, 3945) size 2490x600 label "Kleiderschrank"
     furniture desk at (7670, 3945) size 1100x600 label "Schreibtisch 110"
     # living room: dining table at right angles to the south window (window x 3085-4145),
     # 2000 x 900, y 10360-12360. The whole group moved 1200 west (2026-11-07): bench for 4
