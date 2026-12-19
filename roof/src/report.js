@@ -116,6 +116,23 @@ export function designReport(frame, o = {}) {
     }
     L.push("");
   }
+  const bu = frame.buildUp;
+  if (bu) {
+    L.push("## Roof build-up");
+    L.push("");
+    L.push("| Layer (from the rafters up) | Thickness | Load |");
+    L.push("|---|---|---|");
+    for (const l of bu.layers) L.push(`| ${l.name}${l.assumed ? " (ASSUMED)" : ""} | ${l.thickness} mm | ${f(l.load)} kN/m² |`);
+    L.push(`| **total above the rafters** | **${bu.thickness} mm** | **${f(bu.gLayers)} kN/m²** |`);
+    L.push("");
+    L.push(`g = ${f(bu.gLayers)} + rafters ${f(bu.gRafters)} = **${f(bu.g)} kN/m²** of roof surface. The roof skin lies ${Object.entries(bu.vertical).map(([k, v]) => `${Math.round(v)} mm (${k})`).join(", ")} plumb above the rafters' top.`);
+    if (bu.exposed) L.push("", "Exposed rafters (Sichtdachstuhl): rafters, ridge beam, purlins and headers in visible quality (planed, chamfered), the boarding on the rafters is the ceiling; joints and fixings stay visible or are hidden.");
+    L.push("", "Down-slope force the screws through the insulation hand to each rafter (characteristic per m of rafter; loads above the first layer, snow s·cos α·sin α):", "");
+    L.push("| Slope | G | S | Design 1.35 G + 1.5 S |" + (bu.screwRd ? " Spacing at R_d " + f(bu.screwRd) + " kN |" : ""));
+    L.push("|---|---|---|---|" + (bu.screwRd ? "---|" : ""));
+    for (const q of bu.screws) L.push(`| ${q.side} | ${f(q.Gk)} kN/m | ${f(q.Sk)} kN/m | ${f(q.Ed)} kN/m |` + (bu.screwRd ? ` ${q.spacing} mm |` : ""));
+    L.push("", "The screws, their angle and spacing come from the manufacturer's approval (ETA / abZ); wind suction and the eaves' stop are not included.", "");
+  }
   L.push("## Support reactions (characteristic, for the load path)");
   L.push("");
   L.push("| Support | Where | G | S | Design 1.35 G + 1.5 S |");

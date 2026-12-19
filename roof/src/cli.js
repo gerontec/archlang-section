@@ -56,7 +56,11 @@ if (frame.pv.length) writeFileSync(prefix + ".pv.csv", pvCsv(frame));
 if (frame.design) writeFileSync(prefix + ".design.md", designReport(frame, { plan: basename(plan) }));
 if (values.btlx) {
   const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  const { xml } = frameBtlx(frame, { ridgeTop: config.btlx?.ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version });
+  // the rafters' top at the ridge: given, or from the roof skin's height minus the build-up
+  const bt = config.btlx ?? {};
+  const vert = frame.buildUp ? Object.values(frame.buildUp.vertical)[0] : 0;
+  const ridgeTop = bt.ridgeTop ?? (bt.roofTop !== undefined ? bt.roofTop - vert : undefined);
+  const { xml } = frameBtlx(frame, { ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version });
   writeFileSync(prefix + ".btlx", xml);
 }
 if (values.png) {

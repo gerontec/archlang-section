@@ -28,6 +28,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export function frameBtlx(frame, o = {}) {
   const { axis, ridge, box } = frame;
   const ridgeTop = o.ridgeTop ?? 0;
+  const visible = !!frame.buildUp?.exposed;
   const pitchOf = (sd) => (typeof frame.pitch === "number" ? frame.pitch : frame.pitch[sd]);
   const [sLo, sHi] = axis === "y" ? ["W", "E"] : ["N", "S"];
   // local (u across the ridge, v along it, z) -> project (x, y, z)
@@ -114,7 +115,7 @@ export function frameBtlx(frame, o = {}) {
   for (const p of parts) {
     const grade = p.m.type === "header" ? (p.h > rafterH ? "GL24h" : "C24") : MAT[p.m.type];
     const desig = p.m.type === "rafter-cut" ? "rafter (cut)" : p.trimmer ? "trimming rafter" : p.m.type === "ridge" ? "ridge beam" : p.m.type;
-    L.push(`      <Part SingleMemberNumber="${p.n}" Designation="${esc(desig)}" Annotation="${esc(p.m.label)}${p.m.side ? " " + p.m.side : ""}" Group="roof" Material="timber" TimberGrade="${grade}" Count="1" Length="${f1(p.L)}" Height="${f1(p.h)}" Width="${f1(p.b)}">`);
+    L.push(`      <Part SingleMemberNumber="${p.n}" Designation="${esc(desig)}" Annotation="${esc(p.m.label)}${p.m.side ? " " + p.m.side : ""}" Group="roof" Material="timber" TimberGrade="${grade}" Count="1"${visible ? ' ProcessingQuality="visible"' : ""} Length="${f1(p.L)}" Height="${f1(p.h)}" Width="${f1(p.b)}">`);
     L.push("        <Transformations>");
     L.push(`          <Transformation GUID="${guid()}">`);
     L.push("            <Position>");

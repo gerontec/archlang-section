@@ -100,6 +100,7 @@ cutListCsv(frame.cutList);
 | `chimneyClearance` | Gap round a chimney's outer face, mm (default 60) |
 | `roofWindows` | `at` along the ridge (centre), `across` the plan position of its centre, `width`, `length` along the slope, `side` (W/E or N/S, default from `across`) |
 | `roof` | Index of the level's roof, when there is more than one across the ridge |
+| `buildUp` | The roof build-up above the rafters, e.g. exposed rafters with an over-rafter insulation: `{ "exposed": true, "layers": [{ "name": "boarding", "thickness": 24, "load": 0.12 }, …], "screwRd": 2.0 }` (mm, kN/m² of roof surface, from the rafters up). Gives `g` (layers plus the rafters), the skin's height over the rafters, visible quality, and the down-slope force for the screws through the insulation (spacing when `screwRd`, the manufacturer's design value per screw, is given) |
 | `purlins` | Purlins (*Mittelpfetten*) for long rafters: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, the purlin's axis `at` across the ridge, `supports` along it (walls or posts, `what` names them); optional `from`/`to`, `label`, and `width`/`depth` without a `design` block |
 
 Until ArchLang has a roof window of its own, roof windows are given here.
@@ -112,7 +113,8 @@ against the official schema. It is **rudimentary**:
 
 - every member (ridge beam, purlins, rafters, cut rafters, headers) is one part with its section,
   grade and its position in the project (x = plan x, y = −plan y, z up; `btlx.ridgeTop` in the
-  config is the height of the rafters' top at the ridge line, default 0);
+  config is the height of the rafters' top at the ridge line, default 0, or `btlx.roofTop` the
+  skin's height there, less the `buildUp`); with `buildUp.exposed` every part is marked visible quality;
 - the rafters get their end cuts (`JackRafterCut`): plumb at the eaves edge and at the ridge beam,
   square where they end at a header. A widened trimming rafter is one part of that width;
 - no birdsmouths, notches, laps, drillings or fixings, no dormer framing, no battens.

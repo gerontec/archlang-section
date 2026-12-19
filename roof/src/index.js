@@ -118,10 +118,20 @@ export function planFrame(source, config, opts = {}) {
   // optional shed dormer in the middle of one slope, about a third of the house's longer side
   if (cfg.dormer) openings.push(dormerOpening(cfg, ir, box, axis, supports, lay().lines, side, notes));
   let frame = lay();
+  // roof build-up (layers above the rafters, e.g. an over-rafter insulation on exposed rafters):
+  // the permanent load g follows from the layers and the rafters' own weight
+  const bu = cfg.buildUp ? buildUp(cfg) : null;
   if (cfg.design) {
     const sizes = { rafter: cfg.rafter, ridgeBeam: cfg.ridgeBeam };
     const pvSides = (cfg.pv ?? []).map((p) => p.side);
-    const d = designRoof(frame, { ...cfg.design, purlins: cfg.purlins }, supports, sizes, pvSides);
+    const run = () => designRoof(frame, { ...cfg.design, ...(bu ? { g: bu.g(cfg.rafter) } : {}), purlins: cfg.purlins }, supports, sizes, pvSides);
+    let d = run();
+    if (bu && cfg.design.select !== false && d.rafter.section.h !== cfg.rafter.depth) {
+      // once more with the picked rafter's own weight
+      cfg.rafter = { ...cfg.rafter, depth: d.rafter.section.h };
+      frame = lay();
+      d = run();
+    }
     if (cfg.design.select !== false) {
       // lay the frame out again with the sections picked (the rafter width, and so the grid, stays)
       cfg.rafter = { ...cfg.rafter, depth: d.rafter.section.h };
@@ -137,6 +147,10 @@ export function planFrame(source, config, opts = {}) {
     const sec = dp ? [dp.section.b, dp.section.h] : [p.width ?? 160, p.depth ?? 240];
     const v0 = p.from ?? box.v0, v1 = p.to ?? box.v1;
     frame.members.push({ type: "purlin", label: p.label ?? `purlin ${p.side}`, side: p.side, section: sec, u0: p.at - sec[0] / 2, u1: p.at + sec[0] / 2, v0, v1, length: Math.round(v1 - v0) });
+  }
+  if (bu) {
+    frame.buildUp = bu.result(cfg, frame);
+    frame.notes.push({ code: "N_BUILDUP", message: `roof build-up ${frame.buildUp.thickness} mm above the rafters (${frame.buildUp.layers.length} layers), g = ${frame.buildUp.g.toFixed(2)} kN/m2 with the rafters${frame.buildUp.exposed ? "; exposed rafters: visible quality" : ""}.` });
   }
   frame.notes.unshift(...notes);
   frame.level = level.level;
@@ -223,4 +237,44 @@ export function pvCsv(frame) {
 /** The cut list as CSV (type, section, length mm, count). */
 export function cutListCsv(rows) {
   return "type,section_mm,length_mm,count\n" + rows.map((r) => `${r.type},${r.section.replace(/ /g, "")},${r.length},${r.count}`).join("\n") + "\n";
+}
+
+/**
+ * The roof build-up above the rafters (config.buildUp = { layers: [{ name, thickness (mm), load
+ * (kN/m2 of roof surface) }], exposed, screwRd }), listed from the rafters up. Gives g (layers
+ * plus the rafters' own weight), the height of the roof skin over the rafters' top, and for an
+ * over-rafter insulation the force down the slope the screws through it hand to each rafter.
+ */
+function buildUp(cfg) {
+  const L = cfg.buildUp.layers ?? [];
+  if (!L.length) throw new Error("buildUp.layers: give the layers above the rafters (name, thickness mm, load kN/m2).");
+  const gLayers = L.reduce((s, l) => s + (l.load ?? 0), 0);
+  const centres = cfg.rafter.width + cfg.rafter.clear;
+  const gRafter = (ra) => (ra.width * ra.depth * 1e-6 * 4.2) / (centres / 1000); // C24/GL24h 4.2 kN/m3
+  return {
+    g: (ra) => gLayers + gRafter(ra),
+    result(cfg2, frame) {
+      const thickness = L.reduce((s, l) => s + (l.thickness ?? 0), 0);
+      const pitchOf = (sd) => (typeof frame.pitch === "number" ? frame.pitch : frame.pitch[sd]);
+      const sides = sideNames(frame.axis);
+      // the screws carry what lies above the first layer (the boarding nailed to the rafters)
+      const above = L.slice(1).reduce((s, l) => s + (l.load ?? 0), 0);
+      const D = frame.design;
+      const e = centres / 1000;
+      const screws = sides.map((sd) => {
+        const a = (pitchOf(sd) * Math.PI) / 180;
+        const sl = D?.slopes?.find((q) => q.side === sd);
+        const s = sl ? sl.s : 0;                       // snow on plan, kN/m2
+        const Gk = above * Math.sin(a) * e;           // kN per m of rafter (along the slope)
+        const Sk = s * Math.cos(a) * Math.sin(a) * e;
+        const Ed = 1.35 * Gk + 1.5 * Sk;
+        return { side: sd, Gk, Sk, Ed, spacing: cfg2.buildUp.screwRd ? Math.floor((cfg2.buildUp.screwRd / Ed) * 1000 / 10) * 10 : null };
+      });
+      return {
+        layers: L, thickness, exposed: !!cfg2.buildUp.exposed,
+        vertical: Object.fromEntries(sides.map((sd) => [sd, thickness / Math.cos((pitchOf(sd) * Math.PI) / 180)])),
+        gLayers, gRafters: gRafter(cfg2.rafter), g: gLayers + gRafter(cfg2.rafter), screws, screwRd: cfg2.buildUp.screwRd ?? null,
+      };
+    },
+  };
 }

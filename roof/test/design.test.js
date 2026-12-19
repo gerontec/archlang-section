@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { beam, checkMember, groundSnow, shapeCoefficient, planFrame, nodeWorld, designReport } from "../src/index.js";
+import { beam, checkMember, groundSnow, shapeCoefficient, planFrame, nodeWorld, designReport, frameBtlx } from "../src/index.js";
 import { MATERIALS } from "../src/design.js";
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ""} ${a} vs ${b}`);
@@ -171,4 +171,27 @@ test("a dormer placed by `at`: the bays nearest to it", () => {
   const op = f.openings.find((o) => o.kind === "dormer");
   assert.equal(op.v1 - op.v0, 8 * 780 - 100, "8 bays");
   near((op.v0 + op.v1) / 2, 3715, 390, "centred near at");
+});
+
+test("buildUp: g from the layers and the rafters, skin height, screws' down-slope force", () => {
+  const layers = [
+    { name: "boarding", thickness: 24, load: 0.12 },
+    { name: "insulation", thickness: 250, load: 0.35 },
+    { name: "battens and tiles", thickness: 130, load: 0.6 },
+  ];
+  const cfg = { ...config(), buildUp: { exposed: true, layers, screwRd: 2.0 } };
+  delete cfg.design.g;
+  const f = planFrame(readFileSync(planPath, "utf8"), cfg, { world: nodeWorld(planPath) });
+  const bu = f.buildUp;
+  assert.equal(bu.thickness, 404);
+  const ra = f.design.rafter.section;
+  near(bu.g, 1.07 + (ra.b * ra.h * 1e-6 * 4.2) / 0.78, 1e-9, "layers + rafters");
+  near(f.design.basis.g, bu.g, 1e-9, "the design used it");
+  near(bu.vertical.W, 404 / Math.cos((26 * Math.PI) / 180), 1e-6);
+  const a = (26 * Math.PI) / 180, w = bu.screws[0];
+  near(w.Gk, 0.95 * Math.sin(a) * 0.78, 1e-9, "everything above the boarding, down the slope");
+  assert.ok(w.spacing > 0 && w.spacing <= (2.0 / w.Ed) * 1000);
+  const md = designReport(f, { plan: "haus.arch" });
+  assert.match(md, /## Roof build-up/);
+  assert.match(frameBtlx(f, { ridgeTop: 8000 }).xml, /ProcessingQuality="visible"/);
 });
