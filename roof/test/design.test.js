@@ -164,3 +164,11 @@ test("a purlin: the rafters span two fields, the purlin carries their middle rea
   assert.deepEqual([m.section[0], m.section[1]], [p.section.b, p.section.h]);
   assert.match(designReport(f, { plan: "haus.arch" }), /Purlin W in detail/);
 });
+
+test("a dormer placed by `at`: the bays nearest to it", () => {
+  const cfg = { ...config(), dormer: { side: "E", type: "gable", length: 6140, at: 3715 } };
+  const f = planFrame(readFileSync(planPath, "utf8"), cfg, { world: nodeWorld(planPath) });
+  const op = f.openings.find((o) => o.kind === "dormer");
+  assert.equal(op.v1 - op.v0, 8 * 780 - 100, "8 bays");
+  near((op.v0 + op.v1) / 2, 3715, 390, "centred near at");
+});

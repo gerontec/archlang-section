@@ -159,7 +159,8 @@ How it works:
 the middle of that slope. Its length is about a third of the house's longer side (the largest
 closed exterior wall), rounded to whole rafter bays and centred on the house. Its front wall
 stands over the eaves wall, its top meets the roof `top` (plan, default 1000) below the ridge
-beam; `pitch` is its roof pitch (default 15°, ASSUMED) and `length` overrides the third. The
+beam; `pitch` is its roof pitch (default 15°, ASSUMED), `length` overrides the third and `at`
+(along the ridge) the centre: the bays nearest to it are taken. The
 opening is trimmed like any other; with a `design` block its roof loads the upper header and its
 front wall the eaves wall. The dormer's own framing (front wall, cheeks, dormer rafters) is not
 designed. A roof window or PV field on the same slope is reported as a clash.
@@ -212,7 +213,7 @@ it) is drawn in the framing plan above.
   slope may have its own pitch (an asymmetric gable, see `examples/haus_nord.roof.json`).
   The eaves edges are the roof outline's edges, so an off-centre ridge gives two eaves heights.
   A roof outline that is not a rectangle is framed over its bounding box (with a warning). No hips, valleys,
-  purlins or collar ties yet; dormers only as a shed dormer in the middle of a slope.
+  collar ties yet; one dormer a slope (shed or gable), in whole rafter bays.
 - The design is a preliminary one: no wind, drifted or exceptional snow, axial forces,
   connections, bearing pressure, buckling of posts, stability of the ridge beam or fire. The end
   rafters and those beside openings are taken with the regular rafter's load width.

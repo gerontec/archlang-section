@@ -168,7 +168,8 @@ function dormerOpening(cfg, ir, box, axis, supports, lines, sideOf, notes) {
   const longer = Math.max(house.x1 - house.x0, house.y1 - house.y0);
   const target = dm.length ?? longer / 3;
   const bays = Math.max(1, Math.round((target + ra.width) / centres));
-  const mid = axis === "y" ? (house.y0 + house.y1) / 2 : (house.x0 + house.x1) / 2;
+  // centred on the house, or on dm.at (along the ridge) when given
+  const mid = dm.at ?? (axis === "y" ? (house.y0 + house.y1) / 2 : (house.x0 + house.x1) / 2);
   // the pair of grid rafters `bays` apart whose middle is nearest the house's middle
   let best = null;
   for (let i = 0; i + bays < lines.length; i++) {
@@ -192,7 +193,7 @@ function dormerOpening(cfg, ir, box, axis, supports, lines, sideOf, notes) {
   notes.push({
     code: "N_DORMER",
     message: `${type} dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
-      + `centred at ${Math.round(best.m)} (house middle ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given)`
+      + `centred at ${Math.round(best.m)} (${dm.at === undefined ? "house middle" : "asked for"} ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given)`
       + (type === "gable" ? `, its ridge from the front wall to the upper header ${top} below the ridge beam.` : "."),
   });
   for (const rw of cfg.roofWindows ?? []) {
