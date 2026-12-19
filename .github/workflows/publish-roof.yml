@@ -34,4 +34,4 @@ jobs:
           test "roof-v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != roof-v$v"; exit 1; }
       - run: npm install --no-save --no-package-lock
       - run: npm test
-      - run: npm publish --access public
+      - run: npm publish --access public --loglevel verbose
