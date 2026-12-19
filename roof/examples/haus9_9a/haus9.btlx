@@ -1,0 +1,1875 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.1.0" Language="en">
+  <FileHistory>
+    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.8.0" FileName="haus9.btlx" Date="2026-12-19" Time="17:07:07" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
+  </FileHistory>
+  <Project Name="Haus 9 + 9a, Haus 9" GUID="{fa937563-3600-499b-bc3a-6f772f735df8}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
+    <Parts>
+      <Part SingleMemberNumber="1" Designation="ridge beam" Annotation="ridge beam" Group="roof" Material="timber" TimberGrade="GL24h" Count="1" ProcessingQuality="visible" Length="14340.0" Height="400.0" Width="140.0">
+        <Transformations>
+          <Transformation GUID="{f6a5aeb3-fc70-48b9-85dd-6c574f323ae5}">
+            <Position>
+              <ReferencePoint X="4525.0" Y="0.0" Z="8038.8"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="0.000000" Y="0.000000" Z="1.000000"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="2" Designation="header" Annotation="header, chimney dgkamin W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1460.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{d161a295-9ef5-45e6-a124-3d2fc969f48c}">
+            <Position>
+              <ReferencePoint X="2376.4" Y="-5325.0" Z="7214.3"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="3" Designation="header" Annotation="header, chimney dgkamin W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1460.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{b4e51982-7b93-4041-9438-4c860882b633}">
+            <Position>
+              <ReferencePoint X="3796.4" Y="-5325.0" Z="7906.9"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="4" Designation="header" Annotation="header, roof window room DG NW (former kitchen) W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="680.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{5998b6d6-ee2d-46e5-a507-ea082d346859}">
+            <Position>
+              <ReferencePoint X="1111.1" Y="-2985.0" Z="6597.2"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="5" Designation="header" Annotation="header, roof window room DG NW (former kitchen) W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="680.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{691915ed-c30e-401f-9f90-8a5a5f3dd172}">
+            <Position>
+              <ReferencePoint X="2271.7" Y="-2985.0" Z="7163.3"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="6" Designation="header" Annotation="header, roof window room west (existing) W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="680.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{8f3d57a3-fe15-4935-8972-8926e99fd9b9}">
+            <Position>
+              <ReferencePoint X="661.1" Y="-10005.0" Z="6377.7"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="7" Designation="header" Annotation="header, roof window room west (existing) W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="680.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{d4fd402e-27fe-4b05-86ab-bf73cad36e76}">
+            <Position>
+              <ReferencePoint X="1821.7" Y="-10005.0" Z="6943.8"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="8" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{eb5fd907-429e-41a9-b155-8a4e925a402f}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-545.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="9" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{f2bd4cbb-2f6c-4708-8a51-19a5496d3d8f}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-1325.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="10" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{6eac78d4-94ea-4910-84b8-03eb7fc0bffa}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-2105.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="11" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{2c29da3d-bf3a-4e08-a5f9-772a4aa53266}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-2885.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="12" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{4f9c5362-fec9-4946-a521-9e8dce61242b}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-3665.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="13" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{36d0f215-1d21-4ae3-887a-cd377081681b}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-4445.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="14" Designation="trimming rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="150.0">
+        <Transformations>
+          <Transformation GUID="{633c5762-886d-4414-9216-d8aef0971cff}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-5200.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>150.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="15" Designation="rafter (cut)" Annotation="rafter, cut at an opening W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="4029.2" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{fe87d973-2f65-4af6-86ae-ca46dbe2712b}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-6005.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>4029.2</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="16" Designation="rafter (cut)" Annotation="rafter, cut at an opening W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="756.6" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{62e0be80-eeee-48f8-9e88-bc2e373ce873}">
+            <Position>
+              <ReferencePoint X="3801.4" Y="-6005.0" Z="7909.4"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>649.3</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="17" Designation="trimming rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="150.0">
+        <Transformations>
+          <Transformation GUID="{e2dccc92-d9bb-4e5f-8701-8f19259b2420}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-6760.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>150.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="18" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{a8f5fe05-c5b8-4477-aaac-f1e528d5638d}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-7565.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="19" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{31e030ad-86da-4282-93c3-76ffaf617564}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-8345.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="20" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{9947f3b7-5673-40b0-9c56-ff3c0ffd700e}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-9125.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="21" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{48c12acf-e1df-425e-9a0e-1db4bbe19159}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-9905.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="22" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{b35cd657-630d-4b16-91fe-6cc81f985f1e}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-10685.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="23" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{53da7b30-2173-4b9f-a6db-1f686404aaa1}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-11465.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="24" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{a5b98bb9-99e8-40b9-a23f-3f1096061ffb}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-12245.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="25" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{5dd51cd5-11a4-458f-acfb-41bbd1e535cf}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-13025.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="26" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{40325415-7549-4077-9c9b-04dcda5d8fd0}">
+            <Position>
+              <ReferencePoint X="-1340.0" Y="-13805.0" Z="5401.7"/>
+              <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="-0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="27" Designation="header" Annotation="header, roof window bedroom SO E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="680.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{2f1c51b4-fe57-4921-96e8-33133fcd73ff}">
+            <Position>
+              <ReferencePoint X="6838.2" Y="-10005.0" Z="7065.8"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="28" Designation="header" Annotation="header, roof window bedroom SO E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="680.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{65755d03-af5e-4491-b0cb-ce387b18d112}">
+            <Position>
+              <ReferencePoint X="7998.8" Y="-10005.0" Z="6499.7"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="29" Designation="header" Annotation="header, dormer E" Group="roof" Material="timber" TimberGrade="GL24h" Count="1" ProcessingQuality="visible" Length="6140.0" Height="440.0" Width="120.0">
+        <Transformations>
+          <Transformation GUID="{38cd9744-9bba-4101-b3d0-f057a1f4b174}">
+            <Position>
+              <ReferencePoint X="5296.0" Y="-645.0" Z="7573.2"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="30" Designation="header" Annotation="header, dormer E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6140.0" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{704882c2-452f-4f81-9490-6c8959dd89f8}">
+            <Position>
+              <ReferencePoint X="8658.5" Y="-645.0" Z="6178.0"/>
+              <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+      </Part>
+      <Part SingleMemberNumber="31" Designation="trimming rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="300.0">
+        <Transformations>
+          <Transformation GUID="{35962db2-f645-4d08-8267-3cd606398899}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-745.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>300.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="32" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{a9310a5d-a9b6-4567-83d2-46ef1c76f01b}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-1425.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="33" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{8945d816-3d7e-4359-be77-63b61510f8cf}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-1425.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="34" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{36d44bdc-965f-45c3-a80d-1c78373df1aa}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-2205.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="35" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{5e28ff20-e74f-49c2-80ca-2eb26987a122}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-2205.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="36" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{ffe72e6b-e5f4-4d70-aa09-c9fa26617dfc}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-2985.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="37" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{b4c35d0c-c15a-4692-8197-bee505e5edb8}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-2985.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="38" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{1a9fab00-596b-412e-9e33-306be59ea424}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-3765.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="39" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{17d388bf-82ed-4e35-aa22-d8557b2d9346}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-3765.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="40" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{9d986085-070c-48b8-a1e0-65c545aa4fce}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-4545.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="41" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{e786fdd6-d09c-4898-8478-c25cddf24ca0}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-4545.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="42" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{f927f4df-8c10-49a6-9e61-e8e268f5a467}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-5325.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="43" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{ccebcd77-7f19-4d79-b510-37d995aa1401}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-5325.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="44" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="956.8" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{161ee057-bed4-4a05-a33e-7020157e195e}">
+            <Position>
+              <ReferencePoint X="5288.6" Y="-6105.0" Z="7821.6"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="square cut at a header" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>849.5</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="45" Designation="rafter (cut)" Annotation="rafter, cut at an opening E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="1765.1" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{76c42794-c57e-4486-9142-7b48cfc31709}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-6105.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="square cut at a header" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>1765.1</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>90.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="46" Designation="trimming rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="300.0">
+        <Transformations>
+          <Transformation GUID="{403ac3e7-3d7b-4a1f-8924-22fcc412efb7}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-6985.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>300.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="47" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{68f280a4-73f6-406c-b61d-3dac7b6628ab}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-7665.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="48" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{20b7c80c-3277-4bc2-84ba-1c8db396c46b}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-8445.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="49" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{fb8e730f-06d6-46fb-8d85-0c008a1a63f4}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-9225.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="50" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{bf78c97e-af15-4ce6-abf6-75bc45ea2648}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-10005.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="51" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{54a5450d-a3b6-4d32-b41b-a41a0d2b26b6}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-10785.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="52" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{9c0de22b-4602-4812-8e2b-2b42197f1eed}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-11565.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="53" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{db33affb-c5f3-4d8c-ab76-d646545f5220}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-12345.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="54" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{8d2292a2-847f-443f-a8f4-9bcc8bf32808}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-13125.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="55" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="100.0">
+        <Transformations>
+          <Transformation GUID="{09501f6b-f69c-4b0f-9ced-13c7000db5ad}">
+            <Position>
+              <ReferencePoint X="10250.0" Y="-13905.0" Z="5401.7"/>
+              <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
+              <YVector X="0.438371" Y="0.000000" Z="0.898794"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Processings>
+          <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>0.0</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>64.0</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="plumb cut, ridge beam" ProcessID="2" ReferencePlaneID="1">
+            <Orientation>end</Orientation>
+            <StartX>6369.6</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>0.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination>116.0</Inclination>
+          </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

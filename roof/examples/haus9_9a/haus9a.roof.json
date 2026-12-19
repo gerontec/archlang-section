@@ -1,0 +1,107 @@
+{
+  "$comment": "9a (Haus Nord) under the Haus's roof planes (owner 2026-12-19: one building with three flats, no party wall): ridge x 4455 like the Haus, 26 deg, the same rafter grid (align 10345). Its rafters bear on Haus Nord's west and east walls (centre lines x -1590 / 7610), the ridge beam on Haus Nord's north wall (y -8490) and the Haus's north wall (y 0).",
+  "level": 1,
+  "ridge": {
+    "axis": "y",
+    "at": 4455
+  },
+  "pitch": 26,
+  "ridgeBeam": {
+    "width": 160,
+    "depth": 240
+  },
+  "rafter": {
+    "width": 100,
+    "depth": 200,
+    "clear": 680
+  },
+  "align": 10345,
+  "design": {
+    "$comment": "Site Lenggries: snow load zone 3 (DIN EN 1991-1-3/NA, ASSUMED until the engineer confirms), altitude 681 m (ground floor 681.15 m NHN from the site survey). g from buildUp. Owner 2026-12-19: no posts in the attic of 9a. The ridge beam spans freely from the Haus's north wall to one steel column standing outside 9a's north wall (y 8800, under the verge; the gable window moved 0.80 east, clear of it) on its own frost-proof pad footing; the purlin W bears on 9a's north gable wall like the old ridge purlin (a heavy three-ply glulam, owner), whose line it nearly takes (old ridge x 1490, purlin x 1230).",
+    "snow": {
+      "zone": "3",
+      "altitude": 681
+    },
+    "pvLoad": 0.15,
+    "serviceClass": 1,
+    "eaves": {
+      "lo": -1590,
+      "hi": 7610
+    },
+    "ridgeSupports": [
+      {
+        "v": -8800,
+        "what": "steel column SHS 140x6 S235 outside the north wall 9a, own frost-proof pad footing"
+      },
+      {
+        "v": 0,
+        "what": "north wall Haus"
+      }
+    ]
+  },
+  "purlins": [
+    {
+      "label": "purlin W",
+      "side": "W",
+      "at": 1230,
+      "supports": [
+        -8490,
+        0
+      ],
+      "what": [
+        "north gable wall 9a (like the old ridge purlin)",
+        "north wall Haus"
+      ],
+      "$comment": "Purlin (Mittelpfette) over the line x 1230, owner 2026-12-19: spans freely from the Haus's north wall to 9a's north gable wall, where the old ridge purlin bore (its line x 1490 carried more: tributary 4.6 m against about 3.3 m now). Its underside comes down to about 0.37 above the attic floor (a low knee line in the part under 1.15 m)."
+    }
+  ],
+  "btlx": {
+    "project": "Haus 9 + 9a, Haus 9a",
+    "$comment": "roofTop = top of the tiles at the ridge line; the rafters' top follows from the build-up",
+    "roofTop": 8780
+  },
+  "buildUp": {
+    "$comment": "Owner 2026-12-19: exposed rafters with over-rafter insulation everywhere (Haus 9 and 9a); insulation 120 mm as built today (owner: 'wir lassen das so'). Layers ASSUMED where marked.",
+    "exposed": true,
+    "layers": [
+      {
+        "name": "visible boarding (Sichtschalung) spruce, tongue and groove",
+        "thickness": 24,
+        "load": 0.12,
+        "assumed": true
+      },
+      {
+        "name": "vapour control layer / airtightness",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "over-rafter insulation 120 mm as built today, wood fibre boards 140 kg/m3 (type ASSUMED)",
+        "thickness": 120,
+        "load": 0.17,
+        "assumed": true
+      },
+      {
+        "name": "underlay",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "counter battens 40/60",
+        "thickness": 40,
+        "load": 0.02
+      },
+      {
+        "name": "battens 30/50",
+        "thickness": 30,
+        "load": 0.02
+      },
+      {
+        "name": "clay roof tiles, red (OGS §5 (1)), to the top of the tiles",
+        "thickness": 60,
+        "load": 0.55,
+        "assumed": true
+      }
+    ]
+  }
+}

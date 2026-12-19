@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288.0mm" height="313.6mm" viewBox="-4190 -11790 14400 15680">
+<style>
+    text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#222}
+    .wall{fill:none;stroke:#bbb;stroke-linejoin:miter}
+    .ring{fill:none;stroke:#444;stroke-width:17.5;stroke-dasharray:150.0 75.0}
+    .ridge{fill:#a8743f;stroke:#3b2a17;stroke-width:12.5}
+    .rafter{fill:#e2c79a;stroke:#5a4126;stroke-width:9.0}
+    .rafter-cut{fill:#e2c79a;stroke:#5a4126;stroke-width:9.0}
+    .header{fill:#c0392b;stroke:#6e1d14;stroke-width:9.0}
+    .open{fill:rgba(52,120,200,.12);stroke:#2f6fb5;stroke-width:15.0;stroke-dasharray:60.0 40.0}
+    .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
+    .dim{stroke:#222;stroke-width:9.0;fill:none}
+    .pv{fill:rgba(25,40,80,.55);stroke:#9aa6b8;stroke-width:9.0}
+  </style>
+<rect x="-4190" y="-11790" width="14400" height="15680" fill="#fff"/>
+<text x="-3690" y="-11340" font-size="250" font-weight="bold">Roof frame, level 1 (Obergeschoss)</text>
+<text x="-3690" y="-11040" font-size="150">gable roof 26°, ridge x = 4455, 1:50</text>
+<clipPath id="roofclip"><polygon points="-2940,-9840 8960,-9840 8960,0 -2940,0"/></clipPath><g clip-path="url(#roofclip)">
+<polyline class="wall" stroke-width="300" points="-1590,210 -1590,-890 -970,-890 -970,-7520 -1590,-7520 -1590,-8490 7610,-8490 7610,-140"/>
+<polyline class="wall" stroke-width="150" points="7760,-215 3990,-215"/>
+<polyline class="wall" stroke-width="350" points="-1740,35 -140,35"/>
+<polyline class="wall" stroke-width="150" points="4065,-8340 4065,-140"/>
+<polyline class="wall" stroke-width="100" points="4140,-5085 7460,-5085"/>
+<polyline class="wall" stroke-width="100" points="4140,-2760 7460,-2760"/>
+<polyline class="wall" stroke-width="100" points="1230,-140 1230,-1090 3990,-1090"/>
+<polyline class="wall" stroke-width="100" points="2250,-8340 2250,-6845 3990,-6845"/>
+<polyline class="wall" stroke-width="100" points="7060,-2710 7460,-2310"/>
+<polygon class="wall" stroke-width="15" points="7085,-2615 7365,-2335 7240,-2205 6955,-2490"/>
+<polygon class="wall" stroke-width="15" points="6970,-2475 7225,-2220 7040,-2035 7005,-2010 6960,-1990 6915,-1985 6865,-1990 6825,-2010 6785,-2035 6760,-2075 6740,-2115 6735,-2165 6740,-2210 6760,-2255 6785,-2290"/>
+<polygon class="wall" stroke-width="100" points="2395,6085 2695,6085 2695,6405 2395,6405"/>
+<polygon class="wall" stroke-width="100" points="2795,6085 3095,6085 3095,6405 2795,6405"/>
+<polygon class="wall" stroke-width="100" points="3195,6085 3495,6085 3495,6405 3195,6405"/>
+<polygon class="wall" stroke-width="280" points="0,0 8910,0 8910,13000 0,13000"/>
+<polyline class="wall" stroke-width="150" points="5040,0 5040,1770"/>
+<polyline class="wall" stroke-width="150" points="5040,1770 5040,2435"/>
+<polyline class="wall" stroke-width="180" points="0,2435 3585,2435"/>
+<polyline class="wall" stroke-width="150" points="3585,2435 5040,2435"/>
+<polyline class="wall" stroke-width="150" points="5040,1770 6240,1770"/>
+<polyline class="wall" stroke-width="190" points="6240,0 6240,1770"/>
+<polyline class="wall" stroke-width="190" points="6240,1770 6240,3870"/>
+<polyline class="wall" stroke-width="150" points="5040,2435 5040,3870"/>
+<polyline class="wall" stroke-width="150" points="5040,3870 6240,3870"/>
+<polyline class="wall" stroke-width="150" points="6240,3870 8910,3870"/>
+<polyline class="wall" stroke-width="130" points="3585,2435 3585,5960"/>
+<polyline class="wall" stroke-width="150" points="0,5960 3585,5960"/>
+<polyline class="wall" stroke-width="130" points="3585,5960 3585,8910"/>
+<polyline class="wall" stroke-width="280" points="5040,3870 5040,7650"/>
+<polyline class="wall" stroke-width="150" points="5040,7650 5040,8910"/>
+<polyline class="wall" stroke-width="150" points="3585,8910 5040,8910"/>
+<polyline class="wall" stroke-width="150" points="0,8910 3585,8910"/>
+<polyline class="wall" stroke-width="150" points="5040,7650 8910,7650"/>
+<polyline class="wall" stroke-width="150" points="5040,8910 5040,13000"/>
+</g>
+<polygon class="ring" points="-2940,-9840 8960,-9840 8960,0 -2940,0"/>
+<rect class="rafter" x="-2940" y="-9595" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-8815" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-8035" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-7255" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-6475" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-5695" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-4915" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-4135" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-3355" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-2575" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-1795" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-1015" width="7315" height="100"/>
+<rect class="rafter" x="-2940" y="-235" width="7315" height="100"/>
+<rect class="rafter" x="4535" y="-9595" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-8815" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-8035" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-7255" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-6475" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-5695" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-4915" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-4135" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-3355" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-2575" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-1795" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-1015" width="4425" height="100"/>
+<rect class="rafter" x="4535" y="-235" width="4425" height="100"/>
+<rect class="ridge" x="4375" y="-9840" width="160" height="9840"/>
+<rect class="ridge" x="1140" y="-9840" width="180" height="9840"/>
+<line class="dim" x1="-2540" y1="-4815" x2="-2540" y2="-4135"/>
+<text x="-2660" y="-4475" font-size="120" text-anchor="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke" transform="rotate(-90 -2660 -4475)">680 clear</text>
+<rect class="ridge" x="-3690" y="1450" width="400" height="175"/><text x="-3190" y="1600" font-size="130">ridge beam</text><rect class="rafter" x="-1290" y="1450" width="400" height="175"/><text x="-790" y="1600" font-size="130">rafter</text><rect class="header" x="1110" y="1450" width="400" height="175"/><text x="1610" y="1600" font-size="130">header (Wechsel)</text><rect class="open" x="3510" y="1450" width="400" height="175"/><text x="4010" y="1600" font-size="130">opening</text>
+<text x="-3690" y="1900" font-size="140" font-weight="bold">Cut list</text>
+<text x="-3690" y="2090" font-size="125">1 ×</text><text x="-3090" y="2090" font-size="125">ridge</text><text x="-1690" y="2090" font-size="125">160 x 600</text><text x="-190" y="2090" font-size="125">9840 mm</text>
+<text x="-3690" y="2280" font-size="125">1 ×</text><text x="-3090" y="2280" font-size="125">purlin</text><text x="-1690" y="2280" font-size="125">180 x 600</text><text x="-190" y="2280" font-size="125">9840 mm</text>
+<text x="-3690" y="2470" font-size="125">13 ×</text><text x="-3090" y="2470" font-size="125">rafter</text><text x="-1690" y="2470" font-size="125">100 x 160</text><text x="-190" y="2470" font-size="125">8140 mm</text>
+<text x="-3690" y="2660" font-size="125">13 ×</text><text x="-3090" y="2660" font-size="125">rafter</text><text x="-1690" y="2660" font-size="125">100 x 160</text><text x="-190" y="2660" font-size="125">4930 mm</text>
+<text x="-3690" y="3040" font-size="115" fill="#a00">Sections from a preliminary design (see design.md), not a structural proof: the structural engineer checks and signs.</text>
+<text x="-3690" y="3210" font-size="105" fill="#666">archlang-roof, an independent community package, not part of ArchLang and not reviewed by its maintainers. Lengths along the slope, without cuts at ridge and eaves.</text>
+</svg>

@@ -1,0 +1,1398 @@
+# Haus: Keller, Erdgeschoss, Obergeschoss with the identical floor plan of eg.arch.
+# Rooms are wall-CENTERLINE boxes (ArchLang convention), mm, origin top-left, y down.
+# Storey heights = floor-to-floor (top finished floor to top finished floor).
+# Measured 2026-11-06: clear heights KG 2,19 m, EG/OG 2,34 m; every ceiling is
+# concrete, total build-up incl. screed + floor finish 0,32 m.
+#   H_xx = clear height + slab build-up of the ceiling above.
+plan "Haus" {
+  units mm
+  import "haus_nord.arch" as nord
+  import "haus_nord_eg.arch" as nord_eg
+  grid 5
+  paper A3 portrait
+  scale 1:50
+  north up
+  dims auto walls     # only the wall-thickness call-outs; no exterior chains (rooms carry clear dims)
+  sheet text { decimal "," total "SUMME" }
+  schedule rooms net
+  datum level 0       # ±0 = FFB EG (heights of site, terrain and roofs are taken from it)
+
+  # centerline grid (x right, y down)
+  let XW = 0
+  # XH and XM approximated (owner 2026-12-16, ±20 mm is fine): the hall measures 1267 clear between
+  # its walls on the upper floor, so with the 28 cm pumice wall on XM the hall lines were moved
+  # apart by 45 (XH 3610 -> 3585, XM 5020 -> 5040); hall now 1250 clear
+  let XH = 3585      # west rooms | hall
+  let XM = 5040      # hall | east rooms
+  let XB = 6240      # WC/lobby | bath
+  let XE = 8910
+  let YN = 0
+  let YWC = 1770     # WC | lobby
+  let YST = 2435     # stairwell | kitchen/hall: 2.22 m clear (1.01 stair eye + 1.21 hall), measured
+  let YBA = 3870     # bath/lobby | room NE
+  let YKI = 5960     # kitchen | room W
+  let YNE = 7650     # room NE | room SE
+  let YLR = 8910     # room W/hall | living room
+  # installation shaft in the lobby against the bath wall, 410 x 410 mm, from the basement floor
+  # up through every storey: the only place on that wall clear of the bath door (y 2235-2985),
+  # flush with the bath wall's face (x 6145) and the face of the wall to room NE (y 3795)
+  let SX = 5735
+  let SY = 3385
+  let YS = 13000     # east side 13,28 m outside with 28 cm walls, measured 2026-11-06
+
+
+  # --- vertical datum (measured 2026-11-06) ---
+  let KG_CLEAR = 2190   # clear height basement
+  let KG_SLAB  = 320    # ceiling KG|EG, concrete + screed + finish
+  let EG_CLEAR = 2340   # clear height ground floor
+  let EG_SLAB  = 320    # ceiling EG|OG
+  let OG_CLEAR = 2340   # clear height upper floor
+  let OG_SLAB  = 320    # ceiling OG|attic
+  let DG_H     = 3300   # attic: floor to above the ridge's underside (the roof cuts the walls in 3D)
+
+  # --- section data for arch_section.py (comments, ignored by ArchLang) ---
+  # @section A x=700 look east       # in front of the first step: the flight full width, the turn behind
+  # @section B y=640 look south      # along the stair flight, WC, bath (cf. photo IMG_20261106_083237)
+  # @datum 0
+  # floor build-up top -> bottom in mm; level -1 = basement ground slab, level 2 = ceiling above OG.
+  # Total 320 incl. floor finish confirmed 2026-11-06; only the split 80 / 240 is assumed.
+  # Ground floor (ceiling KG|EG) measured 2026-12-09 by the owner: top of the concrete slab to
+  # top finished floor 140 = insulation 40 + screed + timber boards 24 (boards 240 x 6000 / 4000)
+  # -> screed 76, concrete 320 - 140 = 180
+  # @floor 0 Dielen:24 Estrich:76 Dämmung:40 Stahlbeton:180
+  # @floor 1 Belag+Estrich:80 Stahlbeton:240
+  # @floor 2 Belag+Estrich:80 Stahlbeton:240
+  # terrain beside the outer walls 135-378 mm below FFB EG, mean 283 (survey and public DGM1,
+  # 2026-12-14; was estimated at 200 from a photo); ArchLang reads it from site { ground } below
+  # @ground -280
+
+  # some rooms change use per storey: lvl = the storey number (-1 basement, 0 ground, 1 upper floor)
+  component grundriss(lvl) {
+    room id=treppe at (XW, YN) size (XM - XW) x (YST - YN) label "Treppenhaus" uses circulation
+    room id=wc at (XM, YN) size (XB - XM) x (YWC - YN) label "WC" uses wc
+    room id=vorraum at (XM, YWC) size (XB - XM) x (YBA - YWC) label "Vorraum" uses hall
+    if lvl == -1 {
+      room id=bad at (XB, YN) size (XE - XB) x (YBA - YN) label "Waschkeller" uses utility
+    }
+    if lvl != -1 {
+      room id=bad at (XB, YN) size (XE - XB) x (YBA - YN) label "Bad" uses bath
+    }
+    if lvl == -1 {
+      room id=kueche at (XW, YST) size (XH - XW) x (YKI - YST) label "Tankraum" uses storage
+    }
+    if lvl != -1 {
+      room id=kueche at (XW, YST) size (XH - XW) x (YKI - YST) label "Küche" uses kitchen
+    }
+    room id=flur at (XH, YST) size (XM - XH) x (YLR - YST) label "Flur" uses hall
+    if lvl == -1 {
+      room id=zw at (XW, YKI) size (XH - XW) x (YLR - YKI) label "Heizung" uses utility
+    }
+    if lvl == 0 {
+      room id=zw at (XW, YKI) size (XH - XW) x (YLR - YKI) label "Stube" uses living
+    }
+    if lvl == 1 {
+      room id=zw at (XW, YKI) size (XH - XW) x (YLR - YKI) label "Esszimmer" uses dining
+    }
+    if lvl == -1 {
+      room id=zno at (XM, YBA) size (XE - XM) x (YNE - YBA) label "Weinkeller" uses storage
+    }
+    if lvl != -1 {
+      room id=zno at (XM, YBA) size (XE - XM) x (YNE - YBA) label "Schlafzimmer" uses bedroom
+    }
+    room id=zso at (XM, YNE) size (XE - XM) x (YS - YNE) label "Zimmer" uses bedroom
+    room id=wz at (XW, YLR) size (XM - XW) x (YS - YLR) label "Wohnzimmer" uses living
+
+    walls from rooms exterior 280 partition 150 {   # exterior walls 28 cm, measured
+      between zw and flur thickness 130
+      between kueche and flur thickness 130
+      # hall | bedroom (room NE): load-bearing, 28 cm pumice block (Bimsstein, owner 2026-12-16);
+      # it carries the attic's Flur post under the ridge, 565 east of its axis
+      between flur and zno thickness 280
+      between kueche and treppe thickness 180
+      between wc and bad thickness 190
+      between vorraum and bad thickness 190
+    }
+
+    # windows (exterior, centre on the wall centerline); only the living room one is measured
+    window at (3615, YS) width 1060 wall exterior
+    # kitchen: 1070 wide, two casements 470 each; 610 from the south wall face y 5885 (measured);
+    # height 1170 (owner 2026-12-14), head kept at the default 2100 -> sill 930
+    window at (XW, 4740) width 1070 wall exterior sill 930 head 2100
+    window at (XW, 6810) width 1150 wall exterior
+    # room SE south wall: per level (window 1050 in KG/OG, terrace door on the ground floor)
+    window at (XE, 10635) width 1000 wall exterior
+    window at (XE, 5560) width 1050 wall exterior
+    window at (XE, 2035) width 1000 wall exterior
+
+    # clear room dimensions (DIN 1356 style, face to face inside each room): `dim clear` from
+    # centerline to centerline, pulled in to the inner wall faces by ArchLang. One width (x) and
+    # one depth (y) per room, each on a line kept off the furniture where the room allows.
+    dim clear (XM, 2260) -> (XW, 2260) offset 0           # stairwell width, south of the west door (east to west: figure on the room side)
+    dim clear (600, YN) -> (600, YST) offset 0            # stairwell depth, west of the flight
+    dim clear (XM, 1300) -> (XB, 1300) offset 0           # WC
+    dim clear (5900, YN) -> (5900, YWC) offset 0
+    dim clear (XM, 2450) -> (XB, 2450) offset 0           # lobby
+    dim clear (5300, YWC) -> (5300, YBA) offset 0
+    dim clear (XB, 1700) -> (XE, 1700) offset 0           # bath (between the shower, to y 1540, and the bath, from y 2095)
+    dim clear (7600, YN) -> (7600, YBA) offset 0           # between the shower wall (to x 7335) and the WC (from x 7970)
+    dim clear (XW, 2680) -> (XH, 2680) offset 0           # kitchen width along the north wall (owner 2026-12-12; depth only in the exterior chain)
+    dim clear (XH, 6500) -> (XM, 6500) offset 0           # hall
+    dim clear (4000, YST) -> (4000, YLR) offset 0
+    dim clear (XW, 8600) -> (XH, 8600) offset 0           # room W
+    dim clear (2200, YKI) -> (2200, YLR) offset 0
+    dim clear (XM, 4700) -> (XE, 4700) offset 0           # room NE (south of the wardrobe/desk, to y 4545)
+    dim clear (8300, YBA) -> (8300, YNE) offset 0
+    dim clear (XM, 9400) -> (XE, 9400) offset 0           # room SE
+    dim clear (8300, YNE) -> (8300, YS) offset 0
+    dim clear (XW, 9600) -> (XM, 9600) offset 0           # living room
+    dim clear (4820, YLR) -> (4820, YS) offset 0           # east of the door swing (to x 4695) and of the dining bench (to x 3745)
+
+    # doors
+    # west door of the stairwell (y 1285-2185), per storey: basement opening outward; ground floor
+    # the front door, opening inward, DIN right (owner 2026-12-15: hinged on the right seen from
+    # inside, i.e. on the north jamb); upper floor a balcony door, two leaves opening inward
+    if lvl == -1 {
+      door at (XW, 1735) width 900 wall exterior swing outward
+    }
+    if lvl == 0 {
+      door id=haustuer at (XW, 1735) width 900 wall exterior hinge right swing into treppe
+    }
+    if lvl == 1 {
+      door double at (XW, 1735) width 900 wall exterior swing into treppe
+    }
+    # west door of the living room: per level (terrace door on the ground floor)
+    # living-room door: hinged on its east jamb, the leaf opens towards the east wall (owner 2026-12-14)
+    door at (4295, YLR) width 800 wall partition hinge right swing into wz
+    # door hall -> room W: per level (walled up on the ground floor)
+    door at (XH, 4255) width 800 wall partition swing into kueche
+    door at (XM, 8235) width 800 wall partition swing into zso
+    door at (XM, 5235) width 800 wall partition swing into zno
+    door at (4295, YST) width 800 wall partition swing into flur     # flat entrance: opens inward, into the hall
+    door at (5615, YWC) width 800 wall partition swing into wc     # 20 east with XM (2026-12-16)
+    door at (XB, 2610) width 750 wall partition swing into bad
+    # hall -> lobby: open passage, no door leaf. Its south jamb is flush with the installation
+    # shaft's north face y 3385 (owner 2026-12-11; was 1035 wide to y 3685), the north jamb stays
+    # at y 2650: y 2650-3385 = 735 wide
+    opening at (XM, 3017.5) width 735 wall partition
+
+    # stair along the north wall, climbs west -> east, winders at the top turn south; the real stair
+    # ENDS in the stair eye with the last winder (its back edge = slab edge y 1140), nothing south of it.
+    # ArchLang (1.73.0 too) refuses a stair ending on a landing (E_STAIR_PIECES), so the short flight
+    # y 1140-1700 is compiler-only; arch_export.py covers it (# @hide), keeping the winders' edge at y 1140.
+    stair id=tr dir up width 1000 {
+      flight at (1195, 140) size 2700x1000
+      landing at (3895, 140) size 1000x1000 winders 4
+      flight at (3895, 1140) size 1000x560
+    }
+    # @hide level=all rect=3884,1146,4906,1712 layer=A-FLOR-STRS
+    # chimney on the wall kitchen | room W: 1200 x 420 mm into room W (measured), flush with the
+    # hall wall (the room door rests on its face). ArchLang has no chimney symbol: three brick
+    # cells of 400 (1200 / 3), each with a stainless flue pipe of 100 mm in its centre (measured),
+    # drawn as a shaft symbol in a 160 x 160 square.
+    wall id=kamin1 chimney thickness 100 material brick { (2395, 6085) (2695, 6085) (2695, 6405) (2395, 6405) close }
+    wall id=kamin2 chimney thickness 100 material brick { (2795, 6085) (3095, 6085) (3095, 6405) (2795, 6405) close }
+    wall id=kamin3 chimney thickness 100 material brick { (3195, 6085) (3495, 6085) (3495, 6405) (3195, 6405) close }
+    void id=rohr1 at (2465, 6165) size 160x160
+    void id=rohr2 at (2865, 6165) size 160x160
+    void id=rohr3 at (3265, 6165) size 160x160
+  }
+
+  level -1 "Keller" height KG_CLEAR + KG_SLAB {
+    grundriss(-1)
+    door at (XH, 6855) width 800 wall partition swing into zw   # open leaf rests flush on the chimney face (y 6455)
+    door at (XW, 10985) width 1000 wall exterior swing into wz
+    window at (5720, YS) width 1050 wall exterior
+    # the shaft stands on the basement floor: no hole in it, so drawn as its footprint
+    furniture shaft at (SX, SY) size 410x410 label "Schacht"
+  }
+  level 0 "Erdgeschoss" height EG_CLEAR + EG_SLAB {
+    grundriss(0)
+    # the shaft passes through this storey's floor slab
+    void id=schacht at (SX, SY) size 410x410
+    # room W (Stube, parlour): the door to the hall is walled up; instead an archway 1800 wide (owner,
+    # 2026-12-09; drawn 2000 before) to the living room, centred in room W's clear width (faces x 140
+    # and 3545 -> centre 1842,5, grid 5 -> 1845): x 945-2745.
+    # ArchLang has no arch shape: drawn as a leaf-less opening, head = wall height
+    # real shape: segmental arch, crown 200 below the ceiling (2140 above the finished floor, owner
+    # 2026-12-14); rise taken as 250 (springing 1890) until measured. 3D: haus_blender.py adds the arch.
+    opening at (1845, YLR) width 1800 wall partition
+    # @fbh-passage level=0 rect=945,8835,2745,8985 text="Rundbogen Stube | Wohnzimmer, für optimizer.py"
+    # timber boards 240 x 24, joint 1 along the long edges, laid north-south through the archway:
+    # Stube (y 6035-8835) + archway (y 8835-8985) + living room (y 8985-12860) = 6825.
+    # DECIDED by the owner 2026-12-11 ("beste Fassung, so machen wir es"); 7000 long boards are not
+    # available. Through the archway 8 boards of 6000: eight cover the archway (x 945-2745, 1800 =
+    # 7.5 pitches) when a JOINT lies on its axis x 1845, so a board centre is at x 1965.5 (the eight
+    # run x 881-2809). Each is a 6000 board plus a rest of 825, strictly alternating: owner's rule,
+    # never two neighbouring boards with the joint on the north side. `flip=all` takes the alternation
+    # that starts with a north joint at the westernmost board, so the north joints (y 6860) of boards
+    # x 1001, 1484 and 1966 lie under the corner sofa (north leg y 6035-6935, x 140-2040), the one of
+    # x 2448 in the Stube; the south joints (y 12035) of x 1242, 1724, 2206, 2688 in the living
+    # room. All other boards are shorter than their room
+    # (2800 / 3875, from 4000 stock) and have no end joint. ArchLang has no board pattern:
+    # floor_boards.py (called by arch_export.py) draws the joints under the furniture.
+    # Regions = clear floor faces x0,y0,x1,y1:
+    # @boards level=0 dir=y width=240 joint=1 length=6000 origin=1965.5 flip=all region=140,6035,3545,8835 region=945,8835,2745,8985 region=140,8985,4945,12860
+    # underfloor heating (owner 2026-12-14): seven circuits Stube, living room west + east, room SE north +
+    # south (owner: two circuits there too), bedroom,
+    # bath, pipe 17 mm (owner), pitch 150; Stube and living room pitch 100, because 24 mm oak boards
+    # go on top (owner 2026-12-14). The manifold sits in the walled-up door hall -> Stube south of the
+    # chimney (wall x 3545-3675, door y 6455-7255 as in the basement); above it the new
+    # electrical distribution board, 4 rows. Its size is not given: the whole niche is drawn.
+    # Assumed (not given): spiral laying (bifilar), outer pipe 100 off the walls, no pipes under
+    # chimney, wardrobe/desk, shower, WC, bathtub and pre-wall.
+    # The hall stays free (owner): every connection runs through the rooms. One bundle of six pairs
+    # (lanes 130 apart, ports at the manifold 115 apart, none crossing) leaves the manifold west into the Stube, runs south along its
+    # east wall, through the archway into the living room (2a and 2b branch off), along its north and
+    # east wall, through the wall into room SE (3a and 3b branch off), north along its west wall into
+    # the bedroom (HK 4) and under the wardrobe into the bath: the bath circuit runs through all rooms
+    # and is the longest (owner). HK 1 leaves the manifold straight west, just south of the chimney.
+    # ArchLang has no heating: floor_heating.py (called by arch_export.py) draws them into the copy
+    # haus_arch.L0_fbh.*
+    # @fbh-manifold level=0 rect=3545,6455,3675,7255 label="HKV Fußbodenheizung, 7 HK" label2="darüber Elektroverteiler 4-reihig" note="Vorlauf 35 °C für alle Kreise, auch für die 3 Heizkörper (Stube 1, Wohnzimmer 2); kein zweiter Hochtemperaturkreis. Abgang 1 (ganz links) frei."
+    # the heating sheet leaves the double bed and the dining table, bench and chairs off, so the
+    # circuits can be read (owner 2026-12-14)
+    # @fbh-sheet level=0 hide=6035,5575,7835,7575 hide=1895,10360,3745,12860
+    # wall openings for the pipes (owner 2026-12-14: two core bores at the ends, broken out between
+    # with the hammer drill), all at the wall foot: from top of insulation (slab + 40) about 80 high
+    # @fbh-opening level=0 id=D1 rect=4945,10045,5095,10545 tag=5250,10800 text="Wohnzimmer | Zimmer SO, 8 Rohre: 2 Kernbohrungen Ø 50, Achsen 45 cm (1085 und 1535 ab Wohnzimmer-Nordwand), dazwischen ausbrechen -> 50 × 8 cm"
+    # @fbh-opening level=0 id=D2 rect=5125,7575,5355,7725 tag=5600,7860 text="Zimmer SO | Schlafzimmer, 4 Rohre: 2 Kernbohrungen Ø 50, Achsen 18 cm (55 und 235 ab Westwand), dazwischen ausbrechen -> 23 × 8 cm"
+    # @fbh-opening level=0 id=D3 rect=6450,3795,6550,3945 tag=6800,4150 text="Schlafzimmer | Bad (unter dem Kleiderschrank), 2 Rohre: 1 Kernbohrung Ø 100, Achse 165 ab Bad-Westwand"
+    # @fbh level=0 hk=1 name="Stube" region=140,6035,3545,8835 exclude=2345,6035,3545,6455 mode="im Winter an" pipe=17 spacing=100 entry=2700,6510 dir=w via=3545,6510
+    # living room split into two circuits (owner 2026-12-14): one at pitch 100 would be ~179 m
+    # @fbh level=0 hk=2a name="Wohnzimmer West" region=140,8985,2545,12860 mode="im Winter an" pipe=17 spacing=100 entry=2015,9400 dir=s via=3545,6625;2815,6625;2815,8105;2015,8105
+    # @fbh level=0 hk=2b name="Wohnzimmer Ost" region=2545,8985,4945,12860 mode="im Winter an" pipe=17 spacing=100 entry=3200,9700 dir=s via=3545,6740;2945,6740;2945,8235;2145,8235;2145,9585;3200,9585
+    # @fbh level=0 hk=3a name="Zimmer SO Nord" region=5095,7725,8770,10420 mode="selten an" pipe=17 entry=5700,10360 dir=e via=3545,6970;3205,6970;3205,8495;2405,8495;2405,9325;4605,9325;4605,10360
+    # @fbh level=0 hk=3b name="Zimmer SO Süd" region=5095,10420,8770,12860 mode="selten an" pipe=17 entry=5700,10490 dir=e via=3545,6855;3075,6855;3075,8365;2275,8365;2275,9455;4475,9455;4475,10490
+    # @fbh level=0 hk=4 name="Schlafzimmer" region=5095,3945,8770,7575 exclude=5095,3945,8770,4545 mode="aus" pipe=17 entry=5500,6500 dir=e via=3545,7085;3335,7085;3335,8625;2535,8625;2535,9195;4735,9195;4735,10230;5305,10230;5305,6500
+    # @fbh level=0 hk=5 name="Bad" region=6335,140,8770,3795 exclude=6335,140,7450,1540 exclude=7450,140,8770,290 exclude=7870,2095,8770,3795 exclude=6335,3480,7870,3795 mode="immer an" pipe=17 spacing=100 entry=6500,3665 dir=n via=3545,7200;3465,7200;3465,8755;2665,8755;2665,9065;4865,9065;4865,10100;5175,10100;5175,4000;6500,4000
+    # terrace door, west wall of the living room: glazed SLIDING door (owner; glazed since 2026-12-15,
+    # as in the City Apartment example), before a double door 2000
+    # wide at y 9985-11985. Owner 2026-12-11: widened by 150 towards north, the south jamb stays:
+    # opening y 9835-11985, width 2150, centre y 10910. The moving panel slides north: on this
+    # wall that is `slide right` (checked in the drawing, ArchLang 1.73.0 PR floor-boards).
+    door id=terrasstuer glazed_sliding at (XW, 10910) width 2150 wall exterior slide right
+    # its dimensions, a chain outside the west wall: north pier from the living room's inner face
+    # y 8985, the opening, south pier to the inner face y 12860
+    dim (-140, 8985) -> (-140, 9835) offset 500
+    dim (-140, 9835) -> (-140, 11985) offset 500 text "Schiebetür 2150"
+    dim (-140, 11985) -> (-140, 12860) offset 500
+    # terrace door, south wall of room SE (2026-12-09): in place of the window, moved 620 east
+    # (centre x 5720 -> 6340) and 1060 wide (x 5810-6870); one leaf opening inward, hinge side
+    # not given
+    door at (6340, YS) width 1060 wall exterior swing into zso
+    # corner sofa in the Stube (room W), north-west corner: long side 2350 on the west wall (faces x 140,
+    # y 6035), short side 1900 on the kitchen wall towards the chimney (305 clear of it), 900 deep;
+    # 450 left between its end and the south wall at the archway. The sofa_l symbol fixes its seat
+    # depth at min(0.56 x short, 0.35 x long) = 822, so the legs are drawn 82 deep, not 90
+    furniture sofa_l at (140, 6035) size 1900x2350 label "Eckcouch 235/190" rotate 270 mirror
+    # display cabinet (Vitrine) in the Stube's north-east corner, across the corner between the
+    # chimney's south face (y 6455) and the hall wall (face x 3545): a triangle whose legs are the
+    # two faces, 1030 each, from the corner (3545, 6455) to (2515, 6455) and (3545, 7485); its
+    # front on the 45 deg diagonal, 1457 long, 728 from the corner. Height 1740: 600 left free
+    # below the ceiling (clear height EG_CLEAR 2340). Like the corner bath, ArchLang
+    # has no triangular piece: the legs are the faces, the front a labelled dimension line (a
+    # wall there would cut the triangle off the room)
+    dim (2515, 6455) -> (3545, 7485) offset 0 text "Vitrine h 174"
+    # TV 60" (16:9, picture 1328 x 747) on the Stube's east wall, between the display cabinet
+    # (ends y 7485) and the south wall face (y 8835): 1350 free, the set about 1340 x 770 with its
+    # frame, wall-mounted 60 deep, centred in the gap (y 7490-8830). Picture centre at seated eye
+    # height ~1100 above FFB. Viewing distance from the sofa ~2,5 m (~1,6 x diagonal 1524).
+    # The symbol is too thin to carry its label at 1:50: labelled by a dimension line in front of it
+    furniture tv at (3485, 7490) size 60x1340 label "TV 60 Zoll" rotate 90
+    dim (3445, 7490) -> (3445, 8830) offset 0 text "TV 60 Zoll"
+    # bedroom: double bed 1800 x 2000 (owner 2026-12-11; 1800 x 1900 before), head end on the south
+    # wall (face y 7575), centred in the clear width (faces x 5095 / 8770 -> 6932,5, grid 5 -> 6935):
+    # x 6035-7835, y 5575-7575; the door leaf sweeps x 5095-5895, so 140 stay between it and the bed
+    furniture double_bed at (6035, 5575) size 1800x2000 label "Doppelbett 180/200" rotate 180
+    # on the north wall (face y 3945, clear x 5095-8770), both 600 deep (owner 2026-12-11): the wardrobe
+    # from the west corner, to its right towards east a desk 1100 wide in the north-east corner;
+    # wardrobe width = what is left (assumed): x 5180-7670 = 2490 (the west wall is 28 cm pumice
+    # block, face x 5180, owner 2026-12-16), desk x 7670-8770, y 3945-4545.
+    # The door (west wall, y 4835-5635) stays clear of both.
+    furniture wardrobe at (5180, 3945) size 2490x600 label "Kleiderschrank"
+    furniture desk at (7670, 3945) size 1100x600 label "Schreibtisch 110"
+    # living room: dining table at right angles to the south window (window x 3085-4145),
+    # 2000 x 900, y 10360-12360. The whole group moved 1200 west (2026-11-07): bench for 4
+    # (2000 x 400) at x 3345-3745, now free-standing 1200 off the east wall (face x 4945); the
+    # table 50 off the bench, x 2395-3295. Three chairs on its west side (x 1895-2345, 755 clear
+    # of the terrace door leaves sweeping to x 1140) and one at the south head, its back on the
+    # window wall (y 12410-12860); the north head stays free.
+    furniture id=esstisch table at (2395, 10360) size 900x2000 label "Esstisch"
+    furniture bench at (3345, 10360) size 400x2000 label "Bank"
+    furniture chair at (1895, 10468) size 450x450 facing esstisch
+    furniture chair at (1895, 11135) size 450x450 facing esstisch
+    furniture chair at (1895, 11802) size 450x450 facing esstisch
+    furniture chair at (2620, 12410) size 450x450 facing esstisch
+    # kitchen: U-shaped, 600 deep, open to the east (door to the hall on the east wall, y 3855-4655).
+    # Clear faces: west x 140, east x 3545, north y 2525, south y 5885.
+    # Base of the U on the west wall with the sink under the window (y 4205-5275): sink unit
+    # 1000 long, y 3955-4955, seen from the user (facing west) the deep basin 430 on the left
+    # (south, y 4525-4955), the rest 570 on the right only a drainer (north, y 3955-4525). The
+    # basin was centred on the window centre y 4740 (tap mid-window); since 2026-12-12 it sits
+    # further south (y 4805-5235, centre 5020), see the fit-out below: the tap is now in the
+    # sweep of the south casement. ArchLang's sink symbol is symmetric: drawn as a single-bowl sink
+    # 430 plus a counter labelled as drainer. The two legs run along the north and south walls to the
+    # east wall; 2160 clear between them, the door swing stays between the legs.
+    # Fit-out after the usual kitchen planning rules (DIN 18022, AMK), changed by the owner
+    # 2026-12-12: the hob moves to the west wall, right beside the window (seen from the user
+    # facing west: right = north), directly against the window's north edge y 4205. The dishwasher
+    # no longer fits on the west wall and moves to the south leg (assumed, not given by the owner).
+    # Hood above the hob on the west wall: the duct DN 100 goes straight out through the west wall.
+    # Re-planned the same day (owner): the washing machine goes on the NORTH wall as the first
+    # appliance right of the north-west corner cabinet, which has a carousel inside. The corner
+    # cabinet is drawn as the usual L-shaped carousel corner unit 900 x 900 (size assumed, not
+    # measured), its doors on x 740-1040 and y 3125-3425; washing machine x 1040-1640.
+    # The south-west corner cabinet has a carousel too (owner). Later the same day (owner): the
+    # sink moves south and an integrated (built-under) dishwasher goes between hob and sink:
+    # dishwasher y 4205-4805, basin 430 y 4805-5235 (still under the window y 4205-5275), filler
+    # 50, the drainer is gone. That leaves the south-west corner no L arm on the west wall: it is
+    # drawn as a corner cabinet opening to the south only (carousel reached through the door on
+    # x 740-1040), 900 along the south wall, x 140-1040, y 5285-5885 (assumed). The former
+    # dishwasher on the south leg becomes counter (assumed: one dishwasher only).
+    # ArchLang has no carousel symbol: the corners are labelled counter pieces.
+    #   west leg:  carousel corner (to y 3425) | filler counter 180 | hob 600 (y 3605-4205) |
+    #              dishwasher 600 | basin 430 | filler 50 | corner (from y 5285)
+    #   south leg: carousel corner (x 140-1040) | counter 1905 | fridge tall unit 600
+    #   north leg: carousel corner (x 140-1040) | washing machine 600 (x 1040-1640); then (owner
+    #              2026-12-12, replacing the coffee table and its two stools; the base unit right
+    #              of the washing machine dropped) a table top 500 wide flush against the washing
+    #              machine, reaching into the room towards south from the north wall face, lengthened
+    #              by 450 (owner) to 1650: x 1640-2140, y 2525-4175
+    #              then the tall cabinet 500 deep (owner: moved from the east wall onto the north
+    #              wall, immediately right of the long table top), its length 1290 kept:
+    #              x 2140-3430, y 2525-3025; 115 left to the east wall face x 3545.
+    #              drawn as ArchLang's tall_cabinet (tall-unit cross; before 2026-12-14 the wardrobe
+    #              symbol stood in for it)
+    furniture counter at (140, 2525) size 900x600 label "Eckschrank Karussell"
+    furniture counter at (140, 3125) size 600x300 rotate 270
+    furniture counter at (140, 3425) size 600x180 rotate 270
+    furniture stove at (140, 3605) size 600x600 label "Kochfeld" rotate 270
+    furniture range_hood at (140, 3605) size 500x600 label "Dunstabzug" rotate 270
+    furniture dishwasher at (140, 4205) size 600x600 label "GS Unterbau" rotate 270
+    furniture kitchen_sink at (140, 4805) size 600x430 label "Becken 43" rotate 270
+    furniture counter at (140, 5235) size 600x50 rotate 270
+    furniture counter at (140, 5285) size 900x600 label "Eckschrank Karussell" rotate 180
+    furniture washer at (1040, 2525) size 600x600 label "Waschmaschine"
+    furniture table at (1640, 2525) size 500x1650 label "Tischplatte 50/165"
+    furniture tall_cabinet at (2140, 2525) size 1290x500 label "Hochschrank"
+    furniture counter at (1040, 5285) size 1905x600 rotate 180
+    furniture fridge at (2945, 5285) size 600x600 label "Kühlschrank" rotate 180
+    # wall cabinets (owner 2026-12-14): chains of mixed widths 500 / 600, 400 allowed, 350 deep,
+    # underside 1400, top 2100 (ArchLang upper_cabinet). None in front of the window (head 2100).
+    #   west wall, north of the hood (y 2525-3605, 1080 clear): 600 + 400, 80 open to the hood;
+    #     it takes the north-west corner, so the north chain starts at its front x 490
+    #   north wall, x 490-2140 (to the tall cabinet): 500 + 600 + 500 = 1600, filler 50
+    #   south wall over the counters, x 140-2945 (to the fridge): 600 + 500 + 600 + 500 + 600 = 2800
+    furniture upper_cabinet at (140, 2525) size 350x600 label "HS 60" rotate 270
+    furniture upper_cabinet at (140, 3125) size 350x400 label "HS 40" rotate 270
+    furniture upper_cabinet at (490, 2525) size 500x350 label "HS 50"
+    furniture upper_cabinet at (990, 2525) size 600x350 label "HS 60"
+    furniture upper_cabinet at (1590, 2525) size 500x350 label "HS 50"
+    furniture upper_cabinet at (140, 5535) size 600x350 label "HS 60" rotate 180
+    furniture upper_cabinet at (740, 5535) size 500x350 label "HS 50" rotate 180
+    furniture upper_cabinet at (1240, 5535) size 600x350 label "HS 60" rotate 180
+    furniture upper_cabinet at (1840, 5535) size 500x350 label "HS 50" rotate 180
+    furniture upper_cabinet at (2340, 5535) size 600x350 label "HS 60" rotate 180
+    # exhaust duct DN 100 from the hood centre straight west through the wall, 100 below the
+    # ceiling (2240 above the finished floor). ArchLang has no duct: a labelled dimension line
+    dim (390, 3905) -> (-140, 3905) offset 0 text "Abluft DN 100"
+    # kitchen window, both casements drawn open at 45 deg for the window maker (does each leaf
+    # pass the tap mid-window?): window 1070 = 2 x 65 frame + 2 leaves of 470 (measured), hinged
+    # at y 4270 / 5210 on the frame: wall 280, inner reveal 210 deep to the frame (measured), so
+    # the hinge line is x 140 - 210 = -70 -> tips at (262, 4602) and (262, 4878).
+    # ArchLang draws windows closed only: the leaves are dimension lines labelled 45 deg.
+    dim (-70, 4270) -> (262, 4602) offset 0 text "45°"
+    dim (-70, 5210) -> (262, 4878) offset 0 text "45°"
+    # bath fittings: ground floor only
+    # bath, as planned by the bathroom supplier (owner 2026-12-15, supplier's plan 1:25 of 14.12.2026;
+    # before: shower 90/140, Dusch-WC on the north wall, bath 170/75). Room 3640 x 2435 as on that
+    # plan (here: clear faces x 6335-8770, y 140-3795); its window wall is the east wall, its door
+    # wall the west one, its left end north. Its door and window are drawn only roughly there, so
+    # the fixtures are set from the corners by its dimensions; door and window stay as measured.
+    # shower 1400 x 1000 in the north-west corner (x 6335-7335, y 140-1540), glass on its south
+    # side (the supplier: "length may change in width and length"); entered from the east
+    furniture shower at (6335, 140) size 1000x1400 label "Dusche 140/100"
+    # a stub wall 115 thick between shower and WC, 700 from the north wall (x 7335-7450)
+    wall id=duschwand partition thickness 115 { (7392, 140) (7392, 840) }
+    # pre-wall 150 deep on the north wall from the stub wall to the east wall (1315, "131,5"), with a
+    # ledge; height ASSUMED 1200. The WC hangs on it, its centreline 400 from the east wall (the
+    # supplier's plan has about 385; 400 is the clearance ArchLang asks for)
+    wall id=vormauer_wc prewall thickness 150 material none height 1200 { (7450, 215) (8770, 215) }
+    furniture wc at (8185, 290) size 370x560 label "Wand-WC"
+    # bath 1700 x 900 ("89,8") on the east wall from the south wall north, partly under the window:
+    # x 7870-8770, y 2095-3795
+    furniture bathtub at (7870, 2095) size 900x1700 label "Badewanne 170/90" rotate 90
+    # south wall: pre-wall (measured 130 deep, 1300 high) between the tall cabinet and the bath,
+    # the vanity 1000 on it (x 6870-7870, 465 deep; drawn as a basin, which ArchLang counts as the
+    # room's wash basin, its unit below), the tall cabinet 510 in the south-west corner. The bath's
+    # side is free from y 2095 to the vanity (W_FURN_CLEARANCE accepted: the vanity stands beside
+    # the bath's foot end, as planned)
+    wall id=vormauer1 prewall thickness 130 material none height 1300 { (6845, 3730) (7870, 3730) }
+    furniture basin at (6870, 3200) size 1000x465 label "Waschtisch 100 mit Unterschrank" rotate 180
+    furniture tall_cabinet at (6335, 3480) size 510x315 label "Hochschrank" rotate 180
+    # towel radiator on the south wall, hung above the bath's south end (supplier's views;
+    # W_FURNITURE_OVERLAP accepted)
+    furniture towel_radiator at (8170, 3695) size 500x100 label "Handtuchheizkörper" rotate 180
+    # WC room beside the bath (owner 2026-12-15): clear faces x 5095-6145, y 140-1695; its door in
+    # the south wall (x 5195-5995) is hinged at the west jamb and opens inward along the west side
+    # (leaf sweep to radius 800 round (5195, 1770)). WC on the north wall opposite the door,
+    # centred (x 5420-5820); a small hand basin 400 x 220 on the east wall near the door, just
+    # outside the leaf's sweep and 300 clear of the doorway: x 5925-6145, y 995-1395. Sizes ASSUMED
+    furniture wc at (5420, 140) size 400x600 label "WC"
+    furniture basin at (5925, 995) size 220x400 label "Handwaschbecken" rotate 90
+    # built-in cupboard in the lobby niche beside the installation shaft (owner 2026-12-15): between
+    # the hall wall (face x 5095) and the shaft (x 5735), south of the passage's jamb (y 3385) to
+    # the wall to room NE (face y 3795): 640 wide, 410 deep, flush with the shaft, doors to the north,
+    # floor to ceiling
+    # (W_DOORWAY_BLOCKED accepted: it stands beside the hall passage, flush with its south jamb)
+    furniture wardrobe at (5095, 3385) size 640x410 label "Einbauschrank" rotate 180
+    # Haus Nord's ground floor: the existing double garage (haus_nord_eg.arch), same position as
+    # its upper floor on level 1
+    # entrance landing in front of the front door (west wall, door y 1285-2185, opens inward):
+    # 1,50 wide x 1,20 deep, top = ±0 (surveyor: "OK Eingangspodest 681,15" = FFB EG), the ground in
+    # front lies 0,31-0,35 lower, so two risers of about 17 cm westwards: one tread 300 deep at -170,
+    # then the ground. ArchLang has no outside steps (a `stair` joins two storeys), so landing and
+    # tread are drawn as paving; the Blender build (site_blender.py) gives them their heights.
+    outdoor id=eingang paving at (-1340, 990) size 1200x1500 label "Podest"
+    outdoor id=stufe paving at (-1640, 990) size 300x1500
+    # terrace along the west wall from the landing to the veranda (owner 2026-12-16), top = ±0 like
+    # the landing, 1,20 wide (the landing's width, under the OG west balcony); the Blender build
+    # (site_blender.py) joins it to the veranda's terrace and runs a small embankment along its west edge
+    outdoor id=terrasse_west paving at (-1340, 2490) size 1200x10250 label "Terrasse"
+    # covered veranda outside the south-west corner (owner 2026-12-15), one shed roof wrapped round
+    # the corner in three weakly pitched faces, high edge 3,00 above FFB EG on the facade:
+    #   south face (the largest, over the living room's south window): falls south, wall edge
+    #     y 13140 from the corner to x XM (ASSUMED: the living room's east wall);
+    #   south-west face: falls south-west, a 45 deg chamfer between the two hips;
+    #   west face: falls west, only 400 along the west wall (y 12740-13140), the west balcony
+    #     of the upper floor takes the rest of that wall (it ends at y 12690, 50 short of it).
+    # 4,00 deep on every side (owner 2026-12-15: eaves y 17140 and x -4140). ASSUMED (not given):
+    # the pitch, about 7 deg (eaves 50 cm lower, 2,50), posts 120 x 120 under the eave beam.
+    # ArchLang's `roof` is a dashed outline only: the Blender build (site_blender.py) puts the
+    # pitched roof and the eave beam on the posts.
+    # the roof's outline, dashed (`roof polygon`, drawing only): what the veranda covers, hip feet
+    # 1657 from the corner (4000 x (sqrt 2 - 1)); the ground underneath is not given
+    roof polygon (XM, YS + 140) (XM, YS + 4140) (-1797, YS + 4140) (-4140, 14797) (-4140, 12740) (-140, 12740) (-140, YS + 140)
+    # L-shaped natural stone wall under the veranda's south and east flank (owner 2026-12-16):
+    # 450 wide, 550 high, the posts vp1 and vp2 stand on it (ASSUMED: centred under them, axis
+    # y 17140 = eave line and x 4960 = vp1's axis). South flank from the alignment of the west
+    # wall's outer face (x -140) to the south-east corner; east flank north to y 14340, leaving a
+    # 1,20 m passage to the house's south wall (outer face y 13140). ArchLang has no stone
+    # material: drawn as `brick`; the Blender build (site_blender.py) builds it in natural stone.
+    # ArchLang squares an open wall end half a thickness past its last point: the axis therefore
+    # starts 225 east of x -140 and ends 225 south of y 14340.
+    wall id=gartenmauer garden thickness 450 material brick height 550 { (85, YS + 4140) (4960, YS + 4140) (4960, YS + 1565) }
+    column id=vp1 at (4900, 17080) size 120x120
+    column id=vp2 at (1600, 17080) size 120x120
+    column id=vp3 at (-1770, 17080) size 120x120
+    column id=vp4 at (-4080, 14770) size 120x120
+    column id=vp5 at (-4080, 12800) size 120x120
+    place nord_eg() as nord_eg at (-1740, -8640)
+  }
+  level 1 "Obergeschoss" height OG_CLEAR + OG_SLAB {
+    grundriss(1)
+    door at (XH, 6855) width 800 wall partition swing into zw   # open leaf rests flush on the chimney face (y 6455)
+    # balcony door of the living room, two leaves opening inward (owner 2026-12-15)
+    door double at (XW, 10985) width 1000 wall exterior swing into wz
+    window at (5720, YS) width 1050 wall exterior
+    # the shaft passes through this storey's floor slab
+    void id=schacht at (SX, SY) size 410x410
+    # west balcony along the west wall from the north-west outer corner (y -140), stopping 450
+    # short of the south wall's outer face (owner 2026-12-15: y YS + 140 - 450 = 12690), 1200
+    # deep from the outer wall face (x -140 -> -1340); railing 900 high (ArchLang draws the rail without a height)
+    # on the three free edges (derived)
+    outdoor id=balkon balcony at (-1340, 210) size 1200x(YS - 520) label "Balkon"
+    # Haus Nord (the annexe's upper floor, haus_nord.arch) adjoins the north wall on this storey:
+    # its west outer face lies 1600 west of ours, its north outer face 8500 north of our north
+    # face (cadastral outlines of the surveyor's site plan, 2026-12-14). Its 1,60 wall west of our
+    # north-west corner reaches y 210, so the balcony starts there (before: y -140, through it).
+    place nord() as nord at (-1740, -8640)
+
+    # --- roofs (2026-12-15): both gable roofs, ridge north-south, pitch 26° on both sides (owner),
+    # overhang 1200 past the outer walls at eaves and verges (owner: "bei uns überall 120 cm").
+    # Ridge position and height from the 2002 Tektur (Ansicht Nord, 1:100), which the owner confirms
+    # shows the buildings as built; read off the scan at 80,3 px/m (Haus Nord 9,50 m wall to wall).
+    # ArchLang's roof is the eaves outline only (no pitch, ridge or height), so those stay here:
+    #   Haus: ridge in the middle, x 4455; ridge +8780 (LoD2 +8610); eaves at the wall face +6540,
+    #     at the eaves edge +5950. Symmetric (also the section photo).
+    #   Haus Nord: ridge 3230 east of its west face, x 1490, so the east slope is the long one;
+    #     ridge +7310 (LoD2 +7270); eaves at the wall face west +5740 / east +4250, at the eaves
+    #     edge west +5150 / east +3670. Its OG lies under the low east slope.
+    #   LoD2 (Bayerische Vermessungsverwaltung, CC BY 4.0) had the Haus right but flush with the
+    #   walls, and Haus Nord's west slope at 18° (the Tektur shows 26°).
+    # Haus: its roof is drawn on the attic (level 2) below.
+    # Haus Nord: outer faces x -1740..7760, y -8640..-140 (it meets the Haus there, no overhang
+    # on that side); plus 1200 west, north and east.
+    # VARIANT 2026-12-19 (owner): one building with three flats, one roof: Haus Nord takes the
+    # Haus's planes (ridge x 4455, +8780, 26 deg); both frames meet on the Haus's north wall (y 0)
+    roof polygon (-2940, -9840) (8960, -9840) (8960, 0) (-2940, 0)
+  }
+
+  # --- attic (Dachgeschoss) as fitted out: the owner's fit-out plan of the attic, M 1:50
+  # (scan 2020-01-15, kept with the owner). The scan shows north on
+  # the left, east at the top; its stair eye and the chimney's three flues fall where the lower
+  # storeys have them, which fixes the orientation. Positions READ OFF THE SCAN (about ±10 cm)
+  # where the plan gives no figure; figures taken from it: bed platform (Podest) 2.05, bath 175/80, shower 80/80,
+  # doors 88.5 / 76, partitions 12, floor finish +0.12 everywhere, stair eye 3.32.
+  # Gable roof 26°, ridge x 4455 at +8780: the roof's underside is 1600 above the attic floor
+  # (+5320) 3245 either side of the ridge, so the storage spaces (Abseiten) east and west lie
+  # behind walls at x 1210 and 7700 (owner: standing height 1.60 at the side, timber boarding up
+  # to the roof; the scan has the kitchen's west wall and the bath's back line there, within
+  # 15 cm). The scan draws the sloped ceilings in plasterboard (Gipskartonverkleidung).
+  #   north-west: stair (from the upper floor) and the kitchen beside it; north-east: one bedroom
+  #   (SZ Nord) with the bed platform (Podest) over the installation shaft, bath; middle:
+  #   Vorraum at the top of the stair, Flur open to the kitchen; south: one large room with the two
+  #   balcony doors either side of the ridge line, and the small bedroom SO in its east part (owner 2026-12-15). The scan's roof windows (DF) are not drawn
+  #   (ArchLang has no roof window).
+  # Roof windows (drawn in the Blender scene until ArchLang has one), all 680 x 1180 in one rafter bay:
+  #   kitchen over the hob (west), bedroom SO (east, y 10345), and the existing west window over the
+  #   room south of the chimney (owner 2026-12-15): 2114 from its south edge to the south wall's
+  #   inner face; the south wall is 340 thick there (drawn 280), so the window's centre is y 10346,
+  #   opposite the bedroom SO window; floor to the rafter's underside 1850 at its upper edge, so it
+  #   spans x 570-1630 (centre 1100). It stays free of the new PV modules on the west roof.
+  #   Bath (owner 2026-12-15): east roof at the kitchen window's height (x 7360, mirrored), y 6445.
+  # ASSUMED until measured: the ridge beam 160 between the balcony doors; one hatch
+  # 700 x 1200 into each storage space; kitchen and bath fixtures placed after the scan's symbols.
+  level 2 "Dachgeschoss" height DG_H {
+    # owner 2026-12-19: the DG kitchen goes; the room becomes "Zimmer DG NW"
+    room id=dgk at (1210, 1200) size 2580x4985 label "Zimmer DG NW" uses living
+    # at the top of the stair a tiny Vorraum (owner 2026-12-15): its second door (besides SZ Nord's)
+    # leads straight on, south, into the attic flat; the Flur behind it has no wall to the kitchen,
+    # only the one to the bath
+    room id=dgv at (3790, 1200) size 1150x1590 label "Vorraum" uses hall
+    room id=dgf at (3790, 2790) size 1150x4980 label "Flur" uses hall
+    room id=dgpod at (4940, YN) size (XE - 4940) x 5085 label "SZ Nord (Bettpodest)" uses bedroom
+    room id=dgbad at (4940, 5085) size 2760x2685 label "Bad" uses bath
+    room id=abso at (7700, 5085) size (XE - 7700) x 2685 label "Abseite Ost" uses storage
+    room id=dgw polygon (XW, 6245) (2395, 6245) (2395, 6405) (3790, 6405) (3790, 7770) (6110, 7770) (6110, YS) (XW, YS) label "Wohnraum" uses living
+    # the south-east corner is a small bedroom (owner 2026-12-15): 2.60 clear from the east wall's
+    # inner face (x 8770) to the sliding door, so its partition stands at x 6110 (east face 6170);
+    # one sliding door 2000 wide, centred between the faces y 7830 and 12860
+    room id=dgso at (6110, 7770) size (XE - 6110) x (YS - 7770) label "Schlafzimmer SO" uses bedroom
+    room id=absw at (XW, YN) size 1210x6185 label "Abseite West" uses storage
+    wall id=dga exterior thickness 280 { (XW, YN) (XE, YN) (XE, YS) (XW, YS) close }
+    # The storage spaces run only from the north wall to the chimney (west) and to the bath's south
+    # wall (east), owner 2026-12-15: south of them the room reaches the outer walls under the slopes
+    # (about 0.94 at the eaves). The north bedroom has none either (owner 2026-12-15): it reaches
+    # the east wall, so the east storage lies behind the bath only. Each is reached by a hatch from
+    # the room (ASSUMED 700 x 900).
+    # No Abstellraum (owner 2026-12-15, against the scan, which shows a wall and a second door
+    # "Türe vorsehen!"): the north-east is one bedroom, SZ Nord, entered only by the door from the
+    # Vorraum (y 1567).
+    # the two storage spaces' walls: timber boarding on studs (80), from the floor up to the roof's
+    # underside (1600 here); written 1800 high, the 3D build cuts them under the roof slope.
+    # ArchLang has no timber hatch for walls, so they draw unhatched (material none).
+    wall id=kww partition thickness 80 material none height 1800 { (1210, YN) (1210, 6185) }
+    wall id=kwo2 partition thickness 80 material none height 1800 { (7700, 5085) (7700, 7770) }
+    door at (605, 6185) width 700 head 900 wall dgw5 swing into absw
+    door at (8305, 7770) width 700 head 900 wall dgw6 swing into abso
+    # partitions 12 (scan)
+    wall id=dgw1 partition thickness 120 { (4940, YN) (4940, 7770) }          # Vorraum/Flur | east rooms
+    wall id=dgw2 partition thickness 120 { (1210, 1200) (3790, 1200) }        # stair | kitchen
+    wall id=dgw3 partition thickness 120 { (3790, 1200) (3790, 2790) }        # kitchen | Vorraum
+    wall id=dgw5 partition thickness 120 { (XW, 6185) (2395, 6185) }          # west storage and kitchen | room, with the vent pipe (Lüftungsrohr)
+    # Flur | room south of the chimney: only 1200 high (owner 2026-12-15); above it up to the ceiling
+    # a narrow 150 shelf with a single compartment, built in the Blender scene (site_blender.py).
+    # The half-height wall ends 1900 past the chimney (its south face y 6455 -> y 8355, owner), so it
+    # runs on past the cross wall into the room, where the double bed's head stands against it
+    wall id=dgw6f partition thickness 120 height 1200 { (3790, 6405) (3790, 8355) }   # Flur | room (low)
+    wall id=dgw6 partition thickness 120 { (3790, 7770) (XE, 7770) }     # Flur | room, bath and east storage | room
+    wall id=dgw8 partition thickness 120 { (4940, 5085) (XE, 5085) }        # Podest | bath
+    wall id=dgw10 partition thickness 120 { (6110, 7770) (6110, YS) }        # room | bedroom SO
+    # two leaves of 1 m, one slides north, the other south, always open (owner 2026-12-15), both
+    # hung on the bedroom's face of the wall (owner 2026-12-16); ArchLang has one sliding leaf until
+    # `door barn … slide both swing into dgso` lands (issue #1605): the Blender scene splits it
+    # (site_blender.py)
+    door sliding at (6110, 10345) width 2000 wall dgw10 open 1
+    # air conditioner 12000 BTU (split indoor unit) high on the sliding-door wall, on its living-room
+    # face (x 6050; owner 2026-12-16, the bedroom face carries the sliding leaves) in the corner with
+    # the south wall, 50 from the south wall's face; size ASSUMED as usual for 12000 BTU: 850 long,
+    # 200 deep. archlang-3d hangs it at 2100-2400; under the roof slope the Blender scene lowers it
+    # (site_blender.py, private repo)
+    # two posts 200 x 200 under the ridge beam (x 4455), so the roof carries a snow load (owner
+    # 2026-12-16): one in the Flur just north of the chimney (y 5735-5935, 100 short of its north face
+    # y 6035), where the Flur is open to the kitchen on its west side so it stays easy to pass; the
+    # other in the Wohnraum level with the north sliding leaf parked in the bedroom (y 8345-9345, the
+    # post centred on it). archlang-3d builds them the storey's height; the Blender scene ends them
+    # under the ridge beam (site_blender.py)
+    column id=dgst1 at (4355, 5735) size 200x200
+    column id=dgst2 at (4355, 8745) size 200x200
+    furniture wall_ac at (5850, 11960) size 200x850 label "Klima 12000 BTU" rotate 90
+    # double bed 160/200 (owner 2026-12-15): its head against the south wall (inner face y 12860);
+    # across the room ASSUMED centred (x 6670-8270, under the roof window's line)
+    furniture double_bed at (6670, 10860) size 1600x2000 label "Bett 160/200" rotate 180
+    # the Vorraum's door wall; its door is the second one there (SZ Nord's is the first), straight
+    # on from the stair; width ASSUMED 800 (the most the 1030 between the walls takes with 100 beside each jamb), centred
+    wall id=dgw11 partition thickness 120 { (3790, 2790) (4940, 2790) }
+    door at (4365, 2790) width 800 wall dgw11 swing into dgf
+    # no wall between the Flur and the kitchen (owner 2026-12-15): ArchLang joins rooms only through
+    # a door or an opening, so the line carries one opening face to face (y 2850-6035) up to the
+    # wall top; nothing of the wall is left standing
+    wall id=dgw9 partition thickness 120 { (3790, 2790) (3790, 6085) }
+    opening at (3790, 4442) width 3185 head 3300 wall dgw9
+    door at (4940, 1567) width 885 wall dgw1 swing into dgpod          # the only door of SZ Nord
+    # small north window just east of the wall under the ridge line (owner 2026-12-15); size and
+    # heights ASSUMED 600 wide, sill 1000, head 1800 (the gable is about 2.7 high there)
+    window at (5450, YN) width 600 wall exterior sill 1000 head 1800
+    # the distribution board for the whole attic, right of (east of) the north window (owner
+    # 2026-12-15); size and place ASSUMED: 550 wide, 150 deep, from x 5900
+    furniture electrical_panel at (5900, 140) size 550x150 label "Elektroverteiler DG"
+    # the bed platform (scan: "Podest 2.05", hatched, at the east end of the room); the
+    # installation shaft from the basement ends under it (owner 2026-12-15: waste water and the
+    # underfloor-heating pipes run up there). The scan draws it dashed (hidden) at its south-west
+    # corner, 15-30 cm off and smaller than the measured 410 x 410 below: the measured place is kept.
+    void id=schacht at (SX, SY) size 410x410
+    # the platform itself: from the east wall (inner face 8770) west to 135 past the shaft
+    # (x 5600), 2050 deep after the scan's "Podest 2.05", from the bath wall (face 5025) north to
+    # y 2975, so it covers the shaft; height ASSUMED 400
+    furniture platform at (5600, 2975) size 3170x2050 label "Bettpodest"
+    furniture double_bed at (6770, 3200) size 2000x1600 label "Bett 160/200" rotate 90     # on the platform, ASSUMED
+    door at (4940, 6560) width 760 wall dgw1 swing into dgbad
+    # no door between Flur and room (owner 2026-12-15: an open living area, against the scan's "Tür
+    # mittig zum Flur"): like the kitchen side, the line carries one opening face to face over the
+    # Flur's width (faces x 3850-4880), up to the roof
+    opening at (4365, 7770) width 1030 head 3300 wall dgw6
+    # the chimney passes through (as on the floors below)
+    wall id=dgkamin chimney thickness 100 material brick { (2395, 6085) (3495, 6085) (3495, 6405) (2395, 6405) close }
+    # (the L-shaped kitchen of 2026-12-15 removed, owner 2026-12-19)
+    door at (1210, 1880) width 700 head 1200 wall kww swing into absw
+    # the roof window in the west roof over the former hob stays (Blender scene, site_blender.py)
+    # bath (scan): tub 175/80 and shower 80/80 on the Podest wall, WC on the storage wall, basin and
+    # washing machine on the room's wall
+    furniture bathtub at (5950, 5145) size 1750x800 label "Badewanne 175/80"
+    furniture shower at (5000, 5145) size 800x800 label "Dusche 80/80"
+    # wall-hung WC on the storage wall, centred under the bath roof window (owner 2026-12-15, y 6445)
+    furniture wc at (7240, 6145) size 400x600 label "Wand-WC" rotate 90
+    furniture basin at (6100, 7260) size 600x450 label "Waschbecken" rotate 180
+    furniture washer at (5000, 7110) size 600x600 label "Waschmaschine" rotate 180
+    # the stair from the upper floor arrives here (same run as below, `dir down`), into the Vorraum
+    stair id=tr dir down width 1000 {
+      flight at (1195, 140) size 2700x1000
+      landing at (3895, 140) size 1000x1000 winders 4
+      flight at (3895, 1140) size 1000x560
+    }
+    # south balcony and its two doors either side of the ridge line (x 4455)
+    # balcony doors: two leaves each, opening inward, 800 wide (owner 2026-12-15); moved close
+    # together: between them only the ridge beam plus 100 either side (owner). Ridge beam width
+    # ASSUMED 160 -> pier 360 centred on the ridge (x 4275-4635); doors x 3475-4275 and 4635-5435
+    door double at (3875, YS) width 800 wall dga swing into dgw
+    door double at (5035, YS) width 800 wall dga swing into dgw
+    # shelving on the south wall, right of the balcony doors seen from the room (west): from the west
+    # wall's inner face (x 140) to the west storage wall's line (x 3335), 350 deep (owner
+    # 2026-12-15); it loses height towards the right, under the roof slope. ArchLang's bookshelf is
+    # 1800 high: the Blender scene replaces it with one whose top follows the slope (site_blender.py)
+    furniture bookshelf at (140, 12510) size 3195x350 label "Regal unter der Schräge" rotate 180
+    # double bed under the west slope (owner 2026-12-15): head against the half-height wall (west
+    # face x 3730), feet towards the low side; 1800 wide fits the wall's 1900 from the chimney (size
+    # ASSUMED 180/200), centred on it (y 6505-8305); headroom at the foot end about 1.85
+    furniture double_bed at (1730, 6505) size 2000x1800 label "Bett 180/200" rotate 90
+    # sofa 600 past the bed's foot side (bed y 8305 -> 8905), looking south to the shelf with the TV
+    # (owner 2026-12-15); size ASSUMED 2000 x 900, in line with the bed; the TV stands in the south
+    # shelf, where some compartments are left out (Blender scene, site_blender.py)
+    furniture sofa at (1730, 8905) size 2000x900 label "Sofa"
+    # LCD TV 55" (owner 2026-12-15) in the south shelf's east bay, where its compartments are left
+    # out (Blender scene); width ASSUMED 1230, hung against the wall inside the shelf's depth, so it
+    # overlaps the shelf on the plan (W_FURNITURE_OVERLAP accepted: it stands in the shelf)
+    furniture tv at (1925, 12710) size 1230x150 label "TV 55" rotate 180
+    # dining table along the balcony doors (owner 2026-12-15): 1600 x 900 (ASSUMED), its long side
+    # parallel to the door wall, centred on the two doors (x 4455), x 3655-5255, y 10660-11560; two
+    # chairs a long side. The south chairs end at y 12060, 400 clear of the door leaves (sweep to
+    # y 12460); the north ones start 355 past the sofa (y 9805)
+    furniture id=dgtisch table at (3655, 10660) size 1600x900 label "Esstisch 160/90"
+    furniture chair at (3905, 10160) size 450x450 facing dgtisch
+    furniture chair at (4555, 10160) size 450x450 facing dgtisch
+    furniture chair at (3905, 11610) size 450x450 facing dgtisch
+    furniture chair at (4555, 11610) size 450x450 facing dgtisch
+    outdoor id=dgbalkon balcony at (3335, YS + 140) size 2240x1200 label "Balkon DG" rail bottom   # sides: the storage walls
+    # the balcony's two side storage spaces (owner 2026-12-15), under the roof overhang either side
+    # of the balcony: the left (west) one ends in line with the house's west wall, the right (east)
+    # one in line with the east wall; inwards each reaches the balcony door on its side (owner), so
+    # the balcony is left between the two doors (x 3335-5575, 140 beside each outer jamb). Their south walls run up to the roof
+    # (the 3D build cuts all of them under the roof slope: about 0.94 high at the outer wall line,
+    # about 2.45 at the balcony).
+    # ASSUMED: timber boarding 80 like the storage walls inside; a hatch 700 x 1200 from the balcony
+    # into the west one.
+    # Category `exterior`: their doors open onto the balcony, and ArchLang joins a door to the
+    # outside only through an exterior wall (behind a partition with no room it joins nothing).
+    room id=bspw at (-140, YS + 140) size 3475x1200 label "Speicher" uses storage
+    room id=bspo at (5575, YS + 140) size 3475x1200 label "Speicher" uses storage
+    wall id=bsw exterior thickness 80 material none height 3300 { (-100, YS + 140) (-100, YS + 1340) (3335, YS + 1340) (3335, YS + 140) }
+    # the east one is open towards the balcony (owner: a completely free way in): its side to the
+    # balcony is one cased opening over the whole depth and up to the roof (ArchLang enters a room
+    # only through a door or an opening, so the wall line stays, all of it open)
+    wall id=bso exterior thickness 80 material none height 3300 { (9010, YS + 140) (9010, YS + 1340) (5575, YS + 1340) (5575, YS + 140) }
+    opening at (5575, YS + 720) width 1120 head 3300 wall bso
+    door at (3335, YS + 740) width 700 head 1200 wall bsw swing into bspw
+    # Haus: outer faces x -140..9050, y -140..13140; plus 1200 (over the west balcony, too).
+    # VARIANT 2026-12-19: no verge to the north any more, the roof runs on over Haus Nord (level 1)
+    roof polygon (-1340, 0) (10250, 0) (10250, 14340) (-1340, 14340)
+  }
+
+  notes "Wände aller Geschosse identisch, Raumnutzung je Geschoss"
+        "Raumhöhen und Deckenaufbau gemessen 2026-11-06; EG-Bodenaufbau gemessen 2026-12-09, KG/OG-Aufteilung angenommen"
+        "EG Küche: Kochfeld an der Westwand, Abluft DN 100 direkt durch die Westwand, 10 cm unter der Decke"
+  title { project "Haus KG/EG/OG/DG" drawn_by "GH" date "2026-11-06" }
+
+  # --- site: ground, absolute height and terrain (2026-12-14) ---
+  # ±0 = FFB EG = 681,15 m ü. NHN (DHHN2016): taken as the top of the entrance landing, not
+  # levelled. Terrain: a 2 m grid from x -12 to 22 m and y -12 to 26 m in plan coordinates, heights
+  # from the surveyor's TIN of the annexe's plot where it exists, elsewhere from the DGM1
+  # (1 m grid, ±5 cm on flat ground, 10-25 cm on the slope). Data: survey (private) and
+  # DGM1 (c) Bayerische Vermessungsverwaltung, geodaten.bayern.de, CC BY 4.0. The stream about
+  # 17 m west of the house is not drawn: outdoor water there would widen every sheet.
+  site {
+    ground -280
+    datum 681150 "DHHN2016"
+    terrain {
+      # 17 x 19 cells of 2000 mm: heights from the surveyor's TIN where it exists,
+      # elsewhere the DGM1 (Bayerische Vermessungsverwaltung, CC BY 4.0); z relative to FFB EG
+      tri (-12000, -12000, -561) (-10000, -12000, -582) (-10000, -10000, -553)
+      tri (-12000, -12000, -561) (-10000, -10000, -553) (-12000, -10000, -547)
+      tri (-12000, -10000, -547) (-10000, -10000, -553) (-10000, -8000, -533)
+      tri (-12000, -10000, -547) (-10000, -8000, -533) (-12000, -8000, -528)
+      tri (-12000, -8000, -528) (-10000, -8000, -533) (-10000, -6000, -521)
+      tri (-12000, -8000, -528) (-10000, -6000, -521) (-12000, -6000, -514)
+      tri (-12000, -6000, -514) (-10000, -6000, -521) (-10000, -4000, -497)
+      tri (-12000, -6000, -514) (-10000, -4000, -497) (-12000, -4000, -495)
+      tri (-12000, -4000, -495) (-10000, -4000, -497) (-10000, -2000, -456)
+      tri (-12000, -4000, -495) (-10000, -2000, -456) (-12000, -2000, -466)
+      tri (-12000, -2000, -466) (-10000, -2000, -456) (-10000, 0, -418)
+      tri (-12000, -2000, -466) (-10000, 0, -418) (-12000, 0, -440)
+      tri (-12000, 0, -440) (-10000, 0, -418) (-10000, 2000, -387)
+      tri (-12000, 0, -440) (-10000, 2000, -387) (-12000, 2000, -403)
+      tri (-12000, 2000, -403) (-10000, 2000, -387) (-10000, 4000, -395)
+      tri (-12000, 2000, -403) (-10000, 4000, -395) (-12000, 4000, -412)
+      tri (-12000, 4000, -412) (-10000, 4000, -395) (-10000, 6000, -379)
+      tri (-12000, 4000, -412) (-10000, 6000, -379) (-12000, 6000, -372)
+      tri (-12000, 6000, -372) (-10000, 6000, -379) (-10000, 8000, -420)
+      tri (-12000, 6000, -372) (-10000, 8000, -420) (-12000, 8000, -376)
+      tri (-12000, 8000, -376) (-10000, 8000, -420) (-10000, 10000, -406)
+      tri (-12000, 8000, -376) (-10000, 10000, -406) (-12000, 10000, -380)
+      tri (-12000, 10000, -380) (-10000, 10000, -406) (-10000, 12000, -394)
+      tri (-12000, 10000, -380) (-10000, 12000, -394) (-12000, 12000, -343)
+      tri (-12000, 12000, -343) (-10000, 12000, -394) (-10000, 14000, -396)
+      tri (-12000, 12000, -343) (-10000, 14000, -396) (-12000, 14000, -361)
+      tri (-12000, 14000, -361) (-10000, 14000, -396) (-10000, 16000, -433)
+      tri (-12000, 14000, -361) (-10000, 16000, -433) (-12000, 16000, -331)
+      tri (-12000, 16000, -331) (-10000, 16000, -433) (-10000, 18000, -324)
+      tri (-12000, 16000, -331) (-10000, 18000, -324) (-12000, 18000, -314)
+      tri (-12000, 18000, -314) (-10000, 18000, -324) (-10000, 20000, -248)
+      tri (-12000, 18000, -314) (-10000, 20000, -248) (-12000, 20000, -309)
+      tri (-12000, 20000, -309) (-10000, 20000, -248) (-10000, 22000, -224)
+      tri (-12000, 20000, -309) (-10000, 22000, -224) (-12000, 22000, -283)
+      tri (-12000, 22000, -283) (-10000, 22000, -224) (-10000, 24000, -204)
+      tri (-12000, 22000, -283) (-10000, 24000, -204) (-12000, 24000, -267)
+      tri (-12000, 24000, -267) (-10000, 24000, -204) (-10000, 26000, -182)
+      tri (-12000, 24000, -267) (-10000, 26000, -182) (-12000, 26000, -229)
+      tri (-10000, -12000, -582) (-8000, -12000, -562) (-8000, -10000, -541)
+      tri (-10000, -12000, -582) (-8000, -10000, -541) (-10000, -10000, -553)
+      tri (-10000, -10000, -553) (-8000, -10000, -541) (-8000, -8000, -526)
+      tri (-10000, -10000, -553) (-8000, -8000, -526) (-10000, -8000, -533)
+      tri (-10000, -8000, -533) (-8000, -8000, -526) (-8000, -6000, -520)
+      tri (-10000, -8000, -533) (-8000, -6000, -520) (-10000, -6000, -521)
+      tri (-10000, -6000, -521) (-8000, -6000, -520) (-8000, -4000, -488)
+      tri (-10000, -6000, -521) (-8000, -4000, -488) (-10000, -4000, -497)
+      tri (-10000, -4000, -497) (-8000, -4000, -488) (-8000, -2000, -440)
+      tri (-10000, -4000, -497) (-8000, -2000, -440) (-10000, -2000, -456)
+      tri (-10000, -2000, -456) (-8000, -2000, -440) (-8000, 0, -397)
+      tri (-10000, -2000, -456) (-8000, 0, -397) (-10000, 0, -418)
+      tri (-10000, 0, -418) (-8000, 0, -397) (-8000, 2000, -414)
+      tri (-10000, 0, -418) (-8000, 2000, -414) (-10000, 2000, -387)
+      tri (-10000, 2000, -387) (-8000, 2000, -414) (-8000, 4000, -437)
+      tri (-10000, 2000, -387) (-8000, 4000, -437) (-10000, 4000, -395)
+      tri (-10000, 4000, -395) (-8000, 4000, -437) (-8000, 6000, -429)
+      tri (-10000, 4000, -395) (-8000, 6000, -429) (-10000, 6000, -379)
+      tri (-10000, 6000, -379) (-8000, 6000, -429) (-8000, 8000, -404)
+      tri (-10000, 6000, -379) (-8000, 8000, -404) (-10000, 8000, -420)
+      tri (-10000, 8000, -420) (-8000, 8000, -404) (-8000, 10000, -394)
+      tri (-10000, 8000, -420) (-8000, 10000, -394) (-10000, 10000, -406)
+      tri (-10000, 10000, -406) (-8000, 10000, -394) (-8000, 12000, -398)
+      tri (-10000, 10000, -406) (-8000, 12000, -398) (-10000, 12000, -394)
+      tri (-10000, 12000, -394) (-8000, 12000, -398) (-8000, 14000, -369)
+      tri (-10000, 12000, -394) (-8000, 14000, -369) (-10000, 14000, -396)
+      tri (-10000, 14000, -396) (-8000, 14000, -369) (-8000, 16000, -362)
+      tri (-10000, 14000, -396) (-8000, 16000, -362) (-10000, 16000, -433)
+      tri (-10000, 16000, -433) (-8000, 16000, -362) (-8000, 18000, -326)
+      tri (-10000, 16000, -433) (-8000, 18000, -326) (-10000, 18000, -324)
+      tri (-10000, 18000, -324) (-8000, 18000, -326) (-8000, 20000, -237)
+      tri (-10000, 18000, -324) (-8000, 20000, -237) (-10000, 20000, -248)
+      tri (-10000, 20000, -248) (-8000, 20000, -237) (-8000, 22000, -155)
+      tri (-10000, 20000, -248) (-8000, 22000, -155) (-10000, 22000, -224)
+      tri (-10000, 22000, -224) (-8000, 22000, -155) (-8000, 24000, -132)
+      tri (-10000, 22000, -224) (-8000, 24000, -132) (-10000, 24000, -204)
+      tri (-10000, 24000, -204) (-8000, 24000, -132) (-8000, 26000, -114)
+      tri (-10000, 24000, -204) (-8000, 26000, -114) (-10000, 26000, -182)
+      tri (-8000, -12000, -562) (-6000, -12000, -541) (-6000, -10000, -519)
+      tri (-8000, -12000, -562) (-6000, -10000, -519) (-8000, -10000, -541)
+      tri (-8000, -10000, -541) (-6000, -10000, -519) (-6000, -8000, -504)
+      tri (-8000, -10000, -541) (-6000, -8000, -504) (-8000, -8000, -526)
+      tri (-8000, -8000, -526) (-6000, -8000, -504) (-6000, -6000, -513)
+      tri (-8000, -8000, -526) (-6000, -6000, -513) (-8000, -6000, -520)
+      tri (-8000, -6000, -520) (-6000, -6000, -513) (-6000, -4000, -482)
+      tri (-8000, -6000, -520) (-6000, -4000, -482) (-8000, -4000, -488)
+      tri (-8000, -4000, -488) (-6000, -4000, -482) (-6000, -2000, -424)
+      tri (-8000, -4000, -488) (-6000, -2000, -424) (-8000, -2000, -440)
+      tri (-8000, -2000, -440) (-6000, -2000, -424) (-6000, 0, -375)
+      tri (-8000, -2000, -440) (-6000, 0, -375) (-8000, 0, -397)
+      tri (-8000, 0, -397) (-6000, 0, -375) (-6000, 2000, -434)
+      tri (-8000, 0, -397) (-6000, 2000, -434) (-8000, 2000, -414)
+      tri (-8000, 2000, -414) (-6000, 2000, -434) (-6000, 4000, -486)
+      tri (-8000, 2000, -414) (-6000, 4000, -486) (-8000, 4000, -437)
+      tri (-8000, 4000, -437) (-6000, 4000, -486) (-6000, 6000, -443)
+      tri (-8000, 4000, -437) (-6000, 6000, -443) (-8000, 6000, -429)
+      tri (-8000, 6000, -429) (-6000, 6000, -443) (-6000, 8000, -364)
+      tri (-8000, 6000, -429) (-6000, 8000, -364) (-8000, 8000, -404)
+      tri (-8000, 8000, -404) (-6000, 8000, -364) (-6000, 10000, -344)
+      tri (-8000, 8000, -404) (-6000, 10000, -344) (-8000, 10000, -394)
+      tri (-8000, 10000, -394) (-6000, 10000, -344) (-6000, 12000, -342)
+      tri (-8000, 10000, -394) (-6000, 12000, -342) (-8000, 12000, -398)
+      tri (-8000, 12000, -398) (-6000, 12000, -342) (-6000, 14000, -341)
+      tri (-8000, 12000, -398) (-6000, 14000, -341) (-8000, 14000, -369)
+      tri (-8000, 14000, -369) (-6000, 14000, -341) (-6000, 16000, -350)
+      tri (-8000, 14000, -369) (-6000, 16000, -350) (-8000, 16000, -362)
+      tri (-8000, 16000, -362) (-6000, 16000, -350) (-6000, 18000, -342)
+      tri (-8000, 16000, -362) (-6000, 18000, -342) (-8000, 18000, -326)
+      tri (-8000, 18000, -326) (-6000, 18000, -342) (-6000, 20000, -273)
+      tri (-8000, 18000, -326) (-6000, 20000, -273) (-8000, 20000, -237)
+      tri (-8000, 20000, -237) (-6000, 20000, -273) (-6000, 22000, -116)
+      tri (-8000, 20000, -237) (-6000, 22000, -116) (-8000, 22000, -155)
+      tri (-8000, 22000, -155) (-6000, 22000, -116) (-6000, 24000, -98)
+      tri (-8000, 22000, -155) (-6000, 24000, -98) (-8000, 24000, -132)
+      tri (-8000, 24000, -132) (-6000, 24000, -98) (-6000, 26000, -41)
+      tri (-8000, 24000, -132) (-6000, 26000, -41) (-8000, 26000, -114)
+      tri (-6000, -12000, -541) (-4000, -12000, -509) (-4000, -10000, -492)
+      tri (-6000, -12000, -541) (-4000, -10000, -492) (-6000, -10000, -519)
+      tri (-6000, -10000, -519) (-4000, -10000, -492) (-4000, -8000, -479)
+      tri (-6000, -10000, -519) (-4000, -8000, -479) (-6000, -8000, -504)
+      tri (-6000, -8000, -504) (-4000, -8000, -479) (-4000, -6000, -459)
+      tri (-6000, -8000, -504) (-4000, -6000, -459) (-6000, -6000, -513)
+      tri (-6000, -6000, -513) (-4000, -6000, -459) (-4000, -4000, -433)
+      tri (-6000, -6000, -513) (-4000, -4000, -433) (-6000, -4000, -482)
+      tri (-6000, -4000, -482) (-4000, -4000, -433) (-4000, -2000, -401)
+      tri (-6000, -4000, -482) (-4000, -2000, -401) (-6000, -2000, -424)
+      tri (-6000, -2000, -424) (-4000, -2000, -401) (-4000, 0, -352)
+      tri (-6000, -2000, -424) (-4000, 0, -352) (-6000, 0, -375)
+      tri (-6000, 0, -375) (-4000, 0, -352) (-4000, 2000, -395)
+      tri (-6000, 0, -375) (-4000, 2000, -395) (-6000, 2000, -434)
+      tri (-6000, 2000, -434) (-4000, 2000, -395) (-4000, 4000, -417)
+      tri (-6000, 2000, -434) (-4000, 4000, -417) (-6000, 4000, -486)
+      tri (-6000, 4000, -486) (-4000, 4000, -417) (-4000, 6000, -310)
+      tri (-6000, 4000, -486) (-4000, 6000, -310) (-6000, 6000, -443)
+      tri (-6000, 6000, -443) (-4000, 6000, -310) (-4000, 8000, -229)
+      tri (-6000, 6000, -443) (-4000, 8000, -229) (-6000, 8000, -364)
+      tri (-6000, 8000, -364) (-4000, 8000, -229) (-4000, 10000, -227)
+      tri (-6000, 8000, -364) (-4000, 10000, -227) (-6000, 10000, -344)
+      tri (-6000, 10000, -344) (-4000, 10000, -227) (-4000, 12000, -224)
+      tri (-6000, 10000, -344) (-4000, 12000, -224) (-6000, 12000, -342)
+      tri (-6000, 12000, -342) (-4000, 12000, -224) (-4000, 14000, -260)
+      tri (-6000, 12000, -342) (-4000, 14000, -260) (-6000, 14000, -341)
+      tri (-6000, 14000, -341) (-4000, 14000, -260) (-4000, 16000, -244)
+      tri (-6000, 14000, -341) (-4000, 16000, -244) (-6000, 16000, -350)
+      tri (-6000, 16000, -350) (-4000, 16000, -244) (-4000, 18000, -316)
+      tri (-6000, 16000, -350) (-4000, 18000, -316) (-6000, 18000, -342)
+      tri (-6000, 18000, -342) (-4000, 18000, -316) (-4000, 20000, -280)
+      tri (-6000, 18000, -342) (-4000, 20000, -280) (-6000, 20000, -273)
+      tri (-6000, 20000, -273) (-4000, 20000, -280) (-4000, 22000, -63)
+      tri (-6000, 20000, -273) (-4000, 22000, -63) (-6000, 22000, -116)
+      tri (-6000, 22000, -116) (-4000, 22000, -63) (-4000, 24000, -17)
+      tri (-6000, 22000, -116) (-4000, 24000, -17) (-6000, 24000, -98)
+      tri (-6000, 24000, -98) (-4000, 24000, -17) (-4000, 26000, 58)
+      tri (-6000, 24000, -98) (-4000, 26000, 58) (-6000, 26000, -41)
+      tri (-4000, -12000, -509) (-2000, -12000, -477) (-2000, -10000, -456)
+      tri (-4000, -12000, -509) (-2000, -10000, -456) (-4000, -10000, -492)
+      tri (-4000, -10000, -492) (-2000, -10000, -456) (-2000, -8000, -401)
+      tri (-4000, -10000, -492) (-2000, -8000, -401) (-4000, -8000, -479)
+      tri (-4000, -8000, -479) (-2000, -8000, -401) (-2000, -6000, -392)
+      tri (-4000, -8000, -479) (-2000, -6000, -392) (-4000, -6000, -459)
+      tri (-4000, -6000, -459) (-2000, -6000, -392) (-2000, -4000, -376)
+      tri (-4000, -6000, -459) (-2000, -4000, -376) (-4000, -4000, -433)
+      tri (-4000, -4000, -433) (-2000, -4000, -376) (-2000, -2000, -354)
+      tri (-4000, -4000, -433) (-2000, -2000, -354) (-4000, -2000, -401)
+      tri (-4000, -2000, -401) (-2000, -2000, -354) (-2000, 0, -359)
+      tri (-4000, -2000, -401) (-2000, 0, -359) (-4000, 0, -352)
+      tri (-4000, 0, -352) (-2000, 0, -359) (-2000, 2000, -347)
+      tri (-4000, 0, -352) (-2000, 2000, -347) (-4000, 2000, -395)
+      tri (-4000, 2000, -395) (-2000, 2000, -347) (-2000, 4000, -359)
+      tri (-4000, 2000, -395) (-2000, 4000, -359) (-4000, 4000, -417)
+      tri (-4000, 4000, -417) (-2000, 4000, -359) (-2000, 6000, -351)
+      tri (-4000, 4000, -417) (-2000, 6000, -351) (-4000, 6000, -310)
+      tri (-4000, 6000, -310) (-2000, 6000, -351) (-2000, 8000, -159)
+      tri (-4000, 6000, -310) (-2000, 8000, -159) (-4000, 8000, -229)
+      tri (-4000, 8000, -229) (-2000, 8000, -159) (-2000, 10000, -159)
+      tri (-4000, 8000, -229) (-2000, 10000, -159) (-4000, 10000, -227)
+      tri (-4000, 10000, -227) (-2000, 10000, -159) (-2000, 12000, -158)
+      tri (-4000, 10000, -227) (-2000, 12000, -158) (-4000, 12000, -224)
+      tri (-4000, 12000, -224) (-2000, 12000, -158) (-2000, 14000, -158)
+      tri (-4000, 12000, -224) (-2000, 14000, -158) (-4000, 14000, -260)
+      tri (-4000, 14000, -260) (-2000, 14000, -158) (-2000, 16000, -196)
+      tri (-4000, 14000, -260) (-2000, 16000, -196) (-4000, 16000, -244)
+      tri (-4000, 16000, -244) (-2000, 16000, -196) (-2000, 18000, -309)
+      tri (-4000, 16000, -244) (-2000, 18000, -309) (-4000, 18000, -316)
+      tri (-4000, 18000, -316) (-2000, 18000, -309) (-2000, 20000, -331)
+      tri (-4000, 18000, -316) (-2000, 20000, -331) (-4000, 20000, -280)
+      tri (-4000, 20000, -280) (-2000, 20000, -331) (-2000, 22000, -47)
+      tri (-4000, 20000, -280) (-2000, 22000, -47) (-4000, 22000, -63)
+      tri (-4000, 22000, -63) (-2000, 22000, -47) (-2000, 24000, 17)
+      tri (-4000, 22000, -63) (-2000, 24000, 17) (-4000, 24000, -17)
+      tri (-4000, 24000, -17) (-2000, 24000, 17) (-2000, 26000, 130)
+      tri (-4000, 24000, -17) (-2000, 26000, 130) (-4000, 26000, 58)
+      tri (-2000, -12000, -477) (0, -12000, -465) (0, -10000, -424)
+      tri (-2000, -12000, -477) (0, -10000, -424) (-2000, -10000, -456)
+      tri (-2000, -10000, -456) (0, -10000, -424) (0, -8000, -401)
+      tri (-2000, -10000, -456) (0, -8000, -401) (-2000, -8000, -401)
+      tri (-2000, -8000, -401) (0, -8000, -401) (0, -6000, -409)
+      tri (-2000, -8000, -401) (0, -6000, -409) (-2000, -6000, -392)
+      tri (-2000, -6000, -392) (0, -6000, -409) (0, -4000, -378)
+      tri (-2000, -6000, -392) (0, -4000, -378) (-2000, -4000, -376)
+      tri (-2000, -4000, -376) (0, -4000, -378) (0, -2000, -354)
+      tri (-2000, -4000, -376) (0, -2000, -354) (-2000, -2000, -354)
+      tri (-2000, -2000, -354) (0, -2000, -354) (0, 0, -329)
+      tri (-2000, -2000, -354) (0, 0, -329) (-2000, 0, -359)
+      tri (-2000, 0, -359) (0, 0, -329) (0, 2000, -290)
+      tri (-2000, 0, -359) (0, 2000, -290) (-2000, 2000, -347)
+      tri (-2000, 2000, -347) (0, 2000, -290) (0, 4000, -338)
+      tri (-2000, 2000, -347) (0, 4000, -338) (-2000, 4000, -359)
+      tri (-2000, 4000, -359) (0, 4000, -338) (0, 6000, -415)
+      tri (-2000, 4000, -359) (0, 6000, -415) (-2000, 6000, -351)
+      tri (-2000, 6000, -351) (0, 6000, -415) (0, 8000, -230)
+      tri (-2000, 6000, -351) (0, 8000, -230) (-2000, 8000, -159)
+      tri (-2000, 8000, -159) (0, 8000, -230) (0, 10000, -141)
+      tri (-2000, 8000, -159) (0, 10000, -141) (-2000, 10000, -159)
+      tri (-2000, 10000, -159) (0, 10000, -141) (0, 12000, -128)
+      tri (-2000, 10000, -159) (0, 12000, -128) (-2000, 12000, -158)
+      tri (-2000, 12000, -158) (0, 12000, -128) (0, 14000, -171)
+      tri (-2000, 12000, -158) (0, 14000, -171) (-2000, 14000, -158)
+      tri (-2000, 14000, -158) (0, 14000, -171) (0, 16000, -203)
+      tri (-2000, 14000, -158) (0, 16000, -203) (-2000, 16000, -196)
+      tri (-2000, 16000, -196) (0, 16000, -203) (0, 18000, -347)
+      tri (-2000, 16000, -196) (0, 18000, -347) (-2000, 18000, -309)
+      tri (-2000, 18000, -309) (0, 18000, -347) (0, 20000, -315)
+      tri (-2000, 18000, -309) (0, 20000, -315) (-2000, 20000, -331)
+      tri (-2000, 20000, -331) (0, 20000, -315) (0, 22000, -25)
+      tri (-2000, 20000, -331) (0, 22000, -25) (-2000, 22000, -47)
+      tri (-2000, 22000, -47) (0, 22000, -25) (0, 24000, 42)
+      tri (-2000, 22000, -47) (0, 24000, 42) (-2000, 24000, 17)
+      tri (-2000, 24000, 17) (0, 24000, 42) (0, 26000, 142)
+      tri (-2000, 24000, 17) (0, 26000, 142) (-2000, 26000, 130)
+      tri (0, -12000, -465) (2000, -12000, -475) (2000, -10000, -402)
+      tri (0, -12000, -465) (2000, -10000, -402) (0, -10000, -424)
+      tri (0, -10000, -424) (2000, -10000, -402) (2000, -8000, -426)
+      tri (0, -10000, -424) (2000, -8000, -426) (0, -8000, -401)
+      tri (0, -8000, -401) (2000, -8000, -426) (2000, -6000, -391)
+      tri (0, -8000, -401) (2000, -6000, -391) (0, -6000, -409)
+      tri (0, -6000, -409) (2000, -6000, -391) (2000, -4000, -349)
+      tri (0, -6000, -409) (2000, -4000, -349) (0, -4000, -378)
+      tri (0, -4000, -378) (2000, -4000, -349) (2000, -2000, -325)
+      tri (0, -4000, -378) (2000, -2000, -325) (0, -2000, -354)
+      tri (0, -2000, -354) (2000, -2000, -325) (2000, 0, -295)
+      tri (0, -2000, -354) (2000, 0, -295) (0, 0, -329)
+      tri (0, 0, -329) (2000, 0, -295) (2000, 2000, -290)
+      tri (0, 0, -329) (2000, 2000, -290) (0, 2000, -290)
+      tri (0, 2000, -290) (2000, 2000, -290) (2000, 4000, -330)
+      tri (0, 2000, -290) (2000, 4000, -330) (0, 4000, -338)
+      tri (0, 4000, -338) (2000, 4000, -330) (2000, 6000, -397)
+      tri (0, 4000, -338) (2000, 6000, -397) (0, 6000, -415)
+      tri (0, 6000, -415) (2000, 6000, -397) (2000, 8000, -271)
+      tri (0, 6000, -415) (2000, 8000, -271) (0, 8000, -230)
+      tri (0, 8000, -230) (2000, 8000, -271) (2000, 10000, -181)
+      tri (0, 8000, -230) (2000, 10000, -181) (0, 10000, -141)
+      tri (0, 10000, -141) (2000, 10000, -181) (2000, 12000, -165)
+      tri (0, 10000, -141) (2000, 12000, -165) (0, 12000, -128)
+      tri (0, 12000, -128) (2000, 12000, -165) (2000, 14000, -143)
+      tri (0, 12000, -128) (2000, 14000, -143) (0, 14000, -171)
+      tri (0, 14000, -171) (2000, 14000, -143) (2000, 16000, -168)
+      tri (0, 14000, -171) (2000, 16000, -168) (0, 16000, -203)
+      tri (0, 16000, -203) (2000, 16000, -168) (2000, 18000, -356)
+      tri (0, 16000, -203) (2000, 18000, -356) (0, 18000, -347)
+      tri (0, 18000, -347) (2000, 18000, -356) (2000, 20000, -360)
+      tri (0, 18000, -347) (2000, 20000, -360) (0, 20000, -315)
+      tri (0, 20000, -315) (2000, 20000, -360) (2000, 22000, 5)
+      tri (0, 20000, -315) (2000, 22000, 5) (0, 22000, -25)
+      tri (0, 22000, -25) (2000, 22000, 5) (2000, 24000, 24)
+      tri (0, 22000, -25) (2000, 24000, 24) (0, 24000, 42)
+      tri (0, 24000, 42) (2000, 24000, 24) (2000, 26000, -15)
+      tri (0, 24000, 42) (2000, 26000, -15) (0, 26000, 142)
+      tri (2000, -12000, -475) (4000, -12000, -457) (4000, -10000, -383)
+      tri (2000, -12000, -475) (4000, -10000, -383) (2000, -10000, -402)
+      tri (2000, -10000, -402) (4000, -10000, -383) (4000, -8000, -407)
+      tri (2000, -10000, -402) (4000, -8000, -407) (2000, -8000, -426)
+      tri (2000, -8000, -426) (4000, -8000, -407) (4000, -6000, -357)
+      tri (2000, -8000, -426) (4000, -6000, -357) (2000, -6000, -391)
+      tri (2000, -6000, -391) (4000, -6000, -357) (4000, -4000, -321)
+      tri (2000, -6000, -391) (4000, -4000, -321) (2000, -4000, -349)
+      tri (2000, -4000, -349) (4000, -4000, -321) (4000, -2000, -308)
+      tri (2000, -4000, -349) (4000, -2000, -308) (2000, -2000, -325)
+      tri (2000, -2000, -325) (4000, -2000, -308) (4000, 0, -279)
+      tri (2000, -2000, -325) (4000, 0, -279) (2000, 0, -295)
+      tri (2000, 0, -295) (4000, 0, -279) (4000, 2000, -292)
+      tri (2000, 0, -295) (4000, 2000, -292) (2000, 2000, -290)
+      tri (2000, 2000, -290) (4000, 2000, -292) (4000, 4000, -327)
+      tri (2000, 2000, -290) (4000, 4000, -327) (2000, 4000, -330)
+      tri (2000, 4000, -330) (4000, 4000, -327) (4000, 6000, -383)
+      tri (2000, 4000, -330) (4000, 6000, -383) (2000, 6000, -397)
+      tri (2000, 6000, -397) (4000, 6000, -383) (4000, 8000, -297)
+      tri (2000, 6000, -397) (4000, 8000, -297) (2000, 8000, -271)
+      tri (2000, 8000, -271) (4000, 8000, -297) (4000, 10000, -216)
+      tri (2000, 8000, -271) (4000, 10000, -216) (2000, 10000, -181)
+      tri (2000, 10000, -181) (4000, 10000, -216) (4000, 12000, -202)
+      tri (2000, 10000, -181) (4000, 12000, -202) (2000, 12000, -165)
+      tri (2000, 12000, -165) (4000, 12000, -202) (4000, 14000, -180)
+      tri (2000, 12000, -165) (4000, 14000, -180) (2000, 14000, -143)
+      tri (2000, 14000, -143) (4000, 14000, -180) (4000, 16000, -256)
+      tri (2000, 14000, -143) (4000, 16000, -256) (2000, 16000, -168)
+      tri (2000, 16000, -168) (4000, 16000, -256) (4000, 18000, -372)
+      tri (2000, 16000, -168) (4000, 18000, -372) (2000, 18000, -356)
+      tri (2000, 18000, -356) (4000, 18000, -372) (4000, 20000, -398)
+      tri (2000, 18000, -356) (4000, 20000, -398) (2000, 20000, -360)
+      tri (2000, 20000, -360) (4000, 20000, -398) (4000, 22000, 36)
+      tri (2000, 20000, -360) (4000, 22000, 36) (2000, 22000, 5)
+      tri (2000, 22000, 5) (4000, 22000, 36) (4000, 24000, 31)
+      tri (2000, 22000, 5) (4000, 24000, 31) (2000, 24000, 24)
+      tri (2000, 24000, 24) (4000, 24000, 31) (4000, 26000, 39)
+      tri (2000, 24000, 24) (4000, 26000, 39) (2000, 26000, -15)
+      tri (4000, -12000, -457) (6000, -12000, -431) (6000, -10000, -357)
+      tri (4000, -12000, -457) (6000, -10000, -357) (4000, -10000, -383)
+      tri (4000, -10000, -383) (6000, -10000, -357) (6000, -8000, -322)
+      tri (4000, -10000, -383) (6000, -8000, -322) (4000, -8000, -407)
+      tri (4000, -8000, -407) (6000, -8000, -322) (6000, -6000, -323)
+      tri (4000, -8000, -407) (6000, -6000, -323) (4000, -6000, -357)
+      tri (4000, -6000, -357) (6000, -6000, -323) (6000, -4000, -295)
+      tri (4000, -6000, -357) (6000, -4000, -295) (4000, -4000, -321)
+      tri (4000, -4000, -321) (6000, -4000, -295) (6000, -2000, -278)
+      tri (4000, -4000, -321) (6000, -2000, -278) (4000, -2000, -308)
+      tri (4000, -2000, -308) (6000, -2000, -278) (6000, 0, -280)
+      tri (4000, -2000, -308) (6000, 0, -280) (4000, 0, -279)
+      tri (4000, 0, -279) (6000, 0, -280) (6000, 2000, -296)
+      tri (4000, 0, -279) (6000, 2000, -296) (4000, 2000, -292)
+      tri (4000, 2000, -292) (6000, 2000, -296) (6000, 4000, -332)
+      tri (4000, 2000, -292) (6000, 4000, -332) (4000, 4000, -327)
+      tri (4000, 4000, -327) (6000, 4000, -332) (6000, 6000, -387)
+      tri (4000, 4000, -327) (6000, 6000, -387) (4000, 6000, -383)
+      tri (4000, 6000, -383) (6000, 6000, -387) (6000, 8000, -327)
+      tri (4000, 6000, -383) (6000, 8000, -327) (4000, 8000, -297)
+      tri (4000, 8000, -297) (6000, 8000, -327) (6000, 10000, -258)
+      tri (4000, 8000, -297) (6000, 10000, -258) (4000, 10000, -216)
+      tri (4000, 10000, -216) (6000, 10000, -258) (6000, 12000, -244)
+      tri (4000, 10000, -216) (6000, 12000, -244) (4000, 12000, -202)
+      tri (4000, 12000, -202) (6000, 12000, -244) (6000, 14000, -280)
+      tri (4000, 12000, -202) (6000, 14000, -280) (4000, 14000, -180)
+      tri (4000, 14000, -180) (6000, 14000, -280) (6000, 16000, -327)
+      tri (4000, 14000, -180) (6000, 16000, -327) (4000, 16000, -256)
+      tri (4000, 16000, -256) (6000, 16000, -327) (6000, 18000, -390)
+      tri (4000, 16000, -256) (6000, 18000, -390) (4000, 18000, -372)
+      tri (4000, 18000, -372) (6000, 18000, -390) (6000, 20000, -408)
+      tri (4000, 18000, -372) (6000, 20000, -408) (4000, 20000, -398)
+      tri (4000, 20000, -398) (6000, 20000, -408) (6000, 22000, 31)
+      tri (4000, 20000, -398) (6000, 22000, 31) (4000, 22000, 36)
+      tri (4000, 22000, 36) (6000, 22000, 31) (6000, 24000, 80)
+      tri (4000, 22000, 36) (6000, 24000, 80) (4000, 24000, 31)
+      tri (4000, 24000, 31) (6000, 24000, 80) (6000, 26000, 118)
+      tri (4000, 24000, 31) (6000, 26000, 118) (4000, 26000, 39)
+      tri (6000, -12000, -431) (8000, -12000, -406) (8000, -10000, -325)
+      tri (6000, -12000, -431) (8000, -10000, -325) (6000, -10000, -357)
+      tri (6000, -10000, -357) (8000, -10000, -325) (8000, -8000, -268)
+      tri (6000, -10000, -357) (8000, -8000, -268) (6000, -8000, -322)
+      tri (6000, -8000, -322) (8000, -8000, -268) (8000, -6000, -299)
+      tri (6000, -8000, -322) (8000, -6000, -299) (6000, -6000, -323)
+      tri (6000, -6000, -323) (8000, -6000, -299) (8000, -4000, -332)
+      tri (6000, -6000, -323) (8000, -4000, -332) (6000, -4000, -295)
+      tri (6000, -4000, -295) (8000, -4000, -332) (8000, -2000, -298)
+      tri (6000, -4000, -295) (8000, -2000, -298) (6000, -2000, -278)
+      tri (6000, -2000, -278) (8000, -2000, -298) (8000, 0, -272)
+      tri (6000, -2000, -278) (8000, 0, -272) (6000, 0, -280)
+      tri (6000, 0, -280) (8000, 0, -272) (8000, 2000, -306)
+      tri (6000, 0, -280) (8000, 2000, -306) (6000, 2000, -296)
+      tri (6000, 2000, -296) (8000, 2000, -306) (8000, 4000, -326)
+      tri (6000, 2000, -296) (8000, 4000, -326) (6000, 4000, -332)
+      tri (6000, 4000, -332) (8000, 4000, -326) (8000, 6000, -375)
+      tri (6000, 4000, -332) (8000, 6000, -375) (6000, 6000, -387)
+      tri (6000, 6000, -387) (8000, 6000, -375) (8000, 8000, -328)
+      tri (6000, 6000, -387) (8000, 8000, -328) (6000, 8000, -327)
+      tri (6000, 8000, -327) (8000, 8000, -328) (8000, 10000, -304)
+      tri (6000, 8000, -327) (8000, 10000, -304) (6000, 10000, -258)
+      tri (6000, 10000, -258) (8000, 10000, -304) (8000, 12000, -300)
+      tri (6000, 10000, -258) (8000, 12000, -300) (6000, 12000, -244)
+      tri (6000, 12000, -244) (8000, 12000, -300) (8000, 14000, -285)
+      tri (6000, 12000, -244) (8000, 14000, -285) (6000, 14000, -280)
+      tri (6000, 14000, -280) (8000, 14000, -285) (8000, 16000, -347)
+      tri (6000, 14000, -280) (8000, 16000, -347) (6000, 16000, -327)
+      tri (6000, 16000, -327) (8000, 16000, -347) (8000, 18000, -384)
+      tri (6000, 16000, -327) (8000, 18000, -384) (6000, 18000, -390)
+      tri (6000, 18000, -390) (8000, 18000, -384) (8000, 20000, -415)
+      tri (6000, 18000, -390) (8000, 20000, -415) (6000, 20000, -408)
+      tri (6000, 20000, -408) (8000, 20000, -415) (8000, 22000, -251)
+      tri (6000, 20000, -408) (8000, 22000, -251) (6000, 22000, 31)
+      tri (6000, 22000, 31) (8000, 22000, -251) (8000, 24000, 84)
+      tri (6000, 22000, 31) (8000, 24000, 84) (6000, 24000, 80)
+      tri (6000, 24000, 80) (8000, 24000, 84) (8000, 26000, 166)
+      tri (6000, 24000, 80) (8000, 26000, 166) (6000, 26000, 118)
+      tri (8000, -12000, -406) (10000, -12000, -357) (10000, -10000, -326)
+      tri (8000, -12000, -406) (10000, -10000, -326) (8000, -10000, -325)
+      tri (8000, -10000, -325) (10000, -10000, -326) (10000, -8000, -292)
+      tri (8000, -10000, -325) (10000, -8000, -292) (8000, -8000, -268)
+      tri (8000, -8000, -268) (10000, -8000, -292) (10000, -6000, -302)
+      tri (8000, -8000, -268) (10000, -6000, -302) (8000, -6000, -299)
+      tri (8000, -6000, -299) (10000, -6000, -302) (10000, -4000, -317)
+      tri (8000, -6000, -299) (10000, -4000, -317) (8000, -4000, -332)
+      tri (8000, -4000, -332) (10000, -4000, -317) (10000, -2000, -306)
+      tri (8000, -4000, -332) (10000, -2000, -306) (8000, -2000, -298)
+      tri (8000, -2000, -298) (10000, -2000, -306) (10000, 0, -293)
+      tri (8000, -2000, -298) (10000, 0, -293) (8000, 0, -272)
+      tri (8000, 0, -272) (10000, 0, -293) (10000, 2000, -318)
+      tri (8000, 0, -272) (10000, 2000, -318) (8000, 2000, -306)
+      tri (8000, 2000, -306) (10000, 2000, -318) (10000, 4000, -349)
+      tri (8000, 2000, -306) (10000, 4000, -349) (8000, 4000, -326)
+      tri (8000, 4000, -326) (10000, 4000, -349) (10000, 6000, -372)
+      tri (8000, 4000, -326) (10000, 6000, -372) (8000, 6000, -375)
+      tri (8000, 6000, -375) (10000, 6000, -372) (10000, 8000, -348)
+      tri (8000, 6000, -375) (10000, 8000, -348) (8000, 8000, -328)
+      tri (8000, 8000, -328) (10000, 8000, -348) (10000, 10000, -352)
+      tri (8000, 8000, -328) (10000, 10000, -352) (8000, 10000, -304)
+      tri (8000, 10000, -304) (10000, 10000, -352) (10000, 12000, -349)
+      tri (8000, 10000, -304) (10000, 12000, -349) (8000, 12000, -300)
+      tri (8000, 12000, -300) (10000, 12000, -349) (10000, 14000, -382)
+      tri (8000, 12000, -300) (10000, 14000, -382) (8000, 14000, -285)
+      tri (8000, 14000, -285) (10000, 14000, -382) (10000, 16000, -373)
+      tri (8000, 14000, -285) (10000, 16000, -373) (8000, 16000, -347)
+      tri (8000, 16000, -347) (10000, 16000, -373) (10000, 18000, -381)
+      tri (8000, 16000, -347) (10000, 18000, -381) (8000, 18000, -384)
+      tri (8000, 18000, -384) (10000, 18000, -381) (10000, 20000, -417)
+      tri (8000, 18000, -384) (10000, 20000, -417) (8000, 20000, -415)
+      tri (8000, 20000, -415) (10000, 20000, -417) (10000, 22000, -120)
+      tri (8000, 20000, -415) (10000, 22000, -120) (8000, 22000, -251)
+      tri (8000, 22000, -251) (10000, 22000, -120) (10000, 24000, 177)
+      tri (8000, 22000, -251) (10000, 24000, 177) (8000, 24000, 84)
+      tri (8000, 24000, 84) (10000, 24000, 177) (10000, 26000, 198)
+      tri (8000, 24000, 84) (10000, 26000, 198) (8000, 26000, 166)
+      tri (10000, -12000, -357) (12000, -12000, -311) (12000, -10000, -329)
+      tri (10000, -12000, -357) (12000, -10000, -329) (10000, -10000, -326)
+      tri (10000, -10000, -326) (12000, -10000, -329) (12000, -8000, -317)
+      tri (10000, -10000, -326) (12000, -8000, -317) (10000, -8000, -292)
+      tri (10000, -8000, -292) (12000, -8000, -317) (12000, -6000, 32)
+      tri (10000, -8000, -292) (12000, -6000, 32) (10000, -6000, -302)
+      tri (10000, -6000, -302) (12000, -6000, 32) (12000, -4000, 406)
+      tri (10000, -6000, -302) (12000, -4000, 406) (10000, -4000, -317)
+      tri (10000, -4000, -317) (12000, -4000, 406) (12000, -2000, 348)
+      tri (10000, -4000, -317) (12000, -2000, 348) (10000, -2000, -306)
+      tri (10000, -2000, -306) (12000, -2000, 348) (12000, 0, 300)
+      tri (10000, -2000, -306) (12000, 0, 300) (10000, 0, -293)
+      tri (10000, 0, -293) (12000, 0, 300) (12000, 2000, 268)
+      tri (10000, 0, -293) (12000, 2000, 268) (10000, 2000, -318)
+      tri (10000, 2000, -318) (12000, 2000, 268) (12000, 4000, 278)
+      tri (10000, 2000, -318) (12000, 4000, 278) (10000, 4000, -349)
+      tri (10000, 4000, -349) (12000, 4000, 278) (12000, 6000, 317)
+      tri (10000, 4000, -349) (12000, 6000, 317) (10000, 6000, -372)
+      tri (10000, 6000, -372) (12000, 6000, 317) (12000, 8000, 194)
+      tri (10000, 6000, -372) (12000, 8000, 194) (10000, 8000, -348)
+      tri (10000, 8000, -348) (12000, 8000, 194) (12000, 10000, 300)
+      tri (10000, 8000, -348) (12000, 10000, 300) (10000, 10000, -352)
+      tri (10000, 10000, -352) (12000, 10000, 300) (12000, 12000, 399)
+      tri (10000, 10000, -352) (12000, 12000, 399) (10000, 12000, -349)
+      tri (10000, 12000, -349) (12000, 12000, 399) (12000, 14000, 297)
+      tri (10000, 12000, -349) (12000, 14000, 297) (10000, 14000, -382)
+      tri (10000, 14000, -382) (12000, 14000, 297) (12000, 16000, 344)
+      tri (10000, 14000, -382) (12000, 16000, 344) (10000, 16000, -373)
+      tri (10000, 16000, -373) (12000, 16000, 344) (12000, 18000, 509)
+      tri (10000, 16000, -373) (12000, 18000, 509) (10000, 18000, -381)
+      tri (10000, 18000, -381) (12000, 18000, 509) (12000, 20000, 475)
+      tri (10000, 18000, -381) (12000, 20000, 475) (10000, 20000, -417)
+      tri (10000, 20000, -417) (12000, 20000, 475) (12000, 22000, 203)
+      tri (10000, 20000, -417) (12000, 22000, 203) (10000, 22000, -120)
+      tri (10000, 22000, -120) (12000, 22000, 203) (12000, 24000, 207)
+      tri (10000, 22000, -120) (12000, 24000, 207) (10000, 24000, 177)
+      tri (10000, 24000, 177) (12000, 24000, 207) (12000, 26000, 194)
+      tri (10000, 24000, 177) (12000, 26000, 194) (10000, 26000, 198)
+      tri (12000, -12000, -311) (14000, -12000, 398) (14000, -10000, 684)
+      tri (12000, -12000, -311) (14000, -10000, 684) (12000, -10000, -329)
+      tri (12000, -10000, -329) (14000, -10000, 684) (14000, -8000, 946)
+      tri (12000, -10000, -329) (14000, -8000, 946) (12000, -8000, -317)
+      tri (12000, -8000, -317) (14000, -8000, 946) (14000, -6000, 1182)
+      tri (12000, -8000, -317) (14000, -6000, 1182) (12000, -6000, 32)
+      tri (12000, -6000, 32) (14000, -6000, 1182) (14000, -4000, 1403)
+      tri (12000, -6000, 32) (14000, -4000, 1403) (12000, -4000, 406)
+      tri (12000, -4000, 406) (14000, -4000, 1403) (14000, -2000, 1516)
+      tri (12000, -4000, 406) (14000, -2000, 1516) (12000, -2000, 348)
+      tri (12000, -2000, 348) (14000, -2000, 1516) (14000, 0, 1527)
+      tri (12000, -2000, 348) (14000, 0, 1527) (12000, 0, 300)
+      tri (12000, 0, 300) (14000, 0, 1527) (14000, 2000, 1507)
+      tri (12000, 0, 300) (14000, 2000, 1507) (12000, 2000, 268)
+      tri (12000, 2000, 268) (14000, 2000, 1507) (14000, 4000, 1474)
+      tri (12000, 2000, 268) (14000, 4000, 1474) (12000, 4000, 278)
+      tri (12000, 4000, 278) (14000, 4000, 1474) (14000, 6000, 1399)
+      tri (12000, 4000, 278) (14000, 6000, 1399) (12000, 6000, 317)
+      tri (12000, 6000, 317) (14000, 6000, 1399) (14000, 8000, 1467)
+      tri (12000, 6000, 317) (14000, 8000, 1467) (12000, 8000, 194)
+      tri (12000, 8000, 194) (14000, 8000, 1467) (14000, 10000, 1657)
+      tri (12000, 8000, 194) (14000, 10000, 1657) (12000, 10000, 300)
+      tri (12000, 10000, 300) (14000, 10000, 1657) (14000, 12000, 1878)
+      tri (12000, 10000, 300) (14000, 12000, 1878) (12000, 12000, 399)
+      tri (12000, 12000, 399) (14000, 12000, 1878) (14000, 14000, 1897)
+      tri (12000, 12000, 399) (14000, 14000, 1897) (12000, 14000, 297)
+      tri (12000, 14000, 297) (14000, 14000, 1897) (14000, 16000, 1779)
+      tri (12000, 14000, 297) (14000, 16000, 1779) (12000, 16000, 344)
+      tri (12000, 16000, 344) (14000, 16000, 1779) (14000, 18000, 1750)
+      tri (12000, 16000, 344) (14000, 18000, 1750) (12000, 18000, 509)
+      tri (12000, 18000, 509) (14000, 18000, 1750) (14000, 20000, 1762)
+      tri (12000, 18000, 509) (14000, 20000, 1762) (12000, 20000, 475)
+      tri (12000, 20000, 475) (14000, 20000, 1762) (14000, 22000, 919)
+      tri (12000, 20000, 475) (14000, 22000, 919) (12000, 22000, 203)
+      tri (12000, 22000, 203) (14000, 22000, 919) (14000, 24000, 200)
+      tri (12000, 22000, 203) (14000, 24000, 200) (12000, 24000, 207)
+      tri (12000, 24000, 207) (14000, 24000, 200) (14000, 26000, 225)
+      tri (12000, 24000, 207) (14000, 26000, 225) (12000, 26000, 194)
+      tri (14000, -12000, 398) (16000, -12000, 1793) (16000, -10000, 2046)
+      tri (14000, -12000, 398) (16000, -10000, 2046) (14000, -10000, 684)
+      tri (14000, -10000, 684) (16000, -10000, 2046) (16000, -8000, 2280)
+      tri (14000, -10000, 684) (16000, -8000, 2280) (14000, -8000, 946)
+      tri (14000, -8000, 946) (16000, -8000, 2280) (16000, -6000, 2525)
+      tri (14000, -8000, 946) (16000, -6000, 2525) (14000, -6000, 1182)
+      tri (14000, -6000, 1182) (16000, -6000, 2525) (16000, -4000, 2817)
+      tri (14000, -6000, 1182) (16000, -4000, 2817) (14000, -4000, 1403)
+      tri (14000, -4000, 1403) (16000, -4000, 2817) (16000, -2000, 2967)
+      tri (14000, -4000, 1403) (16000, -2000, 2967) (14000, -2000, 1516)
+      tri (14000, -2000, 1516) (16000, -2000, 2967) (16000, 0, 3003)
+      tri (14000, -2000, 1516) (16000, 0, 3003) (14000, 0, 1527)
+      tri (14000, 0, 1527) (16000, 0, 3003) (16000, 2000, 2946)
+      tri (14000, 0, 1527) (16000, 2000, 2946) (14000, 2000, 1507)
+      tri (14000, 2000, 1507) (16000, 2000, 2946) (16000, 4000, 2897)
+      tri (14000, 2000, 1507) (16000, 4000, 2897) (14000, 4000, 1474)
+      tri (14000, 4000, 1474) (16000, 4000, 2897) (16000, 6000, 2834)
+      tri (14000, 4000, 1474) (16000, 6000, 2834) (14000, 6000, 1399)
+      tri (14000, 6000, 1399) (16000, 6000, 2834) (16000, 8000, 2962)
+      tri (14000, 6000, 1399) (16000, 8000, 2962) (14000, 8000, 1467)
+      tri (14000, 8000, 1467) (16000, 8000, 2962) (16000, 10000, 3294)
+      tri (14000, 8000, 1467) (16000, 10000, 3294) (14000, 10000, 1657)
+      tri (14000, 10000, 1657) (16000, 10000, 3294) (16000, 12000, 3528)
+      tri (14000, 10000, 1657) (16000, 12000, 3528) (14000, 12000, 1878)
+      tri (14000, 12000, 1878) (16000, 12000, 3528) (16000, 14000, 3478)
+      tri (14000, 12000, 1878) (16000, 14000, 3478) (14000, 14000, 1897)
+      tri (14000, 14000, 1897) (16000, 14000, 3478) (16000, 16000, 3208)
+      tri (14000, 14000, 1897) (16000, 16000, 3208) (14000, 16000, 1779)
+      tri (14000, 16000, 1779) (16000, 16000, 3208) (16000, 18000, 3007)
+      tri (14000, 16000, 1779) (16000, 18000, 3007) (14000, 18000, 1750)
+      tri (14000, 18000, 1750) (16000, 18000, 3007) (16000, 20000, 2829)
+      tri (14000, 18000, 1750) (16000, 20000, 2829) (14000, 20000, 1762)
+      tri (14000, 20000, 1762) (16000, 20000, 2829) (16000, 22000, 2528)
+      tri (14000, 20000, 1762) (16000, 22000, 2528) (14000, 22000, 919)
+      tri (14000, 22000, 919) (16000, 22000, 2528) (16000, 24000, 1645)
+      tri (14000, 22000, 919) (16000, 24000, 1645) (14000, 24000, 200)
+      tri (14000, 24000, 200) (16000, 24000, 1645) (16000, 26000, 1585)
+      tri (14000, 24000, 200) (16000, 26000, 1585) (14000, 26000, 225)
+      tri (16000, -12000, 1793) (18000, -12000, 3235) (18000, -10000, 3551)
+      tri (16000, -12000, 1793) (18000, -10000, 3551) (16000, -10000, 2046)
+      tri (16000, -10000, 2046) (18000, -10000, 3551) (18000, -8000, 3812)
+      tri (16000, -10000, 2046) (18000, -8000, 3812) (16000, -8000, 2280)
+      tri (16000, -8000, 2280) (18000, -8000, 3812) (18000, -6000, 4081)
+      tri (16000, -8000, 2280) (18000, -6000, 4081) (16000, -6000, 2525)
+      tri (16000, -6000, 2525) (18000, -6000, 4081) (18000, -4000, 4362)
+      tri (16000, -6000, 2525) (18000, -4000, 4362) (16000, -4000, 2817)
+      tri (16000, -4000, 2817) (18000, -4000, 4362) (18000, -2000, 4486)
+      tri (16000, -4000, 2817) (18000, -2000, 4486) (16000, -2000, 2967)
+      tri (16000, -2000, 2967) (18000, -2000, 4486) (18000, 0, 4561)
+      tri (16000, -2000, 2967) (18000, 0, 4561) (16000, 0, 3003)
+      tri (16000, 0, 3003) (18000, 0, 4561) (18000, 2000, 4603)
+      tri (16000, 0, 3003) (18000, 2000, 4603) (16000, 2000, 2946)
+      tri (16000, 2000, 2946) (18000, 2000, 4603) (18000, 4000, 4539)
+      tri (16000, 2000, 2946) (18000, 4000, 4539) (16000, 4000, 2897)
+      tri (16000, 4000, 2897) (18000, 4000, 4539) (18000, 6000, 4429)
+      tri (16000, 4000, 2897) (18000, 6000, 4429) (16000, 6000, 2834)
+      tri (16000, 6000, 2834) (18000, 6000, 4429) (18000, 8000, 4494)
+      tri (16000, 6000, 2834) (18000, 8000, 4494) (16000, 8000, 2962)
+      tri (16000, 8000, 2962) (18000, 8000, 4494) (18000, 10000, 4831)
+      tri (16000, 8000, 2962) (18000, 10000, 4831) (16000, 10000, 3294)
+      tri (16000, 10000, 3294) (18000, 10000, 4831) (18000, 12000, 5120)
+      tri (16000, 10000, 3294) (18000, 12000, 5120) (16000, 12000, 3528)
+      tri (16000, 12000, 3528) (18000, 12000, 5120) (18000, 14000, 5038)
+      tri (16000, 12000, 3528) (18000, 14000, 5038) (16000, 14000, 3478)
+      tri (16000, 14000, 3478) (18000, 14000, 5038) (18000, 16000, 4928)
+      tri (16000, 14000, 3478) (18000, 16000, 4928) (16000, 16000, 3208)
+      tri (16000, 16000, 3208) (18000, 16000, 4928) (18000, 18000, 4700)
+      tri (16000, 16000, 3208) (18000, 18000, 4700) (16000, 18000, 3007)
+      tri (16000, 18000, 3007) (18000, 18000, 4700) (18000, 20000, 4384)
+      tri (16000, 18000, 3007) (18000, 20000, 4384) (16000, 20000, 2829)
+      tri (16000, 20000, 2829) (18000, 20000, 4384) (18000, 22000, 4019)
+      tri (16000, 20000, 2829) (18000, 22000, 4019) (16000, 22000, 2528)
+      tri (16000, 22000, 2528) (18000, 22000, 4019) (18000, 24000, 3663)
+      tri (16000, 22000, 2528) (18000, 24000, 3663) (16000, 24000, 1645)
+      tri (16000, 24000, 1645) (18000, 24000, 3663) (18000, 26000, 3440)
+      tri (16000, 24000, 1645) (18000, 26000, 3440) (16000, 26000, 1585)
+      tri (18000, -12000, 3235) (20000, -12000, 4857) (20000, -10000, 5123)
+      tri (18000, -12000, 3235) (20000, -10000, 5123) (18000, -10000, 3551)
+      tri (18000, -10000, 3551) (20000, -10000, 5123) (20000, -8000, 5346)
+      tri (18000, -10000, 3551) (20000, -8000, 5346) (18000, -8000, 3812)
+      tri (18000, -8000, 3812) (20000, -8000, 5346) (20000, -6000, 5599)
+      tri (18000, -8000, 3812) (20000, -6000, 5599) (18000, -6000, 4081)
+      tri (18000, -6000, 4081) (20000, -6000, 5599) (20000, -4000, 5802)
+      tri (18000, -6000, 4081) (20000, -4000, 5802) (18000, -4000, 4362)
+      tri (18000, -4000, 4362) (20000, -4000, 5802) (20000, -2000, 5901)
+      tri (18000, -4000, 4362) (20000, -2000, 5901) (18000, -2000, 4486)
+      tri (18000, -2000, 4486) (20000, -2000, 5901) (20000, 0, 5982)
+      tri (18000, -2000, 4486) (20000, 0, 5982) (18000, 0, 4561)
+      tri (18000, 0, 4561) (20000, 0, 5982) (20000, 2000, 6308)
+      tri (18000, 0, 4561) (20000, 2000, 6308) (18000, 2000, 4603)
+      tri (18000, 2000, 4603) (20000, 2000, 6308) (20000, 4000, 6170)
+      tri (18000, 2000, 4603) (20000, 4000, 6170) (18000, 4000, 4539)
+      tri (18000, 4000, 4539) (20000, 4000, 6170) (20000, 6000, 6069)
+      tri (18000, 4000, 4539) (20000, 6000, 6069) (18000, 6000, 4429)
+      tri (18000, 6000, 4429) (20000, 6000, 6069) (20000, 8000, 6154)
+      tri (18000, 6000, 4429) (20000, 8000, 6154) (18000, 8000, 4494)
+      tri (18000, 8000, 4494) (20000, 8000, 6154) (20000, 10000, 6374)
+      tri (18000, 8000, 4494) (20000, 10000, 6374) (18000, 10000, 4831)
+      tri (18000, 10000, 4831) (20000, 10000, 6374) (20000, 12000, 6667)
+      tri (18000, 10000, 4831) (20000, 12000, 6667) (18000, 12000, 5120)
+      tri (18000, 12000, 5120) (20000, 12000, 6667) (20000, 14000, 6731)
+      tri (18000, 12000, 5120) (20000, 14000, 6731) (18000, 14000, 5038)
+      tri (18000, 14000, 5038) (20000, 14000, 6731) (20000, 16000, 6501)
+      tri (18000, 14000, 5038) (20000, 16000, 6501) (18000, 16000, 4928)
+      tri (18000, 16000, 4928) (20000, 16000, 6501) (20000, 18000, 6156)
+      tri (18000, 16000, 4928) (20000, 18000, 6156) (18000, 18000, 4700)
+      tri (18000, 18000, 4700) (20000, 18000, 6156) (20000, 20000, 5850)
+      tri (18000, 18000, 4700) (20000, 20000, 5850) (18000, 20000, 4384)
+      tri (18000, 20000, 4384) (20000, 20000, 5850) (20000, 22000, 5352)
+      tri (18000, 20000, 4384) (20000, 22000, 5352) (18000, 22000, 4019)
+      tri (18000, 22000, 4019) (20000, 22000, 5352) (20000, 24000, 5111)
+      tri (18000, 22000, 4019) (20000, 24000, 5111) (18000, 24000, 3663)
+      tri (18000, 24000, 3663) (20000, 24000, 5111) (20000, 26000, 4778)
+      tri (18000, 24000, 3663) (20000, 26000, 4778) (18000, 26000, 3440)
+      tri (20000, -12000, 4857) (22000, -12000, 6314) (22000, -10000, 6567)
+      tri (20000, -12000, 4857) (22000, -10000, 6567) (20000, -10000, 5123)
+      tri (20000, -10000, 5123) (22000, -10000, 6567) (22000, -8000, 6771)
+      tri (20000, -10000, 5123) (22000, -8000, 6771) (20000, -8000, 5346)
+      tri (20000, -8000, 5346) (22000, -8000, 6771) (22000, -6000, 6930)
+      tri (20000, -8000, 5346) (22000, -6000, 6930) (20000, -6000, 5599)
+      tri (20000, -6000, 5599) (22000, -6000, 6930) (22000, -4000, 7084)
+      tri (20000, -6000, 5599) (22000, -4000, 7084) (20000, -4000, 5802)
+      tri (20000, -4000, 5802) (22000, -4000, 7084) (22000, -2000, 7144)
+      tri (20000, -4000, 5802) (22000, -2000, 7144) (20000, -2000, 5901)
+      tri (20000, -2000, 5901) (22000, -2000, 7144) (22000, 0, 7183)
+      tri (20000, -2000, 5901) (22000, 0, 7183) (20000, 0, 5982)
+      tri (20000, 0, 5982) (22000, 0, 7183) (22000, 2000, 7264)
+      tri (20000, 0, 5982) (22000, 2000, 7264) (20000, 2000, 6308)
+      tri (20000, 2000, 6308) (22000, 2000, 7264) (22000, 4000, 7326)
+      tri (20000, 2000, 6308) (22000, 4000, 7326) (20000, 4000, 6170)
+      tri (20000, 4000, 6170) (22000, 4000, 7326) (22000, 6000, 7212)
+      tri (20000, 4000, 6170) (22000, 6000, 7212) (20000, 6000, 6069)
+      tri (20000, 6000, 6069) (22000, 6000, 7212) (22000, 8000, 7366)
+      tri (20000, 6000, 6069) (22000, 8000, 7366) (20000, 8000, 6154)
+      tri (20000, 8000, 6154) (22000, 8000, 7366) (22000, 10000, 7472)
+      tri (20000, 8000, 6154) (22000, 10000, 7472) (20000, 10000, 6374)
+      tri (20000, 10000, 6374) (22000, 10000, 7472) (22000, 12000, 7468)
+      tri (20000, 10000, 6374) (22000, 12000, 7468) (20000, 12000, 6667)
+      tri (20000, 12000, 6667) (22000, 12000, 7468) (22000, 14000, 7533)
+      tri (20000, 12000, 6667) (22000, 14000, 7533) (20000, 14000, 6731)
+      tri (20000, 14000, 6731) (22000, 14000, 7533) (22000, 16000, 7516)
+      tri (20000, 14000, 6731) (22000, 16000, 7516) (20000, 16000, 6501)
+      tri (20000, 16000, 6501) (22000, 16000, 7516) (22000, 18000, 7402)
+      tri (20000, 16000, 6501) (22000, 18000, 7402) (20000, 18000, 6156)
+      tri (20000, 18000, 6156) (22000, 18000, 7402) (22000, 20000, 7222)
+      tri (20000, 18000, 6156) (22000, 20000, 7222) (20000, 20000, 5850)
+      tri (20000, 20000, 5850) (22000, 20000, 7222) (22000, 22000, 6921)
+      tri (20000, 20000, 5850) (22000, 22000, 6921) (20000, 22000, 5352)
+      tri (20000, 22000, 5352) (22000, 22000, 6921) (22000, 24000, 6464)
+      tri (20000, 22000, 5352) (22000, 24000, 6464) (20000, 24000, 5111)
+      tri (20000, 24000, 5111) (22000, 24000, 6464) (22000, 26000, 6045)
+      tri (20000, 24000, 5111) (22000, 26000, 6045) (20000, 26000, 4778)
+    }
+  }
+
+}

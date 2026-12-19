@@ -1,0 +1,5 @@
+type,section_mm,length_mm,count
+ridge,160x600,9840,1
+purlin,180x600,9840,1
+rafter,100x160,8140,13
+rafter,100x160,4930,13

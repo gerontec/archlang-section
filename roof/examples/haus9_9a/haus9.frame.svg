@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="281.8mm" height="428.6mm" viewBox="-2590 -1950 14090 21430">
+<style>
+    text{font-family:"DejaVu Sans",Arial,sans-serif;fill:#222}
+    .wall{fill:none;stroke:#bbb;stroke-linejoin:miter}
+    .ring{fill:none;stroke:#444;stroke-width:17.5;stroke-dasharray:150.0 75.0}
+    .ridge{fill:#a8743f;stroke:#3b2a17;stroke-width:12.5}
+    .rafter{fill:#e2c79a;stroke:#5a4126;stroke-width:9.0}
+    .rafter-cut{fill:#e2c79a;stroke:#5a4126;stroke-width:9.0}
+    .header{fill:#c0392b;stroke:#6e1d14;stroke-width:9.0}
+    .open{fill:rgba(52,120,200,.12);stroke:#2f6fb5;stroke-width:15.0;stroke-dasharray:60.0 40.0}
+    .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
+    .dim{stroke:#222;stroke-width:9.0;fill:none}
+    .pv{fill:rgba(25,40,80,.55);stroke:#9aa6b8;stroke-width:9.0}
+  </style>
+<rect x="-2590" y="-1950" width="14090" height="21430" fill="#fff"/>
+<text x="-2090" y="-1500" font-size="250" font-weight="bold">Roof frame, level 2 (Dachgeschoss)</text>
+<text x="-2090" y="-1200" font-size="150">gable roof 26°, ridge x = 4455, 1:50</text>
+<clipPath id="roofclip"><polygon points="-1340,0 10250,0 10250,14340 -1340,14340"/></clipPath><g clip-path="url(#roofclip)">
+<polygon class="wall" stroke-width="280" points="0,0 8910,0 8910,13000 0,13000"/>
+<polyline class="wall" stroke-width="80" points="1210,0 1210,6185"/>
+<polyline class="wall" stroke-width="80" points="7700,5085 7700,7770"/>
+<polyline class="wall" stroke-width="120" points="4940,0 4940,7770"/>
+<polyline class="wall" stroke-width="120" points="1210,1200 3790,1200"/>
+<polyline class="wall" stroke-width="120" points="3790,1200 3790,2790"/>
+<polyline class="wall" stroke-width="120" points="0,6185 2395,6185"/>
+<polyline class="wall" stroke-width="120" points="3790,6405 3790,8355"/>
+<polyline class="wall" stroke-width="120" points="3790,7770 8910,7770"/>
+<polyline class="wall" stroke-width="120" points="4940,5085 8910,5085"/>
+<polyline class="wall" stroke-width="120" points="6110,7770 6110,13000"/>
+<polyline class="wall" stroke-width="120" points="3790,2790 4940,2790"/>
+<polyline class="wall" stroke-width="120" points="3790,2790 3790,6085"/>
+<polygon class="wall" stroke-width="100" points="2395,6085 3495,6085 3495,6405 2395,6405"/>
+<polyline class="wall" stroke-width="80" points="-100,13140 -100,14340 3335,14340 3335,13140"/>
+<polyline class="wall" stroke-width="80" points="9010,13140 9010,14340 5575,14340 5575,13140"/>
+</g>
+<polygon class="ring" points="-1340,0 10250,0 10250,14340 -1340,14340"/>
+<rect class="open chimney" x="2285" y="5975" width="1320" height="540"/>
+<rect class="open window" x="6939.7115126834915" y="10005" width="1060.576974633017" height="680"/>
+<rect class="open window" x="1019.7115126834915" y="2985" width="1060.576974633017" height="680"/>
+<rect class="open window" x="569.7115126834915" y="10005" width="1060.576974633017" height="680"/>
+<rect class="open dormer" x="5485" y="645" width="3175" height="6140"/>
+<rect class="header" x="2185" y="5325" width="100" height="1460"/>
+<rect class="header" x="3605" y="5325" width="100" height="1460"/>
+<rect class="header" x="919.7115126834915" y="2985" width="100" height="680"/>
+<rect class="header" x="2080.2884873165085" y="2985" width="100" height="680"/>
+<rect class="header" x="469.7115126834915" y="10005" width="100" height="680"/>
+<rect class="header" x="1630.2884873165085" y="10005" width="100" height="680"/>
+<rect class="rafter" x="-1340" y="545" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="1325" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="2105" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="2885" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="3665" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="4445" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="5225" width="5725" height="100"/>
+<rect class="rafter-cut" x="-1340" y="6005" width="3525" height="100"/>
+<rect class="rafter-cut" x="3705" y="6005" width="680" height="100"/>
+<rect class="rafter" x="-1340" y="6785" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="7565" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="8345" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="9125" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="9905" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="10685" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="11465" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="12245" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="13025" width="5725" height="100"/>
+<rect class="rafter" x="-1340" y="13805" width="5725" height="100"/>
+<rect class="header" x="6839.7115126834915" y="10005" width="100" height="680"/>
+<rect class="header" x="8000.2884873165085" y="10005" width="100" height="680"/>
+<rect class="header" x="5385" y="645" width="100" height="6140"/>
+<rect class="header" x="8660" y="645" width="100" height="6140"/>
+<rect class="rafter" x="4525" y="545" width="5725" height="100"/>
+<rect class="rafter-cut" x="4525" y="1325" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="1325" width="1490" height="100"/>
+<rect class="rafter-cut" x="4525" y="2105" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="2105" width="1490" height="100"/>
+<rect class="rafter-cut" x="4525" y="2885" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="2885" width="1490" height="100"/>
+<rect class="rafter-cut" x="4525" y="3665" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="3665" width="1490" height="100"/>
+<rect class="rafter-cut" x="4525" y="4445" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="4445" width="1490" height="100"/>
+<rect class="rafter-cut" x="4525" y="5225" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="5225" width="1490" height="100"/>
+<rect class="rafter-cut" x="4525" y="6005" width="860" height="100"/>
+<rect class="rafter-cut" x="8760" y="6005" width="1490" height="100"/>
+<rect class="rafter" x="4525" y="6785" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="7565" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="8345" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="9125" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="9905" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="10685" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="11465" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="12245" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="13025" width="5725" height="100"/>
+<rect class="rafter" x="4525" y="13805" width="5725" height="100"/>
+<rect class="ridge" x="4385" y="0" width="140" height="14340"/>
+<rect class="pv" x="-1243.1560787019282" y="6744" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="-1243.1560787019282" y="7805" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="-1243.1560787019282" y="8866" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="-1243.1560787019282" y="9927" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="-1243.1560787019282" y="10988" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="-1243.1560787019282" y="12049" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="-1243.1560787019282" y="13110" width="1588.169079810628" height="1041"/>
+<rect class="pv" x="362.98888203468323" y="10988" width="1588.1690798106283" height="1041"/>
+<rect class="pv" x="362.98888203468323" y="12049" width="1588.1690798106283" height="1041"/>
+<rect class="pv" x="362.98888203468323" y="13110" width="1588.1690798106283" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="6744" width="1588.1690798106288" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="7805" width="1588.1690798106288" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="8866" width="1588.1690798106288" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="9927" width="1588.1690798106288" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="10988" width="1588.1690798106288" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="12049" width="1588.1690798106288" height="1041"/>
+<rect class="pv" x="1969.133842771295" y="13110" width="1588.1690798106288" height="1041"/>
+<text x="2945" y="6245" font-size="120" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">chimney dgkamin</text>
+<text x="2945" y="6405" font-size="100" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">1 rafter(s) cut</text>
+<text x="7470" y="10345" font-size="120" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">roof window bedroom SO</text>
+<text x="7470" y="10505" font-size="100" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">in one bay</text>
+<text x="1550" y="3325" font-size="120" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">roof window room DG NW (former kitchen)</text>
+<text x="1550" y="3485" font-size="100" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">in one bay</text>
+<text x="1100" y="10345" font-size="120" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">roof window room west (existing)</text>
+<text x="1100" y="10505" font-size="100" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">in one bay</text>
+<text x="7072.5" y="3715" font-size="120" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">dormer</text>
+<text x="7072.5" y="3875" font-size="100" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke">7 rafter(s) cut</text>
+<line class="dim" x1="-940" y1="7665" x2="-940" y2="8345"/>
+<text x="-1060" y="8005" font-size="120" text-anchor="middle" stroke="#fff" stroke-width="40.0" paint-order="stroke" transform="rotate(-90 -1060 8005)">680 clear</text>
+<rect class="ridge" x="-2090" y="15790" width="400" height="175"/><text x="-1590" y="15940" font-size="130">ridge beam</text><rect class="rafter" x="310" y="15790" width="400" height="175"/><text x="810" y="15940" font-size="130">rafter</text><rect class="header" x="2710" y="15790" width="400" height="175"/><text x="3210" y="15940" font-size="130">header (Wechsel)</text><rect class="open" x="5110" y="15790" width="400" height="175"/><text x="5610" y="15940" font-size="130">opening</text>
+<rect class="pv" x="-2090" y="16090" width="400" height="175"/><text x="-1590" y="16240" font-size="130">PV W: 17 modules 1767 x 1041, 6.97 kWp</text>
+<text x="-2090" y="16540" font-size="140" font-weight="bold">Cut list</text>
+<text x="-2090" y="16730" font-size="125">1 ×</text><text x="-1490" y="16730" font-size="125">ridge</text><text x="-90" y="16730" font-size="125">140 x 400</text><text x="1410" y="16730" font-size="125">14340 mm</text>
+<text x="-2090" y="16920" font-size="125">28 ×</text><text x="-1490" y="16920" font-size="125">rafter</text><text x="-90" y="16920" font-size="125">100 x 220</text><text x="1410" y="16920" font-size="125">6370 mm</text>
+<text x="-2090" y="17110" font-size="125">1 ×</text><text x="-1490" y="17110" font-size="125">rafter-cut</text><text x="-90" y="17110" font-size="125">100 x 220</text><text x="1410" y="17110" font-size="125">3930 mm</text>
+<text x="-2090" y="17300" font-size="125">7 ×</text><text x="-1490" y="17300" font-size="125">rafter-cut</text><text x="-90" y="17300" font-size="125">100 x 220</text><text x="1410" y="17300" font-size="125">1660 mm</text>
+<text x="-2090" y="17490" font-size="125">7 ×</text><text x="-1490" y="17490" font-size="125">rafter-cut</text><text x="-90" y="17490" font-size="125">100 x 220</text><text x="1410" y="17490" font-size="125">960 mm</text>
+<text x="-2090" y="17680" font-size="125">1 ×</text><text x="-1490" y="17680" font-size="125">rafter-cut</text><text x="-90" y="17680" font-size="125">100 x 220</text><text x="1410" y="17680" font-size="125">760 mm</text>
+<text x="-2090" y="17870" font-size="125">2 ×</text><text x="-1490" y="17870" font-size="125">header</text><text x="-90" y="17870" font-size="125">100 x 220</text><text x="1410" y="17870" font-size="125">6140 mm</text>
+<text x="-2090" y="18060" font-size="125">2 ×</text><text x="-1490" y="18060" font-size="125">header</text><text x="-90" y="18060" font-size="125">100 x 220</text><text x="1410" y="18060" font-size="125">1460 mm</text>
+<text x="-2090" y="18250" font-size="125">6 ×</text><text x="-1490" y="18250" font-size="125">header</text><text x="-90" y="18250" font-size="125">100 x 220</text><text x="1410" y="18250" font-size="125">680 mm</text>
+<text x="-2090" y="18630" font-size="115" fill="#a00">Sections from a preliminary design (see design.md), not a structural proof: the structural engineer checks and signs.</text>
+<text x="-2090" y="18800" font-size="105" fill="#666">archlang-roof, an independent community package, not part of ArchLang and not reviewed by its maintainers. Lengths along the slope, without cuts at ridge and eaves.</text>
+</svg>

@@ -1,0 +1,145 @@
+{
+  "$comment": "Variant Haus 9 + 9a, one roof (owner 2026-12-19): as haus9_dormer.roof.json; the Haus's roof ends at its north wall (y 0), where Haus Nord's (haus9a.roof.json) takes over.",
+  "level": 2,
+  "ridge": {
+    "axis": "y",
+    "at": 4455
+  },
+  "pitch": 26,
+  "ridgeBeam": {
+    "width": 160,
+    "depth": 240
+  },
+  "rafter": {
+    "width": 100,
+    "depth": 200,
+    "clear": 680
+  },
+  "align": 10345,
+  "chimneyClearance": 60,
+  "roofWindows": [
+    {
+      "label": "bedroom SO",
+      "side": "E",
+      "at": 10345,
+      "across": 7470,
+      "width": 680,
+      "length": 1180
+    },
+    {
+      "label": "room DG NW (former kitchen)",
+      "side": "W",
+      "at": 3325,
+      "across": 1550,
+      "width": 680,
+      "length": 1180
+    },
+    {
+      "label": "room west (existing)",
+      "side": "W",
+      "at": 10345,
+      "across": 1100,
+      "width": 680,
+      "length": 1180
+    }
+  ],
+  "pv": [
+    {
+      "side": "W",
+      "module": {
+        "length": 1767,
+        "width": 1041,
+        "wp": 410
+      },
+      "orientation": "portrait",
+      "columns": 7,
+      "along": {
+        "from": "chimney dgkamin",
+        "to": 14340
+      },
+      "margins": {
+        "verge": 150,
+        "opening": 300,
+        "ridge": 300
+      },
+      "firstRow": {
+        "below": "room west (existing)",
+        "gap": 250
+      },
+      "lanes": [
+        {
+          "from": "room west (existing)",
+          "towards": "N"
+        }
+      ],
+      "lift": 120
+    }
+  ],
+  "design": {
+    "$comment": "Site Lenggries: snow load zone 3 (DIN EN 1991-1-3/NA, ASSUMED until the engineer confirms), altitude 681 m (ground floor 681.15 m NHN from the site survey). g from buildUp.",
+    "snow": {
+      "zone": "3",
+      "altitude": 681
+    },
+    "pvLoad": 0.15,
+    "serviceClass": 1
+  },
+  "dormer": {
+    "side": "E",
+    "type": "gable",
+    "pitch": 20,
+    "top": 950,
+    "length": 6140,
+    "$comment": "Owner 2026-12-19 (variant 9 + 9a, one building 21.78 m long): gable dormer of a third of the whole length, shortened to end at the middle wall (the Haus's north wall, y 0): the front stays on the Haus's east wall and the dormer in one flat. 8 bays (6140 clear) from the first rafter south of the wall (line 595) to line 6835; outer width <= 1/3 x 21.78 = 7.26 m. Ridge 0.50 m below the main ridge (top 950), pitch 20 deg.",
+    "at": 3715
+  },
+  "btlx": {
+    "project": "Haus 9 + 9a, Haus 9",
+    "$comment": "roofTop = top of the tiles at the ridge line; the rafters' top follows from the build-up",
+    "roofTop": 8780
+  },
+  "buildUp": {
+    "$comment": "Owner 2026-12-19: exposed rafters with over-rafter insulation everywhere (Haus 9 and 9a); insulation 120 mm as built today (owner: 'wir lassen das so'). Layers ASSUMED where marked.",
+    "exposed": true,
+    "layers": [
+      {
+        "name": "visible boarding (Sichtschalung) spruce, tongue and groove",
+        "thickness": 24,
+        "load": 0.12,
+        "assumed": true
+      },
+      {
+        "name": "vapour control layer / airtightness",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "over-rafter insulation 120 mm as built today, wood fibre boards 140 kg/m3 (type ASSUMED)",
+        "thickness": 120,
+        "load": 0.17,
+        "assumed": true
+      },
+      {
+        "name": "underlay",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "counter battens 40/60",
+        "thickness": 40,
+        "load": 0.02
+      },
+      {
+        "name": "battens 30/50",
+        "thickness": 30,
+        "load": 0.02
+      },
+      {
+        "name": "clay roof tiles, red (OGS §5 (1)), to the top of the tiles",
+        "thickness": 60,
+        "load": 0.55,
+        "assumed": true
+      }
+    ]
+  }
+}

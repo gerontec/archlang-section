@@ -1,0 +1,2418 @@
+{
+  "axis": "y",
+  "ridge": 4455,
+  "pitch": 26,
+  "box": {
+    "u0": -1340,
+    "u1": 10250,
+    "v0": 0,
+    "v1": 14340
+  },
+  "centres": 780,
+  "lines": [
+    595,
+    1375,
+    2155,
+    2935,
+    3715,
+    4495,
+    5275,
+    6055,
+    6835,
+    7615,
+    8395,
+    9175,
+    9955,
+    10735,
+    11515,
+    12295,
+    13075,
+    13855
+  ],
+  "members": [
+    {
+      "type": "ridge",
+      "label": "ridge beam",
+      "section": [
+        140,
+        400
+      ],
+      "u0": 4385,
+      "u1": 4525,
+      "v0": 0,
+      "v1": 14340,
+      "length": 14340
+    },
+    {
+      "type": "header",
+      "label": "header, chimney dgkamin",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 2185,
+      "u1": 2285,
+      "v0": 5325,
+      "v1": 6785,
+      "length": 1460
+    },
+    {
+      "type": "header",
+      "label": "header, chimney dgkamin",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 3605,
+      "u1": 3705,
+      "v0": 5325,
+      "v1": 6785,
+      "length": 1460
+    },
+    {
+      "type": "header",
+      "label": "header, roof window room DG NW (former kitchen)",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 919.7115126834915,
+      "u1": 1019.7115126834915,
+      "v0": 2985,
+      "v1": 3665,
+      "length": 680
+    },
+    {
+      "type": "header",
+      "label": "header, roof window room DG NW (former kitchen)",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 2080.2884873165085,
+      "u1": 2180.2884873165085,
+      "v0": 2985,
+      "v1": 3665,
+      "length": 680
+    },
+    {
+      "type": "header",
+      "label": "header, roof window room west (existing)",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 469.7115126834915,
+      "u1": 569.7115126834915,
+      "v0": 10005,
+      "v1": 10685,
+      "length": 680
+    },
+    {
+      "type": "header",
+      "label": "header, roof window room west (existing)",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 1630.2884873165085,
+      "u1": 1730.2884873165085,
+      "v0": 10005,
+      "v1": 10685,
+      "length": 680
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 545,
+      "v1": 645,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 1325,
+      "v1": 1425,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 2105,
+      "v1": 2205,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 2885,
+      "v1": 2985,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 3665,
+      "v1": 3765,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 4445,
+      "v1": 4545,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 5225,
+      "v1": 5325,
+      "length": 6370
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 2185,
+      "v0": 6005,
+      "v1": 6105,
+      "length": 3922
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 3705,
+      "u1": 4385,
+      "v0": 6005,
+      "v1": 6105,
+      "length": 757
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 6785,
+      "v1": 6885,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 7565,
+      "v1": 7665,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 8345,
+      "v1": 8445,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 9125,
+      "v1": 9225,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 9905,
+      "v1": 10005,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 10685,
+      "v1": 10785,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 11465,
+      "v1": 11565,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 12245,
+      "v1": 12345,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 13025,
+      "v1": 13125,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        220
+      ],
+      "u0": -1340,
+      "u1": 4385,
+      "v0": 13805,
+      "v1": 13905,
+      "length": 6370
+    },
+    {
+      "type": "header",
+      "label": "header, roof window bedroom SO",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 6839.7115126834915,
+      "u1": 6939.7115126834915,
+      "v0": 10005,
+      "v1": 10685,
+      "length": 680
+    },
+    {
+      "type": "header",
+      "label": "header, roof window bedroom SO",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8000.2884873165085,
+      "u1": 8100.2884873165085,
+      "v0": 10005,
+      "v1": 10685,
+      "length": 680
+    },
+    {
+      "type": "header",
+      "label": "header, dormer",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 5385,
+      "u1": 5485,
+      "v0": 645,
+      "v1": 6785,
+      "length": 6140
+    },
+    {
+      "type": "header",
+      "label": "header, dormer",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8660,
+      "u1": 8760,
+      "v0": 645,
+      "v1": 6785,
+      "length": 6140
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 545,
+      "v1": 645,
+      "length": 6370
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 1325,
+      "v1": 1425,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 1325,
+      "v1": 1425,
+      "length": 1658
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 2105,
+      "v1": 2205,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 2105,
+      "v1": 2205,
+      "length": 1658
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 2885,
+      "v1": 2985,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 2885,
+      "v1": 2985,
+      "length": 1658
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 3665,
+      "v1": 3765,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 3665,
+      "v1": 3765,
+      "length": 1658
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 4445,
+      "v1": 4545,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 4445,
+      "v1": 4545,
+      "length": 1658
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 5225,
+      "v1": 5325,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 5225,
+      "v1": 5325,
+      "length": 1658
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 5385,
+      "v0": 6005,
+      "v1": 6105,
+      "length": 957
+    },
+    {
+      "type": "rafter-cut",
+      "label": "rafter, cut at an opening",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 8760,
+      "u1": 10250,
+      "v0": 6005,
+      "v1": 6105,
+      "length": 1658
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 6785,
+      "v1": 6885,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 7565,
+      "v1": 7665,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 8345,
+      "v1": 8445,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 9125,
+      "v1": 9225,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 9905,
+      "v1": 10005,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 10685,
+      "v1": 10785,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 11465,
+      "v1": 11565,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 12245,
+      "v1": 12345,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 13025,
+      "v1": 13125,
+      "length": 6370
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        220
+      ],
+      "u0": 4525,
+      "u1": 10250,
+      "v0": 13805,
+      "v1": 13905,
+      "length": 6370
+    }
+  ],
+  "openings": [
+    {
+      "label": "chimney dgkamin",
+      "kind": "chimney",
+      "u0": 2285,
+      "u1": 3605,
+      "v0": 5975,
+      "v1": 6515,
+      "side": "W",
+      "cuts": [
+        6055
+      ],
+      "between": [
+        5275,
+        6835
+      ],
+      "fits": false,
+      "headers": [
+        {
+          "u0": 2185,
+          "u1": 2285,
+          "v0": 5325,
+          "v1": 6785
+        },
+        {
+          "u0": 3605,
+          "u1": 3705,
+          "v0": 5325,
+          "v1": 6785
+        }
+      ]
+    },
+    {
+      "label": "roof window bedroom SO",
+      "kind": "window",
+      "side": "E",
+      "u0": 6939.7115126834915,
+      "u1": 8000.2884873165085,
+      "v0": 10005,
+      "v1": 10685,
+      "cuts": [],
+      "between": [
+        9955,
+        10735
+      ],
+      "fits": true,
+      "headers": [
+        {
+          "u0": 6839.7115126834915,
+          "u1": 6939.7115126834915,
+          "v0": 10005,
+          "v1": 10685
+        },
+        {
+          "u0": 8000.2884873165085,
+          "u1": 8100.2884873165085,
+          "v0": 10005,
+          "v1": 10685
+        }
+      ]
+    },
+    {
+      "label": "roof window room DG NW (former kitchen)",
+      "kind": "window",
+      "side": "W",
+      "u0": 1019.7115126834915,
+      "u1": 2080.2884873165085,
+      "v0": 2985,
+      "v1": 3665,
+      "cuts": [],
+      "between": [
+        2935,
+        3715
+      ],
+      "fits": true,
+      "headers": [
+        {
+          "u0": 919.7115126834915,
+          "u1": 1019.7115126834915,
+          "v0": 2985,
+          "v1": 3665
+        },
+        {
+          "u0": 2080.2884873165085,
+          "u1": 2180.2884873165085,
+          "v0": 2985,
+          "v1": 3665
+        }
+      ]
+    },
+    {
+      "label": "roof window room west (existing)",
+      "kind": "window",
+      "side": "W",
+      "u0": 569.7115126834915,
+      "u1": 1630.2884873165085,
+      "v0": 10005,
+      "v1": 10685,
+      "cuts": [],
+      "between": [
+        9955,
+        10735
+      ],
+      "fits": true,
+      "headers": [
+        {
+          "u0": 469.7115126834915,
+          "u1": 569.7115126834915,
+          "v0": 10005,
+          "v1": 10685
+        },
+        {
+          "u0": 1630.2884873165085,
+          "u1": 1730.2884873165085,
+          "v0": 10005,
+          "v1": 10685
+        }
+      ]
+    },
+    {
+      "label": "dormer",
+      "kind": "dormer",
+      "side": "E",
+      "dormerType": "gable",
+      "dormerPitch": 20,
+      "u0": 5485,
+      "u1": 8660,
+      "v0": 645,
+      "v1": 6785,
+      "cuts": [
+        1375,
+        2155,
+        2935,
+        3715,
+        4495,
+        5275,
+        6055
+      ],
+      "between": [
+        595,
+        6835
+      ],
+      "fits": false,
+      "headers": [
+        {
+          "u0": 5385,
+          "u1": 5485,
+          "v0": 645,
+          "v1": 6785
+        },
+        {
+          "u0": 8660,
+          "u1": 8760,
+          "v0": 645,
+          "v1": 6785
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "code": "N_DORMER",
+      "message": "gable dormer on E: 6140 clear (8 bays), about a third of the house's longer side 13280; centred at 3715 (asked for 3715), dormer roof 20° (ASSUMED unless given), its ridge from the front wall to the upper header 950 below the ridge beam."
+    },
+    {
+      "code": "N_RAFTER_GRID",
+      "message": "18 rafters a slope, 680 clear (780 centres); 545 and 435 from the last rafters to the verges."
+    },
+    {
+      "code": "N_CHIMNEY_TRIMMED",
+      "message": "chimney dgkamin: 540 wide, cuts 1 rafter(s); headers carry them onto the whole rafters either side."
+    },
+    {
+      "code": "N_IN_ONE_BAY",
+      "message": "roof window room DG NW (former kitchen): 680 wide, lies in one bay; no rafter cut, two headers."
+    },
+    {
+      "code": "N_IN_ONE_BAY",
+      "message": "roof window room west (existing): 680 wide, lies in one bay; no rafter cut, two headers."
+    },
+    {
+      "code": "N_IN_ONE_BAY",
+      "message": "roof window bedroom SO: 680 wide, lies in one bay; no rafter cut, two headers."
+    },
+    {
+      "code": "N_DORMER_TRIMMED",
+      "message": "dormer: 6140 wide, cuts 7 rafter(s); headers carry them onto the whole rafters either side."
+    },
+    {
+      "code": "N_DESIGN_TRIMMER",
+      "message": "rafter at 5275 (W) carries the headers of chimney dgkamin: 150 wide needed at 220 deep (e.g. doubled)."
+    },
+    {
+      "code": "N_DESIGN_TRIMMER",
+      "message": "rafter at 6835 (W) carries the headers of chimney dgkamin: 150 wide needed at 220 deep (e.g. doubled)."
+    },
+    {
+      "code": "N_DESIGN_TRIMMER",
+      "message": "rafter at 595 (E) carries the headers of dormer: 300 wide needed at 220 deep (e.g. doubled)."
+    },
+    {
+      "code": "N_DESIGN_TRIMMER",
+      "message": "rafter at 6835 (E) carries the headers of dormer: 300 wide needed at 220 deep (e.g. doubled)."
+    },
+    {
+      "code": "N_DESIGN",
+      "message": "preliminary design: sk 3.71 kN/m2, rafters 100/220 C24 (max. utilisation 0.81), ridge beam 140/400 GL24h (0.97). Not a structural proof."
+    },
+    {
+      "code": "N_BUILDUP",
+      "message": "roof build-up 276 mm above the rafters (7 layers), g = 1.02 kN/m2 with the rafters; exposed rafters: visible quality."
+    },
+    {
+      "code": "N_PV_FIELD",
+      "message": "PV W: 17 modules 1767 x 1041 portrait in 3 rows (7 / 3 / 7), 6.97 kWp at 410 Wp; slid +20 along the ridge."
+    }
+  ],
+  "design": {
+    "basis": {
+      "sk": 3.7058783067867034,
+      "zone": "3",
+      "altitude": 681,
+      "g": 1.0184615384615385,
+      "pvLoad": 0.15,
+      "pvSides": [
+        "W"
+      ],
+      "serviceClass": 1,
+      "snowDuration": "short",
+      "psi2": 0,
+      "gammaM": 1.3,
+      "centres": 780,
+      "materials": {
+        "rafter": {
+          "name": "C24",
+          "fmk": 24,
+          "fvk": 4,
+          "E0mean": 11000,
+          "weight": 4.2,
+          "kcr": 0.5,
+          "glulam": false
+        },
+        "ridge": {
+          "name": "GL24h",
+          "fmk": 24,
+          "fvk": 3.5,
+          "E0mean": 11500,
+          "weight": 4.2,
+          "kcr": 0.7142857142857143,
+          "glulam": true
+        }
+      }
+    },
+    "slopes": [
+      {
+        "side": "W",
+        "cos": 0.898794046299167,
+        "alpha": 26,
+        "mu": 0.8,
+        "s": 2.964702645429363,
+        "gArea": 1.1684615384615384,
+        "xp": 1.34,
+        "xr": 5.795,
+        "purl": [],
+        "sups": [
+          1.34,
+          5.795
+        ],
+        "gh": 1.0140254085490872,
+        "sh": 2.312468063434903
+      },
+      {
+        "side": "E",
+        "cos": 0.898794046299167,
+        "alpha": 26,
+        "mu": 0.8,
+        "s": 2.964702645429363,
+        "gArea": 1.0184615384615385,
+        "xp": 1.34,
+        "xr": 5.795,
+        "purl": [],
+        "sups": [
+          1.34,
+          5.795
+        ],
+        "gh": 0.8838509815134902,
+        "sh": 2.312468063434903
+      }
+    ],
+    "rafter": {
+      "section": {
+        "b": 100,
+        "h": 220
+      },
+      "checks": [
+        {
+          "side": "W",
+          "section": {
+            "b": 100,
+            "h": 220
+          },
+          "material": "C24",
+          "uls": [
+            {
+              "combo": "1.35 G",
+              "kmod": 0.6,
+              "Md": 2.8094342241890473,
+              "Vd": 2.9886497607581877,
+              "sigma": 3.48276969940791,
+              "fmd": 11.076923076923075,
+              "tau": 0.40754314919429835,
+              "fvd": 1.846153846153846,
+              "eta_m": 0.3144167089743253,
+              "eta_v": 0.22075253914691162
+            },
+            {
+              "combo": "1.35 G + 1.5 S",
+              "kmod": 0.9,
+              "Md": 9.928176422915351,
+              "Vd": 10.561500901355123,
+              "sigma": 12.307656722622337,
+              "fmd": 16.615384615384617,
+              "tau": 1.4402046683666074,
+              "fvd": 2.769230769230769,
+              "eta_m": 0.7407385990467147,
+              "eta_v": 0.520073908021275
+            }
+          ],
+          "sls": [
+            {
+              "span": [
+                0,
+                1.34
+              ],
+              "cantilever": true,
+              "l": 2982,
+              "wG": 3.5328933204522937,
+              "wQ": 8.056704404239731,
+              "wInstQ": 8.056704404239731,
+              "wFinMinusG": 10.176440396511108,
+              "wNetFin": 5.65262931272367,
+              "eta": 0.810595293058539
+            },
+            {
+              "span": [
+                1.34,
+                5.795
+              ],
+              "cantilever": false,
+              "l": 4957,
+              "wG": 5.172142871957773,
+              "wQ": 11.794985717407535,
+              "wInstQ": 11.794985717407535,
+              "wFinMinusG": 14.898271440582198,
+              "wNetFin": 8.275428595132437,
+              "eta": 0.71388976020132
+            }
+          ],
+          "eta": 0.810595293058539,
+          "ok": true
+        },
+        {
+          "side": "E",
+          "section": {
+            "b": 100,
+            "h": 220
+          },
+          "material": "C24",
+          "uls": [
+            {
+              "combo": "1.35 G",
+              "kmod": 0.6,
+              "Md": 2.448776111154517,
+              "Vd": 2.6049850449310683,
+              "sigma": 3.0356728650675833,
+              "fmd": 11.076923076923075,
+              "tau": 0.35522523339969114,
+              "fvd": 1.846153846153846,
+              "eta_m": 0.2740538003186013,
+              "eta_v": 0.19241366809149937
+            },
+            {
+              "combo": "1.35 G + 1.5 S",
+              "kmod": 0.9,
+              "Md": 9.567518309880821,
+              "Vd": 10.177836185528003,
+              "sigma": 11.86055988828201,
+              "fmd": 16.615384615384617,
+              "tau": 1.3878867525720004,
+              "fvd": 2.769230769230769,
+              "eta_m": 0.713829993276232,
+              "eta_v": 0.5011813273176668
+            }
+          ],
+          "sls": [
+            {
+              "span": [
+                0,
+                1.34
+              ],
+              "cantilever": true,
+              "l": 2982,
+              "wG": 3.07936191986757,
+              "wQ": 8.056704404239731,
+              "wInstQ": 8.056704404239731,
+              "wFinMinusG": 9.904321556160273,
+              "wNetFin": 4.926979071788113,
+              "eta": 0.810595293058539
+            },
+            {
+              "span": [
+                1.34,
+                5.795
+              ],
+              "cantilever": false,
+              "l": 4957,
+              "wG": 4.508174563839428,
+              "wQ": 11.794985717407535,
+              "wInstQ": 11.794985717407535,
+              "wFinMinusG": 14.499890455711192,
+              "wNetFin": 7.213079302143085,
+              "eta": 0.71388976020132
+            }
+          ],
+          "eta": 0.810595293058539,
+          "ok": true
+        }
+      ]
+    },
+    "trimmers": [
+      {
+        "side": "W",
+        "line": 5275,
+        "carries": [
+          "chimney dgkamin"
+        ],
+        "needsWidth": 150,
+        "section": {
+          "b": 150,
+          "h": 220
+        },
+        "material": "C24",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 3.440961178205818,
+            "Vd": 3.2522757337172528,
+            "sigma": 2.843769568765139,
+            "fmd": 11.076923076923075,
+            "tau": 0.2956614303379321,
+            "fvd": 1.846153846153846,
+            "eta_m": 0.2567291971801862,
+            "eta_v": 0.16014994143304656
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 12.159910827394981,
+            "Vd": 11.493120921728927,
+            "sigma": 10.04951308049172,
+            "fmd": 16.615384615384617,
+            "tau": 1.0448291747026297,
+            "fvd": 2.769230769230769,
+            "eta_m": 0.6048318057703349,
+            "eta_v": 0.37729942419817186
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              0,
+              1.34
+            ],
+            "cantilever": true,
+            "l": 2982,
+            "wG": 2.9968004714720466,
+            "wQ": 6.8341535866258765,
+            "wInstQ": 6.8341535866258765,
+            "wFinMinusG": 8.632233869509104,
+            "wNetFin": 4.794880754355275,
+            "eta": 0.6875928979649369
+          },
+          {
+            "span": [
+              1.34,
+              5.795
+            ],
+            "cantilever": false,
+            "l": 4957,
+            "wG": 4.176503495456858,
+            "wQ": 9.524446693980869,
+            "wInstQ": 9.524446693980869,
+            "wFinMinusG": 12.030348791254983,
+            "wNetFin": 6.682405592730973,
+            "eta": 0.5764657227504235
+          }
+        ],
+        "eta": 0.6875928979649369,
+        "ok": true
+      },
+      {
+        "side": "W",
+        "line": 6835,
+        "carries": [
+          "chimney dgkamin"
+        ],
+        "needsWidth": 150,
+        "section": {
+          "b": 150,
+          "h": 220
+        },
+        "material": "C24",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 3.4409611782030645,
+            "Vd": 3.2522757337161483,
+            "sigma": 2.843769568762863,
+            "fmd": 11.076923076923075,
+            "tau": 0.29566143033783165,
+            "fvd": 1.846153846153846,
+            "eta_m": 0.2567291971799807,
+            "eta_v": 0.16014994143299216
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 12.15991082739237,
+            "Vd": 11.493120921727822,
+            "sigma": 10.049513080489561,
+            "fmd": 16.615384615384617,
+            "tau": 1.0448291747025293,
+            "fvd": 2.769230769230769,
+            "eta_m": 0.604831805770205,
+            "eta_v": 0.3772994241981356
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              0,
+              1.34
+            ],
+            "cantilever": true,
+            "l": 2982,
+            "wG": 2.996800471470557,
+            "wQ": 6.834153586622452,
+            "wInstQ": 6.834153586622452,
+            "wFinMinusG": 8.632233869504786,
+            "wNetFin": 4.794880754352891,
+            "eta": 0.6875928979645923
+          },
+          {
+            "span": [
+              1.34,
+              5.795
+            ],
+            "cantilever": false,
+            "l": 4957,
+            "wG": 4.176503495455166,
+            "wQ": 9.52444669397697,
+            "wInstQ": 9.52444669397697,
+            "wFinMinusG": 12.03034879125007,
+            "wNetFin": 6.682405592728266,
+            "eta": 0.5764657227501876
+          }
+        ],
+        "eta": 0.6875928979645923,
+        "ok": true
+      },
+      {
+        "side": "E",
+        "line": 595,
+        "carries": [
+          "dormer"
+        ],
+        "needsWidth": 300,
+        "section": {
+          "b": 300,
+          "h": 220
+        },
+        "material": "C24",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 6.725610861667247,
+            "Vd": 6.66084616046035,
+            "sigma": 2.7791780420112593,
+            "fmd": 11.076923076923075,
+            "tau": 0.3027657345663795,
+            "fvd": 1.846153846153846,
+            "eta_m": 0.25089801768157205,
+            "eta_v": 0.16399810622345556
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 26.7011510928687,
+            "Vd": 26.42825408270922,
+            "sigma": 11.033533509449876,
+            "fmd": 16.615384615384617,
+            "tau": 1.2012842764867828,
+            "fvd": 2.769230769230769,
+            "eta_m": 0.664055257513187,
+            "eta_v": 0.43379709984244935
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              0,
+              1.34
+            ],
+            "cantilever": true,
+            "l": 2982,
+            "wG": 3.4924727016659136,
+            "wQ": 9.360351862697506,
+            "wInstQ": 9.360351862697506,
+            "wFinMinusG": 11.455835483697054,
+            "wNetFin": 5.5879563226654625,
+            "eta": 0.9417569244915489
+          },
+          {
+            "span": [
+              1.34,
+              5.795
+            ],
+            "cantilever": false,
+            "l": 4957,
+            "wG": 4.21807007347608,
+            "wQ": 11.271437535132838,
+            "wInstQ": 11.271437535132838,
+            "wFinMinusG": 13.802279579218487,
+            "wNetFin": 6.748912117561729,
+            "eta": 0.6822020841623134
+          }
+        ],
+        "eta": 0.9417569244915489,
+        "ok": true
+      },
+      {
+        "side": "E",
+        "line": 6835,
+        "carries": [
+          "dormer"
+        ],
+        "needsWidth": 300,
+        "section": {
+          "b": 300,
+          "h": 220
+        },
+        "material": "C24",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 6.725610863243694,
+            "Vd": 6.660846162032802,
+            "sigma": 2.779178042662683,
+            "fmd": 11.076923076923075,
+            "tau": 0.3027657346378546,
+            "fvd": 1.846153846153846,
+            "eta_m": 0.2508980177403812,
+            "eta_v": 0.16399810626217126
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 26.701151099303857,
+            "Vd": 26.428254089046483,
+            "sigma": 11.033533512109031,
+            "fmd": 16.615384615384617,
+            "tau": 1.2012842767748402,
+            "fvd": 2.769230769230769,
+            "eta_m": 0.6640552576732287,
+            "eta_v": 0.4337970999464701
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              0,
+              1.34
+            ],
+            "cantilever": true,
+            "l": 2982,
+            "wG": 3.4924727023162374,
+            "wQ": 9.360351864477666,
+            "wInstQ": 9.360351864477666,
+            "wFinMinusG": 11.455835485867409,
+            "wNetFin": 5.58795632370598,
+            "eta": 0.9417569246706531
+          },
+          {
+            "span": [
+              1.34,
+              5.795
+            ],
+            "cantilever": false,
+            "l": 4957,
+            "wG": 4.218070074284679,
+            "wQ": 11.27143753734625,
+            "wInstQ": 11.27143753734625,
+            "wFinMinusG": 13.802279581917057,
+            "wNetFin": 6.748912118855486,
+            "eta": 0.6822020842962798
+          }
+        ],
+        "eta": 0.9417569246706531,
+        "ok": true
+      }
+    ],
+    "headers": [
+      {
+        "label": "header, chimney dgkamin",
+        "side": "W",
+        "at": 2235,
+        "span": 1460,
+        "section": {
+          "b": 100,
+          "h": 220
+        },
+        "material": "C24",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 0.35765724639067276,
+            "Vd": 0.48994143341188084,
+            "sigma": 0.4433767517239745,
+            "fmd": 11.076923076923075,
+            "tau": 0.06681019546525648,
+            "fvd": 1.846153846153846,
+            "eta_m": 0.04002706786396993,
+            "eta_v": 0.036188855877013926
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 1.2639143534736417,
+            "Vd": 1.7313895253063591,
+            "sigma": 1.5668359753805476,
+            "fmd": 16.615384615384617,
+            "tau": 0.2360985716326853,
+            "fvd": 2.769230769230769,
+            "eta_m": 0.09430031333308851,
+            "eta_v": 0.08525781753402525
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              5.325,
+              6.785
+            ],
+            "cantilever": false,
+            "l": 1460,
+            "wG": 0.048214564022785115,
+            "wQ": 0.1099525106127603,
+            "wInstQ": 0.1099525106127603,
+            "wFinMinusG": 0.13888124902643137,
+            "wNetFin": 0.07714330243645619,
+            "eta": 0.02259298163275897
+          }
+        ],
+        "eta": 0.09430031333308851,
+        "ok": true,
+        "deeper": false
+      },
+      {
+        "label": "header, chimney dgkamin",
+        "side": "W",
+        "at": 3655,
+        "span": 1460,
+        "section": {
+          "b": 100,
+          "h": 220
+        },
+        "material": "C24",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 0.19986440802519492,
+            "Vd": 0.27378686030848637,
+            "sigma": 0.2477657950725557,
+            "fmd": 11.076923076923075,
+            "tau": 0.03733457186024815,
+            "fvd": 1.846153846153846,
+            "eta_m": 0.022367745388494616,
+            "eta_v": 0.02022289309096775
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 0.7062949139179365,
+            "Vd": 0.9675272793396397,
+            "sigma": 0.8755722073362849,
+            "fmd": 16.615384615384617,
+            "tau": 0.13193553809176903,
+            "fvd": 2.769230769230769,
+            "eta_m": 0.05269647544153566,
+            "eta_v": 0.04764338875536104
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              5.325,
+              6.785
+            ],
+            "cantilever": false,
+            "l": 1460,
+            "wG": 0.026943045035027792,
+            "wQ": 0.06144316567406248,
+            "wInstQ": 0.06144316567406248,
+            "wFinMinusG": 0.07760899269507915,
+            "wNetFin": 0.04310887205604447,
+            "eta": 0.01262530801521832
+          }
+        ],
+        "eta": 0.05269647544153566,
+        "ok": true,
+        "deeper": false
+      },
+      {
+        "label": "header, dormer (upper)",
+        "side": "E",
+        "at": 5435,
+        "span": 6140,
+        "section": {
+          "b": 120,
+          "h": 440
+        },
+        "material": "GL24h",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 15.526210271840958,
+            "Vd": 5.948682027461779,
+            "sigma": 4.009868355330826,
+            "fmd": 11.425862599092234,
+            "tau": 0.23659530791041167,
+            "fvd": 1.6153846153846154,
+            "eta_m": 0.3509466633748426,
+            "eta_v": 0.14646376203977865
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 62.24662516580718,
+            "Vd": 23.75807699797866,
+            "sigma": 16.076091210177474,
+            "fmd": 17.13879389863835,
+            "tau": 0.9449235169650602,
+            "fvd": 2.423076923076923,
+            "eta_m": 0.9379943130919319,
+            "eta_v": 0.389968435572882
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              0.645,
+              6.785
+            ],
+            "cantilever": false,
+            "l": 6140,
+            "wG": 3.8862106393349443,
+            "wQ": 10.506531612832486,
+            "wInstQ": 10.506531612832486,
+            "wFinMinusG": 12.838257996433452,
+            "wNetFin": 6.217937022935911,
+            "eta": 0.513348450138395
+          }
+        ],
+        "eta": 0.9379943130919319,
+        "ok": true,
+        "deeper": true
+      }
+    ],
+    "dormers": [
+      {
+        "label": "dormer",
+        "side": "E",
+        "type": "gable",
+        "pitch": 20,
+        "run": 3.4750000000000005,
+        "width": 6.14,
+        "eaveLen": 1.1840138215229117,
+        "P": {
+          "G": 5.781253394650071,
+          "S": 15.814094498550903
+        },
+        "cheek": {
+          "G": 1.6636700416259196,
+          "S": 4.550818560734072,
+          "x0": 1.34,
+          "x1": 2.524013821522912
+        },
+        "purlin": {
+          "span": 3475,
+          "q": {
+            "G": 3.327340083251839,
+            "S": 9.101637121468144
+          },
+          "section": {
+            "b": 240,
+            "h": 220
+          },
+          "material": "C24",
+          "uls": [
+            {
+              "combo": "1.35 G",
+              "kmod": 0.6,
+              "Md": 6.780326247710537,
+              "Vd": 7.8046920832365885,
+              "sigma": 3.502234632081889,
+              "fmd": 11.076923076923075,
+              "tau": 0.4434484138202607,
+              "fvd": 1.846153846153846,
+              "eta_m": 0.31617395984072616,
+              "eta_v": 0.24020122415264122
+            },
+            {
+              "combo": "1.35 G + 1.5 S",
+              "kmod": 0.9,
+              "Md": 27.388068143561178,
+              "Vd": 31.525833832459487,
+              "sigma": 14.146729412996475,
+              "fmd": 16.615384615384617,
+              "tau": 1.7912405586624707,
+              "fvd": 2.769230769230769,
+              "eta_m": 0.8514235294858988,
+              "eta_v": 0.6468368684058922
+            }
+          ],
+          "sls": [
+            {
+              "span": [
+                0,
+                3.4750000000000005
+              ],
+              "cantilever": false,
+              "l": 3475,
+              "wG": 2.696897770376407,
+              "wQ": 7.377119334214067,
+              "wInstQ": 7.377119334214067,
+              "wFinMinusG": 8.99525799643991,
+              "wNetFin": 4.315036432602251,
+              "eta": 0.6368736115868258
+            }
+          ],
+          "eta": 0.8514235294858988,
+          "ok": true,
+          "deeper": false
+        },
+        "G": 0,
+        "S": 0,
+        "sillG": 1.5517774561425768,
+        "sillS": 4.060000932219586,
+        "length": 6140
+      }
+    ],
+    "ridge": {
+      "search": null,
+      "section": {
+        "b": 140,
+        "h": 400
+      },
+      "selfWeight": 0.2352,
+      "q": {
+        "G": 5.164748090991865,
+        "S": 12.012818734950159
+      },
+      "points": {
+        "G": [
+          {
+            "x": 6.055,
+            "P": -1.6487785700218152
+          },
+          {
+            "x": 1.375,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 2.155,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 2.935,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 3.715,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 4.495,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 5.275,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 6.055,
+            "P": -1.3575717965915166
+          },
+          {
+            "x": 5.275,
+            "P": 0.34845742566403715
+          },
+          {
+            "x": 6.835,
+            "P": 0.34845742566364946
+          },
+          {
+            "x": 0.595,
+            "P": 3.698874824938179
+          },
+          {
+            "x": 6.835,
+            "P": 3.698874826234113
+          }
+        ],
+        "S": [
+          {
+            "x": 6.055,
+            "P": -3.7600120812564013
+          },
+          {
+            "x": 1.375,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 2.155,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 2.935,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 3.715,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 4.495,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 5.275,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 6.055,
+            "P": -3.5518899555500676
+          },
+          {
+            "x": 5.275,
+            "P": 0.794651358364078
+          },
+          {
+            "x": 6.835,
+            "P": 0.7946513583610351
+          },
+          {
+            "x": 0.595,
+            "P": 9.977171635008581
+          },
+          {
+            "x": 6.835,
+            "P": 9.977171638542806
+          }
+        ]
+      },
+      "supports": [
+        {
+          "v": 0,
+          "what": "gable wall",
+          "G": 12.812227999150826,
+          "S": 30.172964128139782,
+          "design": 62.55595399106329
+        },
+        {
+          "v": 5835,
+          "what": "post dgst1",
+          "G": 23.13561242472883,
+          "S": 52.592049714392694,
+          "design": 110.12115134497296
+        },
+        {
+          "v": 8845,
+          "what": "post dgst2",
+          "G": 17.641566516596185,
+          "S": 42.01514262408367,
+          "design": 86.83882873353036
+        },
+        {
+          "v": 13000,
+          "what": "gable wall",
+          "G": 17.415964040685047,
+          "S": 40.40406841273878,
+          "design": 84.11765407403298
+        }
+      ],
+      "check": {
+        "section": {
+          "b": 140,
+          "h": 400
+        },
+        "material": "GL24h",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 16.598963840168082,
+            "Vd": 17.85507108683376,
+            "sigma": 4.44615102861645,
+            "fmd": 11.535283318069776,
+            "tau": 0.669565165756266,
+            "fvd": 1.6153846153846154,
+            "eta_m": 0.38543925675857904,
+            "eta_v": 0.4144927216586409
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 58.113334169739446,
+            "Vd": 62.55595399106329,
+            "sigma": 15.56607165260878,
+            "fmd": 17.302924977104666,
+            "tau": 2.3458482746648732,
+            "fvd": 2.423076923076923,
+            "eta_m": 0.8996208255659606,
+            "eta_v": 0.9681278593855033
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              0,
+              5.835
+            ],
+            "cantilever": false,
+            "l": 5835,
+            "wG": 3.823780088965226,
+            "wQ": 8.497298048723124,
+            "wInstQ": 8.497298048723124,
+            "wFinMinusG": 10.791566102102259,
+            "wNetFin": 6.118048142344362,
+            "eta": 0.4368790770551735
+          },
+          {
+            "span": [
+              5.835,
+              8.845
+            ],
+            "cantilever": false,
+            "l": 3010,
+            "wG": 0.3682926354042015,
+            "wQ": 0.7497020000935378,
+            "wInstQ": 0.7497020000935378,
+            "wFinMinusG": 0.9706775813360587,
+            "wNetFin": 0.5892682166467224,
+            "eta": 0.074721129577429
+          },
+          {
+            "span": [
+              8.845,
+              13
+            ],
+            "cantilever": false,
+            "l": 4155,
+            "wG": 1.0465452247427462,
+            "wQ": 2.3802621456316673,
+            "wInstQ": 2.3802621456316673,
+            "wFinMinusG": 3.008189280477315,
+            "wNetFin": 1.6744723595883941,
+            "eta": 0.17186008271708794
+          },
+          {
+            "span": [
+              13,
+              14.34
+            ],
+            "cantilever": true,
+            "l": 2680,
+            "wG": 0.5579175321273399,
+            "wQ": 1.2509019949794868,
+            "wInstQ": 1.2509019949794868,
+            "wFinMinusG": 1.5856525142558908,
+            "wNetFin": 0.8926680514037438,
+            "eta": 0.14002634272158437
+          }
+        ],
+        "eta": 0.9681278593855033,
+        "ok": true
+      }
+    },
+    "purlins": [],
+    "plates": [
+      {
+        "side": "W",
+        "u": 0,
+        "G": 4.899857062949256,
+        "S": 11.174042462788078,
+        "design": 23.375870729163612
+      },
+      {
+        "side": "E",
+        "u": 8910,
+        "G": 4.2708431542802066,
+        "S": 11.174042462788078,
+        "design": 22.526701952460396
+      }
+    ],
+    "notes": [
+      {
+        "code": "N_DESIGN_TRIMMER",
+        "message": "rafter at 5275 (W) carries the headers of chimney dgkamin: 150 wide needed at 220 deep (e.g. doubled)."
+      },
+      {
+        "code": "N_DESIGN_TRIMMER",
+        "message": "rafter at 6835 (W) carries the headers of chimney dgkamin: 150 wide needed at 220 deep (e.g. doubled)."
+      },
+      {
+        "code": "N_DESIGN_TRIMMER",
+        "message": "rafter at 595 (E) carries the headers of dormer: 300 wide needed at 220 deep (e.g. doubled)."
+      },
+      {
+        "code": "N_DESIGN_TRIMMER",
+        "message": "rafter at 6835 (E) carries the headers of dormer: 300 wide needed at 220 deep (e.g. doubled)."
+      },
+      {
+        "code": "N_DESIGN",
+        "message": "preliminary design: sk 3.71 kN/m2, rafters 100/220 C24 (max. utilisation 0.81), ridge beam 140/400 GL24h (0.97). Not a structural proof."
+      }
+    ]
+  },
+  "buildUp": {
+    "layers": [
+      {
+        "name": "visible boarding (Sichtschalung) spruce, tongue and groove",
+        "thickness": 24,
+        "load": 0.12,
+        "assumed": true
+      },
+      {
+        "name": "vapour control layer / airtightness",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "over-rafter insulation 120 mm as built today, wood fibre boards 140 kg/m3 (type ASSUMED)",
+        "thickness": 120,
+        "load": 0.17,
+        "assumed": true
+      },
+      {
+        "name": "underlay",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "counter battens 40/60",
+        "thickness": 40,
+        "load": 0.02
+      },
+      {
+        "name": "battens 30/50",
+        "thickness": 30,
+        "load": 0.02
+      },
+      {
+        "name": "clay roof tiles, red (OGS §5 (1)), to the top of the tiles",
+        "thickness": 60,
+        "load": 0.55,
+        "assumed": true
+      }
+    ],
+    "thickness": 276,
+    "exposed": true,
+    "vertical": {
+      "W": 307.07813557115213,
+      "E": 307.07813557115213
+    },
+    "gLayers": 0.9000000000000001,
+    "gRafters": 0.11846153846153845,
+    "g": 1.0184615384615385,
+    "screws": [
+      {
+        "side": "W",
+        "Gk": 0.2667050057064747,
+        "Sk": 0.9111248506794074,
+        "Ed": 1.7267390337228519,
+        "spacing": null
+      },
+      {
+        "side": "E",
+        "Gk": 0.2667050057064747,
+        "Sk": 0.9111248506794074,
+        "Ed": 1.7267390337228519,
+        "spacing": null
+      }
+    ],
+    "screwRd": null
+  },
+  "level": 2,
+  "levelName": "Dachgeschoss",
+  "ring": [
+    {
+      "x": -1340,
+      "y": 0
+    },
+    {
+      "x": 10250,
+      "y": 0
+    },
+    {
+      "x": 10250,
+      "y": 14340
+    },
+    {
+      "x": -1340,
+      "y": 14340
+    }
+  ],
+  "cutList": [
+    {
+      "type": "ridge",
+      "section": "140 x 400",
+      "length": 14340,
+      "count": 1
+    },
+    {
+      "type": "rafter",
+      "section": "100 x 220",
+      "length": 6370,
+      "count": 28
+    },
+    {
+      "type": "rafter-cut",
+      "section": "100 x 220",
+      "length": 3930,
+      "count": 1
+    },
+    {
+      "type": "rafter-cut",
+      "section": "100 x 220",
+      "length": 1660,
+      "count": 7
+    },
+    {
+      "type": "rafter-cut",
+      "section": "100 x 220",
+      "length": 960,
+      "count": 7
+    },
+    {
+      "type": "rafter-cut",
+      "section": "100 x 220",
+      "length": 760,
+      "count": 1
+    },
+    {
+      "type": "header",
+      "section": "100 x 220",
+      "length": 6140,
+      "count": 2
+    },
+    {
+      "type": "header",
+      "section": "100 x 220",
+      "length": 1460,
+      "count": 2
+    },
+    {
+      "type": "header",
+      "section": "100 x 220",
+      "length": 680,
+      "count": 6
+    }
+  ],
+  "pv": [
+    {
+      "side": "W",
+      "pitch": 26,
+      "module": {
+        "length": 1767,
+        "width": 1041,
+        "wp": 410
+      },
+      "orientation": "portrait",
+      "gap": 20,
+      "margins": {
+        "eaves": 300,
+        "ridge": 300,
+        "verge": 150,
+        "opening": 300,
+        "chimney": 0
+      },
+      "lift": 120,
+      "rows": 3,
+      "perRow": [
+        7,
+        3,
+        7
+      ],
+      "count": 17,
+      "kwp": 6.97,
+      "shift": 20,
+      "eaves": -1340,
+      "modules": [
+        {
+          "row": 1,
+          "col": 1,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 6744,
+          "v1": 7785,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 7805,
+          "v1": 8846,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 8866,
+          "v1": 9907,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 9927,
+          "v1": 10968,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 10988,
+          "v1": 12029,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 12049,
+          "v1": 13090,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "s0": 107.74873475946106,
+          "s1": 1874.748734759461,
+          "v0": 13110,
+          "v1": 14151,
+          "side": "W",
+          "u0": -1243.1560787019282,
+          "u1": 345.0130011086999
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "s0": 1894.748734759461,
+          "s1": 3661.748734759461,
+          "v0": 10988,
+          "v1": 12029,
+          "side": "W",
+          "u0": 362.98888203468323,
+          "u1": 1951.1579618453115
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "s0": 1894.748734759461,
+          "s1": 3661.748734759461,
+          "v0": 12049,
+          "v1": 13090,
+          "side": "W",
+          "u0": 362.98888203468323,
+          "u1": 1951.1579618453115
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "s0": 1894.748734759461,
+          "s1": 3661.748734759461,
+          "v0": 13110,
+          "v1": 14151,
+          "side": "W",
+          "u0": 362.98888203468323,
+          "u1": 1951.1579618453115
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 6744,
+          "v1": 7785,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 7805,
+          "v1": 8846,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 8866,
+          "v1": 9907,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 9927,
+          "v1": 10968,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 10988,
+          "v1": 12029,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 12049,
+          "v1": 13090,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "s0": 3681.748734759461,
+          "s1": 5448.7487347594615,
+          "v0": 13110,
+          "v1": 14151,
+          "side": "W",
+          "u0": 1969.133842771295,
+          "u1": 3557.3029225819237
+        }
+      ],
+      "notes": [
+        {
+          "code": "N_PV_FIELD",
+          "message": "PV W: 17 modules 1767 x 1041 portrait in 3 rows (7 / 3 / 7), 6.97 kWp at 410 Wp; slid +20 along the ridge."
+        }
+      ]
+    }
+  ]
+}

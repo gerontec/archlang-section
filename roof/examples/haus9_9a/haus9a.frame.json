@@ -1,0 +1,1004 @@
+{
+  "axis": "y",
+  "ridge": 4455,
+  "pitch": 26,
+  "box": {
+    "u0": -2940,
+    "u1": 8960,
+    "v0": -9840,
+    "v1": 0
+  },
+  "centres": 780,
+  "lines": [
+    -9545,
+    -8765,
+    -7985,
+    -7205,
+    -6425,
+    -5645,
+    -4865,
+    -4085,
+    -3305,
+    -2525,
+    -1745,
+    -965,
+    -185
+  ],
+  "members": [
+    {
+      "type": "ridge",
+      "label": "ridge beam",
+      "section": [
+        160,
+        600
+      ],
+      "u0": 4375,
+      "u1": 4535,
+      "v0": -9840,
+      "v1": 0,
+      "length": 9840
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -9595,
+      "v1": -9495,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -8815,
+      "v1": -8715,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -8035,
+      "v1": -7935,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -7255,
+      "v1": -7155,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -6475,
+      "v1": -6375,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -5695,
+      "v1": -5595,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -4915,
+      "v1": -4815,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -4135,
+      "v1": -4035,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -3355,
+      "v1": -3255,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -2575,
+      "v1": -2475,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -1795,
+      "v1": -1695,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -1015,
+      "v1": -915,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "W",
+      "section": [
+        100,
+        160
+      ],
+      "u0": -2940,
+      "u1": 4375,
+      "v0": -235,
+      "v1": -135,
+      "length": 8139
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -9595,
+      "v1": -9495,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -8815,
+      "v1": -8715,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -8035,
+      "v1": -7935,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -7255,
+      "v1": -7155,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -6475,
+      "v1": -6375,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -5695,
+      "v1": -5595,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -4915,
+      "v1": -4815,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -4135,
+      "v1": -4035,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -3355,
+      "v1": -3255,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -2575,
+      "v1": -2475,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -1795,
+      "v1": -1695,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -1015,
+      "v1": -915,
+      "length": 4923
+    },
+    {
+      "type": "rafter",
+      "label": "rafter",
+      "side": "E",
+      "section": [
+        100,
+        160
+      ],
+      "u0": 4535,
+      "u1": 8960,
+      "v0": -235,
+      "v1": -135,
+      "length": 4923
+    },
+    {
+      "type": "purlin",
+      "label": "purlin W",
+      "side": "W",
+      "section": [
+        180,
+        600
+      ],
+      "u0": 1140,
+      "u1": 1320,
+      "v0": -9840,
+      "v1": 0,
+      "length": 9840
+    }
+  ],
+  "openings": [],
+  "notes": [
+    {
+      "code": "N_RAFTER_GRID",
+      "message": "13 rafters a slope, 680 clear (780 centres); 245 and 135 from the last rafters to the verges."
+    },
+    {
+      "code": "N_ASYMMETRIC",
+      "message": "asymmetric gable: W 26° over 7315, E 26° over 4425 (plan runs); eaves edges 3568 and 2158 below the ridge beam's side."
+    },
+    {
+      "code": "N_DESIGN",
+      "message": "preliminary design: sk 3.71 kN/m2, rafters 100/160 C24 (max. utilisation 0.69), ridge beam 160/600 GL24h (0.94), purlin W 180/600 (0.97). Not a structural proof."
+    },
+    {
+      "code": "N_BUILDUP",
+      "message": "roof build-up 276 mm above the rafters (7 layers), g = 0.99 kN/m2 with the rafters; exposed rafters: visible quality."
+    }
+  ],
+  "design": {
+    "basis": {
+      "sk": 3.7058783067867034,
+      "zone": "3",
+      "altitude": 681,
+      "g": 0.9861538461538463,
+      "pvLoad": 0.15,
+      "pvSides": [],
+      "serviceClass": 1,
+      "snowDuration": "short",
+      "psi2": 0,
+      "gammaM": 1.3,
+      "centres": 780,
+      "materials": {
+        "rafter": {
+          "name": "C24",
+          "fmk": 24,
+          "fvk": 4,
+          "E0mean": 11000,
+          "weight": 4.2,
+          "kcr": 0.5,
+          "glulam": false
+        },
+        "ridge": {
+          "name": "GL24h",
+          "fmk": 24,
+          "fvk": 3.5,
+          "E0mean": 11500,
+          "weight": 4.2,
+          "kcr": 0.7142857142857143,
+          "glulam": true
+        }
+      }
+    },
+    "slopes": [
+      {
+        "side": "W",
+        "cos": 0.898794046299167,
+        "alpha": 26,
+        "mu": 0.8,
+        "s": 2.964702645429363,
+        "gArea": 0.9861538461538463,
+        "xp": 1.35,
+        "xr": 7.395,
+        "purl": [
+          4.17
+        ],
+        "sups": [
+          1.35,
+          4.17,
+          7.395
+        ],
+        "gh": 0.8558134126135155,
+        "sh": 2.312468063434903
+      },
+      {
+        "side": "E",
+        "cos": 0.898794046299167,
+        "alpha": 26,
+        "mu": 0.8,
+        "s": 2.964702645429363,
+        "gArea": 0.9861538461538463,
+        "xp": 1.35,
+        "xr": 4.505,
+        "purl": [],
+        "sups": [
+          1.35,
+          4.505
+        ],
+        "gh": 0.8558134126135155,
+        "sh": 2.312468063434903
+      }
+    ],
+    "rafter": {
+      "section": {
+        "b": 100,
+        "h": 160
+      },
+      "checks": [
+        {
+          "side": "W",
+          "section": {
+            "b": 100,
+            "h": 160
+          },
+          "material": "C24",
+          "uls": [
+            {
+              "combo": "1.35 G",
+              "kmod": 0.6,
+              "Md": 1.0915336064829326,
+              "Vd": 1.9786581123333031,
+              "sigma": 2.558281890194373,
+              "fmd": 11.076923076923075,
+              "tau": 0.37099839606249435,
+              "fvd": 1.846153846153846,
+              "eta_m": 0.23095600397588092,
+              "eta_v": 0.20095746453385113
+            },
+            {
+              "combo": "1.35 G + 1.5 S",
+              "kmod": 0.9,
+              "Md": 4.368645400498068,
+              "Vd": 7.9191841737771895,
+              "sigma": 10.239012657417346,
+              "fmd": 16.615384615384617,
+              "tau": 1.484847032583223,
+              "fvd": 2.769230769230769,
+              "eta_m": 0.616236872900118,
+              "eta_v": 0.5361947617661639
+            }
+          ],
+          "sls": [
+            {
+              "span": [
+                0,
+                1.35
+              ],
+              "cantilever": true,
+              "l": 3004,
+              "wG": 2.5663922121105514,
+              "wQ": 6.934572351033956,
+              "wInstQ": 6.934572351033956,
+              "wFinMinusG": 8.474407678300286,
+              "wNetFin": 4.106227539376882,
+              "eta": 0.6925280380822374
+            },
+            {
+              "span": [
+                1.35,
+                4.17
+              ],
+              "cantilever": false,
+              "l": 3138,
+              "wG": 0.30343338230558536,
+              "wQ": 0.8198983512292489,
+              "wInstQ": 0.8198983512292489,
+              "wFinMinusG": 1.0019583806126002,
+              "wNetFin": 0.4854934116889366,
+              "eta": 0.07839571879312258
+            },
+            {
+              "span": [
+                4.17,
+                7.395
+              ],
+              "cantilever": false,
+              "l": 3588,
+              "wG": 2.2677227704782386,
+              "wQ": 6.1275465027366245,
+              "wInstQ": 6.1275465027366245,
+              "wFinMinusG": 7.488180165023568,
+              "wNetFin": 3.628356432765182,
+              "eta": 0.5123164944261359
+            }
+          ],
+          "eta": 0.6925280380822374,
+          "ok": true
+        },
+        {
+          "side": "E",
+          "section": {
+            "b": 100,
+            "h": 160
+          },
+          "material": "C24",
+          "uls": [
+            {
+              "combo": "1.35 G",
+              "kmod": 0.6,
+              "Md": 1.0528109625294892,
+              "Vd": 1.9380315516030728,
+              "sigma": 2.4675256934284904,
+              "fmd": 11.076923076923075,
+              "tau": 0.36338091592557614,
+              "fvd": 1.846153846153846,
+              "eta_m": 0.2227627362122943,
+              "eta_v": 0.1968313294596871
+            },
+            {
+              "combo": "1.35 G + 1.5 S",
+              "kmod": 0.9,
+              "Md": 4.213665746737073,
+              "Vd": 7.756584473119599,
+              "sigma": 9.875779093915014,
+              "fmd": 16.615384615384617,
+              "tau": 1.4543595887099248,
+              "fvd": 2.769230769230769,
+              "eta_m": 0.5943755936152554,
+              "eta_v": 0.5251854070341395
+            }
+          ],
+          "sls": [
+            {
+              "span": [
+                0,
+                1.35
+              ],
+              "cantilever": true,
+              "l": 3004,
+              "wG": 0.25249091938341117,
+              "wQ": 0.6822482316541335,
+              "wInstQ": 0.6822482316541335,
+              "wFinMinusG": 0.8337427832841802,
+              "wNetFin": 0.4039854710134579,
+              "eta": 0.06813340541209667
+            },
+            {
+              "span": [
+                1.35,
+                4.505
+              ],
+              "cantilever": false,
+              "l": 3510,
+              "wG": 2.0658842075089354,
+              "wQ": 5.582164502458394,
+              "wInstQ": 5.582164502458394,
+              "wFinMinusG": 6.821695026963755,
+              "wNetFin": 3.305414732014297,
+              "eta": 0.47707285771209096
+            }
+          ],
+          "eta": 0.5943755936152554,
+          "ok": true
+        }
+      ]
+    },
+    "trimmers": [],
+    "headers": [],
+    "dormers": [],
+    "ridge": {
+      "search": null,
+      "section": {
+        "b": 160,
+        "h": 600
+      },
+      "selfWeight": 0.4032,
+      "q": {
+        "G": 3.264932575978614,
+        "S": 7.732602796948081
+      },
+      "points": {
+        "G": [],
+        "S": []
+      },
+      "supports": [
+        {
+          "v": -8800,
+          "what": "steel column SHS 140x6 S235 outside the north wall 9a, own frost-proof pad footing",
+          "G": 17.96187815534546,
+          "S": 42.54056279264579,
+          "design": 88.05937969868505
+        },
+        {
+          "v": 0,
+          "what": "north wall Haus",
+          "G": 14.165058392284108,
+          "S": 33.54824872932333,
+          "design": 69.44520192356855
+        }
+      ],
+      "check": {
+        "section": {
+          "b": 160,
+          "h": 600
+        },
+        "material": "GL24h",
+        "uls": [
+          {
+            "combo": "1.35 G",
+            "kmod": 0.6,
+            "Md": 41.482341843292055,
+            "Vd": 19.6645701730424,
+            "sigma": 4.3210772753429225,
+            "fmd": 11.076923076923075,
+            "tau": 0.43016247253530243,
+            "fvd": 1.6153846153846154,
+            "eta_m": 0.3900972540240139,
+            "eta_v": 0.26629105442661577
+          },
+          {
+            "combo": "1.35 G + 1.5 S",
+            "kmod": 0.9,
+            "Md": 150.64453231398153,
+            "Vd": 71.4125539987721,
+            "sigma": 15.69213878270641,
+            "fmd": 16.615384615384617,
+            "tau": 1.5621496187231394,
+            "fvd": 2.423076923076923,
+            "eta_m": 0.9444342785888116,
+            "eta_v": 0.6446966680444702
+          }
+        ],
+        "sls": [
+          {
+            "span": [
+              -9.84,
+              -8.8
+            ],
+            "cantilever": true,
+            "l": 2080,
+            "wG": 2.7340281659055186,
+            "wQ": 6.475219120345576,
+            "wInstQ": 6.475219120345576,
+            "wFinMinusG": 8.115636019888887,
+            "wNetFin": 4.37444506544883,
+            "eta": 0.9339258346652282
+          },
+          {
+            "span": [
+              -8.8,
+              0
+            ],
+            "cantilever": false,
+            "l": 8800,
+            "wG": 7.439537402591997,
+            "wQ": 17.619655655535215,
+            "wInstQ": 17.619655655535215,
+            "wFinMinusG": 22.083378097090414,
+            "wNetFin": 11.903259844147195,
+            "eta": 0.6006700791659733
+          }
+        ],
+        "eta": 0.9444342785888116,
+        "ok": true
+      }
+    },
+    "purlins": [
+      {
+        "label": "purlin W",
+        "side": "W",
+        "u": 1230,
+        "v0": -9840,
+        "v1": 0,
+        "section": {
+          "b": 180,
+          "h": 600
+        },
+        "material": "GL24h",
+        "q": {
+          "G": 4.104341804610519,
+          "S": 9.864561254336236
+        },
+        "check": {
+          "section": {
+            "b": 180,
+            "h": 600
+          },
+          "material": "GL24h",
+          "uls": [
+            {
+              "combo": "1.35 G",
+              "kmod": 0.6,
+              "Md": 47.430438498902014,
+              "Vd": 24.115669525572137,
+              "sigma": 4.391707268416853,
+              "fmd": 11.076923076923075,
+              "tau": 0.46891579633056923,
+              "fvd": 1.6153846153846154,
+              "eta_m": 0.39647357284318824,
+              "eta_v": 0.29028120725225715
+            },
+            {
+              "combo": "1.35 G + 1.5 S",
+              "kmod": 0.9,
+              "Md": 174.09317982841165,
+              "Vd": 88.51644058686261,
+              "sigma": 16.11973887300108,
+              "fmd": 16.615384615384617,
+              "tau": 1.7211530114112175,
+              "fvd": 2.423076923076923,
+              "eta_m": 0.9701694692083982,
+              "eta_v": 0.7103171158205025
+            }
+          ],
+          "sls": [
+            {
+              "span": [
+                -9.84,
+                -8.49
+              ],
+              "cantilever": true,
+              "l": 2700,
+              "wG": 3.3625788589712546,
+              "wQ": 8.081774546553845,
+              "wInstQ": 8.081774546553845,
+              "wFinMinusG": 10.099321861936598,
+              "wNetFin": 5.380126174354007,
+              "eta": 0.8979749496170942
+            },
+            {
+              "span": [
+                -8.49,
+                0
+              ],
+              "cantilever": false,
+              "l": 8490,
+              "wG": 7.000349691739696,
+              "wQ": 16.82495796484798,
+              "wInstQ": 16.82495796484798,
+              "wFinMinusG": 21.025167779891795,
+              "wNetFin": 11.200559506783513,
+              "eta": 0.594521482856819
+            }
+          ],
+          "eta": 0.9701694692083982,
+          "ok": true
+        },
+        "search": null,
+        "supports": [
+          {
+            "v": -8490,
+            "what": "north gable wall 9a (like the old ridge purlin)",
+            "G": 23.404320344055414,
+            "S": 56.25100506754757,
+            "design": 115.97234006579616
+          },
+          {
+            "v": 0,
+            "what": "north wall Haus",
+            "G": 16.982403013312098,
+            "S": 40.81627767512098,
+            "design": 84.15066058065281
+          }
+        ]
+      }
+    ],
+    "plates": [
+      {
+        "side": "W",
+        "u": -1590,
+        "G": 3.0152225464120748,
+        "S": 8.147343497963949,
+        "design": 16.291565684602226
+      },
+      {
+        "side": "E",
+        "u": 7610,
+        "G": 3.5289435987690903,
+        "S": 9.535453931361149,
+        "design": 19.067254755379995
+      }
+    ],
+    "notes": [
+      {
+        "code": "N_DESIGN",
+        "message": "preliminary design: sk 3.71 kN/m2, rafters 100/160 C24 (max. utilisation 0.69), ridge beam 160/600 GL24h (0.94), purlin W 180/600 (0.97). Not a structural proof."
+      }
+    ]
+  },
+  "buildUp": {
+    "layers": [
+      {
+        "name": "visible boarding (Sichtschalung) spruce, tongue and groove",
+        "thickness": 24,
+        "load": 0.12,
+        "assumed": true
+      },
+      {
+        "name": "vapour control layer / airtightness",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "over-rafter insulation 120 mm as built today, wood fibre boards 140 kg/m3 (type ASSUMED)",
+        "thickness": 120,
+        "load": 0.17,
+        "assumed": true
+      },
+      {
+        "name": "underlay",
+        "thickness": 1,
+        "load": 0.01
+      },
+      {
+        "name": "counter battens 40/60",
+        "thickness": 40,
+        "load": 0.02
+      },
+      {
+        "name": "battens 30/50",
+        "thickness": 30,
+        "load": 0.02
+      },
+      {
+        "name": "clay roof tiles, red (OGS §5 (1)), to the top of the tiles",
+        "thickness": 60,
+        "load": 0.55,
+        "assumed": true
+      }
+    ],
+    "thickness": 276,
+    "exposed": true,
+    "vertical": {
+      "W": 307.07813557115213,
+      "E": 307.07813557115213
+    },
+    "gLayers": 0.9000000000000001,
+    "gRafters": 0.08615384615384616,
+    "g": 0.9861538461538463,
+    "screws": [
+      {
+        "side": "W",
+        "Gk": 0.2667050057064747,
+        "Sk": 0.9111248506794074,
+        "Ed": 1.7267390337228519,
+        "spacing": null
+      },
+      {
+        "side": "E",
+        "Gk": 0.2667050057064747,
+        "Sk": 0.9111248506794074,
+        "Ed": 1.7267390337228519,
+        "spacing": null
+      }
+    ],
+    "screwRd": null
+  },
+  "level": 1,
+  "levelName": "Obergeschoss",
+  "ring": [
+    {
+      "x": -2940,
+      "y": -9840
+    },
+    {
+      "x": 8960,
+      "y": -9840
+    },
+    {
+      "x": 8960,
+      "y": 0
+    },
+    {
+      "x": -2940,
+      "y": 0
+    }
+  ],
+  "cutList": [
+    {
+      "type": "ridge",
+      "section": "160 x 600",
+      "length": 9840,
+      "count": 1
+    },
+    {
+      "type": "purlin",
+      "section": "180 x 600",
+      "length": 9840,
+      "count": 1
+    },
+    {
+      "type": "rafter",
+      "section": "100 x 160",
+      "length": 8140,
+      "count": 13
+    },
+    {
+      "type": "rafter",
+      "section": "100 x 160",
+      "length": 4930,
+      "count": 13
+    }
+  ],
+  "pv": []
+}

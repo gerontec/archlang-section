@@ -142,6 +142,10 @@ ist gegen das offizielle Schema gültig. Der Export ist **rudimentär**:
 "btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 } }
 ```
 
+Ein echtes Projekt zum Nachprüfen, mit allen Exporten (Sparrenpläne, Holzlisten, Vorbemessungen,
+BTLx mit Kerven): [`examples/haus9_9a`](https://github.com/gerontec/archlang-section/tree/main/roof/examples/haus9_9a).
+Zimmerer und Entwickler: bitte meldet, was eure Software daraus macht.
+
 Beispiel: [`examples/haus.btlx`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.btlx),
 aus `example/haus.arch` mit
 [`examples/haus.roof.json`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.roof.json):

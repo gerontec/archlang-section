@@ -1,0 +1,10 @@
+type,section_mm,length_mm,count
+ridge,140x400,14340,1
+rafter,100x220,6370,28
+rafter-cut,100x220,3930,1
+rafter-cut,100x220,1660,7
+rafter-cut,100x220,960,7
+rafter-cut,100x220,760,1
+header,100x220,6140,2
+header,100x220,1460,2
+header,100x220,680,6

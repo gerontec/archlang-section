@@ -137,6 +137,10 @@ against the official schema. It is **rudimentary**:
 "btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 } }
 ```
 
+A real project to check, with all its exports (framing plans, cut lists, design reports, BTLx with
+birdsmouths): [`examples/haus9_9a`](https://github.com/gerontec/archlang-section/tree/main/roof/examples/haus9_9a).
+Carpenters and developers: please report what your software makes of it.
+
 Example: [`examples/haus.btlx`](examples/haus.btlx), from `example/haus.arch` with
 [`examples/haus.roof.json`](examples/haus.roof.json):
 `npx archlang-roof ../example/haus.arch --config examples/haus.roof.json -o out/haus --btlx`.
