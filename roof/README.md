@@ -117,6 +117,10 @@ against the official schema. It is **rudimentary**:
   square where they end at a header. A widened trimming rafter is one part of that width;
 - no birdsmouths, notches, laps, drillings or fixings, no dormer framing, no battens.
 
+Example: [`examples/haus.btlx`](examples/haus.btlx), from `example/haus.arch` with
+[`examples/haus.roof.json`](examples/haus.roof.json):
+`npx archlang-roof ../example/haus.arch --config examples/haus.roof.json -o out/haus --btlx`.
+
 Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
 Hundegger's own BVN/BVX formats are not published; their machines also read BTLx.
 

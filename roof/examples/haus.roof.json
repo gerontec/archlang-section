@@ -92,5 +92,9 @@
     "g": 1.0,
     "pvLoad": 0.15,
     "serviceClass": 1
+  },
+  "btlx": {
+    "ridgeTop": 8775,
+    "project": "haus (archlang-section example)"
   }
 }
