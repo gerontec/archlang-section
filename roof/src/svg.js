@@ -55,8 +55,8 @@ export function frameSvg(frame, o = {}) {
   out.push("</g>");
   out.push(`<polygon class="ring" points="${frame.ring.map((p) => `${p.x},${p.y}`).join(" ")}"/>`);
   for (const op of frame.openings) out.push(rect(op, `open ${op.kind}`));
-  for (const m of frame.members) if (m.type !== "ridge") out.push(rect(m, m.type));
-  for (const m of frame.members) if (m.type === "ridge") out.push(rect(m, "ridge"));
+  for (const m of frame.members) if (m.type !== "ridge" && m.type !== "purlin") out.push(rect(m, m.type));
+  for (const m of frame.members) if (m.type === "ridge" || m.type === "purlin") out.push(rect(m, "ridge"));
   for (const f of frame.pv ?? []) for (const mo of f.modules) out.push(rect(mo, "pv"));
 
   // opening labels, outside the opening on the eaves side

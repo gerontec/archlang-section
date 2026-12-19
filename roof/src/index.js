@@ -47,7 +47,7 @@ const DEFAULTS = {
  *
  * @param {string} source   the .arch source
  * @param {object} config   see README (level, ridge {axis, at}, pitch, ridgeBeam, rafter, align,
- *                          chimneyClearance, roofWindows, roof)
+ *                          chimneyClearance, roofWindows, roof, purlins)
  * @param {{world?: object}} [opts]
  */
 export function planFrame(source, config, opts = {}) {
@@ -120,7 +120,7 @@ export function planFrame(source, config, opts = {}) {
   if (cfg.design) {
     const sizes = { rafter: cfg.rafter, ridgeBeam: cfg.ridgeBeam };
     const pvSides = (cfg.pv ?? []).map((p) => p.side);
-    const d = designRoof(frame, cfg.design, supports, sizes, pvSides);
+    const d = designRoof(frame, { ...cfg.design, purlins: cfg.purlins }, supports, sizes, pvSides);
     if (cfg.design.select !== false) {
       // lay the frame out again with the sections picked (the rafter width, and so the grid, stays)
       cfg.rafter = { ...cfg.rafter, depth: d.rafter.section.h };
@@ -129,6 +129,13 @@ export function planFrame(source, config, opts = {}) {
     }
     frame.design = d;
     frame.notes.push(...d.notes);
+  }
+  // purlins (Mittelpfetten): level beams under the rafters of one slope, on posts
+  for (const [k, p] of (cfg.purlins ?? []).entries()) {
+    const dp = frame.design?.purlins?.[k];
+    const sec = dp ? [dp.section.b, dp.section.h] : [p.width ?? 160, p.depth ?? 240];
+    const v0 = p.from ?? box.v0, v1 = p.to ?? box.v1;
+    frame.members.push({ type: "purlin", label: p.label ?? `purlin ${p.side}`, side: p.side, section: sec, u0: p.at - sec[0] / 2, u1: p.at + sec[0] / 2, v0, v1, length: Math.round(v1 - v0) });
   }
   frame.notes.unshift(...notes);
   frame.level = level.level;

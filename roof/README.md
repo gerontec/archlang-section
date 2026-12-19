@@ -99,6 +99,7 @@ cutListCsv(frame.cutList);
 | `chimneyClearance` | Gap round a chimney's outer face, mm (default 60) |
 | `roofWindows` | `at` along the ridge (centre), `across` the plan position of its centre, `width`, `length` along the slope, `side` (W/E or N/S, default from `across`) |
 | `roof` | Index of the level's roof, when there is more than one across the ridge |
+| `purlins` | Purlins (*Mittelpfetten*) for long rafters: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, the purlin's axis `at` across the ridge, `supports` along it (walls or posts, `what` names them); optional `from`/`to`, `label`, and `width`/`depth` without a `design` block |
 
 Until ArchLang has a roof window of its own, roof windows are given here.
 
@@ -122,7 +123,7 @@ Add a `design` block and the sections are picked, not given:
 | `pvLoad` | Extra kN/m² on slopes that carry PV (default 0.15) |
 | `serviceClass` | 1, 2 or 3 (EN 1995-1-1), default 1 |
 | `rafterMaterial`, `ridgeMaterial` | `C24` or `GL24h` (defaults C24 and GL24h) |
-| `eaves`, `ridgeSupports` | Override the supports read from the plan: `eaves.lo` / `eaves.hi` (u of the wall plates), `ridgeSupports` (v of each support) |
+| `eaves`, `ridgeSupports` | Override the supports read from the plan: `eaves.lo` / `eaves.hi` (u of the wall plates), `ridgeSupports` (v of each support, or `{ "v": …, "what": "north wall" }`) |
 | `select` | `false` checks the configured sections instead of picking them |
 
 How it works:
@@ -140,6 +141,10 @@ How it works:
   or less than a regular one, the difference goes on it as a point load.
 - **Checks** (EN 1995-1-1 with DIN EN 1995-1-1/NA): bending and shear, and the deflections
   w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300 for every span and cantilever.
+- **Purlins.** A purlin makes every rafter of its slope a beam over two fields (wall plate,
+  purlin, ridge beam). The purlin is a level beam over its supports, loaded by a regular rafter's
+  reaction on it and its own weight, and picked like the ridge beam; its supports' reactions are
+  in the report.
 - **Picking.** The rafter depth (its width stays, so the grid does), the smallest glulam ridge beam,
   and for each header the rafter section if it passes, else the smallest that does. A trimming
   rafter that needs more width is reported (e.g. doubled). The frame is then laid out again with

@@ -264,7 +264,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
 
   const eavesU = { [sLo]: cfg.eaves?.lo ?? supports.eaves.lo, [sHi]: cfg.eaves?.hi ?? supports.eaves.hi };
   for (const sd of [sLo, sHi]) if (eavesU[sd] === undefined) throw new Error(`no eaves support on side ${sd}: the plan has no exterior wall parallel to the ridge there (set design.eaves).`);
-  const ridgeSup = cfg.ridgeSupports ? cfg.ridgeSupports.map((v) => ({ v, what: "given" })) : supports.ridgeSupports;
+  const ridgeSup = cfg.ridgeSupports ? cfg.ridgeSupports.map((v) => (typeof v === "number" ? { v, what: "given" } : { v: v.v, what: v.what ?? "given" })) : supports.ridgeSupports;
   if (ridgeSup.length < 2) throw new Error("the ridge beam needs at least two supports (gable walls or posts on its line), or set design.ridgeSupports.");
 
   // per slope: plan run from the eaves edge (x = 0) to the ridge line
@@ -275,12 +275,17 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const alpha = pitchOf(sd), cos = Math.cos((alpha * Math.PI) / 180);
     const mu = shapeCoefficient(alpha), s = mu * sk;
     const gArea = g + (pvSides.includes(sd) ? pvLoad : 0);
-    return { side: sd, X, cos, alpha, mu, s, gArea, xp: X(eavesU[sd]), xr: X(ridge), gh: (gArea / cos) * e, sh: s * e };
+    // purlins (Mittelpfetten) on this slope: intermediate supports of every rafter
+    const purl = (cfg.purlins ?? []).filter((p) => p.side === sd).map((p) => X(p.at));
+    const xp = X(eavesU[sd]), xr = X(ridge);
+    for (const x of purl) if (!(x > Math.min(xp, xr) && x < Math.max(xp, xr))) throw new Error(`purlin on ${sd} must lie between the eaves wall and the ridge.`);
+    const sups = [...new Set([xp, ...purl, xr].map((x) => Math.round(x * 1e6) / 1e6))].sort((a, b) => a - b);
+    return { side: sd, X, cos, alpha, mu, s, gArea, xp, xr, purl, sups, gh: (gArea / cos) * e, sh: s * e };
   });
 
   // a rafter: uniform loads on its plan run, optional point loads (kN) from headers
   // extra: point loads { G, S } and optional partial uniform loads { UG, US } ({x0, x1, q})
-  const rafterBeam = (sl, extra = { G: [], S: [] }, range = [0, sl.xr], sups = [sl.xp, sl.xr], q = { G: sl.gh, S: sl.sh }) => ({
+  const rafterBeam = (sl, extra = { G: [], S: [] }, range = [0, sl.xr], sups = sl.sups, q = { G: sl.gh, S: sl.sh }) => ({
     G: beam({ x0: range[0], x1: range[1], supports: sups, uniform: [{ x0: range[0], x1: range[1], q: q.G }, ...(extra.UG ?? [])], points: extra.G }),
     S: beam({ x0: range[0], x1: range[1], supports: sups, uniform: [{ x0: range[0], x1: range[1], q: q.S }, ...(extra.US ?? [])], points: extra.S }),
   });
@@ -293,7 +298,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   };
 
   // regular rafters
-  const regular = slopes.map((sl) => ({ sl, bm: { ...rafterBeam(sl), supports: [sl.xp, sl.xr] } }));
+  const regular = slopes.map((sl) => ({ sl, bm: { ...rafterBeam(sl), supports: sl.sups } }));
   const select = cfg.select !== false;
   let rafterH = sizes.rafter.depth;
   const chosen = select ? pickRafter(regular.map((r) => [r.sl, r.bm])) : null;
@@ -367,7 +372,9 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const eavesTotal = { G: 0, S: 0 }; // all load on the cut rafters' eaves pieces (kN)
     for (const c of op.cuts) {
       // the two pieces of the cut rafter: eaves edge .. lower header, upper header .. ridge
-      const pieces = [[0, xa, [sl.xp, xa].filter((x) => x <= xa + 1e-9)], [xb, sl.xr, [xb, sl.xr]]];
+      // (a purlin under a piece supports it as well)
+      const inside = (a, b) => sl.sups.filter((x) => x > a + 1e-9 && x < b - 1e-9);
+      const pieces = [[0, xa, [...inside(0, xa), xa]], [xb, sl.xr, [xb, ...inside(xb, sl.xr), sl.xr]]];
       for (const [x0, x1, sups0] of pieces) {
         if (x1 - x0 < 0.01) continue;
         const sups = [...new Set(sups0.map((x) => Math.round(x * 1e6) / 1e6))];
@@ -422,11 +429,11 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   }
   const trimmerChecks = [...trimmers.values()].map((t) => {
     const bm = rafterBeam(t.sl, { G: t.G, S: t.S, UG: t.UG, US: t.US });
-    let check = checkMember({ section: rafterSec, mat: mR, ...bm, supports: [t.sl.xp, t.sl.xr], cos: t.sl.cos, env });
+    let check = checkMember({ section: rafterSec, mat: mR, ...bm, supports: t.sl.sups, cos: t.sl.cos, env });
     let width = rafterSec.b;
     if (!check.ok) {
       for (const f of [1.5, 2, 2.5, 3]) {
-        const c2 = checkMember({ section: { b: rafterSec.b * f, h: rafterSec.h }, mat: mR, ...bm, supports: [t.sl.xp, t.sl.xr], cos: t.sl.cos, env });
+        const c2 = checkMember({ section: { b: rafterSec.b * f, h: rafterSec.h }, mat: mR, ...bm, supports: t.sl.sups, cos: t.sl.cos, env });
         if (c2.ok) { check = c2; width = rafterSec.b * f; break; }
       }
     }
@@ -464,6 +471,36 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const G = ridgeRes.G.reactions[i].R, S = ridgeRes.S.reactions[i].R;
     return { v: s.v, what: s.what, G, S, design: GAMMA_G * G + GAMMA_Q * S };
   });
+  // purlins: a level beam over its posts, loaded by a regular rafter's reaction on it (the rafters
+  // at openings are not corrected here), plus its own weight; picked like the ridge beam
+  const purlins = (cfg.purlins ?? []).map((p, k) => {
+    const sl = slopes.find((s) => s.side === p.side), x = sl.X(p.at);
+    const r = rafterChecks.find((q) => q.side === p.side);
+    const qp = (lc) => r.reactions[lc].find((q) => Math.abs(q.x - x) < 1e-6).R / e;
+    const ps = (p.supports ?? []).map((v) => v / 1000);
+    if (ps.length < 2) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
+    const pv0 = (p.from ?? box.v0) / 1000, pv1 = (p.to ?? box.v1) / 1000;
+    const L = (q) => beam({ x0: pv0, x1: pv1, supports: ps, uniform: [{ x0: pv0, x1: pv1, q }] });
+    const bG = L(qp("G")), bS = L(qp("S")), unit = L(1);
+    const forSec = (sec) => {
+      const sw = (sec.b * sec.h * 1e-6) * mB.weight;
+      const G = combine([[1, bG], [sw, unit]]);
+      return { G, S: bS, sw, check: checkMember({ section: sec, mat: mB, G, S: bS, supports: ps, cos: 1, env }) };
+    };
+    let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
+    if (select) {
+      const cands = RIDGE_WIDTHS.flatMap((b) => RIDGE_DEPTHS.filter((h) => h >= b).map((h) => ({ b, h }))).sort((a, c) => a.b * a.h - c.b * c.h || a.h - c.h);
+      const ok = cands.find((c) => forSec(c).check.ok);
+      if (ok) sec = ok;
+      else notes.push({ code: "W_DESIGN_PURLIN", message: `purlin ${p.label ?? k + 1}: no ${mB.name} section passes; more posts needed.` });
+    }
+    const res = forSec(sec);
+    return {
+      label: p.label ?? `purlin ${p.side}`, side: p.side, u: p.at, v0: pv0 * 1000, v1: pv1 * 1000, section: sec, material: mB.name,
+      q: { G: qp("G") + res.sw, S: qp("S") }, check: res.check,
+      supports: ps.map((v, i) => ({ v: v * 1000, what: p.what?.[i] ?? "post", G: res.G.reactions[i].R, S: res.S.reactions[i].R, design: GAMMA_G * res.G.reactions[i].R + GAMMA_Q * res.S.reactions[i].R })),
+    };
+  });
   const plates = rafterChecks.map((r) => {
     const sl = slopes.find((s) => s.side === r.side);
     const at = (lc) => r.reactions[lc].find((q) => Math.abs(q.x - sl.xp) < 1e-6).R / e;
@@ -472,7 +509,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
 
   notes.push({
     code: "N_DESIGN",
-    message: `preliminary design: sk ${sk.toFixed(2)} kN/m2, rafters ${rafterSec.b}/${rafterSec.h} ${mR.name} (max. utilisation ${Math.max(...rafterChecks.map((r) => r.eta)).toFixed(2)}), ridge beam ${ridgeSec.b}/${ridgeSec.h} ${mB.name} (${ridgeRes.check.eta.toFixed(2)}). Not a structural proof.`,
+    message: `preliminary design: sk ${sk.toFixed(2)} kN/m2, rafters ${rafterSec.b}/${rafterSec.h} ${mR.name} (max. utilisation ${Math.max(...rafterChecks.map((r) => r.eta)).toFixed(2)}), ridge beam ${ridgeSec.b}/${ridgeSec.h} ${mB.name} (${ridgeRes.check.eta.toFixed(2)})${purlins.map((p) => `, ${p.label} ${p.section.b}/${p.section.h} (${p.check.eta.toFixed(2)})`).join("")}. Not a structural proof.`,
   });
   return {
     basis: {
@@ -486,6 +523,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     headers,
     dormers,
     ridge: { section: ridgeSec, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
+    purlins,
     plates,
     notes,
   };

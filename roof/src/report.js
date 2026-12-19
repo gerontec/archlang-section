@@ -65,6 +65,8 @@ export function designReport(frame, o = {}) {
     ...d.trimmers.map((t) => ({ name: `trimming rafter at ${Math.round(t.line)} (${t.side}), carries ${t.carries.join(", ")}`, ...t })),
     ...d.headers.map((h) => ({ name: `${h.label}, span ${h.span} mm`, ...h })),
     { name: `ridge beam, supports at ${d.ridge.supports.map((s) => Math.round(s.v)).join(", ")}`, ...d.ridge.check },
+
+    ...(d.purlins ?? []).map((p) => ({ name: `${p.label} (purlin at ${Math.round(p.u)}), supports at ${p.supports.map((s) => Math.round(s.v)).join(", ")}`, ...p.check })),
   ];
   L.push(memberTable(rows));
   L.push("");
@@ -85,6 +87,15 @@ export function designReport(frame, o = {}) {
   L.push("");
   L.push(detail(d.ridge.check));
   L.push("");
+  for (const p of d.purlins ?? []) {
+    L.push(`### ${p.label[0].toUpperCase() + p.label.slice(1)} in detail`);
+    L.push("");
+    L.push(`A purlin (Mittelpfette) under the rafters of slope ${p.side} at ${Math.round(p.u)}, from ${Math.round(p.v0)} to ${Math.round(p.v1)}, on ${p.supports.map((s) => `${s.what} ${Math.round(s.v)}`).join(", ")}. `
+      + `Line load from a regular rafter's reaction: g = ${f(p.q.G)} kN/m (own weight included), s = ${f(p.q.S)} kN/m. **${p.section.b}/${p.section.h} ${p.material}**.`);
+    L.push("");
+    L.push(detail(p.check));
+    L.push("");
+  }
   if (d.dormers.length) {
     L.push("## Dormer");
     L.push("");
@@ -111,6 +122,7 @@ export function designReport(frame, o = {}) {
   L.push("|---|---|---|---|---|");
   for (const p of d.plates) L.push(`| eaves wall ${p.side} (wall plate) | line ${Math.round(p.u)} | ${f(p.G)} kN/m | ${f(p.S)} kN/m | ${f(p.design)} kN/m |`);
   for (const s of d.ridge.supports) L.push(`| ridge beam on ${s.what} | ${Math.round(s.v)} | ${f(s.G)} kN | ${f(s.S)} kN | ${f(s.design)} kN |`);
+  for (const p of d.purlins ?? []) for (const s of p.supports) L.push(`| ${p.label} on ${s.what} | ${Math.round(s.v)} | ${f(s.G)} kN | ${f(s.S)} kN | ${f(s.design)} kN |`);
   L.push("");
   L.push("Rafters at the ends and beside openings carry different widths; the line loads above are for a regular rafter. "
     + "The posts' reactions go down through the floors to the foundations: that path is the engineer's to check.");

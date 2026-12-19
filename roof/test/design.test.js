@@ -135,3 +135,32 @@ test("without a design block nothing is sized", () => {
   assert.equal(f.design, undefined);
   assert.equal(f.members.find((m) => m.type === "ridge").section[1], cfg.ridgeBeam.depth);
 });
+
+test("a purlin: the rafters span two fields, the purlin carries their middle reaction to its supports", () => {
+  const plan = fileURLToPath(new URL("../../example/haus.arch", import.meta.url));
+  // Haus Nord under the Haus's ridge line: the west rafters would span 6 m
+  const base = {
+    level: 1, ridge: { axis: "y", at: 4455 }, pitch: 26, align: 10345,
+    rafter: { width: 100, depth: 200, clear: 680 },
+    design: { snow: { zone: "3", altitude: 681 }, g: 1.0, eaves: { lo: -1590, hi: 7610 }, ridgeSupports: [-8490, { v: -140, what: "north wall Haus" }] },
+  };
+  const src = readFileSync(plan, "utf8"), world = nodeWorld(plan);
+  const f0 = planFrame(src, base, { world });
+  assert.ok(f0.notes.some((n) => n.code === "W_DESIGN_RAFTER"), "no rafter spans 6 m");
+  const f = planFrame(src, { ...base, purlins: [{ side: "W", at: 1230, supports: [-8490, -140] }] }, { world });
+  const d = f.design;
+  assert.ok(!f.notes.some((n) => n.code === "W_DESIGN_RAFTER"));
+  assert.ok(d.rafter.checks.every((c) => c.ok) && d.ridge.check.ok);
+  assert.equal(d.ridge.supports[1].what, "north wall Haus");
+  const p = d.purlins[0];
+  assert.ok(p.check.ok);
+  const len = (p.v1 - p.v0) / 1000;
+  near(p.supports.reduce((s, r) => s + r.S, 0), p.q.S * len, 1e-6, "snow on the purlin");
+  near(p.supports.reduce((s, r) => s + r.G, 0), p.q.G * len, 1e-6, "permanent on the purlin");
+  // the rafter's three reactions balance its load
+  const sl = d.slopes.find((s) => s.side === "W");
+  assert.equal(sl.sups.length, 3);
+  const m = f.members.find((x) => x.type === "purlin");
+  assert.deepEqual([m.section[0], m.section[1]], [p.section.b, p.section.h]);
+  assert.match(designReport(f, { plan: "haus.arch" }), /Purlin W in detail/);
+});
