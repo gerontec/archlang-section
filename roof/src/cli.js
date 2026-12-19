@@ -63,7 +63,7 @@ if (config.leanTo) {
     writeFileSync(prefix + ".hardware.csv", "item,count\n" + hardware.map((h) => `"${h.item.replace(/"/g, '""')}",${h.count}`).join("\n") + "\n");
   }
   const { members, ...rest } = f;
-  writeFileSync(prefix + ".frame.json", JSON.stringify({ ...rest, members: members.map(({ part, ...m }) => ({ ...m, origin: part.origin, X: part.X, Y: part.Y })) }, null, 2) + "\n");
+  writeFileSync(prefix + ".frame.json", JSON.stringify({ ...rest, members: members.map(({ part, ...m }) => ({ ...m, origin: part.origin, X: part.X, Y: part.Y, edges: part.edges })) }, null, 2) + "\n");
   if (values.png) {
     const { renderPngFromSvg } = await import("@chanmeng666/archlang");
     writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));

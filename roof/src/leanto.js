@@ -490,7 +490,9 @@ function solid(C, X, Y, b, h, start, end, anchor = "top") {
     const incl = deg(Math.acos(Math.max(-1, Math.min(1, v3.dot(u, w)))));
     return { kind: "JackRafterCut", orient, x: xAt(pl, 0, 0) - xs, angle, incl, square: Math.abs(angle - 90) < 0.05 && Math.abs(incl - 90) < 0.05 };
   };
-  return { origin, X, Y, L: xe - xs, xs, cuts: [cut(start, "start"), cut(end, "end")], O };
+  // the four long edges [y, z, x at the start cut, x at the end cut] from the origin: the solid as cut
+  const edges = corners.map(([y, z]) => [y, z, xAt(start, y, z) - xs, xAt(end, y, z) - xs]);
+  return { origin, X, Y, L: xe - xs, xs, cuts: [cut(start, "start"), cut(end, "end")], O, edges };
 }
 
 function membersLeanTo(model, layout) {

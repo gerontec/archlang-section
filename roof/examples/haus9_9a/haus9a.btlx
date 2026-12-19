@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BTLx xmlns="https://www.design2machine.com" Version="2.1.0" Language="en">
   <FileHistory>
-    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.9.0" FileName="haus9a.btlx" Date="2026-12-19" Time="17:32:34" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
+    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.10.0" FileName="haus9a.btlx" Date="2026-12-19" Time="18:07:29" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
   </FileHistory>
-  <Project Name="Haus 9 + 9a, Haus 9a" GUID="{7189aa46-da33-4bca-b4eb-806da0ec8e15}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
+  <Project Name="Haus 9 + 9a, Haus 9a" GUID="{9f2826a5-34d1-4197-91d4-8738f3511e44}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
     <UserAttributes>
       <UserAttribute Name="Roof" Value="new"/>
       <UserAttribute Name="Parts" Value="28 of 28 (new only)"/>
@@ -15,7 +15,7 @@
     <Parts>
       <Part SingleMemberNumber="1" Designation="ridge beam" Annotation="ridge beam" Group="roof" Material="timber" TimberGrade="GL24h" Package="new" Count="1" ProcessingQuality="visible" Length="9840.0" Height="600.0" Width="160.0">
         <Transformations>
-          <Transformation GUID="{10ebb56f-d868-495a-93d0-a7fa71c0f75c}">
+          <Transformation GUID="{936eb783-e9ca-4524-ad6b-1ae7a709a8a9}">
             <Position>
               <ReferencePoint X="4535.0" Y="9840.0" Z="7833.9"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -30,7 +30,7 @@
       </Part>
       <Part SingleMemberNumber="2" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{210a5191-4c91-4a63-abc8-4d2cc194beb1}">
+          <Transformation GUID="{416519c2-758f-4387-a895-c2bd0ee7c22e}">
             <Position>
               <ReferencePoint X="-2940.0" Y="9595.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -89,7 +89,7 @@
       </Part>
       <Part SingleMemberNumber="3" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{284d33d4-c5d0-4f19-866e-eaf535a882da}">
+          <Transformation GUID="{a1d7cfac-3fca-4fdc-83f2-b009c4283c69}">
             <Position>
               <ReferencePoint X="-2940.0" Y="8815.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -148,7 +148,7 @@
       </Part>
       <Part SingleMemberNumber="4" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1f28d5d0-6a1c-4a32-90f4-695dd46c0589}">
+          <Transformation GUID="{5dc8e108-4861-4f81-abf6-640f123e6773}">
             <Position>
               <ReferencePoint X="-2940.0" Y="8035.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -207,7 +207,7 @@
       </Part>
       <Part SingleMemberNumber="5" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{4777043e-9d10-4673-a0b7-947dd9f386c9}">
+          <Transformation GUID="{36a91efb-db2c-44ee-8ebd-bfa448f87bb1}">
             <Position>
               <ReferencePoint X="-2940.0" Y="7255.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -266,7 +266,7 @@
       </Part>
       <Part SingleMemberNumber="6" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{ad112cde-4c9a-46d0-b367-a3d863a9e239}">
+          <Transformation GUID="{bddc7043-3e4d-45e2-84c5-2fc75360ed0a}">
             <Position>
               <ReferencePoint X="-2940.0" Y="6475.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -325,7 +325,7 @@
       </Part>
       <Part SingleMemberNumber="7" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{923a3e1b-7c41-438a-b48d-6375a494a6b1}">
+          <Transformation GUID="{b7dbf531-4847-498d-8035-7155fbfcc607}">
             <Position>
               <ReferencePoint X="-2940.0" Y="5695.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -384,7 +384,7 @@
       </Part>
       <Part SingleMemberNumber="8" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{26806890-c8fd-48cc-928d-90f589a6152e}">
+          <Transformation GUID="{15a34de2-4219-4a9c-8c07-19fcdf99a86a}">
             <Position>
               <ReferencePoint X="-2940.0" Y="4915.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -443,7 +443,7 @@
       </Part>
       <Part SingleMemberNumber="9" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{a2e2640d-6a43-46ae-b02b-66f00845e2ef}">
+          <Transformation GUID="{0ca7c947-9771-4021-af99-118a9febecd0}">
             <Position>
               <ReferencePoint X="-2940.0" Y="4135.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -502,7 +502,7 @@
       </Part>
       <Part SingleMemberNumber="10" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{b825ea38-69ad-49e2-91e2-f306c0c9df25}">
+          <Transformation GUID="{955003c7-e865-447a-b8eb-01e7aebb134b}">
             <Position>
               <ReferencePoint X="-2940.0" Y="3355.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -561,7 +561,7 @@
       </Part>
       <Part SingleMemberNumber="11" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{01b2cbfc-8b56-4d06-98fa-d371b237b61d}">
+          <Transformation GUID="{5d5dc7fb-7a07-4485-883a-793a914271d7}">
             <Position>
               <ReferencePoint X="-2940.0" Y="2575.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -620,7 +620,7 @@
       </Part>
       <Part SingleMemberNumber="12" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{36b31825-0791-40b9-be08-0105e4d2bcfa}">
+          <Transformation GUID="{75c791ee-0fc7-42c3-aa6b-889b2bcd3383}">
             <Position>
               <ReferencePoint X="-2940.0" Y="1795.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -679,7 +679,7 @@
       </Part>
       <Part SingleMemberNumber="13" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{ba5cf846-b101-4d61-8466-f6ad9571dffe}">
+          <Transformation GUID="{f537fdca-ac57-47c7-a0b5-38adbce2d047}">
             <Position>
               <ReferencePoint X="-2940.0" Y="1015.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -738,7 +738,7 @@
       </Part>
       <Part SingleMemberNumber="14" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{92f47d5c-a496-4714-a71d-e36da9c558c1}">
+          <Transformation GUID="{aaab8155-76d3-4b1d-a981-3458b9c49fd8}">
             <Position>
               <ReferencePoint X="-2940.0" Y="235.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -797,7 +797,7 @@
       </Part>
       <Part SingleMemberNumber="15" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{90f4855a-be10-404b-9aba-815ad0ea708b}">
+          <Transformation GUID="{4f5cd430-8db5-4ec5-8e4a-d1b653220d98}">
             <Position>
               <ReferencePoint X="8960.0" Y="9495.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -843,7 +843,7 @@
       </Part>
       <Part SingleMemberNumber="16" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{0d0ecacc-1a7f-453a-816b-61e591a22f19}">
+          <Transformation GUID="{a27c70bb-deb9-4d0f-ad2f-7dfa363528db}">
             <Position>
               <ReferencePoint X="8960.0" Y="8715.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -889,7 +889,7 @@
       </Part>
       <Part SingleMemberNumber="17" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{fbc81c1f-e354-447d-a1cc-9b0a2deec06f}">
+          <Transformation GUID="{a60127f4-5726-479c-ae4c-2be4b6026921}">
             <Position>
               <ReferencePoint X="8960.0" Y="7935.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -935,7 +935,7 @@
       </Part>
       <Part SingleMemberNumber="18" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{74028c32-eca8-4941-8560-dba00f6e89c3}">
+          <Transformation GUID="{144aa3b5-9860-49a9-997e-a76f6cf0dfca}">
             <Position>
               <ReferencePoint X="8960.0" Y="7155.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -981,7 +981,7 @@
       </Part>
       <Part SingleMemberNumber="19" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{2ee8b199-a572-4c3f-a30d-d4deed8cef32}">
+          <Transformation GUID="{bece05ac-6a42-44da-b4df-7becc49496d3}">
             <Position>
               <ReferencePoint X="8960.0" Y="6375.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1027,7 +1027,7 @@
       </Part>
       <Part SingleMemberNumber="20" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{112f4dd5-0eb7-4caa-9356-ece88a0a8162}">
+          <Transformation GUID="{01efc2df-1a7a-48fe-bfa3-d8b1fd2da98c}">
             <Position>
               <ReferencePoint X="8960.0" Y="5595.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1073,7 +1073,7 @@
       </Part>
       <Part SingleMemberNumber="21" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{e9c2faa9-7c80-47ac-952e-4e88bdcda726}">
+          <Transformation GUID="{8ece94b1-3a9f-48fe-b367-1c68654d3d9c}">
             <Position>
               <ReferencePoint X="8960.0" Y="4815.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1119,7 +1119,7 @@
       </Part>
       <Part SingleMemberNumber="22" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{bca7f049-7e49-43fd-897e-8e96f0d7802e}">
+          <Transformation GUID="{09274422-e9a7-403f-b105-6d1a868c32ca}">
             <Position>
               <ReferencePoint X="8960.0" Y="4035.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1165,7 +1165,7 @@
       </Part>
       <Part SingleMemberNumber="23" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{b07a09ff-7832-4050-bad7-33ec723db30a}">
+          <Transformation GUID="{73072f03-dba2-448b-ab22-22a260a08c9f}">
             <Position>
               <ReferencePoint X="8960.0" Y="3255.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1211,7 +1211,7 @@
       </Part>
       <Part SingleMemberNumber="24" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{cd0298be-100c-446c-88af-7bea9a795bda}">
+          <Transformation GUID="{6ebbba2f-873f-47bd-b6fe-f28eb2c35ce8}">
             <Position>
               <ReferencePoint X="8960.0" Y="2475.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1257,7 +1257,7 @@
       </Part>
       <Part SingleMemberNumber="25" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{e8ea2b60-21cf-4500-b206-6910320c85cd}">
+          <Transformation GUID="{87e80d68-0362-41b3-9eb0-baa628c826d1}">
             <Position>
               <ReferencePoint X="8960.0" Y="1695.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1303,7 +1303,7 @@
       </Part>
       <Part SingleMemberNumber="26" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{e2be3510-3b5e-4c16-9f55-49dc23a25a83}">
+          <Transformation GUID="{46510603-3c59-4503-8af3-130b1aaab9f1}">
             <Position>
               <ReferencePoint X="8960.0" Y="915.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1349,7 +1349,7 @@
       </Part>
       <Part SingleMemberNumber="27" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{b6024bd3-f6f7-4aed-b0d7-261d8c6cc929}">
+          <Transformation GUID="{83afb33c-5aad-4441-98c4-016cb68e0326}">
             <Position>
               <ReferencePoint X="8960.0" Y="135.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1395,7 +1395,7 @@
       </Part>
       <Part SingleMemberNumber="28" Designation="purlin" Annotation="purlin W W" Group="roof" Material="timber" TimberGrade="GL24h" Package="new" Count="1" ProcessingQuality="visible" Length="9840.0" Height="600.0" Width="180.0">
         <Transformations>
-          <Transformation GUID="{44e8584e-c5fd-4650-bb2d-d0b2f9d4c6ba}">
+          <Transformation GUID="{b0b09726-de90-4883-a40c-01ac69f3aa23}">
             <Position>
               <ReferencePoint X="1320.0" Y="9840.0" Z="6122.6"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>

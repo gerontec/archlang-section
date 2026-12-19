@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BTLx xmlns="https://www.design2machine.com" Version="2.1.0" Language="en">
   <FileHistory>
-    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.9.0" FileName="haus9.btlx" Date="2026-12-19" Time="17:32:33" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
+    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.10.0" FileName="haus9.btlx" Date="2026-12-19" Time="18:07:28" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
   </FileHistory>
-  <Project Name="Haus 9 + 9a, Haus 9" GUID="{271157eb-e5aa-4075-ad46-69a75814149e}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
+  <Project Name="Haus 9 + 9a, Haus 9" GUID="{9265d3d0-8b76-48aa-b12c-7493b88328ba}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
     <UserAttributes>
       <UserAttribute Name="Roof" Value="existing"/>
       <UserAttribute Name="Parts" Value="5 of 58 (new only)"/>
@@ -17,7 +17,7 @@
     <Parts>
       <Part SingleMemberNumber="29" Designation="header" Annotation="header, dormer E" Group="roof" Material="timber" TimberGrade="GL24h" Package="new" Count="1" ProcessingQuality="visible" Length="6140.0" Height="440.0" Width="120.0">
         <Transformations>
-          <Transformation GUID="{52d72038-2967-474a-a033-ab7259a6f5a0}">
+          <Transformation GUID="{c95a4452-e129-4b1d-a06d-3103f396db36}">
             <Position>
               <ReferencePoint X="5296.0" Y="-645.0" Z="7573.2"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -32,7 +32,7 @@
       </Part>
       <Part SingleMemberNumber="30" Designation="header" Annotation="header, dormer E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="6140.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1f390f26-0631-4d66-9bcf-6d3bf9c4b07d}">
+          <Transformation GUID="{f7d8a869-fcd3-433a-ba65-564e92ca6e70}">
             <Position>
               <ReferencePoint X="8658.5" Y="-645.0" Z="6178.0"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -47,7 +47,7 @@
       </Part>
       <Part SingleMemberNumber="32" Designation="doubling, trimming rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="200.0">
         <Transformations>
-          <Transformation GUID="{d877b13a-64f3-4890-9d58-5265e07bf75a}">
+          <Transformation GUID="{504573e9-e191-46bd-8e16-2bfd533d8f49}">
             <Position>
               <ReferencePoint X="10250.0" Y="-545.0" Z="5401.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -93,7 +93,7 @@
       </Part>
       <Part SingleMemberNumber="48" Designation="doubling, trimming rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="6476.9" Height="220.0" Width="200.0">
         <Transformations>
-          <Transformation GUID="{fca98966-dfc7-4af5-b82f-13a661e5c6a6}">
+          <Transformation GUID="{e68178b5-ca9f-4a76-a3bd-d78b20ca584e}">
             <Position>
               <ReferencePoint X="10250.0" Y="-7085.0" Z="5401.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -139,7 +139,7 @@
       </Part>
       <Part SingleMemberNumber="58" Designation="dormer ridge purlin" Annotation="dormer ridge purlin E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="3475.0" Height="220.0" Width="240.0">
         <Transformations>
-          <Transformation GUID="{a43e64bf-7462-4a12-8cef-3ac2a80db6fa}">
+          <Transformation GUID="{d67179d2-f5e8-41bd-ac2d-7f880e48dee0}">
             <Position>
               <ReferencePoint X="5485.0" Y="-3595.0" Z="7750.6"/>
               <XVector X="1.000000" Y="0.000000" Z="0.000000"/>
