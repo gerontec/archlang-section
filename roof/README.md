@@ -6,13 +6,17 @@ layout of PV modules on it.
 A timber roof frame for [ArchLang](https://github.com/ChanMeng666/archlang) plans: the ridge
 beam, rafters on a fixed clear spacing, and the headers round everything that passes through the
 roof. The German carpenter calls the one at the chimney the *Kaminwechsel*. The package draws a
-framing plan and writes a cut list.
+framing plan and writes a cut list. Given the site's snow load zone and altitude, it also makes a
+**preliminary design** (*Vorbemessung*): it picks the rafter, ridge beam and header sections and
+writes a report with the loads, utilisations and support reactions for the structural engineer.
+Optionally it puts a shed dormer in the middle of one slope.
 
-> **Not a structural, electrical or fire-safety design, and not a check of any of them.** Sections, spacing and pitch are what
-> you give it; nothing is sized, loaded or verified, and the PV layout knows no wind or snow zones,
-> fixings, strings or yields. Have the frame designed by a carpenter or a structural engineer and the
-> PV system by a solar installer. archlang-roof is an independent community package. It is not part of
-> ArchLang and is not reviewed by ArchLang's maintainers.
+> **A preliminary design, not a structural proof; not an electrical or fire-safety design.** The
+> design covers snow and permanent loads only (no wind, no drifts) and leaves out connections,
+> bearing pressure, axial forces, stability and fire; the PV layout knows no fixings, strings or
+> yields. A structural engineer checks and signs the frame, a solar installer the PV system.
+> archlang-roof is an independent community package. It is not part of ArchLang and is not reviewed
+> by ArchLang's maintainers.
 
 ![Framing plan of the example house](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
@@ -41,6 +45,7 @@ Outputs, for `-o out/haus`:
 | `haus.frame.json` | Every member (type, section, plan rectangle, length along the slope), the openings, the notes |
 | `haus.cutlist.csv` | Type, section, length (rounded up to 10 mm), count |
 | `haus.pv.csv` | With PV fields: each module's side, row, column, plan rectangle and slope distances |
+| `haus.design.md` | With a `design` block: the preliminary design for the structural engineer |
 
 Lengths are along the slope, without the plumb and seat cuts at ridge and eaves.
 
@@ -49,7 +54,10 @@ Lengths are along the slope, without the plumb and seat cuts at ridge and eaves.
 ```sh
 npm install archlang-roof @chanmeng666/archlang
 npx archlang-roof plan.arch --config plan.roof.json -o out/plan --png
+npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E   # with a shed dormer
 ```
+
+`--no-design` ignores the config's `design` block and keeps the sections as given.
 
 ```js
 import { readFileSync } from "node:fs";
@@ -94,6 +102,62 @@ cutListCsv(frame.cutList);
 
 Until ArchLang has a roof window of its own, roof windows are given here.
 
+## Preliminary design
+
+Add a `design` block and the sections are picked, not given:
+
+```json
+"design": {
+  "snow": { "zone": "3", "altitude": 681 },
+  "g": 1.0,
+  "pvLoad": 0.15,
+  "serviceClass": 1
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `snow.zone`, `snow.altitude` | German snow load zone (1, 1a, 2, 2a, 3) and the site's altitude in m: s_k after DIN EN 1991-1-3/NA. Or `snow.sk` in kN/m² directly (other countries) |
+| `g` | Permanent load in kN/m² of roof surface: covering, battens, insulation, lining and the rafters (default 1.0) |
+| `pvLoad` | Extra kN/m² on slopes that carry PV (default 0.15) |
+| `serviceClass` | 1, 2 or 3 (EN 1995-1-1), default 1 |
+| `rafterMaterial`, `ridgeMaterial` | `C24` or `GL24h` (defaults C24 and GL24h) |
+| `eaves`, `ridgeSupports` | Override the supports read from the plan: `eaves.lo` / `eaves.hi` (u of the wall plates), `ridgeSupports` (v of each support) |
+| `select` | `false` checks the configured sections instead of picking them |
+
+How it works:
+
+- **Supports from the plan.** The rafters bear on the eaves walls (the longest exterior wall
+  parallel to the ridge on each side, at its centre line) and on the ridge beam. The ridge beam
+  bears on the exterior walls across it (the gables) and on every `column` standing on its line.
+- **Loads.** Snow s = μ1 · s_k (μ1 from the pitch) on the plan area, the permanent load on the
+  roof surface. ULS combinations 1.35 G and 1.35 G + 1.5 S with kmod for permanent and for snow
+  (short-term up to 1000 m, medium-term above); γ_M = 1.3.
+- **Members.** Each rafter is a beam on its plan run, with the eaves overhang as a cantilever;
+  the ridge beam is a continuous beam over its supports, loaded by the rafters of both slopes and
+  its own weight. Rafters cut by an opening hand their load to the headers, the headers to the
+  rafters beside the opening (the trimming rafters).
+- **Checks** (EN 1995-1-1 with DIN EN 1995-1-1/NA): bending and shear, and the deflections
+  w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300 for every span and cantilever.
+- **Picking.** The rafter depth (its width stays, so the grid does), the smallest glulam ridge beam,
+  and for each header the rafter section if it passes, else the smallest that does. A trimming
+  rafter that needs more width is reported (e.g. doubled). The frame is then laid out again with
+  the sections picked.
+- **Report.** `design.md`: basis, loads per slope, the sections with their utilisations, the
+  checks in detail, and the support reactions: line loads on the eaves walls, point loads on the
+  gables and posts, for the load path down to the foundations.
+
+### Dormer
+
+`--dormer W` (or `"dormer": { "side": "W" }` in the config) puts a shed dormer (*Schleppgaube*) in
+the middle of that slope. Its length is about a third of the house's longer side (the largest
+closed exterior wall), rounded to whole rafter bays and centred on the house. Its front wall
+stands over the eaves wall, its top meets the roof `top` (plan, default 1000) below the ridge
+beam; `pitch` is its roof pitch (default 15°, ASSUMED) and `length` overrides the third. The
+opening is trimmed like any other; with a `design` block its roof loads the upper header and its
+front wall the eaves wall. The dormer's own framing (front wall, cheeks, dormer rafters) is not
+designed. A roof window or PV field on the same slope is reported as a clash.
+
 ## PV
 
 Each entry of `pv` fills one slope with modules, row by row from the eaves (or from just below a
@@ -135,7 +199,10 @@ it) is drawn in the framing plan above.
   slope may have its own pitch (an asymmetric gable, see `examples/haus_nord.roof.json`).
   The eaves edges are the roof outline's edges, so an off-centre ridge gives two eaves heights.
   A roof outline that is not a rectangle is framed over its bounding box (with a warning). No hips, valleys,
-  dormers, purlins or collar ties yet.
+  purlins or collar ties yet; dormers only as a shed dormer in the middle of a slope.
+- The design is a preliminary one: no wind, drifted or exceptional snow, axial forces,
+  connections, bearing pressure, buckling of posts, stability of the ridge beam or fire. The end
+  rafters and those beside openings are taken with the regular rafter's load width.
 - Openings are rectangles in plan. A chimney is the bounding box of its `wall … chimney` ring.
 - PV: one rectangular grid a slope, the same module throughout.
 
@@ -143,8 +210,14 @@ it) is drawn in the framing plan above.
 
 The plan in [`../example/haus.arch`](../example/haus.arch) has a gable roof at 26° with its ridge
 along y at x 4455. With [`examples/haus.roof.json`](examples/haus.roof.json) the
-frame has 20 rafters a slope. The chimney cuts one rafter and is trimmed over two bays. The three
+frame has 20 rafters a slope. The chimney cuts one rafter and is trimmed over two bays. The four
 roof windows are 680 wide and each lies in one bay. `npm run example` writes it to `out/`.
+
+With the site in Lenggries (snow load zone 3, 681 m: s_k = 3.71 kN/m²) the preliminary design
+picks rafters 100/220 C24 and a ridge beam 160/440 GL24h on the two gable walls and the two
+posts in the attic; the two rafters beside the chimney need 150 width (doubled). With
+`--dormer E` the dormer is 4580 clear (6 bays, a third of the 13.28 m house), its upper header
+120/320 GL24h, and it clashes with the bath's roof window.
 
 The second house in the same plan (Haus Nord, roof on level 1) has an asymmetric gable: its ridge
 lies 3230 east of the west face, so at 26° both sides the east slope is 7390 long in plan, the

@@ -122,7 +122,7 @@ export function layoutFrame(o) {
       } else {
         op.fits = false;
         notes.push({
-          code: op.kind === "chimney" ? "N_CHIMNEY_TRIMMED" : "W_WINDOW_CUTS_RAFTERS",
+          code: op.kind === "chimney" ? "N_CHIMNEY_TRIMMED" : op.kind === "dormer" ? "N_DORMER_TRIMMED" : "W_WINDOW_CUTS_RAFTERS",
           message: `${op.label}: ${r1(w)} wide, cuts ${op.cuts.length} rafter(s); headers carry them onto the whole rafters either side.`
             + (op.kind === "window" ? ` A window ${ra.clear} wide set in one bay needs no rafter cut.` : ""),
         });

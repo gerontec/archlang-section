@@ -100,7 +100,7 @@ export function frameSvg(frame, o = {}) {
       + `<text x="${lx + 70 * k}" y="${y}" font-size="${fs(2.5)}">${r.length} mm</text>`);
   });
   const cy = ly + (frame.cutList.length + 2) * 3.8 * k;
-  out.push(`<text x="${lx}" y="${cy}" font-size="${fs(2.3)}" fill="#a00">Not a structural design or check: sections and spacing are as given; have the frame designed by a carpenter or engineer.</text>`);
+  out.push(`<text x="${lx}" y="${cy}" font-size="${fs(2.3)}" fill="#a00">${frame.design ? "Sections from a preliminary design (see design.md), not a structural proof: the structural engineer checks and signs." : "Not a structural design or check: sections and spacing are as given; have the frame designed by a carpenter or engineer."}</text>`);
   out.push(`<text x="${lx}" y="${cy + 3.4 * k}" font-size="${fs(2.1)}" fill="#666">archlang-roof, an independent community package, not part of ArchLang and not reviewed by its maintainers. Lengths along the slope, without cuts at ridge and eaves.</text>`);
   out.push("</svg>");
   return out.join("\n");

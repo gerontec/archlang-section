@@ -1,0 +1,109 @@
+// The preliminary design as a Markdown report for the structural engineer: basis, loads, the
+// sections picked with their utilisations, and the support reactions (load path).
+
+const f = (x, d = 2) => (x === null || x === undefined ? "–" : Number(x).toFixed(d));
+const pct = (eta) => `${Math.round(eta * 100)} %`;
+
+function memberTable(rows) {
+  const out = ["| Member | Section | Bending | Shear | Deflection | Utilisation |", "|---|---|---|---|---|---|"];
+  for (const r of rows) {
+    const m = Math.max(...r.uls.map((u) => u.eta_m)), v = Math.max(...r.uls.map((u) => u.eta_v)), w = Math.max(0, ...r.sls.map((s) => s.eta));
+    out.push(`| ${r.name} | ${r.section.b}/${r.section.h} ${r.material} | ${pct(m)} | ${pct(v)} | ${pct(w)} | **${pct(r.eta)}**${r.ok ? "" : " ✗"} |`);
+  }
+  return out.join("\n");
+}
+
+function detail(r) {
+  const out = [];
+  for (const u of r.uls) {
+    out.push(`- ULS ${u.combo} (kmod ${u.kmod}): M_d = ${f(u.Md)} kNm, σ_m,d = ${f(u.sigma)} ≤ f_m,d = ${f(u.fmd)} N/mm²; V_d = ${f(u.Vd)} kN, τ_d = ${f(u.tau)} ≤ f_v,d = ${f(u.fvd)} N/mm²`);
+  }
+  for (const s of r.sls) {
+    out.push(`- SLS ${s.cantilever ? "cantilever" : "span"} ${f(s.span[0])}–${f(s.span[1])} m (l = ${s.l} mm${s.cantilever ? ", 2 × cantilever" : ""}): w_inst,Q = ${f(s.wInstQ, 1)} ≤ ${f(s.l / 300, 1)}; w_fin − w_G,inst = ${f(s.wFinMinusG, 1)} ≤ ${f(s.l / 200, 1)}; w_net,fin = ${f(s.wNetFin, 1)} ≤ ${f(s.l / 300, 1)} mm`);
+  }
+  return out.join("\n");
+}
+
+/**
+ * @param {object} frame  planFrame() result with frame.design
+ * @param {{title?: string, plan?: string}} [o]
+ */
+export function designReport(frame, o = {}) {
+  const d = frame.design;
+  if (!d) return "";
+  const b = d.basis;
+  const L = [];
+  L.push(`# ${o.title ?? "Roof frame: preliminary design"}`);
+  L.push("");
+  L.push("> **A preliminary design (Vorbemessung) for the talk with the structural engineer, not a structural proof.** "
+    + "Made by archlang-roof, an independent community package (not part of ArchLang, not reviewed by its maintainers). "
+    + "Not included: wind, drifted and exceptional snow, axial forces in the rafters, connections and fixings, bearing pressure, "
+    + "stability of the ridge beam (taken as braced by the rafters), the posts' buckling, fire. Every value marked ASSUMED is a guess to be replaced.");
+  L.push("");
+  if (o.plan) L.push(`Plan: \`${o.plan}\`, level ${frame.level}${frame.levelName ? ` (${frame.levelName})` : ""}.`);
+  L.push("");
+  L.push("## Basis");
+  L.push("");
+  L.push("- Codes: EN 1990, EN 1991-1-3 and EN 1995-1-1, each with the German National Annex (DIN EN …/NA).");
+  L.push(`- Snow: ${b.zone ? `zone ${b.zone}, altitude ${b.altitude} m → ` : ""}s_k = ${f(b.sk)} kN/m² on the ground; snow load duration ${b.snowDuration === "short" ? "short-term (altitude ≤ 1000 m)" : "medium-term (altitude > 1000 m)"}, ψ2 = ${b.psi2}.`);
+  L.push(`- Permanent load g = ${f(b.g)} kN/m² of roof surface (covering, battens, insulation, lining, rafters)${b.pvSides.length ? `; PV + ${f(b.pvLoad)} kN/m² on ${b.pvSides.join(", ")}` : ""}.`);
+  L.push(`- Service class ${b.serviceClass}; γ_M = ${b.gammaM}; γ_G = 1.35, γ_Q = 1.5. Rafters ${b.materials.rafter.name}, ridge beam ${b.materials.ridge.name}; rafter centres ${b.centres} mm.`);
+  L.push("- Deflection limits (DIN EN 1995-1-1/NA): w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300; a cantilever with l = 2 × its length.");
+  L.push("");
+  L.push("## Loads per slope");
+  L.push("");
+  L.push("| Slope | Pitch | μ1 | Snow s (plan) | g (roof surface) | Eaves support | Plan run to ridge |");
+  L.push("|---|---|---|---|---|---|---|");
+  for (const s of d.slopes) {
+    L.push(`| ${s.side} | ${s.alpha}° | ${f(s.mu)} | ${f(s.s)} kN/m² | ${f(s.gArea)} kN/m² | ${f(s.xp)} m from the eaves edge | ${f(s.xr)} m |`);
+  }
+  L.push("");
+  L.push("## Sections");
+  L.push("");
+  const rows = [
+    ...d.rafter.checks.map((c) => ({ name: `rafter, slope ${c.side}`, ...c })),
+    ...d.trimmers.map((t) => ({ name: `trimming rafter at ${Math.round(t.line)} (${t.side}), carries ${t.carries.join(", ")}`, ...t })),
+    ...d.headers.map((h) => ({ name: `${h.label}, span ${h.span} mm`, ...h })),
+    { name: `ridge beam, supports at ${d.ridge.supports.map((s) => Math.round(s.v)).join(", ")}`, ...d.ridge.check },
+  ];
+  L.push(memberTable(rows));
+  L.push("");
+  for (const h of d.headers.filter((h) => h.deeper)) {
+    L.push(`- ${h.label}: ${h.section.b}/${h.section.h} ${h.material}, deeper than the rafters, so it hangs below them (or the rafters get deeper there).`);
+  }
+  for (const t of d.trimmers.filter((t) => t.needsWidth > d.rafter.section.b)) {
+    L.push(`- The trimming rafter at ${Math.round(t.line)} needs ${t.needsWidth} mm width at ${d.rafter.section.h} deep (e.g. doubled).`);
+  }
+  L.push("");
+  L.push("### Rafters in detail");
+  L.push("");
+  for (const c of d.rafter.checks) { L.push(`**Slope ${c.side}, ${c.section.b}/${c.section.h} ${c.material}**`); L.push(""); L.push(detail(c)); L.push(""); }
+  L.push("### Ridge beam in detail");
+  L.push("");
+  L.push(`Line load from the rafters of both slopes: g = ${f(d.ridge.q.G)} kN/m (own weight ${f(d.ridge.selfWeight)} included), s = ${f(d.ridge.q.S)} kN/m.`);
+  L.push("");
+  L.push(detail(d.ridge.check));
+  L.push("");
+  if (d.dormers.length) {
+    L.push("## Dormer");
+    L.push("");
+    for (const dm of d.dormers) {
+      L.push(`- ${dm.label} on ${dm.side}: shed roof ${dm.pitch}° (ASSUMED unless given), plan run ${f(dm.run)} m, ${dm.length} mm long. `
+        + `Its roof puts g = ${f(dm.G)} kN/m and s = ${f(dm.S)} kN/m on the upper header, and the same on its front wall over the eaves wall; `
+        + `with the eaves pieces of the cut rafters the front wall brings g = ${f(dm.G + (dm.sillG ?? 0))} kN/m and s = ${f(dm.S + (dm.sillS ?? 0))} kN/m onto the eaves wall. `
+        + "The dormer's own framing (front wall, cheeks, dormer rafters) is not designed here.");
+    }
+    L.push("");
+  }
+  L.push("## Support reactions (characteristic, for the load path)");
+  L.push("");
+  L.push("| Support | Where | G | S | Design 1.35 G + 1.5 S |");
+  L.push("|---|---|---|---|---|");
+  for (const p of d.plates) L.push(`| eaves wall ${p.side} (wall plate) | line ${Math.round(p.u)} | ${f(p.G)} kN/m | ${f(p.S)} kN/m | ${f(p.design)} kN/m |`);
+  for (const s of d.ridge.supports) L.push(`| ridge beam on ${s.what} | ${Math.round(s.v)} | ${f(s.G)} kN | ${f(s.S)} kN | ${f(s.design)} kN |`);
+  L.push("");
+  L.push("Rafters at the ends and beside openings carry different widths; the line loads above are for a regular rafter. "
+    + "The posts' reactions go down through the floors to the foundations: that path is the engineer's to check.");
+  L.push("");
+  return L.join("\n");
+}

@@ -5,18 +5,23 @@
 // resolved plan (the public `resolvePlan`), takes the rest (ridge, pitch, sections, spacing,
 // roof windows) from a small config, and lays out the ridge beam, the rafters and the headers.
 //
-// Not part of ArchLang and not reviewed by its maintainers. Not a structural design and not a
-// structural check: sections and spacing are what you give it, nothing is sized or verified.
+// Not part of ArchLang and not reviewed by its maintainers. With a `design` block it adds a
+// preliminary design (loads from snow zone and altitude, sections picked to EN 1995-1-1 with the
+// German National Annex) for the talk with the structural engineer; that is not a structural proof.
 
 import { readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { resolvePlan } from "@chanmeng666/archlang";
 import { layoutFrame, ringBox, isRectangle, sideNames, cutList } from "./layout.js";
 import { layoutPv } from "./pv.js";
+import { designRoof, planSupports } from "./design.js";
+import { designReport } from "./report.js";
 
 export { layoutFrame, cutList, ringBox } from "./layout.js";
 export { frameSvg } from "./svg.js";
 export { layoutPv } from "./pv.js";
+export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
+export { designReport } from "./report.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */
 export function nodeWorld(planPath) {
@@ -104,10 +109,27 @@ export function planFrame(source, config, opts = {}) {
     });
   }
 
-  const frame = layoutFrame({
+  const supports = planSupports(ir, axis, cfg.ridge.at, cfg.ridgeBeam.width);
+  const lay = () => layoutFrame({
     box, axis, ridge: cfg.ridge.at, pitch: cfg.pitch,
     ridgeBeam: cfg.ridgeBeam, rafter: cfg.rafter, align: cfg.align, openings,
   });
+  // optional shed dormer in the middle of one slope, about a third of the house's longer side
+  if (cfg.dormer) openings.push(dormerOpening(cfg, ir, box, axis, supports, lay().lines, side, notes));
+  let frame = lay();
+  if (cfg.design) {
+    const sizes = { rafter: cfg.rafter, ridgeBeam: cfg.ridgeBeam };
+    const pvSides = (cfg.pv ?? []).map((p) => p.side);
+    const d = designRoof(frame, cfg.design, supports, sizes, pvSides);
+    if (cfg.design.select !== false) {
+      // lay the frame out again with the sections picked (the rafter width, and so the grid, stays)
+      cfg.rafter = { ...cfg.rafter, depth: d.rafter.section.h };
+      cfg.ridgeBeam = { width: d.ridge.section.b, depth: d.ridge.section.h };
+      frame = lay();
+    }
+    frame.design = d;
+    frame.notes.push(...d.notes);
+  }
   frame.notes.unshift(...notes);
   frame.level = level.level;
   frame.levelName = level.name;
@@ -118,6 +140,57 @@ export function planFrame(source, config, opts = {}) {
   frame.pv = (cfg.pv ?? []).map((p) => layoutPv(frame, p, cfg.ridgeBeam.width));
   for (const f of frame.pv) frame.notes.push(...f.notes);
   return frame;
+}
+
+/**
+ * A shed dormer (Schleppgaube) centred on the house along the ridge, on cfg.dormer.side. Its length
+ * is about a third of the house's longer side, rounded to whole rafter bays; its front wall stands
+ * over the eaves wall, its top meets the roof `top` (plan, default 1000) below the ridge beam.
+ */
+function dormerOpening(cfg, ir, box, axis, supports, lines, sideOf, notes) {
+  const dm = cfg.dormer, ra = cfg.rafter, centres = ra.width + ra.clear;
+  const [lo, hi] = axis === "y" ? ["W", "E"] : ["N", "S"];
+  if (![lo, hi].includes(dm.side)) throw new Error(`dormer.side must be ${lo} or ${hi}.`);
+  // the house: the largest closed exterior wall ring
+  const rings = ir.walls.filter((w) => w.category === "exterior" && w.closed);
+  if (!rings.length) throw new Error("dormer: the level has no closed exterior wall to measure the house by.");
+  const bb = (w) => { const xs = w.points.map((p) => p.x), ys = w.points.map((p) => p.y), t = w.thickness ?? 0; return { x0: Math.min(...xs) - t / 2, x1: Math.max(...xs) + t / 2, y0: Math.min(...ys) - t / 2, y1: Math.max(...ys) + t / 2 }; };
+  const house = rings.map(bb).sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0))[0];
+  const longer = Math.max(house.x1 - house.x0, house.y1 - house.y0);
+  const target = dm.length ?? longer / 3;
+  const bays = Math.max(1, Math.round((target + ra.width) / centres));
+  const mid = axis === "y" ? (house.y0 + house.y1) / 2 : (house.x0 + house.x1) / 2;
+  // the pair of grid rafters `bays` apart whose middle is nearest the house's middle
+  let best = null;
+  for (let i = 0; i + bays < lines.length; i++) {
+    const m = (lines[i] + lines[i + bays]) / 2;
+    if (!best || Math.abs(m - mid) < Math.abs(best.m - mid)) best = { a: lines[i], b: lines[i + bays], m };
+  }
+  if (!best) throw new Error("dormer: the roof has too few rafters for it.");
+  const plate = dm.side === lo ? supports.eaves.lo : supports.eaves.hi;
+  if (plate === undefined) throw new Error(`dormer: no eaves wall on side ${dm.side}.`);
+  const top = dm.top ?? 1000, rb = cfg.ridgeBeam.width, gap = 150;
+  const [u0, u1] = dm.side === lo
+    ? [plate + gap + ra.width, cfg.ridge.at - rb / 2 - top]
+    : [cfg.ridge.at + rb / 2 + top, plate - gap - ra.width];
+  if (u1 - u0 < 500) throw new Error("dormer: no room between the eaves wall and the ridge (top too large?).");
+  const op = {
+    label: "dormer", kind: "dormer", side: dm.side, dormerPitch: dm.pitch ?? 15,
+    u0, u1, v0: best.a + ra.width / 2, v1: best.b - ra.width / 2,
+  };
+  notes.push({
+    code: "N_DORMER",
+    message: `shed dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
+      + `centred at ${Math.round(best.m)} (house middle ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given).`,
+  });
+  for (const rw of cfg.roofWindows ?? []) {
+    const sd = rw.side ?? sideOf(rw.across);
+    if (sd === dm.side && rw.at + rw.width / 2 > op.v0 && rw.at - rw.width / 2 < op.v1) {
+      notes.push({ code: "W_DORMER_CLASH", message: `dormer overlaps roof window ${rw.label ?? ""} on ${sd}: move or drop one of them.` });
+    }
+  }
+  if ((cfg.pv ?? []).some((p) => p.side === dm.side)) notes.push({ code: "W_DORMER_PV", message: `the slope ${dm.side} also carries PV: check the modules against the dormer.` });
+  return op;
 }
 
 /** The PV modules as CSV: side, row, column, plan rectangle (x, y), slope distances, mm. */

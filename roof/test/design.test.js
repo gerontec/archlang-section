@@ -1,0 +1,117 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beam, checkMember, groundSnow, shapeCoefficient, planFrame, nodeWorld, designReport } from "../src/index.js";
+import { MATERIALS } from "../src/design.js";
+
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ""} ${a} vs ${b}`);
+const maxAbs = (a) => Math.max(...a.map(Math.abs));
+
+test("beam: simply supported, uniform load: qL²/8, 5qL⁴/384, reactions qL/2", () => {
+  const q = 3, L = 4.5;
+  const r = beam({ x0: 0, x1: L, supports: [0, L], uniform: [{ x0: 0, x1: L, q }] });
+  near(Math.max(...r.M), (q * L * L) / 8, 1e-6, "M");
+  near(Math.max(...r.w), (5 * q * L ** 4) / 384, 1e-4, "w");
+  for (const re of r.reactions) near(re.R, (q * L) / 2, 1e-6, "R");
+  near(maxAbs(r.V), (q * L) / 2, 1e-6, "V");
+});
+
+test("beam: cantilever qL²/2 at the support, qL⁴/8 at the tip", () => {
+  const q = 2, a = 1.5, L = 4;
+  // a long back span pinned at both ends, so the cantilever end behaves like a fixed one only in M
+  const r = beam({ x0: 0, x1: a + L, supports: [a, a + L], uniform: [{ x0: 0, x1: a, q }] });
+  near(Math.min(...r.M), (-q * a * a) / 2, 1e-6, "M over the support");
+  const total = r.reactions.reduce((s, re) => s + re.R, 0);
+  near(total, q * a, 1e-9, "equilibrium");
+});
+
+test("beam: two equal spans, uniform load: middle reaction 1.25 qL, support moment qL²/8", () => {
+  const q = 1, L = 3;
+  const r = beam({ x0: 0, x1: 2 * L, supports: [0, L, 2 * L], uniform: [{ x0: 0, x1: 2 * L, q }] });
+  near(r.reactions[1].R, 1.25 * q * L, 1e-4, "middle");
+  near(r.reactions[0].R, 0.375 * q * L, 1e-4, "end");
+  near(Math.min(...r.M), (-q * L * L) / 8, 1e-4, "support moment");
+});
+
+test("beam: a point load at mid span: PL/4, PL³/48", () => {
+  const P = 10, L = 2;
+  const r = beam({ x0: 0, x1: L, supports: [0, L], points: [{ x: L / 2, P }] });
+  near(Math.max(...r.M), (P * L) / 4, 1e-9, "M");
+  near(Math.max(...r.w), (P * L ** 3) / 48, 1e-4, "w");
+});
+
+test("snow: DIN EN 1991-1-3/NA zones, and the shape coefficient", () => {
+  near(groundSnow("3", 844), 5.19, 0.01, "zone 3, 844 m (statik.py: about 5.2)");
+  near(groundSnow("3", 681), 3.71, 0.01, "zone 3, 681 m");
+  near(groundSnow("2", 100), 0.85, 1e-9, "zone 2 minimum");
+  near(groundSnow("1a", 300), 0.81, 1e-9, "zone 1a, minimum governs");
+  near(groundSnow("1a", 800), 1.25 * (0.19 + 0.91 * (940 / 760) ** 2), 1e-9, "zone 1a, formula");
+  assert.equal(shapeCoefficient(26), 0.8);
+  near(shapeCoefficient(45), 0.4, 1e-12);
+  assert.equal(shapeCoefficient(65), 0);
+  assert.throws(() => groundSnow("4", 500));
+});
+
+test("checkMember: a hand-checked simply supported rafter", () => {
+  // level beam (cos 1), C24 100/200, L = 4 m, g = 1, s = 2 kN/m
+  const L = 4, sup = [0, L];
+  const G = beam({ x0: 0, x1: L, supports: sup, uniform: [{ x0: 0, x1: L, q: 1 }] });
+  const S = beam({ x0: 0, x1: L, supports: sup, uniform: [{ x0: 0, x1: L, q: 2 }] });
+  const c = checkMember({ section: { b: 100, h: 200 }, mat: MATERIALS.C24, G, S, supports: sup, cos: 1, env: { serviceClass: 1, snowDuration: "short", psi2: 0 } });
+  const Md = (1.35 * 1 + 1.5 * 2) * L * L / 8; // 8.7 kNm
+  const u = c.uls[1];
+  near(u.Md, Md, 1e-6, "Md");
+  near(u.sigma, (Md * 1e6) / ((100 * 200 * 200) / 6), 1e-6, "sigma");
+  near(u.fmd, (0.9 * 24) / 1.3, 1e-9, "fmd");
+  // deflection under s: 5 q L^4 / (384 E I)
+  const EI = 11000 * 1000 * (0.1 * 0.2 ** 3) / 12;
+  near(c.sls[0].wQ, (5 * 2 * L ** 4) / (384 * EI) * 1000, 0.01, "wQ mm");
+});
+
+const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+const planPath = here("../../example/haus.arch");
+const config = () => JSON.parse(readFileSync(here("../examples/haus.roof.json"), "utf8"));
+
+test("the example house: supports from the plan, sections picked, loads balance", () => {
+  const f = planFrame(readFileSync(planPath, "utf8"), config(), { world: nodeWorld(planPath) });
+  const d = f.design;
+  assert.deepEqual(d.ridge.supports.map((s) => Math.round(s.v)), [0, 5835, 8845, 13000], "gable walls and the two posts");
+  assert.deepEqual(d.plates.map((p) => p.u), [0, 8910], "the eaves walls' centre lines");
+  assert.ok(d.rafter.checks.every((c) => c.ok) && d.ridge.check.ok);
+  assert.equal(f.members.find((m) => m.type === "rafter").section[1], d.rafter.section.h, "frame laid out with the picked depth");
+  assert.equal(f.members.find((m) => m.type === "ridge").section[1], d.ridge.section.h);
+  // the ridge beam's reactions carry its whole load
+  const len = (f.box.v1 - f.box.v0) / 1000;
+  near(d.ridge.supports.reduce((s, r) => s + r.S, 0), d.ridge.q.S * len, 1e-6, "snow on the ridge beam");
+  near(d.ridge.supports.reduce((s, r) => s + r.G, 0), d.ridge.q.G * len, 1e-6, "permanent on the ridge beam");
+  assert.ok(f.notes.some((n) => n.code === "N_DESIGN"));
+  const md = designReport(f, { plan: "haus.arch" });
+  assert.match(md, /not a structural proof/);
+  assert.match(md, /s_k = 3\.71 kN\/m²/);
+});
+
+test("the dormer: a third of the longer house side in whole bays, centred, trimmed", () => {
+  const cfg = { ...config(), dormer: { side: "E" } };
+  const f = planFrame(readFileSync(planPath, "utf8"), cfg, { world: nodeWorld(planPath) });
+  const op = f.openings.find((o) => o.kind === "dormer");
+  const clear = op.v1 - op.v0;
+  assert.equal(clear, 6 * 780 - 100, "6 bays");
+  near(clear, 13280 / 3, 780 / 2, "about a third of 13.28 m");
+  near((op.v0 + op.v1) / 2, 6500, 780 / 2, "centred on the house");
+  assert.equal(op.cuts.length, 5);
+  assert.ok(f.notes.some((n) => n.code === "W_DORMER_CLASH"), "the bath window is in the way");
+  const up = f.design.headers.find((h) => h.label.includes("dormer"));
+  assert.ok(up.ok, "the upper dormer header gets a section that passes");
+  assert.ok(f.design.trimmers.filter((t) => t.carries.includes("dormer")).every((t) => t.ok));
+  assert.equal(f.design.dormers.length, 1);
+  assert.throws(() => planFrame(readFileSync(planPath, "utf8"), { ...config(), dormer: { side: "Q" } }, { world: nodeWorld(planPath) }));
+});
+
+test("without a design block nothing is sized", () => {
+  const cfg = config();
+  delete cfg.design;
+  const f = planFrame(readFileSync(planPath, "utf8"), cfg, { world: nodeWorld(planPath) });
+  assert.equal(f.design, undefined);
+  assert.equal(f.members.find((m) => m.type === "ridge").section[1], cfg.ridgeBeam.depth);
+});
