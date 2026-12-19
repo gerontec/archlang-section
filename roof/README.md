@@ -23,6 +23,26 @@ middle of the slope or at a chosen place along the ridge.
 
 ![Framing plan of the example house](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
+## Roof types
+
+The tool handles **three roof types** and **two kinds of dormer**:
+
+| Roof type | What the tool lays out | Mode |
+| --- | --- | --- |
+| **Gable roof** (purlin roof), symmetric or with an off-centre ridge and a pitch per side | ridge beam, purlins, rafters, trimmers round chimneys and roof windows, PV layout | `planFrame` |
+| **Shed roof** (lean-to) against one wall | rafters, wall ledger, eave beam, posts | `leanTo` |
+| **Lean-to round corners**, several faces round the building's corners (e.g. a veranda along two walls) | also hips on the bisectors, jack rafters with compound cuts, eave beams mitred | `leanTo` |
+
+| Dormer (in a gable roof) | |
+| --- | --- |
+| **Shed dormer** | `--dormer <side>` |
+| **Gable dormer** | `--dormer <side> --dormer-type gable` |
+
+Every roof type gets a preliminary design to EN 1995, a cut list and BTLx. The gable roof also gets the
+comparison with the existing roof (`against`) and the search for supports. For a lean-to roof the tool
+can place the posts itself. **Not yet** supported: hipped, pyramid, mansard and flat roofs, valleys, and
+gable roofs on an outline that is not a rectangle.
+
 ## What it does
 
 ArchLang draws a roof as its eaves outline only (`roof polygon …` or `roof overhang …`). It has

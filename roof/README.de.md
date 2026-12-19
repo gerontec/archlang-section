@@ -23,6 +23,26 @@ einer gewählten Stelle entlang des Firsts.
 
 ![Sparrenplan des Beispielhauses](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
+## Dachtypen
+
+Das Tool beherrscht **drei Dachtypen** und **zwei Gaubenarten**:
+
+| Dachtyp | Was das Tool anlegt | Modus |
+| --- | --- | --- |
+| **Satteldach** (Pfettendach), symmetrisch oder mit versetztem First und eigener Neigung je Seite | Firstpfette, Mittelpfetten, Sparren, Wechsel um Kamine und Dachfenster, PV-Belegung | `planFrame` |
+| **Pultdach** an einer Wand | Sparren, Wandpfette, Traufpfette, Stützen | `leanTo` |
+| **Pultdach über Eck**, mehrere Flächen um Gebäudeecken (z. B. eine Veranda an zwei Wänden) | dazu Grate auf den Winkelhalbierenden, Schifter mit Doppelschnitt, Traufpfetten auf Gehrung | `leanTo` |
+
+| Gaube (im Satteldach) | |
+| --- | --- |
+| **Schleppgaube** | `--dormer <Seite>` |
+| **Giebelgaube** | `--dormer <Seite> --dormer-type gable` |
+
+Für alle Dachtypen gelten: Vorbemessung nach EN 1995, Holzliste und BTLx. Beim Satteldach kommen der Abgleich
+mit dem Bestand (`against`) und die Suche nach Auflagern dazu. Beim Pultdach setzt das Tool die Stützen auf
+Wunsch selbst. **Noch nicht** unterstützt sind Walm-, Zelt-, Mansard- und Flachdach, Kehlen und
+Satteldächer mit nicht rechteckigem Umriss.
+
 ## Was es macht
 
 ArchLang zeichnet ein Dach nur als Traufumriss (`roof polygon …` oder `roof overhang …`), ohne

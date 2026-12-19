@@ -44,3 +44,20 @@ test("lean-to: BTLx with every member, valid shape, hardware", () => {
   assert.match(xml, /Designation="jack rafter"/);
   assert.ok(hardware.some((h) => /post base/.test(h.item)));
 });
+
+test("lean-to: a plain shed roof, one face against one wall, no hips", () => {
+  const shed = `plan "shed" {
+  units mm
+  level 0 "EG" height 2800 {
+    wall a thickness 300 { (0,0) (6000,0) }
+    roof polygon (0,0) (6000,0) (6000,3000) (0,3000)
+  }
+}
+`;
+  const f = planLeanTo(shed, { leanTo: { level: 0, wall: [[0, 0], [6000, 0]], high: 2900, low: 2400, posts: "auto", postSpacing: 3000 } }, { world: nodeWorld(planPath) });
+  assert.equal(f.faces.length, 1);
+  assert.equal(f.hips.length, 0);
+  assert.equal(f.members.filter((m) => m.type === "jack").length, 0);
+  assert.ok(f.members.filter((m) => m.type === "rafter").length >= 8);
+  assert.ok(f.posts.length >= 3, "posts at both verges and between, no span over 3 m");
+});
