@@ -123,9 +123,11 @@ cutListCsv(frame.cutList);
 | `align` | Entlang des Firsts: die Mitte eines Sparrenfelds |
 | `chimneyClearance` | Abstand um die Außenseite eines Kamins, mm (Standard 60) |
 | `roofWindows` | `at` entlang des Firsts (Mitte), `across` die Lage seiner Mitte im Grundriss, `width`, `length` in Dachneigung, `side` (W/E oder N/S, Standard aus `across`) |
+| `dormers` | Mehrere Gauben, eine Liste neben oder statt `dormer`: `[{ "label": "Whg. 7", "side": "S", "from": 3550, "to": 6550, "type": "shed", "top": 2300 }]`, jede gesetzt durch die Außenseiten ihrer Wangen entlang des Firsts (`from`/`to`; die getroffenen Sparren werden geschnitten und auf die ganzen Sparren daneben ausgewechselt) oder wie `dormer` mit `at`/`length`; `type`, `pitch`, `top`, `status` wie bei `dormer`. Hinweise melden überlappende Gauben und eine Pfette, die durch eine Gaube läuft |
 | `roof` | Index des Dachs im Geschoss, wenn quer zum First mehrere liegen |
 | `buildUp` | Der Dachaufbau über den Sparren, z. B. sichtbare Sparren mit Aufsparrendämmung: `{ "exposed": true, "layers": [{ "name": "boarding", "thickness": 24, "load": 0.12 }, …], "screwRd": 2.0 }` (mm, kN/m² Dachfläche, von den Sparren nach oben). Ergibt `g` (Schichten plus Sparren), die Höhe der Dachhaut über den Sparren, Sichtqualität und die Hangabtriebskraft für die Schrauben durch die Dämmung (mit Abstand, wenn `screwRd`, der Bemessungswert des Herstellers je Schraube, angegeben ist) |
 | `purlins` | Mittelpfetten für lange Sparren: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, die Pfettenachse `at` quer zum First, `supports` entlang der Pfette (Wände oder Stützen, `what` benennt sie); wahlweise `from`/`to`, `label` und `width`/`depth` ohne `design`-Block |
+| `fireWalls` | Brandwände quer zum First: `[{ "v": 17060, "thickness": 500, "what": "Trennwand 6/6a" }]` oder nur die Achse `[17060]` (300 dick), `v` entlang des Firsts. Kein Bauteil läuft darüber: Firstpfette und Pfetten enden an ihren Seiten und liegen dort auf, jedes Stück wird für sich bemessen; an jeder Seite liegt ein Sparren bündig an, Hinweise melden ein breiteres Feld daneben, eine Öffnung oder PV-Module darüber. Noch nicht mit `design.search`. Das Brandschutzrecht selbst (Höhe über Dach, Abstände) prüft das Tool nicht |
 
 Solange ArchLang kein eigenes Dachfenster hat, werden Dachfenster hier angegeben.
 

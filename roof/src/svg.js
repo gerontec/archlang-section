@@ -39,7 +39,7 @@ export function frameSvg(frame, o = {}) {
     .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
     .dim{stroke:#222;stroke-width:${pen(0.18)};fill:none}
     .pv{fill:rgba(25,40,80,.55);stroke:#9aa6b8;stroke-width:${pen(0.18)}}
-  </style>`);
+${(frame.fireWalls ?? []).length ? `    .firewall{fill:rgba(200,30,30,.28);stroke:#b00;stroke-width:${pen(0.35)}}\n` : ""}  </style>`);
   out.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>`);
   const title = o.title ?? `Roof frame, level ${frame.level}${frame.levelName ? " (" + frame.levelName + ")" : ""}`;
   out.push(`<text x="${x0 + 10 * k}" y="${y0 + 9 * k}" font-size="${fs(5)}" font-weight="bold">${esc(title)}</text>`);
@@ -54,6 +54,12 @@ export function frameSvg(frame, o = {}) {
   }
   out.push("</g>");
   out.push(`<polygon class="ring" points="${frame.ring.map((p) => `${p.x},${p.y}`).join(" ")}"/>`);
+  // fire walls across the roof: nothing runs across them
+  for (const z of frame.fireWalls ?? []) {
+    out.push(rect({ u0: frame.box.u0, u1: frame.box.u1, v0: z.f0, v1: z.f1 }, "firewall"));
+    const [tx, ty] = P(frame.box.u0 - 150, z.v);
+    out.push(`<text x="${tx}" y="${ty}" font-size="${fs(2.4)}" text-anchor="end" dominant-baseline="middle" fill="#b00"${axis === "y" ? "" : ` transform="rotate(-90 ${tx} ${ty})"`}>${esc(z.what)}</text>`);
+  }
   for (const op of frame.openings) out.push(rect(op, `open ${op.kind}`));
   for (const m of frame.members) if (m.type !== "ridge" && m.type !== "purlin") out.push(rect(m, m.type));
   for (const m of frame.members) if (m.type === "ridge" || m.type === "purlin") out.push(rect(m, "ridge"));
@@ -85,7 +91,7 @@ export function frameSvg(frame, o = {}) {
     const x = lx + i * 48 * k;
     return `<rect class="${cls}" x="${x}" y="${ly}" width="${8 * k}" height="${3.5 * k}"/><text x="${x + 10 * k}" y="${ly + 3 * k}" font-size="${fs(2.6)}">${esc(label)}</text>`;
   };
-  out.push(sw("ridge", "ridge beam", 0) + sw("rafter", "rafter", 1) + sw("header", "header (Wechsel)", 2) + sw("open", "opening", 3));
+  out.push(sw("ridge", "ridge beam", 0) + sw("rafter", "rafter", 1) + sw("header", "header (Wechsel)", 2) + sw("open", "opening", 3) + ((frame.fireWalls ?? []).length ? sw("firewall", "fire wall", 4) : ""));
   if ((frame.pv ?? []).length) {
     ly += 6 * k;
     out.push(sw("pv", frame.pv.map((f) => `PV ${f.side}: ${f.count} modules ${f.module.length} x ${f.module.width}, ${f.kwp.toFixed(2)} kWp`).join("; "), 0));

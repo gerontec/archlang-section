@@ -12,13 +12,13 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { resolvePlan } from "@chanmeng666/archlang";
-import { layoutFrame, ringBox, isRectangle, sideNames, cutList } from "./layout.js";
+import { layoutFrame, ringBox, isRectangle, sideNames, cutList, splitAtFireWalls } from "./layout.js";
 import { layoutPv } from "./pv.js";
 import { designRoof, planSupports } from "./design.js";
 import { designReport } from "./report.js";
 import { lineCandidates } from "./search.js";
 
-export { layoutFrame, cutList, ringBox } from "./layout.js";
+export { layoutFrame, cutList, ringBox, fireWallZones, splitAtFireWalls } from "./layout.js";
 export { frameSvg } from "./svg.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
@@ -201,6 +201,10 @@ export function planFrame(source, config, opts = {}) {
     });
   }
 
+  // fire walls (Brandwände) across the ridge: config.fireWalls, v along the ridge (x for a ridge along
+  // x, y for one along y); no member runs across one
+  const fireWallsLocal = cfg.fireWalls ?? [];
+  if (fireWallsLocal.length && cfg.design?.search) throw new Error("fireWalls with design.search: not supported yet; give design.ridgeSupports and the purlins' supports.");
   const supports = planSupports(ir, axis, cfg.ridge.at, cfg.ridgeBeam.width);
   if (cfg.design?.search) {
     // candidate supports for the support search: walls across a beam's line and columns on it
@@ -210,10 +214,21 @@ export function planFrame(source, config, opts = {}) {
   }
   const lay = () => layoutFrame({
     box, axis, ridge: cfg.ridge.at, pitch: cfg.pitch,
-    ridgeBeam: cfg.ridgeBeam, rafter: cfg.rafter, align: cfg.align, openings,
+    ridgeBeam: cfg.ridgeBeam, rafter: cfg.rafter, align: cfg.align, openings, fireWalls: fireWallsLocal,
   });
-  // optional shed dormer in the middle of one slope, about a third of the house's longer side
-  if (cfg.dormer) openings.push(dormerOpening(cfg, ir, box, axis, supports, lay().lines, side, notes));
+  // dormers: `dormer` (one, in the middle of one slope, about a third of the house's longer side, or
+  // at `at`) and/or `dormers` (a list, each placed by `at` or by its outer faces `from`/`to`)
+  const dormerCfgs = [...(cfg.dormer ? [{ ...cfg.dormer, label: cfg.dormer.label ?? "dormer" }] : []),
+    ...(cfg.dormers ?? []).map((d, i) => ({ ...d, label: `dormer ${d.label ?? i + 1}` }))];
+  if (new Set(dormerCfgs.map((d) => d.label)).size !== dormerCfgs.length) throw new Error("dormers: give each one its own label.");
+  if (dormerCfgs.length) {
+    const ls = lay().lines;
+    for (const dm of dormerCfgs) openings.push(dormerOpening(cfg, dm, ir, box, axis, supports, ls, side, notes));
+    const ds = openings.filter((o) => o.kind === "dormer");
+    for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) {
+      if (ds[i].side === ds[j].side && ds[i].v0 < ds[j].v1 && ds[j].v0 < ds[i].v1) notes.push({ code: "W_DORMER_OVERLAP", message: `${ds[i].label} and ${ds[j].label} overlap on ${ds[i].side}.` });
+    }
+  }
   let frame = lay();
   // roof build-up (layers above the rafters, e.g. an over-rafter insulation on exposed rafters):
   // the permanent load g follows from the layers and the rafters' own weight
@@ -242,8 +257,13 @@ export function planFrame(source, config, opts = {}) {
   for (const [k, p] of (cfg.purlins ?? []).entries()) {
     const dp = frame.design?.purlins?.[k];
     const sec = dp ? [dp.section.b, dp.section.h] : [p.width ?? 160, p.depth ?? 240];
-    const v0 = p.from ?? box.v0, v1 = p.to ?? box.v1;
-    frame.members.push({ type: "purlin", label: p.label ?? `purlin ${p.side}`, side: p.side, section: sec, u0: p.at - sec[0] / 2, u1: p.at + sec[0] / 2, v0, v1, length: Math.round(v1 - v0) });
+    const pieces = splitAtFireWalls(p.from ?? box.v0, p.to ?? box.v1, frame.fireWalls);
+    for (const { a: v0, b: v1 } of pieces) {
+      frame.members.push({ type: "purlin", label: p.label ?? `purlin ${p.side}`, side: p.side, section: sec, u0: p.at - sec[0] / 2, u1: p.at + sec[0] / 2, v0, v1, length: Math.round(v1 - v0) });
+    }
+    for (const op of frame.openings.filter((q) => q.side === p.side && p.at > q.u0 && p.at < q.u1)) {
+      if (pieces.some(({ a, b }) => a < op.v1 && b > op.v0)) notes.push({ code: "W_PURLIN_OPENING", message: `${p.label ?? `purlin ${p.side}`} runs through ${op.label}: end it at the opening's headers or move it.` });
+    }
   }
   if (bu) {
     frame.buildUp = bu.result(cfg, frame);
@@ -260,7 +280,7 @@ export function planFrame(source, config, opts = {}) {
   frame.roofStatusFrom = roof.status !== undefined ? "plan" : cfg.roofStatus !== undefined ? "config" : "default";
   for (const op of frame.openings) {
     const rw = op.kind === "window" ? (cfg.roofWindows ?? []).find((w) => `roof window ${w.label}` === op.label) : null;
-    op.status = op.kind === "dormer" ? cfg.dormer?.status ?? "new" : op.kind === "window" ? rw?.status ?? roofStatus : roofStatus;
+    op.status = op.kind === "dormer" ? op.dormerStatus ?? "new" : op.kind === "window" ? rw?.status ?? roofStatus : roofStatus;
     if (!STATUSES.includes(op.status)) throw new Error(`${op.label}: status "existing" or "new", not "${op.status}"`);
     if (roofStatus === "existing" && op.kind === "window" && rw && rw.status === undefined)
       notes.push({ code: "W_OPENING_STATUS", message: `${op.label}: no status given in an existing roof, taken as existing (set "status": "new" for a new window).` });
@@ -276,6 +296,10 @@ export function planFrame(source, config, opts = {}) {
   // PV fields, one per entry of config.pv (a slope each)
   frame.pv = (cfg.pv ?? []).map((p) => layoutPv(frame, p, cfg.ridgeBeam.width));
   for (const f of frame.pv) frame.notes.push(...f.notes);
+  for (const z of frame.fireWalls ?? []) {
+    const n = frame.pv.reduce((k, f) => k + f.modules.filter((mo) => mo.v0 < z.f1 && mo.v1 > z.f0).length, 0);
+    if (n) frame.notes.push({ code: "W_FIREWALL_PV", message: `${n} PV module(s) lie over ${z.what}: keep the field off the wall (and the distance the fire code asks for).` });
+  }
   return frame;
 }
 
@@ -286,27 +310,39 @@ export function planFrame(source, config, opts = {}) {
  * is about a third of the house's longer side, rounded to whole rafter bays; its front wall stands
  * over the eaves wall, its top meets the roof `top` (plan, default 1000) below the ridge beam.
  */
-function dormerOpening(cfg, ir, box, axis, supports, lines, sideOf, notes) {
-  const dm = cfg.dormer, ra = cfg.rafter, centres = ra.width + ra.clear;
+function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
+  const ra = cfg.rafter, centres = ra.width + ra.clear;
   const [lo, hi] = axis === "y" ? ["W", "E"] : ["N", "S"];
   if (![lo, hi].includes(dm.side)) throw new Error(`dormer.side must be ${lo} or ${hi}.`);
   // the house: the largest closed exterior wall ring
-  const rings = ir.walls.filter((w) => w.category === "exterior" && w.closed);
-  if (!rings.length) throw new Error("dormer: the level has no closed exterior wall to measure the house by.");
-  const bb = (w) => { const xs = w.points.map((p) => p.x), ys = w.points.map((p) => p.y), t = w.thickness ?? 0; return { x0: Math.min(...xs) - t / 2, x1: Math.max(...xs) + t / 2, y0: Math.min(...ys) - t / 2, y1: Math.max(...ys) + t / 2 }; };
-  const house = rings.map(bb).sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0))[0];
-  const longer = Math.max(house.x1 - house.x0, house.y1 - house.y0);
-  const target = dm.length ?? longer / 3;
-  const bays = Math.max(1, Math.round((target + ra.width) / centres));
-  // centred on the house, or on dm.at (along the ridge) when given
-  const mid = dm.at ?? (axis === "y" ? (house.y0 + house.y1) / 2 : (house.x0 + house.x1) / 2);
-  // the pair of grid rafters `bays` apart whose middle is nearest the house's middle
-  let best = null;
-  for (let i = 0; i + bays < lines.length; i++) {
-    const m = (lines[i] + lines[i + bays]) / 2;
-    if (!best || Math.abs(m - mid) < Math.abs(best.m - mid)) best = { a: lines[i], b: lines[i + bays], m };
+  const explicit = dm.from !== undefined || dm.to !== undefined;
+  let place, bays = null, longer = null, mid = null;
+  if (explicit) {
+    // given by the outer faces of its cheeks, along the ridge: the rafters it meets are cut and its
+    // headers carry them onto the whole rafters either side
+    if (typeof dm.from !== "number" || typeof dm.to !== "number" || !(dm.to - dm.from > 0)) throw new Error(`${dm.label}: give both from and to (outer faces of the cheeks along the ridge, mm), from < to.`);
+    if (dm.at !== undefined || dm.length !== undefined) throw new Error(`${dm.label}: from/to or at/length, not both.`);
+    place = { v0: dm.from, v1: dm.to, m: (dm.from + dm.to) / 2 };
+  } else {
+    // the house: the largest closed exterior wall ring
+    const rings = ir.walls.filter((w) => w.category === "exterior" && w.closed);
+    if (!rings.length) throw new Error("dormer: the level has no closed exterior wall to measure the house by.");
+    const bb = (w) => { const xs = w.points.map((p) => p.x), ys = w.points.map((p) => p.y), t = w.thickness ?? 0; return { x0: Math.min(...xs) - t / 2, x1: Math.max(...xs) + t / 2, y0: Math.min(...ys) - t / 2, y1: Math.max(...ys) + t / 2 }; };
+    const house = rings.map(bb).sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0))[0];
+    longer = Math.max(house.x1 - house.x0, house.y1 - house.y0);
+    const target = dm.length ?? longer / 3;
+    bays = Math.max(1, Math.round((target + ra.width) / centres));
+    // centred on the house, or on dm.at (along the ridge) when given
+    mid = dm.at ?? (axis === "y" ? (house.y0 + house.y1) / 2 : (house.x0 + house.x1) / 2);
+    // the pair of grid rafters `bays` apart whose middle is nearest the house's middle
+    let best = null;
+    for (let i = 0; i + bays < lines.length; i++) {
+      const m = (lines[i] + lines[i + bays]) / 2;
+      if (!best || Math.abs(m - mid) < Math.abs(best.m - mid)) best = { a: lines[i], b: lines[i + bays], m };
+    }
+    if (!best) throw new Error("dormer: the roof has too few rafters for it.");
+    place = { v0: best.a + ra.width / 2, v1: best.b - ra.width / 2, m: best.m };
   }
-  if (!best) throw new Error("dormer: the roof has too few rafters for it.");
   const plate = dm.side === lo ? supports.eaves.lo : supports.eaves.hi;
   if (plate === undefined) throw new Error(`dormer: no eaves wall on side ${dm.side}.`);
   const top = dm.top ?? 1000, rb = cfg.ridgeBeam.width, gap = 150;
@@ -317,22 +353,25 @@ function dormerOpening(cfg, ir, box, axis, supports, lines, sideOf, notes) {
   const type = dm.type ?? "shed";
   if (!["shed", "gable"].includes(type)) throw new Error('dormer.type must be "shed" or "gable".');
   const op = {
-    label: "dormer", kind: "dormer", side: dm.side, dormerType: type, dormerPitch: dm.pitch ?? (type === "gable" ? 20 : 15),
-    u0, u1, v0: best.a + ra.width / 2, v1: best.b - ra.width / 2,
+    label: dm.label, kind: "dormer", side: dm.side, dormerType: type, dormerPitch: dm.pitch ?? (type === "gable" ? 20 : 15),
+    u0, u1, v0: place.v0, v1: place.v1, dormerStatus: dm.status,
   };
   notes.push({
     code: "N_DORMER",
-    message: `${type} dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
-      + `centred at ${Math.round(best.m)} (${dm.at === undefined ? "house middle" : "asked for"} ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given)`
+    message: (explicit
+      ? `${dm.label}: ${type} on ${dm.side}, from ${Math.round(op.v0)} to ${Math.round(op.v1)} (${Math.round(op.v1 - op.v0)} over the cheeks, given), top ${top} below the ridge beam${dm.top === undefined ? " (ASSUMED)" : ""}; `
+        + `dormer roof ${op.dormerPitch}° (ASSUMED unless given)`
+      : `${dm.label === "dormer" ? "" : dm.label + ": "}${type} dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
+        + `centred at ${Math.round(place.m)} (${dm.at === undefined ? "house middle" : "asked for"} ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given)`)
       + (type === "gable" ? `, its ridge from the front wall to the upper header ${top} below the ridge beam.` : "."),
   });
   for (const rw of cfg.roofWindows ?? []) {
     const sd = rw.side ?? sideOf(rw.across);
     if (sd === dm.side && rw.at + rw.width / 2 > op.v0 && rw.at - rw.width / 2 < op.v1) {
-      notes.push({ code: "W_DORMER_CLASH", message: `dormer overlaps roof window ${rw.label ?? ""} on ${sd}: move or drop one of them.` });
+      notes.push({ code: "W_DORMER_CLASH", message: `${dm.label} overlaps roof window ${rw.label ?? ""} on ${sd}: move or drop one of them.` });
     }
   }
-  if ((cfg.pv ?? []).some((p) => p.side === dm.side)) notes.push({ code: "W_DORMER_PV", message: `the slope ${dm.side} also carries PV: check the modules against the dormer.` });
+  if ((cfg.pv ?? []).some((p) => p.side === dm.side)) notes.push({ code: "W_DORMER_PV", message: `the slope ${dm.side} also carries PV: check the modules against the ${dm.label}.` });
   return op;
 }
 

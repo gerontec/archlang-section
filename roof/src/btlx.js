@@ -213,7 +213,10 @@ export function frameBtlx(frame, o = {}) {
       const top = m.type === "ridge" ? ridgeBeamTop : own ? own.top : zTop(uc) - rafterH / Math.cos(a);
       const X = Pd(0, 1, 0), Y = [0, 0, 1];
       const origin = fitZ(P(0, m.v0, top - h), X, Y, Pd(1, 0, 0), m.u0, m.u1);
-      part(m, m.v1 - m.v0, b0, h, origin, X, Y, [], { supports: m.type === "ridge" ? D?.ridge?.supports?.length : D?.purlins?.find((q) => q.label === m.label || q.side === m.side)?.supports?.length });
+      const sups = m.type === "ridge" ? D?.ridge?.supports : D?.purlins?.find((q) => q.label === m.label || q.side === m.side)?.supports;
+      // a piece between fire walls counts only the supports under it
+      const mine = frame.fireWalls?.length ? sups?.filter((sp) => sp.v >= m.v0 - 1 && sp.v <= m.v1 + 1) : sups;
+      part(m, m.v1 - m.v0, b0, h, origin, X, Y, [], { supports: mine?.length });
     } else if (m.type === "header") {
       const uc = (m.u0 + m.u1) / 2;
       const sec = hdrSec.get(`${m.side}|${Math.round(uc)}`);

@@ -47,6 +47,44 @@ function subtract(a, b, cuts) {
 const r1 = (x) => Math.round(x);
 
 /**
+ * Fire walls (Brandwände) across the ridge, in the local frame: config `fireWalls`, each a number
+ * (v of the wall's centre line along the ridge) or { v, thickness (default 300), what }. Returns
+ * them sorted with their faces f0 < f1. No timber member runs across a fire wall.
+ */
+export function fireWallZones(list, box) {
+  const zones = (list ?? []).map((w, i) => {
+    const o = typeof w === "number" ? { v: w } : w;
+    if (typeof o.v !== "number") throw new Error(`fireWalls[${i}]: give v, the wall's centre line along the ridge (mm).`);
+    const t = o.thickness ?? 300;
+    if (!(t > 0)) throw new Error(`fireWalls[${i}]: thickness must be > 0.`);
+    return { v: o.v, thickness: t, what: o.what ?? `fire wall ${o.v}`, f0: o.v - t / 2, f1: o.v + t / 2 };
+  }).sort((a, b) => a.v - b.v);
+  for (const z of zones) {
+    if (!(z.f0 > box.v0 && z.f1 < box.v1)) throw new Error(`${z.what}: lies outside the roof along the ridge (${r1(box.v0)} to ${r1(box.v1)}).`);
+  }
+  for (let i = 1; i < zones.length; i++) {
+    if (zones[i].f0 < zones[i - 1].f1) throw new Error(`${zones[i - 1].what} and ${zones[i].what} overlap.`);
+  }
+  return zones;
+}
+
+/**
+ * The stretch [a, b] along the ridge cut at the fire walls: the pieces a beam along the ridge
+ * falls into, each with the fire wall at its ends (null at a verge or a free end).
+ */
+export function splitAtFireWalls(a, b, zones) {
+  const pieces = [];
+  let start = a, wallA = null;
+  for (const z of zones ?? []) {
+    if (z.f1 <= a || z.f0 >= b) continue;
+    if (z.f0 - start > 1) pieces.push({ a: start, b: z.f0, wallA, wallB: z });
+    start = z.f1; wallA = z;
+  }
+  if (b - start > 1) pieces.push({ a: start, b, wallA, wallB: null });
+  return pieces;
+}
+
+/**
  * Lay out the frame.
  *
  * @param {object} o
@@ -72,24 +110,66 @@ export function layoutFrame(o) {
   const notes = [];
   const [sideLo, sideHi] = sideNames(axis);
 
-  // rafter centre lines: one bay is centred on `align`, so a rafter sits at align ± centres/2
+  // rafter centre lines: one bay is centred on `align`, so a rafter sits at align ± centres/2.
+  // Fire walls cut the roof into stretches with a grid each: the one holding `align` keeps it, the
+  // others start with a rafter flush against a fire wall's face; every fire wall face gets a rafter
+  // flush against it (the boarding ends there), and a grid rafter closer than MIN_GAP to it goes.
+  const MIN_GAP = 40;
+  const zones = fireWallZones(o.fireWalls, box);
+  const stretches = splitAtFireWalls(box.v0, box.v1, zones);
   const align = o.align ?? (box.v0 + box.v1) / 2;
-  const first = align + centres / 2 + Math.ceil((box.v0 + ra.width / 2 - (align + centres / 2)) / centres) * centres;
+  const grid = (s0, s1, anchor) => {
+    const first = anchor + Math.ceil((s0 + ra.width / 2 - anchor) / centres) * centres;
+    const out = [];
+    for (let c = first; c + ra.width / 2 <= s1 + 1e-6; c += centres) out.push(c);
+    return out;
+  };
   const lines = [];
-  for (let c = first; c + ra.width / 2 <= box.v1 + 1e-6; c += centres) lines.push(c);
+  for (const st of stretches) {
+    const anchor = (align >= st.a && align <= st.b) || (!st.wallA && !st.wallB) ? align + centres / 2
+      : st.wallA ? st.a + ra.width / 2 : st.b - ra.width / 2;
+    let ls = grid(st.a, st.b, anchor);
+    for (const [wall, edge] of [[st.wallA, st.a + ra.width / 2], [st.wallB, st.b - ra.width / 2]]) {
+      if (!wall || ls.some((c) => Math.abs(c - edge) < 1)) continue;
+      ls = ls.filter((c) => Math.abs(c - edge) - ra.width >= MIN_GAP);
+      ls.push(edge);
+    }
+    lines.push(...ls.sort((p, q) => p - q));
+  }
   const endLo = lines[0] - ra.width / 2 - box.v0, endHi = box.v1 - (lines.at(-1) + ra.width / 2);
   notes.push({
     code: "N_RAFTER_GRID",
     message: `${lines.length} rafters a slope, ${ra.clear} clear (${centres} centres); `
       + `${r1(endLo)} and ${r1(endHi)} from the last rafters to the verges.`,
   });
+  for (const z of zones) {
+    const below = lines.filter((c) => c < z.v).at(-1), above = lines.find((c) => c > z.v);
+    const bay = (c, d) => (c === undefined || d === undefined ? null : r1(d - c - ra.width));
+    const iB = lines.indexOf(below), iA = lines.indexOf(above);
+    const near = [bay(lines[iB - 1], below), bay(above, lines[iA + 1])];
+    notes.push({
+      code: "N_FIREWALL",
+      message: `${z.what} (${r1(z.f0)} to ${r1(z.f1)}): no member runs across it; ridge beam and purlins end at its faces, `
+        + `a rafter flush against each face; next bays ${near.map((b) => (b === null ? "-" : `${b} clear`)).join(" and ")}.`,
+    });
+    for (const b of near) {
+      if (b !== null && b > ra.clear + 1) notes.push({ code: "W_FIREWALL_BAY", message: `${z.what}: a bay beside it is ${b} clear, wider than ${ra.clear}: the rafters there carry more than a regular one (check them or add a rafter).` });
+    }
+  }
 
   const members = [];
-  members.push({
-    type: "ridge", label: "ridge beam", section: [rb.width, rb.depth],
-    u0: ridge - rb.width / 2, u1: ridge + rb.width / 2, v0: box.v0, v1: box.v1,
-    length: r1(box.v1 - box.v0),
-  });
+  for (const [k, st] of stretches.entries()) {
+    members.push({
+      type: "ridge", label: stretches.length > 1 ? `ridge beam ${k + 1}` : "ridge beam", section: [rb.width, rb.depth],
+      u0: ridge - rb.width / 2, u1: ridge + rb.width / 2, v0: st.a, v1: st.b,
+      length: r1(st.b - st.a),
+    });
+  }
+  for (const op of o.openings ?? []) {
+    for (const z of zones) {
+      if (op.v0 < z.f1 && op.v1 > z.f0) notes.push({ code: "W_FIREWALL_OPENING", message: `${op.label} overlaps ${z.what}: move it off the wall.` });
+    }
+  }
 
   const slopes = [
     { side: sideLo, from: box.u0, to: ridge - rb.width / 2 },
@@ -155,7 +235,7 @@ export function layoutFrame(o) {
       }
     }
   }
-  return { axis, ridge, pitch, box, centres, lines, members, openings, notes };
+  return { axis, ridge, pitch, box, centres, lines, members, openings, notes, ...(zones.length ? { fireWalls: zones } : {}) };
 }
 
 /** Group the members into a cut list: type, section and length (to 10 mm) with a count. */

@@ -12,6 +12,7 @@
 // Units inside: kN, m, kN/m, kNm; sections in mm; strengths in N/mm2. Pure: no ArchLang import.
 
 import { searchSupports } from "./search.js";
+import { splitAtFireWalls } from "./layout.js";
 
 // German snow load zones (DIN EN 1991-1-3/NA): ground snow load
 // sk = factor * (c1 + c2 * ((A + 140) / 760)^2), at least min (kN/m2), A = altitude in m
@@ -506,13 +507,40 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       best: res.best.map((r) => ({ cost: r.cost, supportCost: r.supportCost, section: r.section, eta: r.eta, supports: r.supports.map((c) => ({ ...c, v: Math.round(c.v * 1000) })) })),
     };
   };
+  // a level beam along the ridge cut at the fire walls (frame.fireWalls): one simple or continuous
+  // beam per piece, on the supports inside it plus the fire wall faces it ends at; one section for
+  // all pieces. Without fire walls: one piece on all the supports, as before.
+  const zones = frame.fireWalls ?? [];
+  const piecedBeam = (name, a, b, qG0, qS0, pts, sups, mat = mB) => {
+    const runs = splitAtFireWalls(a * 1000, b * 1000, zones).map((pc) => {
+      const pa = pc.a / 1000, pb = pc.b / 1000;
+      let ss = zones.length ? sups.filter((x) => x.v >= pc.a - 1 && x.v <= pc.b + 1) : [...sups];
+      for (const [w, v] of [[pc.wallA, pc.a], [pc.wallB, pc.b]]) {
+        if (w && !ss.some((x) => Math.abs(x.v - v) < 1)) ss.push({ v, what: `${w.what} (face)` });
+      }
+      if (zones.length) ss = [...ss].sort((p, q) => p.v - q.v);
+      if (ss.length < 2) throw new Error(`${name} from ${Math.round(pc.a)} to ${Math.round(pc.b)} (between fire walls): give at least two supports in it.`);
+      const keep = pts.G.map((q, i) => (q.x >= pa - 1e-9 && q.x <= pb + 1e-9 ? i : -1)).filter((i) => i >= 0);
+      const pp = { G: keep.map((i) => pts.G[i]), S: keep.map((i) => pts.S[i]) };
+      return { a: pc.a, b: pc.b, sups: ss, forSec: levelBeam(pa, pb, qG0, qS0, pp, mat)(ss.map((x) => x.v / 1000)) };
+    });
+    return (sec) => {
+      const res = runs.map((r) => ({ r, ...r.forSec(sec) }));
+      const worst = res.reduce((m, x) => (x.check.eta > m.check.eta ? x : m), res[0]);
+      return {
+        sw: res[0].sw, G: worst.G, S: worst.S,
+        check: { ...worst.check, ok: res.every((x) => x.check.ok) },
+        reactions: res.flatMap((x) => x.r.sups.map((sp, i) => ({ v: sp.v, what: sp.what, G: x.G.reactions[i].R, S: x.S.reactions[i].R }))),
+        pieces: zones.length ? res.map((x) => ({ v0: x.r.a, v1: x.r.b, supports: x.r.sups.map((sp) => sp.v), eta: x.check.eta })) : undefined,
+      };
+    };
+  };
   let ridgeSearch = null;
   if (searchRidge) {
     ridgeSearch = runSearch("ridge beam", v0, v1, qG, qS, ridgePoints, supports.ridgeCandidates ?? supports.ridgeSupports.map((c) => ({ ...c, cost: 0 })), search.ridge);
     ridgeSup = ridgeSearch.best[0].supports.map((c) => ({ v: c.v, what: c.what }));
   }
-  const vs = ridgeSup.map((s) => s.v / 1000);
-  const ridgeFor = levelBeam(v0, v1, qG, qS, ridgePoints)(vs);
+  const ridgeFor = piecedBeam("ridge beam", v0, v1, qG, qS, ridgePoints, ridgeSup);
   let ridgeSec = { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth };
   if (select) {
     const ok = sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth).find((sec) => ridgeFor(sec).check.ok);
@@ -520,10 +548,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     else notes.push({ code: "W_DESIGN_RIDGE", message: `no ridge beam in ${mB.name} up to ${RIDGE_WIDTHS.at(-1)} x ${RIDGE_DEPTHS.at(-1)} passes; more posts needed.` });
   }
   const ridgeRes = ridgeFor(ridgeSec);
-  const ridgeReactions = ridgeSup.map((s, i) => {
-    const G = ridgeRes.G.reactions[i].R, S = ridgeRes.S.reactions[i].R;
-    return { v: s.v, what: s.what, G, S, design: GAMMA_G * G + GAMMA_Q * S };
-  });
+  const ridgeReactions = ridgeRes.reactions.map((r) => ({ ...r, design: GAMMA_G * r.G + GAMMA_Q * r.S }));
   // purlins: a level beam over its posts, loaded by a regular rafter's reaction on it (the rafters
   // at openings are not corrected here), plus its own weight; picked like the ridge beam
   const purlins = (cfg.purlins ?? []).map((p, k) => {
@@ -538,9 +563,9 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       ps = found.best[0].supports.map((c) => c.v / 1000);
       what = found.best[0].supports.map((c) => c.what);
     }
-    if (ps.length < 2) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
+    if (ps.length < 2 && !zones.length) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
     const mP = p.material ? MATERIALS[p.material] : mB;
-    const forSec = levelBeam(pv0, pv1, qp("G"), qp("S"), undefined, mP)(ps);
+    const forSec = piecedBeam(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post" })), mP);
     let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
     // an existing beam (p.fixed): its own section, checked, not picked
     if (select && !p.fixed) {
@@ -553,7 +578,8 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       label: p.label ?? `purlin ${p.side}`, side: p.side, u: p.at, v0: pv0 * 1000, v1: pv1 * 1000, section: sec, material: mP.name, fixed: !!p.fixed,
       q: { G: qp("G") + res.sw, S: qp("S") }, check: res.check,
       search: found,
-      supports: ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post", G: res.G.reactions[i].R, S: res.S.reactions[i].R, design: GAMMA_G * res.G.reactions[i].R + GAMMA_Q * res.S.reactions[i].R })),
+      supports: res.reactions.map((r) => ({ ...r, design: GAMMA_G * r.G + GAMMA_Q * r.S })),
+      pieces: res.pieces,
     };
   });
   const plates = rafterChecks.map((r) => {
@@ -577,7 +603,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     trimmers: trimmerChecks.map(({ reactions, ...c }) => c),
     headers,
     dormers,
-    ridge: { search: ridgeSearch, section: ridgeSec, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
+    ridge: { search: ridgeSearch, section: ridgeSec, pieces: ridgeRes.pieces, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
     purlins,
     plates,
     notes,

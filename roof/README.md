@@ -123,9 +123,11 @@ cutListCsv(frame.cutList);
 | `align` | Along the ridge: the middle of one bay |
 | `chimneyClearance` | Gap round a chimney's outer face, mm (default 60) |
 | `roofWindows` | `at` along the ridge (centre), `across` the plan position of its centre, `width`, `length` along the slope, `side` (W/E or N/S, default from `across`) |
+| `dormers` | Several dormers, a list beside or instead of `dormer`: `[{ "label": "flat 7", "side": "S", "from": 3550, "to": 6550, "type": "shed", "top": 2300 }]`, each placed by the outer faces of its cheeks along the ridge (`from`/`to`; the rafters it meets are cut and trimmed onto the whole rafters either side) or like `dormer` by `at`/`length`; `type`, `pitch`, `top`, `status` as for `dormer`. Notes flag dormers that overlap and a purlin that runs through one |
 | `roof` | Index of the level's roof, when there is more than one across the ridge |
 | `buildUp` | The roof build-up above the rafters, e.g. exposed rafters with an over-rafter insulation: `{ "exposed": true, "layers": [{ "name": "boarding", "thickness": 24, "load": 0.12 }, …], "screwRd": 2.0 }` (mm, kN/m² of roof surface, from the rafters up). Gives `g` (layers plus the rafters), the skin's height over the rafters, visible quality, and the down-slope force for the screws through the insulation (spacing when `screwRd`, the manufacturer's design value per screw, is given) |
 | `purlins` | Purlins (*Mittelpfetten*) for long rafters: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, the purlin's axis `at` across the ridge, `supports` along it (walls or posts, `what` names them); optional `from`/`to`, `label`, and `width`/`depth` without a `design` block |
+| `fireWalls` | Fire walls (*Brandwände*) across the ridge: `[{ "v": 17060, "thickness": 500, "what": "party wall 6/6a" }]` or just the centre line `[17060]` (300 thick), `v` along the ridge. No member runs across one: the ridge beam and the purlins end at its faces and bear there, each piece designed on its own; a rafter sits flush against each face, and notes flag a wider bay beside it, an opening or PV modules over it. Not yet with `design.search`. It does not check the fire code itself (how far the wall rises above the roof, distances) |
 
 Until ArchLang has a roof window of its own, roof windows are given here.
 
