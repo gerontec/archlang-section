@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { planFrame, nodeWorld, frameSvg, cutListCsv, pvCsv, designReport } from "./index.js";
+import { planFrame, nodeWorld, frameSvg, cutListCsv, pvCsv, designReport, frameBtlx } from "./index.js";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -12,6 +12,7 @@ const { values, positionals } = parseArgs({
     out: { type: "string", short: "o" },
     scale: { type: "string" },
     png: { type: "boolean" },
+    btlx: { type: "boolean" },
     dormer: { type: "string" },
     "dormer-type": { type: "string" },
     "no-design": { type: "boolean" },
@@ -20,7 +21,7 @@ const { values, positionals } = parseArgs({
 });
 if (values.help || positionals.length !== 1 || !values.config) {
   console.log(`usage: archlang-roof <plan.arch> --config <frame.json> [-o out/prefix] [--scale 50] [--png]
-                     [--dormer <side>] [--no-design]
+                     [--dormer <side>] [--no-design] [--btlx]
 
 Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings, notes) and
 <prefix>.cutlist.csv, and <prefix>.pv.csv when the config has PV fields. With a "design" block in
@@ -31,6 +32,9 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
                    the house's longer side, rounded to whole rafter bays
   --dormer-type <shed|gable>  shed dormer (default) or gable dormer
   --no-design      ignore the config's design block (sections as given)
+  --btlx           also write <prefix>.btlx (BTLx 2.1.0 for joinery software and machines):
+                   every member placed, rafter end cuts only; config btlx.ridgeTop = height
+                   of the rafters' top at the ridge line (mm). Rudimentary: check it in a viewer
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);
@@ -50,9 +54,14 @@ writeFileSync(prefix + ".frame.json", JSON.stringify(data, null, 2) + "\n");
 writeFileSync(prefix + ".cutlist.csv", cutListCsv(frame.cutList));
 if (frame.pv.length) writeFileSync(prefix + ".pv.csv", pvCsv(frame));
 if (frame.design) writeFileSync(prefix + ".design.md", designReport(frame, { plan: basename(plan) }));
+if (values.btlx) {
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const { xml } = frameBtlx(frame, { ridgeTop: config.btlx?.ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version });
+  writeFileSync(prefix + ".btlx", xml);
+}
 if (values.png) {
   const { renderPngFromSvg } = await import("@chanmeng666/archlang");
   writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
 }
 for (const n of frame.notes) console.log(`${n.code}: ${n.message}`);
-console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${frame.pv.length ? ", .pv.csv" : ""}${frame.design ? ", .design.md" : ""}${values.png ? ", .frame.png" : ""}`);
+console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${frame.pv.length ? ", .pv.csv" : ""}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx" : ""}${values.png ? ", .frame.png" : ""}`);

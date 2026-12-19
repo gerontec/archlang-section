@@ -46,6 +46,7 @@ Outputs, for `-o out/haus`:
 | `haus.cutlist.csv` | Type, section, length (rounded up to 10 mm), count |
 | `haus.pv.csv` | With PV fields: each module's side, row, column, plan rectangle and slope distances |
 | `haus.design.md` | With a `design` block: the preliminary design for the structural engineer |
+| `haus.btlx` | With `--btlx`: the members as BTLx 2.1.0 parts for joinery software and machines (rudimentary, see below) |
 
 Lengths are along the slope, without the plumb and seat cuts at ridge and eaves.
 
@@ -102,6 +103,22 @@ cutListCsv(frame.cutList);
 | `purlins` | Purlins (*Mittelpfetten*) for long rafters: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, the purlin's axis `at` across the ridge, `supports` along it (walls or posts, `what` names them); optional `from`/`to`, `label`, and `width`/`depth` without a `design` block |
 
 Until ArchLang has a roof window of its own, roof windows are given here.
+
+## BTLx export
+
+`--btlx` writes the frame as [BTLx](https://www.design2machine.com/btlx/index.html) 2.1.0, the
+open exchange format of design2machine that joinery software and machines read. It validates
+against the official schema. It is **rudimentary**:
+
+- every member (ridge beam, purlins, rafters, cut rafters, headers) is one part with its section,
+  grade and its position in the project (x = plan x, y = −plan y, z up; `btlx.ridgeTop` in the
+  config is the height of the rafters' top at the ridge line, default 0);
+- the rafters get their end cuts (`JackRafterCut`): plumb at the eaves edge and at the ridge beam,
+  square where they end at a header. A widened trimming rafter is one part of that width;
+- no birdsmouths, notches, laps, drillings or fixings, no dormer framing, no battens.
+
+Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
+Hundegger's own BVN/BVX formats are not published; their machines also read BTLx.
 
 ## Preliminary design
 

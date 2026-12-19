@@ -22,6 +22,7 @@ export { frameSvg } from "./svg.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
 export { designReport } from "./report.js";
+export { frameBtlx } from "./btlx.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */
 export function nodeWorld(planPath) {
