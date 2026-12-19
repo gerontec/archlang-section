@@ -195,3 +195,41 @@ test("buildUp: g from the layers and the rafters, skin height, screws' down-slop
   assert.match(md, /## Roof build-up/);
   assert.match(frameBtlx(f, { ridgeTop: 8000 }).xml, /ProcessingQuality="visible"/);
 });
+
+test("searchSupports: branch and bound finds the same optimum as trying every subset", async () => {
+  const { searchSupports } = await import("../src/search.js");
+  const q = 10, L = 12, MRd = 60;   // a toy beam: a set passes if every span and overhang carries the moment
+  const cands = [0.5, 1.5, 3, 4, 5.5, 6, 7.5, 9, 10, 11.5].map((v, i) => ({ v, what: `c${i}`, cost: 1 + (i % 3) }));
+  const evaluate = (vs) => {
+    const spans = vs.slice(1).map((v, i) => v - vs[i]);
+    const ok = spans.every((l) => q * l * l / 8 <= MRd) && q * vs[0] ** 2 / 2 <= MRd && q * (L - vs.at(-1)) ** 2 / 2 <= MRd;
+    return ok ? { section: { b: 1, h: Math.max(...spans) }, eta: 0.5 } : null;
+  };
+  const beamCost = (sec) => sec.h / 10;
+  const r = searchSupports({ x0: 0, x1: L, candidates: cands, evaluate, beamCost, minBeamCost: 0, maxSupports: 6, keep: 1,
+    cantileverOk: (len) => q * len * len / 2 <= MRd, gapOk: (len) => q * len * len / 16 <= MRd });
+  let best = Infinity;
+  for (let m = 0; m < 1 << cands.length; m++) {
+    const set = cands.filter((_, i) => m >> i & 1);
+    if (set.length < 2 || set.length > 6) continue;
+    const e = evaluate(set.map((c) => c.v));
+    if (e) best = Math.min(best, set.reduce((s, c) => s + c.cost, 0) + beamCost(e.section));
+  }
+  near(r.best[0].cost, best, 1e-9, "optimum");
+  assert.ok(r.stats.designed < 2 ** cands.length / 4, `pruned: designed ${r.stats.designed}`);
+});
+
+test("support search on the example: given candidates, forbidden zones and a depth limit", () => {
+  const cfg = config();
+  const run = (search) => planFrame(readFileSync(planPath, "utf8"), { ...cfg, design: { ...cfg.design, ridgeSupports: undefined, search } }, { world: nodeWorld(planPath) }).design.ridge;
+  const free = run({});
+  assert.ok(free.search.best.length >= 1);
+  assert.deepEqual(free.supports.map((s) => s.v), free.search.best[0].supports.map((s) => s.v));
+  // a limit on the depth asks for more supports or a deeper beam
+  const shallow = run({ ridge: { maxDepth: 320 } });
+  assert.ok(shallow.section.h <= 320);
+  assert.ok(shallow.supports.length >= free.supports.length);
+  // a forbidden zone over every candidate between the gables leaves no solution under 320
+  const ends = free.search.candidates.map((c) => c.v);
+  assert.throws(() => run({ ridge: { maxDepth: 320, forbid: [{ from: Math.min(...ends) + 10, to: Math.max(...ends) - 10 }] } }), /support search/);
+});

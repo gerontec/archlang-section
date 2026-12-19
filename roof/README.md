@@ -148,6 +148,46 @@ Add a `design` block and the sections are picked, not given:
 | `rafterMaterial`, `ridgeMaterial` | `C24` or `GL24h` (defaults C24 and GL24h) |
 | `eaves`, `ridgeSupports` | Override the supports read from the plan: `eaves.lo` / `eaves.hi` (u of the wall plates), `ridgeSupports` (v of each support, or `{ "v": …, "what": "north wall" }`) |
 | `select` | `false` checks the configured sections instead of picking them |
+| `search` | Find the supports of the ridge beam (unless `ridgeSupports` is given) and of every purlin without `supports`, see below |
+
+### Support search
+
+With `design.search` the tool picks the supports of the ridge beam and of the purlins itself:
+which of the candidate supports along a beam's line to use, so that the beam plus its supports
+cost least. Candidates are the walls across the line (exterior walls at `costs.exterior`, default
+0, other walls at `costs.partition`, default 500, for a post on them), the plan's columns on it
+(`costs.column`, default 0), and those given in the config.
+
+```json
+"design": {
+  "search": {
+    "maxSupports": 4, "keep": 3, "beamPerM3": 1200,
+    "ridge": {
+      "maxDepth": 400,
+      "candidates": [{ "v": -8800, "what": "steel column outside the north wall, footing", "cost": 2500 }],
+      "forbid": [{ "from": -5200, "to": -2600, "why": "no wall under it in the garage" }]
+    }
+  }
+},
+"purlins": [{ "side": "W", "at": 1230, "search": { "candidates": [{ "v": 0, "what": "north wall Haus" }] } }]
+```
+
+The search is recursive and depth-first over the candidates in their order along the line
+(branch and bound). Every set of two or more supports is designed in full (continuous beam, the
+smallest section within `maxDepth` that passes); the cost is the supports' costs plus the beam's
+volume times `beamPerM3`. A branch stops when
+
+1. its cost so far plus the cheapest beam reaches the `keep`-th best solution (bound);
+2. the first support lies so far in that the overhang fails for the deepest section allowed;
+3. the gap to the next candidate fails for the deepest section even with the most favourable
+   continuity (|M| ≥ qL²/16, V ≥ qL/2), since every later candidate only widens it;
+4. it has `maxSupports` supports.
+
+A config candidate replaces a plan one within 50 mm; `forbid` drops candidates in a zone (a room
+below with nothing to carry a post, a door, a parking space). The `keep` best sets go to the note
+`N_SEARCH` and to the report; the first is used. When no set carries the beam the run stops with an
+error naming the candidates. The plan says nothing of what stands below the roof's level, so a
+partition that carries nothing further down needs a `forbid` or a higher cost.
 
 How it works:
 

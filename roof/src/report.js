@@ -77,6 +77,23 @@ export function designReport(frame, o = {}) {
     L.push(`- The trimming rafter at ${Math.round(t.line)} needs ${t.needsWidth} mm width at ${d.rafter.section.h} deep (e.g. doubled).`);
   }
   L.push("");
+  const searched = [["ridge beam", d.ridge.search], ...(d.purlins ?? []).map((p) => [p.label, p.search])].filter(([, r]) => r);
+  if (searched.length) {
+    L.push("### Support search");
+    L.push("");
+    L.push("The supports below were found by a search over the candidates (walls across the beam's line, the plan's columns, "
+      + "and those given in the config), cheapest beam plus supports first. Costs are a ranking weight from the config, not a price.");
+    L.push("");
+    for (const [name, r] of searched) {
+      L.push(`**${name[0].toUpperCase() + name.slice(1)}**: ${r.candidates.length} candidates (${r.candidates.map((c) => `${c.what} ${c.v}`).join(", ")})${r.maxDepth ? `, at most ${r.maxDepth} deep` : ""}; `
+        + `${r.stats.sets} sets visited, ${r.stats.designed} designed.`);
+      L.push("");
+      L.push("| Rank | Supports | Section | Utilisation | Cost (supports) |");
+      L.push("| --- | --- | --- | --- | --- |");
+      r.best.forEach((b, i) => L.push(`| ${i + 1} | ${b.supports.map((c) => `${c.what} ${c.v}`).join(", ")} | ${b.section.b}/${b.section.h} | ${pct(b.eta)} | ${Math.round(b.cost)} (${Math.round(b.supportCost)}) |`));
+      L.push("");
+    }
+  }
   L.push("### Rafters in detail");
   L.push("");
   for (const c of d.rafter.checks) { L.push(`**Slope ${c.side}, ${c.section.b}/${c.section.h} ${c.material}**`); L.push(""); L.push(detail(c)); L.push(""); }

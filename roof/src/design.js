@@ -11,6 +11,8 @@
 //
 // Units inside: kN, m, kN/m, kNm; sections in mm; strengths in N/mm2. Pure: no ArchLang import.
 
+import { searchSupports } from "./search.js";
+
 // German snow load zones (DIN EN 1991-1-3/NA): ground snow load
 // sk = factor * (c1 + c2 * ((A + 140) / 760)^2), at least min (kN/m2), A = altitude in m
 export const SNOW_ZONES = {
@@ -264,8 +266,10 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
 
   const eavesU = { [sLo]: cfg.eaves?.lo ?? supports.eaves.lo, [sHi]: cfg.eaves?.hi ?? supports.eaves.hi };
   for (const sd of [sLo, sHi]) if (eavesU[sd] === undefined) throw new Error(`no eaves support on side ${sd}: the plan has no exterior wall parallel to the ridge there (set design.eaves).`);
-  const ridgeSup = cfg.ridgeSupports ? cfg.ridgeSupports.map((v) => (typeof v === "number" ? { v, what: "given" } : { v: v.v, what: v.what ?? "given" })) : supports.ridgeSupports;
-  if (ridgeSup.length < 2) throw new Error("the ridge beam needs at least two supports (gable walls or posts on its line), or set design.ridgeSupports.");
+  const search = cfg.search ? { maxSupports: 4, keep: 3, beamPerM3: 1200, ...cfg.search, costs: { exterior: 0, column: 0, partition: 500, ...cfg.search.costs } } : null;
+  const searchRidge = search && !cfg.ridgeSupports;
+  let ridgeSup = cfg.ridgeSupports ? cfg.ridgeSupports.map((v) => (typeof v === "number" ? { v, what: "given" } : { v: v.v, what: v.what ?? "given" })) : supports.ridgeSupports;
+  if (!searchRidge && ridgeSup.length < 2) throw new Error("the ridge beam needs at least two supports (gable walls or posts on its line), or set design.ridgeSupports.");
 
   // per slope: plan run from the eaves edge (x = 0) to the ridge line
   const slopes = [sLo, sHi].map((sd) => {
@@ -448,21 +452,70 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   // ridge beam: line load from the rafters' ridge reactions of both slopes, plus its own weight
   const rx = (lc) => rafterChecks.reduce((s, r) => s + r.reactions[lc].find((q) => Math.abs(q.x - slopes.find((sl) => sl.side === r.side).xr) < 1e-6).R / e, 0);
   const qG = rx("G"), qS = rx("S");
-  const v0 = box.v0 / 1000, v1 = box.v1 / 1000, vs = ridgeSup.map((s) => s.v / 1000);
-  const ridgeLoad = (q, points = []) => beam({ x0: v0, x1: v1, supports: vs, uniform: [{ x0: v0, x1: v1, q }], points });
-  // the same nodes for every load case (point loads add nodes), so they superpose node by node
-  const zeros = ridgePoints.G.map((q) => ({ x: q.x, P: 0 }));
-  const unitRidge = ridgeLoad(1, zeros);
-  const baseG = ridgeLoad(qG, ridgePoints.G), baseS = ridgeLoad(qS, ridgePoints.S);
-  const ridgeFor = (sec) => {
-    const sw = (sec.b * sec.h * 1e-6) * mB.weight;
-    const G = combine([[1, baseG], [sw, unitRidge]]), S = combine([[1, baseS]]);
-    return { G, S, sw, check: checkMember({ section: sec, mat: mB, G, S, supports: vs, cos: 1, env }) };
+  const v0 = box.v0 / 1000, v1 = box.v1 / 1000;
+  const kmodS = KMOD[serviceClass][env.snowDuration];
+  const sectionsUpTo = (maxDepth) => RIDGE_WIDTHS.flatMap((b) => RIDGE_DEPTHS.filter((h) => h >= b && h <= (maxDepth ?? Infinity)).map((h) => ({ b, h })))
+    .sort((p, q) => p.b * p.h - q.b * q.h || p.h - q.h);
+  // a level beam from a to b (m) under line loads qG, qS (kN/m) and point loads, on supports vs:
+  // forSec(sec) adds its own weight and checks it
+  const levelBeam = (a, b, qG0, qS0, pts = { G: [], S: [] }) => (vs) => {
+    const L = (q, points) => beam({ x0: a, x1: b, supports: vs, uniform: [{ x0: a, x1: b, q }], points });
+    const zeros = pts.G.map((q) => ({ x: q.x, P: 0 }));   // the same nodes for every load case
+    const unit = L(1, zeros), bG = L(qG0, pts.G), bS = L(qS0, pts.S);
+    return (sec) => {
+      const sw = (sec.b * sec.h * 1e-6) * mB.weight;
+      const G = combine([[1, bG], [sw, unit]]), S = combine([[1, bS]]);
+      return { G, S, sw, check: checkMember({ section: sec, mat: mB, G, S, supports: vs, cos: 1, env }) };
+    };
   };
+  // the search over the candidate supports of a level beam (see search.js); candidates from the
+  // plan, those given in the config (they replace a plan one within 50 mm), less the forbidden zones
+  const runSearch = (name, a, b, qG0, qS0, pts, planCands, own = {}) => {
+    const maxDepth = own.maxDepth ?? search.maxDepth;
+    const secs = sectionsUpTo(maxDepth);
+    if (!secs.length) throw new Error(`${name}: no section up to ${maxDepth} deep.`);
+    const given = (own.candidates ?? []).map((c) => ({ v: c.v / 1000, what: c.what ?? "given", kind: "given", cost: c.cost ?? 0 }));
+    const forbid = own.forbid ?? [];
+    const cands = [...given, ...planCands.map((c) => ({ ...c, v: c.v / 1000 })).filter((c) => !given.some((g) => Math.abs(g.v - c.v) < 0.05))]
+      .filter((c) => c.v >= a - 1e-9 && c.v <= b + 1e-9)
+      .filter((c) => !forbid.some((f) => c.v * 1000 >= Math.min(f.from, f.to) - 1e-6 && c.v * 1000 <= Math.max(f.from, f.to) + 1e-6));
+    const big = secs.reduce((m, sec) => (sec.b * sec.h * sec.h > m.b * m.h * m.h ? sec : m), secs[0]);
+    const qd = GAMMA_G * (qG0 + big.b * big.h * 1e-6 * mB.weight) + GAMMA_Q * qS0;
+    const fmd = (kmodS * mB.fmk * kh(mB, big.h)) / GAMMA_M, fvd = (kmodS * mB.fvk) / GAMMA_M;
+    const MRd = fmd * (big.b * big.h * big.h) / 6 * 1e-6, VRd = (fvd * mB.kcr * big.b * big.h) / 1.5 * 1e-3; // kNm, kN
+    const cost = (sec) => (sec.b * sec.h * 1e-6) * (b - a) * search.beamPerM3;
+    const design = levelBeam(a, b, qG0, qS0, pts);
+    const res = searchSupports({
+      x0: a, x1: b, candidates: cands, maxSupports: own.maxSupports ?? search.maxSupports, keep: search.keep,
+      cantileverOk: (len) => len <= 1e-9 || qd * len * len / 2 <= MRd,
+      gapOk: (len) => qd * len * len / 16 <= MRd && qd * len / 2 <= VRd,
+      beamCost: cost, minBeamCost: cost(secs[0]),
+      evaluate: (vs) => {
+        const forSec = design(vs);
+        for (const sec of secs) { const r = forSec(sec); if (r.check.ok) return { section: sec, eta: r.check.eta }; }
+        return null;
+      },
+    });
+    if (!res.best.length) {
+      throw new Error(`support search, ${name}: no set of up to ${own.maxSupports ?? search.maxSupports} of the ${cands.length} candidate supports (${cands.map((c) => `${c.what} ${Math.round(c.v * 1000)}`).join(", ")}) carries it${maxDepth ? ` within ${maxDepth} deep` : ""}; add candidates (posts, columns outside) or allow a deeper beam.`);
+    }
+    const fmt = (r) => `${r.supports.map((c) => `${c.what} ${Math.round(c.v * 1000)}`).join(", ")}: ${r.section.b}/${r.section.h} (${r.eta.toFixed(2)}), cost ${Math.round(r.cost)} (supports ${Math.round(r.supportCost)})`;
+    notes.push({ code: "N_SEARCH", message: `${name}: ${cands.length} candidate supports, ${res.stats.sets} sets visited, ${res.stats.designed} designed, pruned ${Object.entries(res.stats.pruned).map(([k, n]) => `${k} ${n}`).join(", ")}. Best: ${res.best.map((r, i) => `(${i + 1}) ${fmt(r)}`).join("; ")}.` });
+    return {
+      maxDepth: maxDepth ?? null, candidates: cands.map((c) => ({ ...c, v: Math.round(c.v * 1000) })), stats: res.stats,
+      best: res.best.map((r) => ({ cost: r.cost, supportCost: r.supportCost, section: r.section, eta: r.eta, supports: r.supports.map((c) => ({ ...c, v: Math.round(c.v * 1000) })) })),
+    };
+  };
+  let ridgeSearch = null;
+  if (searchRidge) {
+    ridgeSearch = runSearch("ridge beam", v0, v1, qG, qS, ridgePoints, supports.ridgeCandidates ?? supports.ridgeSupports.map((c) => ({ ...c, cost: 0 })), search.ridge);
+    ridgeSup = ridgeSearch.best[0].supports.map((c) => ({ v: c.v, what: c.what }));
+  }
+  const vs = ridgeSup.map((s) => s.v / 1000);
+  const ridgeFor = levelBeam(v0, v1, qG, qS, ridgePoints)(vs);
   let ridgeSec = { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth };
   if (select) {
-    const cands = RIDGE_WIDTHS.flatMap((b) => RIDGE_DEPTHS.filter((h) => h >= b).map((h) => ({ b, h }))).sort((p, q) => p.b * p.h - q.b * q.h || p.h - q.h);
-    const ok = cands.find((sec) => ridgeFor(sec).check.ok);
+    const ok = sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth).find((sec) => ridgeFor(sec).check.ok);
     if (ok) ridgeSec = ok;
     else notes.push({ code: "W_DESIGN_RIDGE", message: `no ridge beam in ${mB.name} up to ${RIDGE_WIDTHS.at(-1)} x ${RIDGE_DEPTHS.at(-1)} passes; more posts needed.` });
   }
@@ -477,20 +530,19 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const sl = slopes.find((s) => s.side === p.side), x = sl.X(p.at);
     const r = rafterChecks.find((q) => q.side === p.side);
     const qp = (lc) => r.reactions[lc].find((q) => Math.abs(q.x - x) < 1e-6).R / e;
-    const ps = (p.supports ?? []).map((v) => v / 1000);
-    if (ps.length < 2) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
     const pv0 = (p.from ?? box.v0) / 1000, pv1 = (p.to ?? box.v1) / 1000;
-    const L = (q) => beam({ x0: pv0, x1: pv1, supports: ps, uniform: [{ x0: pv0, x1: pv1, q }] });
-    const bG = L(qp("G")), bS = L(qp("S")), unit = L(1);
-    const forSec = (sec) => {
-      const sw = (sec.b * sec.h * 1e-6) * mB.weight;
-      const G = combine([[1, bG], [sw, unit]]);
-      return { G, S: bS, sw, check: checkMember({ section: sec, mat: mB, G, S: bS, supports: ps, cos: 1, env }) };
-    };
+    let what = p.what, found = null;
+    let ps = (p.supports ?? []).map((v) => v / 1000);
+    if (search && !p.supports) {
+      found = runSearch(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, supports.lineCandidates ? supports.lineCandidates(p.at) : [], p.search);
+      ps = found.best[0].supports.map((c) => c.v / 1000);
+      what = found.best[0].supports.map((c) => c.what);
+    }
+    if (ps.length < 2) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
+    const forSec = levelBeam(pv0, pv1, qp("G"), qp("S"))(ps);
     let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
     if (select) {
-      const cands = RIDGE_WIDTHS.flatMap((b) => RIDGE_DEPTHS.filter((h) => h >= b).map((h) => ({ b, h }))).sort((a, c) => a.b * a.h - c.b * c.h || a.h - c.h);
-      const ok = cands.find((c) => forSec(c).check.ok);
+      const ok = sectionsUpTo(p.search?.maxDepth ?? search?.maxDepth).find((c) => forSec(c).check.ok);
       if (ok) sec = ok;
       else notes.push({ code: "W_DESIGN_PURLIN", message: `purlin ${p.label ?? k + 1}: no ${mB.name} section passes; more posts needed.` });
     }
@@ -498,7 +550,8 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     return {
       label: p.label ?? `purlin ${p.side}`, side: p.side, u: p.at, v0: pv0 * 1000, v1: pv1 * 1000, section: sec, material: mB.name,
       q: { G: qp("G") + res.sw, S: qp("S") }, check: res.check,
-      supports: ps.map((v, i) => ({ v: v * 1000, what: p.what?.[i] ?? "post", G: res.G.reactions[i].R, S: res.S.reactions[i].R, design: GAMMA_G * res.G.reactions[i].R + GAMMA_Q * res.S.reactions[i].R })),
+      search: found,
+      supports: ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post", G: res.G.reactions[i].R, S: res.S.reactions[i].R, design: GAMMA_G * res.G.reactions[i].R + GAMMA_Q * res.S.reactions[i].R })),
     };
   });
   const plates = rafterChecks.map((r) => {
@@ -522,7 +575,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     trimmers: trimmerChecks.map(({ reactions, ...c }) => c),
     headers,
     dormers,
-    ridge: { section: ridgeSec, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
+    ridge: { search: ridgeSearch, section: ridgeSec, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
     purlins,
     plates,
     notes,

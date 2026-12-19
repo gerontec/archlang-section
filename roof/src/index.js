@@ -16,12 +16,14 @@ import { layoutFrame, ringBox, isRectangle, sideNames, cutList } from "./layout.
 import { layoutPv } from "./pv.js";
 import { designRoof, planSupports } from "./design.js";
 import { designReport } from "./report.js";
+import { lineCandidates } from "./search.js";
 
 export { layoutFrame, cutList, ringBox } from "./layout.js";
 export { frameSvg } from "./svg.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
 export { designReport } from "./report.js";
+export { searchSupports, lineCandidates } from "./search.js";
 export { frameBtlx } from "./btlx.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */
@@ -111,6 +113,12 @@ export function planFrame(source, config, opts = {}) {
   }
 
   const supports = planSupports(ir, axis, cfg.ridge.at, cfg.ridgeBeam.width);
+  if (cfg.design?.search) {
+    // candidate supports for the support search: walls across a beam's line and columns on it
+    const costs = { exterior: 0, column: 0, partition: 500, ...cfg.design.search.costs };
+    supports.lineCandidates = (u, width = cfg.ridgeBeam.width) => lineCandidates(ir, axis, u, width, costs);
+    supports.ridgeCandidates = supports.lineCandidates(cfg.ridge.at);
+  }
   const lay = () => layoutFrame({
     box, axis, ridge: cfg.ridge.at, pitch: cfg.pitch,
     ridgeBeam: cfg.ridgeBeam, rafter: cfg.rafter, align: cfg.align, openings,
