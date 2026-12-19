@@ -1,6 +1,6 @@
 {
   "name": "archlang-roof",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Roof for ArchLang plans: timber roof frame (ridge beam, rafters, headers round chimneys and roof windows) and PV module layout on a gable roof, with a framing plan, cut list and module list",
   "keywords": [
     "archlang",
