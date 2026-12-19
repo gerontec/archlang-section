@@ -1,0 +1,37 @@
+# Publish roof/ (archlang-roof) to npm with trusted publishing (OIDC): no token, no 2FA prompt.
+# npmjs.com -> archlang-roof -> Settings -> Trusted Publisher must name this repository and
+# this file (publish-roof.yml). Run it by pushing a tag roof-v<version> that matches
+# roof/package.json, or by hand from the Actions tab.
+name: publish archlang-roof
+
+on:
+  push:
+    tags: ["roof-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: roof
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing (>= 11.5.1)
+        run: npm install -g npm@latest
+      - name: tag matches package version
+        if: startsWith(github.ref, 'refs/tags/roof-v')
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "roof-v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != roof-v$v"; exit 1; }
+      - run: npm install --no-save --no-package-lock
+      - run: npm test
+      - run: npm publish --access public
