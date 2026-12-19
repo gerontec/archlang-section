@@ -33,8 +33,10 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
   --dormer-type <shed|gable>  shed dormer (default) or gable dormer
   --no-design      ignore the config's design block (sections as given)
   --btlx           also write <prefix>.btlx (BTLx 2.1.0 for joinery software and machines):
-                   every member placed, rafter end cuts only; config btlx.ridgeTop = height
-                   of the rafters' top at the ridge line (mm). Rudimentary: check it in a viewer
+                   every member placed, rafter end cuts and birdsmouths over the wall plates
+                   and purlins; config btlx.ridgeTop = height of the rafters' top at the ridge
+                   line (mm), btlx.ridgeJoint "butt" (default) or "birdsmouth", btlx.birdsmouth
+                   { depth, plate } or false. Rudimentary: check it in a viewer
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);
@@ -60,7 +62,8 @@ if (values.btlx) {
   const bt = config.btlx ?? {};
   const vert = frame.buildUp ? Object.values(frame.buildUp.vertical)[0] : 0;
   const ridgeTop = bt.ridgeTop ?? (bt.roofTop !== undefined ? bt.roofTop - vert : undefined);
-  const { xml } = frameBtlx(frame, { ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version });
+  const { xml } = frameBtlx(frame, { ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version,
+    ridgeJoint: bt.ridgeJoint, birdsmouth: bt.birdsmouth });
   writeFileSync(prefix + ".btlx", xml);
 }
 if (values.png) {

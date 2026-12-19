@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BTLx xmlns="https://www.design2machine.com" Version="2.1.0" Language="en">
   <FileHistory>
-    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.5.0" FileName="haus.btlx" Date="2026-12-19" Time="12:21:39" Comment="Rudimentary export: parts, positions, rafter end cuts only. Preliminary, not checked by a structural engineer."/>
+    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.8.0" FileName="ex2.btlx" Date="2026-12-19" Time="17:05:25" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
   </FileHistory>
-  <Project Name="haus (archlang-section example)" GUID="{7ee1ebf7-6830-45a3-97cf-ab483c9a6397}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8775)">
+  <Project Name="haus (archlang-section example)" GUID="{472f4ebf-e13c-49c3-b81c-9d3ab4ed6954}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8775)">
     <Parts>
       <Part SingleMemberNumber="1" Designation="ridge beam" Annotation="ridge beam" Group="roof" Material="timber" TimberGrade="GL24h" Count="1" Length="15680.0" Height="360.0" Width="200.0">
         <Transformations>
-          <Transformation GUID="{e86b299a-7fcf-4175-b38c-b3e21d5fd404}">
+          <Transformation GUID="{8481d3b2-9c63-4511-8d47-6a58a6114b55}">
             <Position>
               <ReferencePoint X="4555.0" Y="1340.0" Z="8366.2"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -18,7 +18,7 @@
       </Part>
       <Part SingleMemberNumber="2" Designation="header" Annotation="header, chimney dgkamin W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="1460.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{43c8e031-f288-45dd-93f0-36b3181eaf3e}">
+          <Transformation GUID="{68250109-b44f-4d95-a584-b51cef4ad5b4}">
             <Position>
               <ReferencePoint X="2376.4" Y="-5325.0" Z="7516.4"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -29,7 +29,7 @@
       </Part>
       <Part SingleMemberNumber="3" Designation="header" Annotation="header, chimney dgkamin W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="1460.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{e9d545bd-c1fb-4189-b2a0-b59b5d744c9d}">
+          <Transformation GUID="{1b9f3d4b-c892-4cce-874d-79e1c3bd8244}">
             <Position>
               <ReferencePoint X="3796.4" Y="-5325.0" Z="8209.0"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -40,7 +40,7 @@
       </Part>
       <Part SingleMemberNumber="4" Designation="header" Annotation="header, roof window kitchen, over the hob W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{c36ddf48-55f3-4f1c-acc9-e6ffde4df761}">
+          <Transformation GUID="{e7b43533-3866-4351-89d4-94c27c34b3f4}">
             <Position>
               <ReferencePoint X="1111.1" Y="-2985.0" Z="6899.3"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -51,7 +51,7 @@
       </Part>
       <Part SingleMemberNumber="5" Designation="header" Annotation="header, roof window kitchen, over the hob W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{a3e1f4ef-f9fb-4f92-86af-bda564290aa5}">
+          <Transformation GUID="{dd84785a-7fa0-46d7-9b68-8825c68f872d}">
             <Position>
               <ReferencePoint X="2271.7" Y="-2985.0" Z="7465.3"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -62,7 +62,7 @@
       </Part>
       <Part SingleMemberNumber="6" Designation="header" Annotation="header, roof window room west (existing) W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{c6f64cfe-1f91-4e15-a47d-a24374e579a4}">
+          <Transformation GUID="{15ddd801-88ae-4fa0-9f62-d73c33bb817e}">
             <Position>
               <ReferencePoint X="661.1" Y="-10005.0" Z="6679.8"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -73,7 +73,7 @@
       </Part>
       <Part SingleMemberNumber="7" Designation="header" Annotation="header, roof window room west (existing) W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{786494ce-d4b2-4448-bc66-8fdc17a90473}">
+          <Transformation GUID="{0e7398fd-f34b-4bce-b8c6-cd5f9148d757}">
             <Position>
               <ReferencePoint X="1821.7" Y="-10005.0" Z="7245.9"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -84,7 +84,7 @@
       </Part>
       <Part SingleMemberNumber="8" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{a3ddb98e-8008-46bf-9499-ea3a43631ded}">
+          <Transformation GUID="{29d6b386-abd8-434f-9177-c6a10d7968d4}">
             <Position>
               <ReferencePoint X="-1340.0" Y="1015.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -109,11 +109,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="9" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{28db52f7-e579-4de0-be92-ae09c1813e00}">
+          <Transformation GUID="{752d081c-ce93-49b5-98ef-aae543455a0d}">
             <Position>
               <ReferencePoint X="-1340.0" Y="235.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -138,11 +151,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="10" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{f1887c6f-43e7-440f-abfe-0e9c3ea5d0a2}">
+          <Transformation GUID="{53b3134c-3626-4073-9360-c32fc90ec70b}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-545.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -167,11 +193,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="11" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{d60c6cb4-ce8e-4622-9ffb-a5d7a70d8a46}">
+          <Transformation GUID="{5df2abe2-2f6e-4716-91be-50de2dad8f50}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-1325.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -196,11 +235,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="12" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{8c118a38-68e4-47fb-ac04-3dc3fb57928c}">
+          <Transformation GUID="{35065e88-8e4b-4492-b445-fbdb0d5733a9}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-2105.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -225,11 +277,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="13" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{5db388bf-cf33-4529-9cad-e8a9961f12a1}">
+          <Transformation GUID="{49695847-d578-48d4-afd2-ff65c611dccf}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-2885.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -254,11 +319,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="14" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{71b6d305-676e-4cf5-9207-a7c3b2cc3951}">
+          <Transformation GUID="{5f88a303-4bcd-414e-8c94-04db4ce7edfa}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-3665.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -283,11 +361,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="15" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1b50bdff-5a66-49aa-9357-c454e461655b}">
+          <Transformation GUID="{dd79822e-e817-4d74-b469-fa74b71cc1f3}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-4445.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -312,11 +403,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="16" Designation="trimming rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="150.0">
         <Transformations>
-          <Transformation GUID="{44d525c4-9d0e-43f8-a827-adecd4d1eb4e}">
+          <Transformation GUID="{cbe50444-d3cd-4295-aa43-2edfc471d969}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-5200.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -341,11 +445,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>150.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="17" Designation="rafter (cut)" Annotation="rafter, cut at an opening W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="4029.2" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{8071ede7-98ac-4a6c-a423-28b747ae1e9c}">
+          <Transformation GUID="{122aad6f-b741-4f19-aeb2-3f7e9790330f}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-6005.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -370,11 +487,24 @@
             <Angle>90.0</Angle>
             <Inclination>90.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="18" Designation="rafter (cut)" Annotation="rafter, cut at an opening W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="723.2" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{3ac8ad31-4750-49b1-8813-ac0d29b387cc}">
+          <Transformation GUID="{a35527dc-0adc-42f3-814e-c97675a5a5c6}">
             <Position>
               <ReferencePoint X="3801.4" Y="-6005.0" Z="8211.5"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -403,7 +533,7 @@
       </Part>
       <Part SingleMemberNumber="19" Designation="trimming rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="150.0">
         <Transformations>
-          <Transformation GUID="{53f074e5-d3cf-4453-9082-13b675d53198}">
+          <Transformation GUID="{67c57160-2a79-483d-a901-bb1f2462a0ad}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-6760.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -428,11 +558,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>150.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="20" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{d8d82539-04ed-401a-95c7-289488bf7d02}">
+          <Transformation GUID="{3f645d28-93eb-415d-bd68-66bc342b582d}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-7565.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -457,11 +600,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="21" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{35686173-453e-4252-8b57-5e45dd814db3}">
+          <Transformation GUID="{b5eb0669-25ca-4bf6-a3fa-ad6d49b6eb24}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-8345.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -486,11 +642,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="22" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{ca1cca62-5432-4b88-bffd-d49f131a325a}">
+          <Transformation GUID="{e61c330f-4c68-47bf-8987-86c1d336d5aa}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-9125.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -515,11 +684,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="23" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{4bdb6139-d3c5-46b4-9efd-dca23c12db20}">
+          <Transformation GUID="{7ea49e9e-5a2b-4e62-b39b-6a8ca8e6951c}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-9905.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -544,11 +726,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="24" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{d36ab772-aa14-4903-833a-27d615219f7c}">
+          <Transformation GUID="{f27f6769-dfae-49d8-93e6-19724e6e06eb}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-10685.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -573,11 +768,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="25" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{f558390c-c089-46d1-bd8c-6d182c9a29c1}">
+          <Transformation GUID="{0e3ae12a-294f-4cca-a13d-6046351ee786}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-11465.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -602,11 +810,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="26" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{6e819a41-9f9f-446e-b464-a658b1aa1999}">
+          <Transformation GUID="{59209dba-2b89-4164-a66e-e919a5a191f6}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-12245.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -631,11 +852,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="27" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{2b600dac-c3b9-46b8-bbd5-63cbfd0deee6}">
+          <Transformation GUID="{74493cb6-126d-428b-a68c-de5a9c8f3867}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-13025.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -660,11 +894,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="28" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{0e0293a0-a426-46de-bbb5-10d6bc05a2cc}">
+          <Transformation GUID="{67c7bdf4-8da8-4f43-ba39-8312209d6fe7}">
             <Position>
               <ReferencePoint X="-1340.0" Y="-13805.0" Z="5703.8"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -689,11 +936,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate W" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="29" Designation="header" Annotation="header, roof window bedroom SO E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{eba04ce4-e030-4109-a47d-d447205d3bac}">
+          <Transformation GUID="{eb1e1bcc-4299-4402-a1f1-4c7388333768}">
             <Position>
               <ReferencePoint X="6838.2" Y="-10005.0" Z="7367.9"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -704,7 +964,7 @@
       </Part>
       <Part SingleMemberNumber="30" Designation="header" Annotation="header, roof window bedroom SO E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{e0d7b437-1348-41fb-bbc4-ab0f403fc6b9}">
+          <Transformation GUID="{db65bcdb-5f18-4947-8708-1adb6ff5df95}">
             <Position>
               <ReferencePoint X="7998.8" Y="-10005.0" Z="6801.8"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -715,7 +975,7 @@
       </Part>
       <Part SingleMemberNumber="31" Designation="header" Annotation="header, roof window bath E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{56179d37-1c18-472f-8f03-195e9d501a59}">
+          <Transformation GUID="{e3df4448-2e07-488a-874c-e3c517c1f000}">
             <Position>
               <ReferencePoint X="6728.2" Y="-6105.0" Z="7421.5"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -726,7 +986,7 @@
       </Part>
       <Part SingleMemberNumber="32" Designation="header" Annotation="header, roof window bath E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="680.0" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{d44bd401-62e5-477f-8e6a-f3164285507a}">
+          <Transformation GUID="{c386c07b-229e-408d-bff4-f538aa33f539}">
             <Position>
               <ReferencePoint X="7888.8" Y="-6105.0" Z="6855.5"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -737,7 +997,7 @@
       </Part>
       <Part SingleMemberNumber="33" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{2d9d3768-cbdd-4be1-8713-214f6fe7873a}">
+          <Transformation GUID="{c441f7b3-8970-4289-b21a-1dbe9898c940}">
             <Position>
               <ReferencePoint X="10250.0" Y="915.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -762,11 +1022,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="34" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{a19d2f4e-b2f6-4ade-8f64-96b871d52813}">
+          <Transformation GUID="{625cc353-0da8-49f4-b690-9dd77cc4d440}">
             <Position>
               <ReferencePoint X="10250.0" Y="135.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -791,11 +1064,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="35" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{dcdd4a02-3b90-4088-a601-c201d5e518ec}">
+          <Transformation GUID="{39cafac1-d2b3-4876-97b4-2a5158e294db}">
             <Position>
               <ReferencePoint X="10250.0" Y="-645.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -820,11 +1106,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="36" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{9005e9f1-8506-49de-856e-b6426d948721}">
+          <Transformation GUID="{6f3d8eb3-186a-4c14-9963-8480a3782712}">
             <Position>
               <ReferencePoint X="10250.0" Y="-1425.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -849,11 +1148,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="37" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{bb8fa309-ac52-42e0-ad76-5e4584d57736}">
+          <Transformation GUID="{b0f51de6-3b03-4448-9ca0-ff966aa08ab2}">
             <Position>
               <ReferencePoint X="10250.0" Y="-2205.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -878,11 +1190,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="38" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{8b03b6e8-5c29-4005-a783-61ee4626641c}">
+          <Transformation GUID="{ebe764cd-aae2-4afc-a683-968ecc99df55}">
             <Position>
               <ReferencePoint X="10250.0" Y="-2985.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -907,11 +1232,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="39" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{42a3ead9-adad-4393-840c-01c92a14d2c4}">
+          <Transformation GUID="{50ce8ebb-7eab-4d1f-930a-401e8e372b15}">
             <Position>
               <ReferencePoint X="10250.0" Y="-3765.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -936,11 +1274,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="40" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1bce49a0-0503-41cc-b3e4-cfa1ac253cfa}">
+          <Transformation GUID="{a842e6c1-9909-4e74-a0b0-62a1d24ac0b2}">
             <Position>
               <ReferencePoint X="10250.0" Y="-4545.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -965,11 +1316,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="41" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{0996d082-7871-41d6-a7d6-4dacacb6c2bb}">
+          <Transformation GUID="{f090148a-e0bb-4bbc-bdd8-5535f6834417}">
             <Position>
               <ReferencePoint X="10250.0" Y="-5325.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -994,11 +1358,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="42" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{860f66a4-af0d-45f4-ad1b-81437728d23d}">
+          <Transformation GUID="{4469e495-01e1-43fe-adfc-cef25aebe4ca}">
             <Position>
               <ReferencePoint X="10250.0" Y="-6105.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1023,11 +1400,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="43" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{a45f912b-0c57-4c04-ab19-733124c50a0c}">
+          <Transformation GUID="{0ad32acd-6aca-4394-a9d3-0f1830bb4b4a}">
             <Position>
               <ReferencePoint X="10250.0" Y="-6885.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1052,11 +1442,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="44" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{f9fafe9b-c625-4584-a37b-d033f74cde82}">
+          <Transformation GUID="{a286302d-804a-4349-aae3-7efc8704b4de}">
             <Position>
               <ReferencePoint X="10250.0" Y="-7665.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1081,11 +1484,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="45" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{979838a3-707f-4db4-bdfb-ca674cfc96de}">
+          <Transformation GUID="{14e7b60f-2cf7-44ac-99c6-d09ff188523a}">
             <Position>
               <ReferencePoint X="10250.0" Y="-8445.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1110,11 +1526,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="46" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{414fe834-5c1c-4b61-b766-8a741f9ff1c7}">
+          <Transformation GUID="{4c29a009-08f9-4edf-ae77-7ac833c50048}">
             <Position>
               <ReferencePoint X="10250.0" Y="-9225.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1139,11 +1568,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="47" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{75f648a1-4c28-4725-8228-8caefd3ee0a8}">
+          <Transformation GUID="{91192205-cf6a-41d2-976a-cde0083dd849}">
             <Position>
               <ReferencePoint X="10250.0" Y="-10005.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1168,11 +1610,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="48" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{6a640d50-b9a4-41eb-9ba1-1a7aa319d84f}">
+          <Transformation GUID="{38f702f2-e68e-48d0-9fdc-38c222295979}">
             <Position>
               <ReferencePoint X="10250.0" Y="-10785.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1197,11 +1652,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="49" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{8e3a70e0-e88a-4a6b-80a8-353038356b8c}">
+          <Transformation GUID="{ca789c14-e015-4ba1-a30c-a2a37c79482f}">
             <Position>
               <ReferencePoint X="10250.0" Y="-11565.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1226,11 +1694,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="50" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{0d259b6d-3c4a-4a25-8c75-16eaed28acd9}">
+          <Transformation GUID="{71dfdc5f-0f9f-4982-9236-5cee1cab7530}">
             <Position>
               <ReferencePoint X="10250.0" Y="-12345.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1255,11 +1736,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="51" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{bf940bf0-f514-4ef0-94eb-a6d085864eb1}">
+          <Transformation GUID="{5df0dbf3-3436-4d30-9cc8-e62c20be3db2}">
             <Position>
               <ReferencePoint X="10250.0" Y="-13125.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1284,11 +1778,24 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
       <Part SingleMemberNumber="52" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" Length="6443.6" Height="220.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{6685b008-0976-4d97-b793-fe23946db701}">
+          <Transformation GUID="{f8e07e42-d1e5-4a5f-b61b-25eeb7eb2c97}">
             <Position>
               <ReferencePoint X="10250.0" Y="-13905.0" Z="5703.8"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1313,6 +1820,19 @@
             <Angle>90.0</Angle>
             <Inclination>116.0</Inclination>
           </JackRafterCut>
+          <BirdsMouth Name="birdsmouth, wall plate E" ProcessID="3" ReferencePlaneID="1">
+            <Orientation>start</Orientation>
+            <StartX>1439.8</StartX>
+            <StartY>0.0</StartY>
+            <StartDepth>55.0</StartDepth>
+            <Angle>90.0</Angle>
+            <Inclination1>26.0</Inclination1>
+            <Inclination2>116.0</Inclination2>
+            <Depth>55.0</Depth>
+            <Width>100.0</Width>
+            <WidthCounterPartLimited>no</WidthCounterPartLimited>
+            <HeightCounterPartLimited>no</HeightCounterPartLimited>
+          </BirdsMouth>
         </Processings>
       </Part>
     </Parts>

@@ -28,3 +28,63 @@ test("BTLx: every member a part; rafter cuts plumb at eaves and ridge, tops in t
     assert.ok(Math.abs(e.incl - s.incl - 52) < 0.01, "90+a and 90-a");
   }
 });
+
+// a birdsmouth's plumb face stands over the support's downslope face, its seat level at the
+// support's top and ending on the underside within the support
+const notchCheck = (f, parts) => {
+  const tan = Math.tan((26 * Math.PI) / 180), cos = Math.cos((26 * Math.PI) / 180);
+  let n = 0;
+  for (const p of parts.filter((q) => q.m.type === "rafter" || q.m.type === "rafter-cut")) {
+    for (const q of p.procs.filter((r) => r.kind === "BirdsMouth")) {
+      n += 1;
+      const foot = at(p, q.x, 0);
+      const vertex = [0, 1, 2].map((i) => foot[i] + q.t * [0, 0, 1][i]);
+      // the vertex, plumb over the foot, lies inside the part at perpendicular depth q.depth
+      assert.ok(Math.abs(q.depth - q.t * cos) < 1e-6);
+      // the root (BTLx reference point) is the vertex: X = root, depth perpendicular = q.depth
+      const root = at(p, q.root, q.depth);
+      assert.ok(root.every((v, i) => Math.abs(v - vertex[i]) < 0.01), "root = vertex");
+      assert.ok(Math.abs(q.incl1 - 26) < 1e-9 && Math.abs(q.incl2 - 116) < 1e-9);
+      // seat: level from the vertex to the underside
+      const along = q.t / tan; // plan distance from the plumb face to the seat's end
+      const seat = at(p, q.x + along / cos, 0);
+      assert.ok(Math.abs(seat[2] - vertex[2]) < 0.01, `seat level ${seat[2]} vs ${vertex[2]}`);
+      assert.ok(q.depth <= p.h / 4 + 1e-6 && along <= q.support + 1e-6, "depth within h/4 and the seat within the support");
+    }
+  }
+  return n;
+};
+
+test("BTLx: birdsmouths over the wall plates and purlins, ridge joint butt by default", () => {
+  const f = planFrame(readFileSync(planPath, "utf8"), config(), { world: nodeWorld(planPath) });
+  const { xml, parts } = frameBtlx(f, { ridgeTop: 8775 });
+  const rafters = parts.filter((q) => q.m.type === "rafter");
+  // every whole rafter is notched onto its wall plate
+  for (const p of rafters) assert.ok(p.procs.some((q) => q.kind === "BirdsMouth" && /wall plate/.test(q.what)), `rafter ${p.n} on its plate`);
+  assert.ok(notchCheck(f, parts) >= rafters.length);
+  assert.match(xml, /<BirdsMouth Name="birdsmouth, wall plate W"/);
+  // butt: the rafters end at the ridge beam's face, no notch on it
+  assert.ok(!xml.includes("birdsmouth, ridge beam"));
+  assert.equal(frameBtlx(f, { ridgeTop: 8775, birdsmouth: false }).xml.includes("<BirdsMouth"), false);
+});
+
+test("BTLx: ridge joint birdsmouth: rafters run to the ridge line, the beam's top at the seat", () => {
+  const f = planFrame(readFileSync(planPath, "utf8"), config(), { world: nodeWorld(planPath) });
+  const ridgeTop = 8775;
+  const { parts } = frameBtlx(f, { ridgeTop, ridgeJoint: "birdsmouth" });
+  const beam = parts.find((q) => q.m.type === "ridge");
+  const beamTop = beam.origin[2] + beam.h;
+  for (const p of parts.filter((q) => q.m.type === "rafter")) {
+    const e = p.procs[1];
+    const top = at(p, p.L, p.h);
+    assert.ok(Math.abs(top[0] - f.ridge) < 0.5, `rafter ${p.n} ends at the ridge line (${top[0]})`);
+    assert.ok(Math.abs(top[2] - ridgeTop) < 0.5);
+    assert.match(e.what, /ridge cut/);
+    const r = p.procs.find((q) => q.kind === "BirdsMouth" && q.what === "birdsmouth, ridge beam");
+    assert.ok(r, `rafter ${p.n} notched onto the ridge beam`);
+    const foot = at(p, r.x, 0);
+    assert.ok(Math.abs(foot[2] + r.t - beamTop) < 0.5, "seat on the beam's top");
+  }
+  notchCheck(f, parts);
+  assert.throws(() => frameBtlx(f, { ridgeJoint: "lap" }), /ridgeJoint/);
+});

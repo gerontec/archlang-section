@@ -121,13 +121,28 @@ against the official schema. It is **rudimentary**:
   skin's height there, less the `buildUp`); with `buildUp.exposed` every part is marked visible quality;
 - the rafters get their end cuts (`JackRafterCut`): plumb at the eaves edge and at the ridge beam,
   square where they end at a header. A widened trimming rafter is one part of that width;
-- no birdsmouths, notches, laps, drillings or fixings, no dormer framing, no battens.
+- a **birdsmouth** (`BirdsMouth`) over every support a rafter crosses: the wall plates (not parts
+  themselves: `btlx.birdsmouth.plate` wide, default 140, centred on the eaves walls from the design)
+  and the purlins. Plumb cut at the support's downslope face, level seat on its top; its depth is
+  at most the seat across the whole support and at most `btlx.birdsmouth.depth` perpendicular to
+  the rafter (default h/4). A purlin's top sits at the seat. `"birdsmouth": false` leaves them out;
+- the **ridge joint** is selectable, `btlx.ridgeJoint`:
+  - `"butt"` (default): the rafters end at the ridge beam's side face with a plumb cut, their top
+    flush with its top edge (hung on hangers);
+  - `"birdsmouth"`: the rafters run over the ridge beam to the ridge line, are notched onto it and
+    meet the opposite rafter with a plumb ridge cut; the beam sits lower, its top at the seat;
+- no laps, tenons, drillings or fixings, no dormer framing, no battens.
+
+```json
+"btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 } }
+```
 
 Example: [`examples/haus.btlx`](examples/haus.btlx), from `example/haus.arch` with
 [`examples/haus.roof.json`](examples/haus.roof.json):
 `npx archlang-roof ../example/haus.arch --config examples/haus.roof.json -o out/haus --btlx`.
 
-Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
+The birdsmouths follow the BTLx 2.1 manual (BirdsMouth: reference point at the notch's root,
+Inclination1 = the seat, Inclination2 = the plumb face, both from +X). Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
 Hundegger's own BVN/BVX formats are not published; their machines also read BTLx.
 
 ## Preliminary design

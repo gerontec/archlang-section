@@ -123,14 +123,32 @@ ist gegen das offizielle Schema gültig. Der Export ist **rudimentär**:
 - die Sparren bekommen ihre Endschnitte (`JackRafterCut`): lotrecht an der Traufkante und an der
   Firstpfette, rechtwinklig, wo sie an einem Wechsel enden. Ein verbreiterter Wechselsparren ist
   ein Teil dieser Breite;
-- keine Kerven, Ausklinkungen, Blätter, Bohrungen oder Verbindungsmittel, kein Gaubentragwerk, keine Lattung.
+- eine **Kerve** (`BirdsMouth`) über jedem Auflager, das ein Sparren überquert: den Fußpfetten
+  (selbst keine Teile: `btlx.birdsmouth.plate` breit, Standard 140, mittig auf den Traufwänden aus
+  der Bemessung) und den Mittelpfetten. Lotschnitt an der unteren Seite des Auflagers, waagrechte
+  Auflagefläche auf seiner Oberseite; die Tiefe ist höchstens so groß, dass die Auflagefläche über
+  das ganze Auflager reicht, und höchstens `btlx.birdsmouth.depth` rechtwinklig zum Sparren
+  (Standard h/4). Die Oberkante einer Pfette liegt auf der Auflagefläche. `"birdsmouth": false`
+  lässt sie weg;
+- der **Firstanschluss** ist wählbar, `btlx.ridgeJoint`:
+  - `"butt"` (Standard): die Sparren enden mit Lotschnitt an der Seite der Firstpfette, oben bündig
+    mit ihrer Oberkante (eingehängt, z. B. mit Balkenschuhen);
+  - `"birdsmouth"`: die Sparren laufen über die Firstpfette bis zur Firstlinie, sind auf sie
+    aufgekervt und treffen den Gegensparren mit lotrechtem Firstschnitt; die Firstpfette liegt
+    tiefer, ihre Oberkante auf der Auflagefläche;
+- keine Blätter, Zapfen, Bohrungen oder Verbindungsmittel, kein Gaubentragwerk, keine Lattung.
+
+```json
+"btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 } }
+```
 
 Beispiel: [`examples/haus.btlx`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.btlx),
 aus `example/haus.arch` mit
 [`examples/haus.roof.json`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.roof.json):
 `npx archlang-roof ../example/haus.arch --config examples/haus.roof.json -o out/haus --btlx`.
 
-Die Datei in einem BTLx-Viewer öffnen und von der Software des Zimmerers vervollständigen lassen,
+Die Kerven folgen dem BTLx-2.1-Handbuch (BirdsMouth: Bezugspunkt an der Kervenspitze,
+Inclination1 = Auflagefläche, Inclination2 = Lotschnitt, beide von +X gemessen). Die Datei in einem BTLx-Viewer öffnen und von der Software des Zimmerers vervollständigen lassen,
 bevor etwas abgebunden wird. Die eigenen Formate BVN/BVX von Hundegger sind nicht veröffentlicht;
 deren Maschinen lesen auch BTLx.
 
