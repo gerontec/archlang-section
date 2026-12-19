@@ -113,6 +113,21 @@ test("the dormer: a third of the longer house side in whole bays, centred, trimm
   assert.throws(() => planFrame(readFileSync(planPath, "utf8"), { ...config(), dormer: { side: "Q" } }, { world: nodeWorld(planPath) }));
 });
 
+test("a gable dormer: ridge purlin to the upper header, cheeks on the trimming rafters", () => {
+  const plan = readFileSync(planPath, "utf8"), w = { world: nodeWorld(planPath) };
+  const g = planFrame(plan, { ...config(), dormer: { side: "E", type: "gable", top: 300 } }, w);
+  const dm = g.design.dormers[0];
+  assert.equal(dm.type, "gable");
+  assert.equal(dm.pitch, 20, "20 degrees unless given");
+  assert.ok(dm.purlin.ok, "the ridge purlin gets a section that passes");
+  // the purlin hands half its load to the upper header: P = q * run / 2
+  near(dm.P.S, dm.purlin.q.S * dm.run / 2, 1e-9, "purlin reaction on the header");
+  near(dm.purlin.q.S, 0.8 * g.design.basis.sk * dm.width / 2, 1e-9, "half the width on the purlin");
+  assert.ok(dm.eaveLen > 0 && dm.eaveLen < dm.run, "the eaves meet the main roof before the header");
+  assert.ok(g.design.trimmers.filter((t) => t.carries.includes("dormer")).every((t) => t.ok));
+  assert.throws(() => planFrame(plan, { ...config(), dormer: { side: "E", type: "hip" } }, w));
+});
+
 test("without a design block nothing is sized", () => {
   const cfg = config();
   delete cfg.design;

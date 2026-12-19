@@ -88,7 +88,16 @@ export function designReport(frame, o = {}) {
   if (d.dormers.length) {
     L.push("## Dormer");
     L.push("");
-    for (const dm of d.dormers) {
+    for (const dm of d.dormers.filter((x) => x.type === "gable")) {
+      L.push(`- ${dm.label} on ${dm.side}: gable roof ${dm.pitch}° (ASSUMED unless given), ${dm.length} mm wide, plan run ${f(dm.run)} m; `
+        + `its eaves run ${f(dm.eaveLen)} m back from the front before they meet the main roof (valleys behind). `
+        + `The ridge purlin spans ${dm.purlin.span} mm from the front wall to the upper header and carries half the dormer roof's width `
+        + `(g = ${f(dm.purlin.q.G)}, s = ${f(dm.purlin.q.S)} kN/m): **${dm.purlin.section.b}/${dm.purlin.section.h} ${dm.purlin.material}** (${pct(dm.purlin.eta)}). `
+        + `It puts G = ${f(dm.P.G)} kN, S = ${f(dm.P.S)} kN on the middle of the upper header, and as much on the front wall. `
+        + `The foot purlins on the cheeks load each trimming rafter with g = ${f(dm.cheek.G)}, s = ${f(dm.cheek.S)} kN/m over the eaves' length. `
+        + "Dormer rafters, valley boards and jack rafters, cheeks and front wall are not designed here.");
+    }
+    for (const dm of d.dormers.filter((x) => x.type !== "gable")) {
       L.push(`- ${dm.label} on ${dm.side}: shed roof ${dm.pitch}° (ASSUMED unless given), plan run ${f(dm.run)} m, ${dm.length} mm long. `
         + `Its roof puts g = ${f(dm.G)} kN/m and s = ${f(dm.S)} kN/m on the upper header, and the same on its front wall over the eaves wall; `
         + `with the eaves pieces of the cut rafters the front wall brings g = ${f(dm.G + (dm.sillG ?? 0))} kN/m and s = ${f(dm.S + (dm.sillS ?? 0))} kN/m onto the eaves wall. `

@@ -13,6 +13,7 @@ const { values, positionals } = parseArgs({
     scale: { type: "string" },
     png: { type: "boolean" },
     dormer: { type: "string" },
+    "dormer-type": { type: "string" },
     "no-design": { type: "boolean" },
     help: { type: "boolean", short: "h" },
   },
@@ -26,8 +27,9 @@ Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings
 the config it also picks the sections (preliminary design after EN 1995-1-1 with the German
 National Annex) and writes <prefix>.design.md for the structural engineer.
 
-  --dormer <side>  add a shed dormer in the middle of that slope (W/E or N/S), about a third of
+  --dormer <side>  add a dormer in the middle of that slope (W/E or N/S), about a third of
                    the house's longer side, rounded to whole rafter bays
+  --dormer-type <shed|gable>  shed dormer (default) or gable dormer
   --no-design      ignore the config's design block (sections as given)
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
@@ -36,6 +38,7 @@ A preliminary design, not a structural proof; not an electrical or fire-safety d
 const plan = resolve(positionals[0]);
 const config = JSON.parse(readFileSync(values.config, "utf8"));
 if (values.dormer) config.dormer = { ...config.dormer, side: values.dormer.toUpperCase() };
+if (values["dormer-type"]) config.dormer = { ...config.dormer, type: values["dormer-type"] };
 if (values["no-design"]) delete config.design;
 const frame = planFrame(readFileSync(plan, "utf8"), config, { world: nodeWorld(plan) });
 const prefix = values.out ?? basename(plan, extname(plan));

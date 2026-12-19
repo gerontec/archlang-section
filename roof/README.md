@@ -159,6 +159,13 @@ opening is trimmed like any other; with a `design` block its roof loads the uppe
 front wall the eaves wall. The dormer's own framing (front wall, cheeks, dormer rafters) is not
 designed. A roof window or PV field on the same slope is reported as a clash.
 
+`--dormer-type gable` (or `"type": "gable"`) makes it a gable dormer (*Giebelgaube*) instead: a
+level ridge purlin square to the main ridge, from the front wall to the upper header, carries
+half the dormer roof's width and is sized; it puts its reaction as a point load on the upper
+header. The dormer's eaves sit on foot purlins on the cheeks, which stand on the trimming rafters
+(a line load over the eaves' length, up to where the eaves meet the main roof; the valleys and
+jack rafters behind are not designed). Default pitch 20°.
+
 ## PV
 
 Each entry of `pv` fills one slope with modules, row by row from the eaves (or from just below a

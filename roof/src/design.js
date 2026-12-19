@@ -279,9 +279,10 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   });
 
   // a rafter: uniform loads on its plan run, optional point loads (kN) from headers
+  // extra: point loads { G, S } and optional partial uniform loads { UG, US } ({x0, x1, q})
   const rafterBeam = (sl, extra = { G: [], S: [] }, range = [0, sl.xr], sups = [sl.xp, sl.xr], q = { G: sl.gh, S: sl.sh }) => ({
-    G: beam({ x0: range[0], x1: range[1], supports: sups, uniform: [{ x0: range[0], x1: range[1], q: q.G }], points: extra.G }),
-    S: beam({ x0: range[0], x1: range[1], supports: sups, uniform: [{ x0: range[0], x1: range[1], q: q.S }], points: extra.S }),
+    G: beam({ x0: range[0], x1: range[1], supports: sups, uniform: [{ x0: range[0], x1: range[1], q: q.G }, ...(extra.UG ?? [])], points: extra.G }),
+    S: beam({ x0: range[0], x1: range[1], supports: sups, uniform: [{ x0: range[0], x1: range[1], q: q.S }, ...(extra.US ?? [])], points: extra.S }),
   });
   const pickRafter = (cases) => {
     for (const h of RAFTER_DEPTHS) {
@@ -330,12 +331,31 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   };
   // shed dormer: its roof (pitch op.dormerPitch) spans from the front wall over the eaves support
   // to the upper header; each carries half. Load per metre of dormer length (kN/m).
+  // gable dormer (Giebelgaube, purlin roof): a ridge purlin from the front wall to the upper
+  // header carries half of the dormer roof's width; the foot purlins on the cheeks a quarter each,
+  // over the eaves' length (front to where the eave meets the main roof); the triangle round the
+  // ridge's origin goes with the ridge purlin. The ridge purlin is sized here.
   const dormerLoad = (op, sl) => {
-    const beta = op.dormerPitch ?? 15, cb = Math.cos((beta * Math.PI) / 180);
+    const gable = op.dormerType === "gable";
+    const beta = op.dormerPitch ?? (gable ? 20 : 15), cb = Math.cos((beta * Math.PI) / 180);
     const xTop = Math.max(...op.headers.map((hh) => sl.X((hh.u0 + hh.u1) / 2)));
     const run = Math.max(0, xTop - sl.xp);
     const gD = cfg.dormerG ?? g, sD = shapeCoefficient(beta) * sk;
-    return { pitch: beta, run, G: (gD / cb) * run / 2, S: sD * run / 2 };
+    const qa = { G: gD / cb, S: sD };                       // per m2 of plan
+    if (!gable) return { type: "shed", pitch: beta, run, G: qa.G * run / 2, S: qa.S * run / 2 };
+    const B = (op.v1 - op.v0) / 1000;                       // dormer width (between the trimming rafters)
+    const dx = (B / 2) * Math.tan((beta * Math.PI) / 180) / Math.tan((sl.alpha * Math.PI) / 180);
+    const eaveLen = Math.max(0, run - dx);                  // front .. where the eave meets the main roof
+    const purlinQ = { G: qa.G * B / 2, S: qa.S * B / 2 };   // kN/m on the ridge purlin
+    const bm = { G: beam({ x0: 0, x1: run, supports: [0, run], uniform: [{ x0: 0, x1: run, q: purlinQ.G }] }),
+                 S: beam({ x0: 0, x1: run, supports: [0, run], uniform: [{ x0: 0, x1: run, q: purlinQ.S }] }) };
+    return {
+      type: "gable", pitch: beta, run, width: B, eaveLen,
+      P: { G: purlinQ.G * run / 2, S: purlinQ.S * run / 2 },             // on the upper header's middle
+      cheek: { G: qa.G * B / 4, S: qa.S * B / 4, x0: sl.xp, x1: sl.xp + eaveLen }, // on each trimming rafter
+      purlin: { span: Math.round(run * 1000), q: purlinQ, ...pickHeader(bm, [0, run]) },
+      G: 0, S: 0,
+    };
   };
   const rw = sizes.rafter.width;
   for (const op of frame.openings.filter((o) => o.headers?.length && o.cuts?.length)) {
@@ -380,15 +400,20 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
         dq.sillS = eavesTotal.S / len;
         return;
       }
-      const uni = (lc) => (dq && i === upper ? [{ x0: hv0, x1: hv1, q: dq[lc] }] : []);
-      const L = (lc) => beam({ x0: hv0, x1: hv1, supports: [hv0, hv1], uniform: uni(lc), points: loads[i][lc].map((p) => ({ x: p.v, P: p.P })) });
+      const uni = (lc) => (dq && dq.type === "shed" && i === upper ? [{ x0: hv0, x1: hv1, q: dq[lc] }] : []);
+      const pts = (lc) => [...loads[i][lc].map((p) => ({ x: p.v, P: p.P })), ...(dq && dq.type === "gable" && i === upper ? [{ x: (hv0 + hv1) / 2, P: dq.P[lc] }] : [])];
+      const L = (lc) => beam({ x0: hv0, x1: hv1, supports: [hv0, hv1], uniform: uni(lc), points: pts(lc) });
       const bmH = { G: L("G"), S: L("S") };
       const check = pickHeader(bmH, [hv0, hv1]);
       headers.push({ label: `header, ${op.label}${dq ? " (upper)" : ""}`, side: op.side, at: hu[i], span: Math.round((hv1 - hv0) * 1000), ...check });
       for (const [line, idx] of [[lo, 0], [hi, 1]]) {
         const key = `${op.side}|${line}`;
-        const t = trimmers.get(key) ?? { sl, line, G: [], S: [], ops: new Set() };
+        const t = trimmers.get(key) ?? { sl, line, G: [], S: [], UG: [], US: [], ops: new Set() };
         for (const lc of ["G", "S"]) t[lc].push({ x, P: bmH[lc].reactions[idx].R });
+        // a gable dormer's cheek (with its foot purlin) stands on the trimming rafter
+        if (dq && dq.type === "gable" && i === upper && dq.cheek.x1 > dq.cheek.x0) {
+          for (const lc of ["G", "S"]) t["U" + lc].push({ x0: dq.cheek.x0, x1: dq.cheek.x1, q: dq.cheek[lc] });
+        }
         t.ops.add(op.label);
         trimmers.set(key, t);
       }
@@ -396,7 +421,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     if (dq) dormers.push({ label: op.label, side: op.side, ...dq, length: Math.round((hv1 - hv0) * 1000) });
   }
   const trimmerChecks = [...trimmers.values()].map((t) => {
-    const bm = rafterBeam(t.sl, { G: t.G, S: t.S });
+    const bm = rafterBeam(t.sl, { G: t.G, S: t.S, UG: t.UG, US: t.US });
     let check = checkMember({ section: rafterSec, mat: mR, ...bm, supports: [t.sl.xp, t.sl.xr], cos: t.sl.cos, env });
     let width = rafterSec.b;
     if (!check.ok) {

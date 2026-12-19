@@ -143,7 +143,9 @@ export function planFrame(source, config, opts = {}) {
 }
 
 /**
- * A shed dormer (Schleppgaube) centred on the house along the ridge, on cfg.dormer.side. Its length
+ * A dormer centred on the house along the ridge, on cfg.dormer.side: a shed dormer (Schleppgaube,
+ * type "shed", default) or a gable dormer (Giebelgaube, type "gable", its ridge level and square to
+ * the main ridge, from the front wall to the upper header). Its length
  * is about a third of the house's longer side, rounded to whole rafter bays; its front wall stands
  * over the eaves wall, its top meets the roof `top` (plan, default 1000) below the ridge beam.
  */
@@ -174,14 +176,17 @@ function dormerOpening(cfg, ir, box, axis, supports, lines, sideOf, notes) {
     ? [plate + gap + ra.width, cfg.ridge.at - rb / 2 - top]
     : [cfg.ridge.at + rb / 2 + top, plate - gap - ra.width];
   if (u1 - u0 < 500) throw new Error("dormer: no room between the eaves wall and the ridge (top too large?).");
+  const type = dm.type ?? "shed";
+  if (!["shed", "gable"].includes(type)) throw new Error('dormer.type must be "shed" or "gable".');
   const op = {
-    label: "dormer", kind: "dormer", side: dm.side, dormerPitch: dm.pitch ?? 15,
+    label: "dormer", kind: "dormer", side: dm.side, dormerType: type, dormerPitch: dm.pitch ?? (type === "gable" ? 20 : 15),
     u0, u1, v0: best.a + ra.width / 2, v1: best.b - ra.width / 2,
   };
   notes.push({
     code: "N_DORMER",
-    message: `shed dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
-      + `centred at ${Math.round(best.m)} (house middle ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given).`,
+    message: `${type} dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
+      + `centred at ${Math.round(best.m)} (house middle ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given)`
+      + (type === "gable" ? `, its ridge from the front wall to the upper header ${top} below the ridge beam.` : "."),
   });
   for (const rw of cfg.roofWindows ?? []) {
     const sd = rw.side ?? sideOf(rw.across);
