@@ -11,7 +11,8 @@ Kamin also der *Kaminwechsel*. Das Paket zeichnet einen Sparrenplan und schreibt
 Mit der Schneelastzone und der Höhenlage des Bauorts macht es außerdem eine **Vorbemessung**: Es
 wählt die Querschnitte von Sparren, Firstpfette und Wechseln und schreibt einen Bericht mit
 Lasten, Ausnutzungen und Auflagerkräften für den Tragwerksplaner. Wahlweise setzt es eine
-Schleppgaube in die Mitte einer Dachfläche.
+Gaube in eine Dachfläche, in zwei Varianten: als Schleppgaube oder als Giebelgaube, mittig oder an
+einer gewählten Stelle entlang des Firsts.
 
 > **Eine Vorbemessung, kein Standsicherheitsnachweis; keine Elektro- oder Brandschutzplanung.** Die
 > Bemessung umfasst nur Schnee und ständige Lasten (kein Wind, keine Schneeverwehungen) und lässt
@@ -58,6 +59,7 @@ Längen sind in Dachneigung gemessen, ohne Lot- und Kervenschnitte an First und 
 npm install archlang-roof @chanmeng666/archlang
 npx archlang-roof plan.arch --config plan.roof.json -o out/plan --png
 npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E   # mit Schleppgaube
+npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E --dormer-type gable   # mit Giebelgaube
 ```
 
 `--no-design` übergeht den `design`-Block der Konfiguration und behält die angegebenen Querschnitte.
@@ -227,7 +229,7 @@ So funktioniert es:
   Ausnutzungen, die Nachweise im Einzelnen und die Auflagerkräfte: Linienlasten auf die Traufwände,
   Einzellasten auf Giebel und Stützen, für die Lastweiterleitung bis zu den Fundamenten.
 
-### Gaube
+### Gauben
 
 `--dormer W` (oder `"dormer": { "side": "W" }` in der Konfiguration) setzt eine Schleppgaube in die
 Mitte dieser Dachfläche. Ihre Länge ist etwa ein Drittel der längeren Hausseite (die größte
@@ -289,7 +291,7 @@ nördlich davon) ist im Sparrenplan oben eingezeichnet.
   `examples/haus_nord.roof.json`). Die Traufkanten sind die Kanten des Dachumrisses, ein
   außermittiger First ergibt also zwei Traufhöhen. Ein Dachumriss, der kein Rechteck ist, wird über
   sein umschließendes Rechteck abgebunden (mit Warnung). Noch keine Walme, Kehlen, Kehlbalken; eine
-  Gaube je Dachfläche (Schlepp- oder Giebelgaube), in ganzen Sparrenfeldern.
+  Gaube je Dach (Schlepp- oder Giebelgaube), in ganzen Sparrenfeldern.
 - Die Bemessung ist eine Vorbemessung: kein Wind, kein verwehter oder außergewöhnlicher Schnee,
   keine Normalkräfte, Verbindungen, Auflagerpressung, Stützenknicken, Kippen der Firstpfette oder
   Brand. Die Randsparren und die Sparren neben Öffnungen werden mit der Lasteinzugsbreite eines

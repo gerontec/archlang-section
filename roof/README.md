@@ -11,7 +11,8 @@ roof. The German carpenter calls the one at the chimney the *Kaminwechsel*. The 
 framing plan and writes a cut list. Given the site's snow load zone and altitude, it also makes a
 **preliminary design** (*Vorbemessung*): it picks the rafter, ridge beam and header sections and
 writes a report with the loads, utilisations and support reactions for the structural engineer.
-Optionally it puts a shed dormer in the middle of one slope.
+Optionally it adds a dormer to one slope, in two variants: a shed dormer or a gable dormer, in the
+middle of the slope or at a chosen place along the ridge.
 
 > **A preliminary design, not a structural proof; not an electrical or fire-safety design.** The
 > design covers snow and permanent loads only (no wind, no drifts) and leaves out connections,
@@ -58,6 +59,7 @@ Lengths are along the slope, without the plumb and seat cuts at ridge and eaves.
 npm install archlang-roof @chanmeng666/archlang
 npx archlang-roof plan.arch --config plan.roof.json -o out/plan --png
 npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E   # with a shed dormer
+npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E --dormer-type gable   # with a gable dormer
 ```
 
 `--no-design` ignores the config's `design` block and keeps the sections as given.
@@ -218,7 +220,7 @@ How it works:
   checks in detail, and the support reactions: line loads on the eaves walls, point loads on the
   gables and posts, for the load path down to the foundations.
 
-### Dormer
+### Dormers
 
 `--dormer W` (or `"dormer": { "side": "W" }` in the config) puts a shed dormer (*Schleppgaube*) in
 the middle of that slope. Its length is about a third of the house's longer side (the largest
@@ -278,7 +280,7 @@ it) is drawn in the framing plan above.
   slope may have its own pitch (an asymmetric gable, see `examples/haus_nord.roof.json`).
   The eaves edges are the roof outline's edges, so an off-centre ridge gives two eaves heights.
   A roof outline that is not a rectangle is framed over its bounding box (with a warning). No hips, valleys,
-  collar ties yet; one dormer a slope (shed or gable), in whole rafter bays.
+  collar ties yet; one dormer a roof (shed or gable), in whole rafter bays.
 - The design is a preliminary one: no wind, drifted or exceptional snow, axial forces,
   connections, bearing pressure, buckling of posts, stability of the ridge beam or fire. The end
   rafters and those beside openings are taken with the regular rafter's load width.
