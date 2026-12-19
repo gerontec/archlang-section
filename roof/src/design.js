@@ -305,6 +305,13 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
 
   // headers and the rafters that carry them
   const headers = [], trimmers = new Map(); // key side|line -> {sl, line, G:[], S:[]}
+  // a regular rafter's reaction on the ridge beam (kN), and the corrections for the rafters at
+  // openings (cut ones hand on less, trimming ones more) as point loads on the ridge beam
+  const regularRidge = (side, lc) => {
+    const r = rafterChecks.find((q) => q.side === side), sl = slopes.find((q) => q.side === side);
+    return r.reactions[lc].find((q) => Math.abs(q.x - sl.xr) < 1e-6).R;
+  };
+  const ridgePoints = { G: [], S: [] };
   const dormers = [];
   // a header: the rafter section if it passes, else the smallest that does, first as wide C24
   // at the rafter depth (it sits between the rafters), then deeper glulam (hangs below them)
@@ -346,6 +353,10 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
         const sups = [...new Set(sups0.map((x) => Math.round(x * 1e6) / 1e6))];
         if (sups.length < 2) { notes.push({ code: "W_DESIGN_PIECE", message: `${op.label}: a cut rafter piece ${x0.toFixed(2)}-${x1.toFixed(2)} m has fewer than two supports; not designed.` }); continue; }
         const bm = rafterBeam(sl, undefined, [x0, x1], sups);
+        // the upper piece hands less to the ridge beam than a whole rafter: correct by a point load
+        if (Math.abs(x1 - sl.xr) < 1e-9) {
+          for (const lc of ["G", "S"]) ridgePoints[lc].push({ x: c / 1000, P: bm[lc].reactions.find((rr) => Math.abs(rr.x - sl.xr) < 1e-6).R - regularRidge(sl.side, lc) });
+        }
         if (x0 === 0) { eavesTotal.G += sl.gh * (x1 - x0); eavesTotal.S += sl.sh * (x1 - x0); }
         for (const [k, i] of [[xa, hx.indexOf(xa)], [xb, hx.indexOf(xb)]]) {
           for (const lc of ["G", "S"]) {
@@ -394,6 +405,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
         if (c2.ok) { check = c2; width = rafterSec.b * f; break; }
       }
     }
+    for (const lc of ["G", "S"]) ridgePoints[lc].push({ x: t.line / 1000, P: bm[lc].reactions.find((q) => Math.abs(q.x - t.sl.xr) < 1e-6).R - regularRidge(t.sl.side, lc) });
     return { side: t.sl.side, line: t.line, carries: [...t.ops], needsWidth: width, ...check, reactions: { G: bm.G.reactions, S: bm.S.reactions } };
   });
   for (const t of trimmerChecks) {
@@ -405,11 +417,14 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const rx = (lc) => rafterChecks.reduce((s, r) => s + r.reactions[lc].find((q) => Math.abs(q.x - slopes.find((sl) => sl.side === r.side).xr) < 1e-6).R / e, 0);
   const qG = rx("G"), qS = rx("S");
   const v0 = box.v0 / 1000, v1 = box.v1 / 1000, vs = ridgeSup.map((s) => s.v / 1000);
-  const ridgeLoad = (q) => beam({ x0: v0, x1: v1, supports: vs, uniform: [{ x0: v0, x1: v1, q }] });
-  const unitRidge = ridgeLoad(1);
+  const ridgeLoad = (q, points = []) => beam({ x0: v0, x1: v1, supports: vs, uniform: [{ x0: v0, x1: v1, q }], points });
+  // the same nodes for every load case (point loads add nodes), so they superpose node by node
+  const zeros = ridgePoints.G.map((q) => ({ x: q.x, P: 0 }));
+  const unitRidge = ridgeLoad(1, zeros);
+  const baseG = ridgeLoad(qG, ridgePoints.G), baseS = ridgeLoad(qS, ridgePoints.S);
   const ridgeFor = (sec) => {
     const sw = (sec.b * sec.h * 1e-6) * mB.weight;
-    const G = combine([[qG + sw, unitRidge]]), S = combine([[qS, unitRidge]]);
+    const G = combine([[1, baseG], [sw, unitRidge]]), S = combine([[1, baseS]]);
     return { G, S, sw, check: checkMember({ section: sec, mat: mB, G, S, supports: vs, cos: 1, env }) };
   };
   let ridgeSec = { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth };
@@ -445,7 +460,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     trimmers: trimmerChecks.map(({ reactions, ...c }) => c),
     headers,
     dormers,
-    ridge: { section: ridgeSec, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, supports: ridgeReactions, check: ridgeRes.check },
+    ridge: { section: ridgeSec, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
     plates,
     notes,
   };

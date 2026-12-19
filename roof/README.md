@@ -136,7 +136,8 @@ How it works:
 - **Members.** Each rafter is a beam on its plan run, with the eaves overhang as a cantilever;
   the ridge beam is a continuous beam over its supports, loaded by the rafters of both slopes and
   its own weight. Rafters cut by an opening hand their load to the headers, the headers to the
-  rafters beside the opening (the trimming rafters).
+  rafters beside the opening (the trimming rafters); where these rafters hand the ridge beam more
+  or less than a regular one, the difference goes on it as a point load.
 - **Checks** (EN 1995-1-1 with DIN EN 1995-1-1/NA): bending and shear, and the deflections
   w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300 for every span and cantilever.
 - **Picking.** The rafter depth (its width stays, so the grid does), the smallest glulam ridge beam,
@@ -214,10 +215,11 @@ frame has 20 rafters a slope. The chimney cuts one rafter and is trimmed over tw
 roof windows are 680 wide and each lies in one bay. `npm run example` writes it to `out/`.
 
 With the site in Lenggries (snow load zone 3, 681 m: s_k = 3.71 kN/m²) the preliminary design
-picks rafters 100/220 C24 and a ridge beam 160/440 GL24h on the two gable walls and the two
-posts in the attic; the two rafters beside the chimney need 150 width (doubled). With
-`--dormer E` the dormer is 4580 clear (6 bays, a third of the 13.28 m house), its upper header
-120/320 GL24h, and it clashes with the bath's roof window.
+picks rafters 100/220 C24 and a ridge beam 200/360 GL24h on the two gable walls and the two
+posts in the attic (the busier post carries 129 kN design load); the two rafters beside the
+chimney need 150 width (doubled). With `--dormer E` the dormer is 4580 clear (6 bays, a third of
+the 13.28 m house), its upper header 120/320 GL24h, the rafters beside it 300 wide, the ridge
+beam 160/520, and it clashes with the bath's roof window.
 
 The second house in the same plan (Haus Nord, roof on level 1) has an asymmetric gable: its ridge
 lies 3230 east of the west face, so at 26° both sides the east slope is 7390 long in plan, the

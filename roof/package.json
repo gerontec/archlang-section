@@ -1,6 +1,6 @@
 {
   "name": "archlang-roof",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Roof for ArchLang plans: timber roof frame (ridge beam, rafters, headers round chimneys, roof windows and a shed dormer) with a preliminary design from snow zone and altitude (EN 1995-1-1, German NA), and PV module layout on a gable roof; framing plan, cut list, design report",
   "keywords": [
     "archlang",

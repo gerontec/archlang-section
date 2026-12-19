@@ -83,8 +83,10 @@ test("the example house: supports from the plan, sections picked, loads balance"
   assert.equal(f.members.find((m) => m.type === "ridge").section[1], d.ridge.section.h);
   // the ridge beam's reactions carry its whole load
   const len = (f.box.v1 - f.box.v0) / 1000;
-  near(d.ridge.supports.reduce((s, r) => s + r.S, 0), d.ridge.q.S * len, 1e-6, "snow on the ridge beam");
-  near(d.ridge.supports.reduce((s, r) => s + r.G, 0), d.ridge.q.G * len, 1e-6, "permanent on the ridge beam");
+  const pts = (lc) => d.ridge.points[lc].reduce((s, p) => s + p.P, 0);
+  near(d.ridge.supports.reduce((s, r) => s + r.S, 0), d.ridge.q.S * len + pts("S"), 1e-6, "snow on the ridge beam");
+  near(d.ridge.supports.reduce((s, r) => s + r.G, 0), d.ridge.q.G * len + pts("G"), 1e-6, "permanent on the ridge beam");
+  assert.ok(d.ridge.points.G.length >= 3, "the chimney's cut rafter and its two trimming rafters correct the ridge load");
   assert.ok(f.notes.some((n) => n.code === "N_DESIGN"));
   const md = designReport(f, { plan: "haus.arch" });
   assert.match(md, /not a structural proof/);
@@ -105,6 +107,9 @@ test("the dormer: a third of the longer house side in whole bays, centred, trimm
   assert.ok(up.ok, "the upper dormer header gets a section that passes");
   assert.ok(f.design.trimmers.filter((t) => t.carries.includes("dormer")).every((t) => t.ok));
   assert.equal(f.design.dormers.length, 1);
+  // the trimming rafters beside the dormer bring more to the ridge beam than regular ones
+  const trimV = f.design.trimmers.filter((t) => t.carries.includes("dormer")).map((t) => t.line / 1000);
+  for (const v of trimV) assert.ok(f.design.ridge.points.S.find((p) => Math.abs(p.x - v) < 1e-9).P > 0);
   assert.throws(() => planFrame(readFileSync(planPath, "utf8"), { ...config(), dormer: { side: "Q" } }, { world: nodeWorld(planPath) }));
 });
 

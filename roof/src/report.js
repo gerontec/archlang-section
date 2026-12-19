@@ -80,7 +80,8 @@ export function designReport(frame, o = {}) {
   for (const c of d.rafter.checks) { L.push(`**Slope ${c.side}, ${c.section.b}/${c.section.h} ${c.material}**`); L.push(""); L.push(detail(c)); L.push(""); }
   L.push("### Ridge beam in detail");
   L.push("");
-  L.push(`Line load from the rafters of both slopes: g = ${f(d.ridge.q.G)} kN/m (own weight ${f(d.ridge.selfWeight)} included), s = ${f(d.ridge.q.S)} kN/m.`);
+  L.push(`Line load from the rafters of both slopes: g = ${f(d.ridge.q.G)} kN/m (own weight ${f(d.ridge.selfWeight)} included), s = ${f(d.ridge.q.S)} kN/m.`
+    + (d.ridge.points?.G.length ? ` Point loads where rafters at openings differ from a regular one (cut rafters less, trimming rafters more): ${d.ridge.points.G.map((p, i) => `${Math.round(p.x * 1000)}: g ${f(p.P)} / s ${f(d.ridge.points.S[i].P)} kN`).join("; ")}.` : ""));
   L.push("");
   L.push(detail(d.ridge.check));
   L.push("");
