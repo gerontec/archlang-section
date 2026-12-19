@@ -131,10 +131,24 @@ against the official schema. It is **rudimentary**:
     flush with its top edge (hung on hangers);
   - `"birdsmouth"`: the rafters run over the ridge beam to the ridge line, are notched onto it and
     meet the opposite rafter with a plumb ridge cut; the beam sits lower, its top at the seat;
-- no laps, tenons, drillings or fixings, no dormer framing, no battens.
+- **only what is to be made**: a new roof is exported whole; in an existing one (`roof … status
+  existing` in the plan, ArchLang with ChanMeng666/archlang#1906, or `"roofStatus": "existing"` in the
+  config) the ridge beam, purlins and rafters stay, and only the new members go out: the headers of
+  new openings (a window with `"status": "new"`, a dormer), a **doubling** beside an existing
+  trimming rafter that needs more width, and a gable dormer's ridge purlin. Rafters cut for a new
+  opening are marked `modified` (cut on site). Every part carries its status (`Package`,
+  `UserAttribute Status`); `btlx.exportExisting: true` writes all parts;
+- the **hardware** the new members need, per part (`UserAttribute Hardware`), in the project's
+  attributes and in `<prefix>.hardware.csv`: joist hangers for headers, for the rafters cut at a new
+  header and (butt ridge joint) for rafters at the ridge beam, a rafter anchor per birdsmouth, the
+  bearings of a new beam, the fixings of a doubling. Types and sizes follow the sections; the
+  engineer picks the products;
+- no laps, tenons, drillings or fixings, no dormer rafters, cheeks or foot purlins, no battens.
 
 ```json
-"btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 } }
+"roofStatus": "existing",
+"roofWindows": [{ "label": "bedroom", "status": "new", … }],
+"btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 }, "exportExisting": false }
 ```
 
 A real project to check, with all its exports (framing plans, cut lists, design reports, BTLx with

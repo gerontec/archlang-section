@@ -160,6 +160,24 @@ export function planFrame(source, config, opts = {}) {
     frame.buildUp = bu.result(cfg, frame);
     frame.notes.push({ code: "N_BUILDUP", message: `roof build-up ${frame.buildUp.thickness} mm above the rafters (${frame.buildUp.layers.length} layers), g = ${frame.buildUp.g.toFixed(2)} kN/m2 with the rafters${frame.buildUp.exposed ? "; exposed rafters: visible quality" : ""}.` });
   }
+  // what is there and what is to be made: the roof's status from the plan (ArchLang `roof … status
+  // existing|demolish|new`), else config.roofStatus, else new; each opening's own (a window's from
+  // config.roofWindows[].status, a dormer new, a chimney as the roof)
+  const STATUSES = ["existing", "new"];
+  const roofStatus = roof.status === "demolish" ? null : roof.status ?? cfg.roofStatus ?? "new";
+  if (roofStatus === null) throw new Error("The roof across the ridge line is marked `status demolish`: frame the roof that stays (config.roof).");
+  if (!STATUSES.includes(roofStatus)) throw new Error(`roofStatus: "existing" or "new", not "${roofStatus}"`);
+  frame.roofStatus = roofStatus;
+  frame.roofStatusFrom = roof.status !== undefined ? "plan" : cfg.roofStatus !== undefined ? "config" : "default";
+  for (const op of frame.openings) {
+    const rw = op.kind === "window" ? (cfg.roofWindows ?? []).find((w) => `roof window ${w.label}` === op.label) : null;
+    op.status = op.kind === "dormer" ? cfg.dormer?.status ?? "new" : op.kind === "window" ? rw?.status ?? roofStatus : roofStatus;
+    if (!STATUSES.includes(op.status)) throw new Error(`${op.label}: status "existing" or "new", not "${op.status}"`);
+    if (roofStatus === "existing" && op.kind === "window" && rw && rw.status === undefined)
+      notes.push({ code: "W_OPENING_STATUS", message: `${op.label}: no status given in an existing roof, taken as existing (set "status": "new" for a new window).` });
+  }
+  if (roofStatus === "existing")
+    notes.push({ code: "N_STATUS", message: `existing roof (${frame.roofStatusFrom}): new openings ${frame.openings.filter((o) => o.status === "new").map((o) => o.label).join(", ") || "none"}; only new members and their hardware go to the BTLx.` });
   frame.notes.unshift(...notes);
   frame.level = level.level;
   frame.levelName = level.name;

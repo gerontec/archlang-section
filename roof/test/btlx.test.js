@@ -88,3 +88,44 @@ test("BTLx: ridge joint birdsmouth: rafters run to the ridge line, the beam's to
   notchCheck(f, parts);
   assert.throws(() => frameBtlx(f, { ridgeJoint: "lap" }), /ridgeJoint/);
 });
+
+test("BTLx: status per member (new / existing / modified) as Package and UserAttribute", () => {
+  const f = planFrame(readFileSync(planPath, "utf8"), config(), { world: nodeWorld(planPath) });
+  const all = frameBtlx(f, { ridgeTop: 8775 });
+  assert.ok(all.parts.every((p) => p.status === "new"));
+  assert.equal((all.xml.match(/<UserAttribute Name="Status" Value="new"\/>/g) ?? []).length, all.parts.length);
+  const { xml, parts } = frameBtlx(f, { ridgeTop: 8775, exportExisting: true, status: { default: "existing", "rafter-cut": "modified", header: "new" } });
+  for (const p of parts) {
+    const want = p.m.type === "rafter-cut" ? "modified" : p.m.type === "header" ? "new" : "existing";
+    assert.equal(p.status, want, `${p.m.type} ${p.n}`);
+  }
+  assert.match(xml, /Designation="ridge beam"[^>]*Package="existing"/);
+  assert.throws(() => frameBtlx(f, { status: "old" }), /btlx.status/);
+});
+
+test("BTLx: existing roof: only the new parts go out, with the hardware they need", () => {
+  const cfg = config();
+  cfg.roofStatus = "existing";
+  const win = cfg.roofWindows[0];
+  win.status = "new";
+  const f = planFrame(readFileSync(planPath, "utf8"), cfg, { world: nodeWorld(planPath) });
+  assert.equal(f.roofStatus, "existing");
+  assert.equal(f.roofStatusFrom, "config");
+  const newOp = f.openings.find((op) => op.label === `roof window ${win.label}`);
+  assert.equal(newOp.status, "new");
+  assert.ok(f.openings.filter((op) => op !== newOp).every((op) => op.status === "existing"));
+  assert.ok(f.notes.some((n) => n.code === "W_OPENING_STATUS"));
+  const { xml, parts, exported, hardware } = frameBtlx(f, { ridgeTop: 8775 });
+  // exported: the new window's headers (and doublings, if its trimming rafters need more width), nothing else
+  assert.ok(exported.length > 0 && exported.every((p) => p.status === "new"));
+  for (const p of exported) assert.ok(p.doubling || (p.m.type === "header" && p.m.label === `header, ${newOp.label}`), `${p.m.type} ${p.m.label}`);
+  assert.ok(!xml.includes('Designation="ridge beam"'));
+  // the other openings' headers and the ridge beam and rafters stay existing, not exported
+  assert.ok(parts.filter((p) => p.m.type === "rafter" && !p.doubling).every((p) => p.status === "existing"));
+  // hardware: 2 hangers a new header
+  const hdrs = exported.filter((p) => p.m.type === "header").length;
+  const hh = hardware.filter((h) => /header to trimming rafter/.test(h.item)).reduce((a, h) => a + h.count, 0);
+  assert.equal(hh, 2 * hdrs);
+  assert.match(xml, /<UserAttribute Name="Roof" Value="existing"\/>/);
+  assert.match(xml, /<UserAttribute Name="Hardware" Value="2 x joist hanger/);
+});

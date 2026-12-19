@@ -22,7 +22,12 @@ Everything here is generated from the files in this folder; nothing is edited by
 | `*.cutlist.csv` | Cut list |
 | `*.design.md` | Preliminary design (EN 1995-1-1 with German NA): loads, sections, checks, support reactions |
 | `*.btlx` | BTLx 2.1.0: parts, positions, end cuts, birdsmouths on wall plates and purlin |
+| `*.hardware.csv` | Hardware the new members need (joist hangers, rafter anchors, bearings) |
 | `haus9.pv.csv` | PV layout of Haus 9 |
+
+Haus 9's roof is existing (`"roofStatus": "existing"`): its BTLx holds only what is to be made for
+the new gable dormer (two headers, two doublings beside the trimming rafters, the dormer's ridge
+purlin); Haus 9a's roof is new and goes out whole.
 
 Ridge joint: rafters hung at the ridge beam (`"ridgeJoint": "butt"`), plumb cut at its side face,
 top flush with its top edge (hangers). Birdsmouths on the wall plates (width 140 assumed) and on

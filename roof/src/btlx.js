@@ -5,6 +5,18 @@
 // support they cross: the wall plates, the purlins and, with ridgeJoint "birdsmouth", the ridge beam.
 // No laps, tenons, drillings or fixings. Check the file in a BTLx viewer before it goes to a machine.
 //
+// Status: whether a member is new, existing (Bestand) or an existing one modified (cut on site), from
+// the frame: a new roof is new throughout; in an existing roof (frame.roofStatus, from the plan's
+// `roof … status existing` or the config) ridge beam, purlins and rafters are existing, the headers
+// of a new opening new, the rafters cut for it modified, and a trimming rafter that needs more width
+// keeps its existing part and gets a new doubling beside it, away from the opening. o.status (a
+// string or a map by kind) overrides. Written as Package and as a UserAttribute "Status".
+// Only the new parts are exported (o.exportExisting: all, with their status), so the file holds
+// what is to be made. Hardware: what the new members need to be fixed (joist hangers for headers
+// and the rafters cut at them and, with the butt ridge joint, for the rafters at the ridge beam;
+// a rafter anchor at each birdsmouth; bearings of a new beam; fixings of a doubling), per part as
+// UserAttribute "Hardware" and in total as the result's `hardware` (BTLx has no element for it).
+//
 // Ridge joint: "butt" (default) - the rafters end at the ridge beam's side face with a plumb cut,
 // their top flush with the beam's top edge (hung on hangers); "birdsmouth" - they run over the beam
 // to the ridge line, notched onto it, and meet the opposite rafter with a plumb ridge cut; the beam
@@ -45,6 +57,29 @@ export function frameBtlx(frame, o = {}) {
   const ridgeTop = o.ridgeTop ?? 0;
   const ridgeJoint = o.ridgeJoint ?? "butt";
   if (!["butt", "birdsmouth"].includes(ridgeJoint)) throw new Error(`btlx.ridgeJoint: "butt" or "birdsmouth", not "${ridgeJoint}"`);
+  const STATUS = ["new", "existing", "modified"];
+  const existingRoof = frame.roofStatus === "existing";
+  const openingOf = (label) => (frame.openings ?? []).find((op) => label === `header, ${op.label}` || label === op.label);
+  // a member's status as derived from the roof and its openings (before any override)
+  const derived = (m, extra) => {
+    if (!existingRoof) return "new";
+    if (extra.doubling) return "new";
+    if (extra.dormerPurlin) return extra.opening?.status ?? "new";
+    if (m.type === "header") return openingOf(m.label)?.status ?? "existing";
+    if (m.type === "rafter-cut") return extra.atNewHeader ? "modified" : "existing";
+    return "existing";
+  };
+  const statusOf = (kind, m, extra) => {
+    const st = o.status;
+    const v = st === undefined ? derived(m, extra)
+      : typeof st === "string" ? st : st[kind] ?? (kind === "trimmer" ? st.rafter : undefined) ?? st.default ?? derived(m, extra);
+    if (!STATUS.includes(v)) throw new Error(`btlx.status: ${STATUS.join(", ")}, not "${v}" (${kind})`);
+    return v;
+  };
+  const headers = frame.members.filter((m) => m.type === "header");
+  // the header a cut rafter ends at (its square cut), if any
+  const headerAt = (m, uEnd) => headers.find((hd) => hd.side === m.side && (Math.abs(hd.u0 - uEnd) < 1 || Math.abs(hd.u1 - uEnd) < 1)
+    && hd.v0 - 1 <= (m.v0 + m.v1) / 2 && (m.v0 + m.v1) / 2 <= hd.v1 + 1);
   const bm = o.birdsmouth === false ? null : { plate: 140, ...(o.birdsmouth ?? {}) };
   const visible = !!frame.buildUp?.exposed;
   const pitchOf = (sd) => (typeof frame.pitch === "number" ? frame.pitch : frame.pitch[sd]);
@@ -125,9 +160,15 @@ export function frameBtlx(frame, o = {}) {
       const topLow = P(uLow, 0, zTop(uLow));
       let origin = add(add(topLow, X, xmin), Y, -h);
       const line = Math.round((m.v0 + m.v1) / 2);
-      const b = trimW.get(`${sd}|${line}`) ?? b0;
+      const bNeed = trimW.get(`${sd}|${line}`) ?? b0;
+      const trimmer = D?.trimmers?.find((t) => t.side === sd && Math.round(t.line) === line && t.needsWidth > b0);
+      // a new opening's trimming rafter in an existing roof: the existing rafter stays, a doubling is new
+      const newOps = (trimmer?.carries ?? []).map((l) => openingOf(l)).filter((op) => op?.status === "new");
+      const doubling = existingRoof && trimmer && newOps.length > 0 ? bNeed - b0 : 0;
+      const b = existingRoof && trimmer ? b0 : bNeed;
       // a widened trimming rafter grows away from its opening: keep it centred on its line here
       const vc = (m.v0 + m.v1) / 2;
+      const origin0 = origin;
       origin = fitZ(origin, X, Y, Pd(0, 1, 0), vc - b / 2, vc + b / 2);
       const procs = [
         { kind: "JackRafterCut", orient: "start", x: 0, incl: plumbLo ? 90 - deg(a) : 90, what: plumbLo ? "plumb cut, eaves" : "square cut at a header" },
@@ -151,7 +192,19 @@ export function frameBtlx(frame, o = {}) {
         procs.push({ kind: "BirdsMouth", x: xAt(down), root: xAt(down) + t * s, t, depth: t * c, incl1: deg(a), incl2: 90 + deg(a),
           support: Math.abs(up - down), what: `birdsmouth, ${sp.what}` });
       }
-      part(m, len, b, h, origin, X, Y, procs, { trimmer: b !== b0 });
+      const atNewHeader = m.type === "rafter-cut" && [uLow, uHigh].some((ue) => {
+        const hd = headerAt(m, ue);
+        return hd && (!existingRoof || openingOf(hd.label)?.status === "new");
+      });
+      const cutAt = m.type === "rafter-cut" ? [uLow, uHigh].map((ue) => headerAt(m, ue)).filter(Boolean) : [];
+      part(m, len, b, h, origin, X, Y, procs, { trimmer: b !== b0, atNewHeader, cutAt, plumbHi });
+      if (doubling > 0) {
+        // beside the existing rafter, on the side away from the new opening
+        const opv = (newOps[0].v0 + newOps[0].v1) / 2, sgn = vc >= opv ? 1 : -1;
+        const w0 = vc + sgn * (b0 / 2), w1 = vc + sgn * (b0 / 2 + doubling);
+        const o2 = fitZ(origin0, X, Y, Pd(0, 1, 0), Math.min(w0, w1), Math.max(w0, w1));
+        part(m, len, doubling, h, o2, X, Y, procs, { doubling: true, carries: newOps.map((op) => op.label), plumbHi });
+      }
     } else if (m.type === "ridge" || m.type === "purlin") {
       const a = (pitchOf(m.type === "ridge" ? sLo : m.side) * Math.PI) / 180;
       const uc = (m.u0 + m.u1) / 2;
@@ -159,7 +212,7 @@ export function frameBtlx(frame, o = {}) {
       const top = m.type === "ridge" ? ridgeBeamTop : own ? own.top : zTop(uc) - rafterH / Math.cos(a);
       const X = Pd(0, 1, 0), Y = [0, 0, 1];
       const origin = fitZ(P(0, m.v0, top - h), X, Y, Pd(1, 0, 0), m.u0, m.u1);
-      part(m, m.v1 - m.v0, b0, h, origin, X, Y, []);
+      part(m, m.v1 - m.v0, b0, h, origin, X, Y, [], { supports: m.type === "ridge" ? D?.ridge?.supports?.length : D?.purlins?.find((q) => q.label === m.label || q.side === m.side)?.supports?.length });
     } else if (m.type === "header") {
       const uc = (m.u0 + m.u1) / 2;
       const sec = hdrSec.get(`${m.side}|${Math.round(uc)}`);
@@ -173,6 +226,60 @@ export function frameBtlx(frame, o = {}) {
       part(m, m.v1 - m.v0, b, hh, origin, X, Y, []);
     }
   }
+  // a gable dormer's ridge purlin (designed, D.dormers[].purlin): level, square to the main ridge, on
+  // the dormer's centre line from its front (the eaves edge) to the upper header, its top flush with
+  // the header's (on which it bears). Its foot purlins and rafters are not designed and not exported.
+  for (const op of (frame.openings ?? []).filter((q) => q.kind === "dormer" && q.dormerType === "gable")) {
+    const dq = (D?.dormers ?? []).find((x) => x.label === op.label && x.purlin?.section);
+    if (!dq) continue;
+    const lo = op.side === sLo, d = lo ? 1 : -1;
+    const hdr = op.headers?.[lo ? 1 : 0];                       // the upper header (nearer the ridge)
+    const uFace = hdr ? (lo ? hdr.u0 : hdr.u1) : lo ? op.u1 : op.u0;  // its face towards the eaves
+    const { b, h } = dq.purlin.section;
+    const vc = (op.v0 + op.v1) / 2;
+    const L = dq.purlin.span;                                   // the design's span: upper header face to the front wall
+    const X = Pd(-d, 0, 0), Y = [0, 0, 1];                       // from the header face down to the front
+    const top = zTop(uFace);
+    const origin = fitZ(P(uFace, 0, top - h), X, Y, Pd(0, 1, 0), vc - b / 2, vc + b / 2);
+    const m = { type: "purlin", label: "dormer ridge purlin", side: op.side, section: [b, h] };
+    part(m, L, b, h, origin, X, Y, [], { dormerPurlin: true, opening: op, grade: dq.purlin.material, check: "position: top flush with the upper header, check against the dormer's own framing" });
+  }
+
+  // status and hardware of every part
+  const hardware = new Map();
+  const need = (p, item, count) => {
+    p.hardware.push(`${count} x ${item}`);
+    const k = item;
+    hardware.set(k, (hardware.get(k) ?? 0) + count);
+  };
+  for (const p of parts) {
+    const kind = p.doubling ? "doubling" : p.trimmer ? "trimmer" : p.m.type;
+    p.status = statusOf(kind, p.m, p);
+    p.hardware = [];
+    const sec = `${Math.round(p.b)}/${Math.round(p.h)}`;
+    if (p.status === "new") {
+      if (p.m.type === "header") need(p, `joist hanger (Balkenschuh) ${sec}, header to trimming rafter`, 2);
+      if ((p.m.type === "rafter" || p.m.type === "rafter-cut") && !p.doubling) {
+        if (p.plumbHi && ridgeJoint === "butt") need(p, `joist hanger (Balkenschuh) ${sec}, rafter to ridge beam`, 1);
+        const n = p.procs.filter((q) => q.kind === "BirdsMouth").length;
+        if (n) need(p, "rafter anchor (Sparrenpfettenanker), rafter on its support", n);
+      }
+      if (p.doubling) need(p, `fixings doubling ${sec} to the existing rafter (screws/nails per engineer)`, 1);
+      if (p.dormerPurlin) {
+        need(p, `joist hanger (Balkenschuh) ${sec}, dormer ridge purlin to upper header`, 1);
+        need(p, `bearing, dormer ridge purlin ${sec} on the front wall (per engineer)`, 1);
+      }
+      if ((p.m.type === "ridge" || p.m.type === "purlin") && p.supports)
+        need(p, `bearing / post base, ${p.m.type === "ridge" ? "ridge beam" : "purlin"} ${sec} (per engineer)`, p.supports);
+    }
+    // a cut rafter (new, or existing and cut on site) hangs on the header it ends at, when that is new
+    if (p.m.type === "rafter-cut" && (p.status === "new" || p.status === "modified"))
+      for (const hd of p.cutAt ?? []) {
+        const hs = !existingRoof || openingOf(hd.label)?.status === "new";
+        if (hs) need(p, `joist hanger (Balkenschuh) ${Math.round(p.b)}/${Math.round(p.h)}, cut rafter to header`, 1);
+      }
+  }
+  const exported = o.exportExisting ? parts : parts.filter((p) => p.status === "new" || p.hardware.length > 0 && p.status === "new");
 
   const now = o.date ?? new Date();
   const date = now.toISOString().slice(0, 10), time = now.toISOString().slice(11, 19);
@@ -183,12 +290,18 @@ export function frameBtlx(frame, o = {}) {
   L.push(`    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="${esc(o.version ?? "")}" FileName="${esc(o.fileName ?? "")}" Date="${date}" Time="${time}" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint ${ridgeJoint}). Preliminary, not checked by a structural engineer."/>`);
   L.push("  </FileHistory>");
   L.push(`  <Project Name="${esc(o.project ?? "roof frame")}" GUID="${guid()}" SourceFile="${esc(o.sourceFile ?? "")}" Comment="ridge ${axis === "y" ? "x" : "y"} = ${ridge}, pitch ${typeof frame.pitch === "number" ? frame.pitch : JSON.stringify(frame.pitch)}; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line ${ridgeTop})">`);
+  // what is made and what it needs: the hardware in total (BTLx has no element for it)
+  L.push("    <UserAttributes>");
+  L.push(`      <UserAttribute Name="Roof" Value="${existingRoof ? "existing" : "new"}"/>`);
+  L.push(`      <UserAttribute Name="Parts" Value="${exported.length} of ${parts.length}${o.exportExisting ? " (all, with their status)" : " (new only)"}"/>`);
+  for (const [item, count] of hardware) L.push(`      <UserAttribute Name="Hardware" Value="${count} x ${esc(item)}"/>`);
+  L.push("    </UserAttributes>");
   L.push("    <Parts>");
   const MAT = { ridge: "GL24h", purlin: "GL24h", rafter: "C24", "rafter-cut": "C24" };
-  for (const p of parts) {
-    const grade = p.m.type === "header" ? (p.h > rafterH ? "GL24h" : "C24") : MAT[p.m.type];
-    const desig = p.m.type === "rafter-cut" ? "rafter (cut)" : p.trimmer ? "trimming rafter" : p.m.type === "ridge" ? "ridge beam" : p.m.type;
-    L.push(`      <Part SingleMemberNumber="${p.n}" Designation="${esc(desig)}" Annotation="${esc(p.m.label)}${p.m.side ? " " + p.m.side : ""}" Group="roof" Material="timber" TimberGrade="${grade}" Count="1"${visible ? ' ProcessingQuality="visible"' : ""} Length="${f1(p.L)}" Height="${f1(p.h)}" Width="${f1(p.b)}">`);
+  for (const p of exported) {
+    const grade = p.grade ?? (p.m.type === "header" ? (p.h > rafterH ? "GL24h" : "C24") : MAT[p.m.type]);
+    const desig = p.dormerPurlin ? "dormer ridge purlin" : p.doubling ? "doubling, trimming rafter" : p.m.type === "rafter-cut" ? "rafter (cut)" : p.trimmer ? "trimming rafter" : p.m.type === "ridge" ? "ridge beam" : p.m.type;
+    L.push(`      <Part SingleMemberNumber="${p.n}" Designation="${esc(desig)}" Annotation="${esc(p.m.label)}${p.m.side ? " " + p.m.side : ""}" Group="roof" Material="timber" TimberGrade="${grade}" Package="${p.status}" Count="1"${visible ? ' ProcessingQuality="visible"' : ""} Length="${f1(p.L)}" Height="${f1(p.h)}" Width="${f1(p.b)}">`);
     L.push("        <Transformations>");
     L.push(`          <Transformation GUID="${guid()}">`);
     L.push("            <Position>");
@@ -198,6 +311,11 @@ export function frameBtlx(frame, o = {}) {
     L.push("            </Position>");
     L.push("          </Transformation>");
     L.push("        </Transformations>");
+    L.push("        <UserAttributes>");
+    L.push(`          <UserAttribute Name="Status" Value="${p.status}"/>`);
+    if (p.hardware.length) L.push(`          <UserAttribute Name="Hardware" Value="${esc(p.hardware.join("; "))}"/>`);
+    if (p.check) L.push(`          <UserAttribute Name="Check" Value="${esc(p.check)}"/>`);
+    L.push("        </UserAttributes>");
     if (p.procs.length) {
       L.push("        <Processings>");
       p.procs.forEach((q, i) => {
@@ -233,5 +351,6 @@ export function frameBtlx(frame, o = {}) {
   L.push("    </Parts>");
   L.push("  </Project>");
   L.push("</BTLx>");
-  return { xml: L.join("\n") + "\n", parts };
+  const hw = [...hardware].map(([item, count]) => ({ item, count }));
+  return { xml: L.join("\n") + "\n", parts, exported, hardware: hw };
 }

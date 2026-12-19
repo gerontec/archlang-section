@@ -22,7 +22,12 @@ Alles hier ist aus den Dateien in diesem Ordner erzeugt; nichts ist von Hand nac
 | `*.cutlist.csv` | Holzliste |
 | `*.design.md` | Vorbemessung (EN 1995-1-1 mit deutschem NA): Lasten, Querschnitte, Nachweise, Auflagerkräfte |
 | `*.btlx` | BTLx 2.1.0: Bauteile, Lage, Endschnitte, Kerven auf Fußpfetten und Mittelpfette |
+| `*.hardware.csv` | Zubehör der neuen Teile (Balkenschuhe, Sparrenpfettenanker, Auflager) |
 | `haus9.pv.csv` | PV-Belegung Haus 9 |
+
+Das Dach von Haus 9 ist Bestand (`"roofStatus": "existing"`): Seine BTLx enthält nur, was für die
+neue Giebelgaube zu fertigen ist (zwei Wechsel, zwei Aufdopplungen neben den Wechselsparren, die
+Firstpfette der Gaube); das Dach von Haus 9a ist neu und geht ganz hinaus.
 
 Firstanschluss: Sparren am Firstbalken eingehängt (`"ridgeJoint": "butt"`), Lotschnitt an seiner
 Seite, oben bündig mit seiner Oberkante (Balkenschuhe). Kerven auf den Fußpfetten (Breite 140

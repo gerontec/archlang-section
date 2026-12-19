@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BTLx xmlns="https://www.design2machine.com" Version="2.1.0" Language="en">
   <FileHistory>
-    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.8.0" FileName="haus9a.btlx" Date="2026-12-19" Time="17:07:08" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
+    <InitialExportProgram CompanyName="archlang-roof (community package)" ProgramName="archlang-roof" ProgramVersion="0.9.0" FileName="haus9a.btlx" Date="2026-12-19" Time="17:32:34" Comment="Rudimentary export: parts, positions, rafter end cuts and birdsmouths (ridge joint butt). Preliminary, not checked by a structural engineer."/>
   </FileHistory>
-  <Project Name="Haus 9 + 9a, Haus 9a" GUID="{57f3a5a7-0fef-4b3d-951f-556f76ea62f8}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
+  <Project Name="Haus 9 + 9a, Haus 9a" GUID="{7189aa46-da33-4bca-b4eb-806da0ec8e15}" SourceFile="haus.arch" Comment="ridge x = 4455, pitch 26; x = plan x, y = -plan y, z from the datum (rafter top at the ridge line 8472.921864428848)">
+    <UserAttributes>
+      <UserAttribute Name="Roof" Value="new"/>
+      <UserAttribute Name="Parts" Value="28 of 28 (new only)"/>
+      <UserAttribute Name="Hardware" Value="2 x bearing / post base, ridge beam 160/600 (per engineer)"/>
+      <UserAttribute Name="Hardware" Value="26 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam"/>
+      <UserAttribute Name="Hardware" Value="39 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+      <UserAttribute Name="Hardware" Value="2 x bearing / post base, purlin 180/600 (per engineer)"/>
+    </UserAttributes>
     <Parts>
-      <Part SingleMemberNumber="1" Designation="ridge beam" Annotation="ridge beam" Group="roof" Material="timber" TimberGrade="GL24h" Count="1" ProcessingQuality="visible" Length="9840.0" Height="600.0" Width="160.0">
+      <Part SingleMemberNumber="1" Designation="ridge beam" Annotation="ridge beam" Group="roof" Material="timber" TimberGrade="GL24h" Package="new" Count="1" ProcessingQuality="visible" Length="9840.0" Height="600.0" Width="160.0">
         <Transformations>
-          <Transformation GUID="{5de1c563-2543-418e-a1a9-f37e67d483a3}">
+          <Transformation GUID="{10ebb56f-d868-495a-93d0-a7fa71c0f75c}">
             <Position>
               <ReferencePoint X="4535.0" Y="9840.0" Z="7833.9"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -15,10 +23,14 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="2 x bearing / post base, ridge beam 160/600 (per engineer)"/>
+        </UserAttributes>
       </Part>
-      <Part SingleMemberNumber="2" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="2" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1285e192-c6d8-431b-9853-7e8a95fc49e0}">
+          <Transformation GUID="{210a5191-4c91-4a63-abc8-4d2cc194beb1}">
             <Position>
               <ReferencePoint X="-2940.0" Y="9595.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -26,6 +38,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -71,9 +87,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="3" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="3" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{f0765c5e-0752-4b23-893e-7b0a7cdb39f1}">
+          <Transformation GUID="{284d33d4-c5d0-4f19-866e-eaf535a882da}">
             <Position>
               <ReferencePoint X="-2940.0" Y="8815.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -81,6 +97,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -126,9 +146,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="4" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="4" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1ace61d0-0cb0-4a88-b008-108b22b0e377}">
+          <Transformation GUID="{1f28d5d0-6a1c-4a32-90f4-695dd46c0589}">
             <Position>
               <ReferencePoint X="-2940.0" Y="8035.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -136,6 +156,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -181,9 +205,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="5" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="5" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{81592d3c-76d9-4d7a-9378-42d8cba460cf}">
+          <Transformation GUID="{4777043e-9d10-4673-a0b7-947dd9f386c9}">
             <Position>
               <ReferencePoint X="-2940.0" Y="7255.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -191,6 +215,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -236,9 +264,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="6" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="6" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{b17fcf20-c6dc-4218-9a0a-ff1f5fbd7975}">
+          <Transformation GUID="{ad112cde-4c9a-46d0-b367-a3d863a9e239}">
             <Position>
               <ReferencePoint X="-2940.0" Y="6475.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -246,6 +274,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -291,9 +323,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="7" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="7" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{aedc9d08-c438-4628-8550-262c8c12559b}">
+          <Transformation GUID="{923a3e1b-7c41-438a-b48d-6375a494a6b1}">
             <Position>
               <ReferencePoint X="-2940.0" Y="5695.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -301,6 +333,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -346,9 +382,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="8" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="8" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{07c26c5d-abea-409c-b6d4-67719f2b778c}">
+          <Transformation GUID="{26806890-c8fd-48cc-928d-90f589a6152e}">
             <Position>
               <ReferencePoint X="-2940.0" Y="4915.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -356,6 +392,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -401,9 +441,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="9" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="9" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{51508058-dac0-4a22-8dc9-4ed25e46462a}">
+          <Transformation GUID="{a2e2640d-6a43-46ae-b02b-66f00845e2ef}">
             <Position>
               <ReferencePoint X="-2940.0" Y="4135.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -411,6 +451,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -456,9 +500,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="10" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="10" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{14d69412-15f9-4ad5-99cb-95fd52171f28}">
+          <Transformation GUID="{b825ea38-69ad-49e2-91e2-f306c0c9df25}">
             <Position>
               <ReferencePoint X="-2940.0" Y="3355.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -466,6 +510,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -511,9 +559,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="11" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="11" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{12a906f2-1352-4fb4-8c29-cddbc0e18cfb}">
+          <Transformation GUID="{01b2cbfc-8b56-4d06-98fa-d371b237b61d}">
             <Position>
               <ReferencePoint X="-2940.0" Y="2575.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -521,6 +569,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -566,9 +618,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="12" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="12" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{f1f62020-2eea-4232-a117-1bfafdc9e5f5}">
+          <Transformation GUID="{36b31825-0791-40b9-be08-0105e4d2bcfa}">
             <Position>
               <ReferencePoint X="-2940.0" Y="1795.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -576,6 +628,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -621,9 +677,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="13" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="13" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{6e98b970-5bac-42cb-b764-dcb2d797a49f}">
+          <Transformation GUID="{ba5cf846-b101-4d61-8466-f6ad9571dffe}">
             <Position>
               <ReferencePoint X="-2940.0" Y="1015.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -631,6 +687,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -676,9 +736,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="14" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="14" Designation="rafter" Annotation="rafter W" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="8216.7" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{aefaa96c-589e-4ed9-a1ed-f15d92207870}">
+          <Transformation GUID="{92f47d5c-a496-4714-a71d-e36da9c558c1}">
             <Position>
               <ReferencePoint X="-2940.0" Y="235.0" Z="4688.1"/>
               <XVector X="0.898794" Y="0.000000" Z="0.438371"/>
@@ -686,6 +746,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 2 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -731,9 +795,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="15" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="15" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{4fc3ec2f-05c8-4017-b030-63665ab7328e}">
+          <Transformation GUID="{90f4855a-be10-404b-9aba-815ad0ea708b}">
             <Position>
               <ReferencePoint X="8960.0" Y="9495.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -741,6 +805,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -773,9 +841,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="16" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="16" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{35f703c7-3c45-4663-b3a9-21c8c1a5a32f}">
+          <Transformation GUID="{0d0ecacc-1a7f-453a-816b-61e591a22f19}">
             <Position>
               <ReferencePoint X="8960.0" Y="8715.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -783,6 +851,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -815,9 +887,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="17" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="17" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{21a3c6ae-50d5-438e-b421-ba764bd51718}">
+          <Transformation GUID="{fbc81c1f-e354-447d-a1cc-9b0a2deec06f}">
             <Position>
               <ReferencePoint X="8960.0" Y="7935.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -825,6 +897,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -857,9 +933,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="18" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="18" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{74a63697-0b86-488e-b8c9-6cfc702e4d17}">
+          <Transformation GUID="{74028c32-eca8-4941-8560-dba00f6e89c3}">
             <Position>
               <ReferencePoint X="8960.0" Y="7155.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -867,6 +943,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -899,9 +979,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="19" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="19" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{1f3aacfb-0222-4ef9-83ea-6c90c0dd20a9}">
+          <Transformation GUID="{2ee8b199-a572-4c3f-a30d-d4deed8cef32}">
             <Position>
               <ReferencePoint X="8960.0" Y="6375.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -909,6 +989,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -941,9 +1025,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="20" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="20" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{896395d7-faa2-447b-bfc1-10bac6437469}">
+          <Transformation GUID="{112f4dd5-0eb7-4caa-9356-ece88a0a8162}">
             <Position>
               <ReferencePoint X="8960.0" Y="5595.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -951,6 +1035,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -983,9 +1071,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="21" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="21" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{efefc3ad-d056-4b39-b2fe-bf1c626b6fbc}">
+          <Transformation GUID="{e9c2faa9-7c80-47ac-952e-4e88bdcda726}">
             <Position>
               <ReferencePoint X="8960.0" Y="4815.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -993,6 +1081,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1025,9 +1117,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="22" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="22" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{770c9f78-bdb0-4081-a8b6-df1bedf9f854}">
+          <Transformation GUID="{bca7f049-7e49-43fd-897e-8e96f0d7802e}">
             <Position>
               <ReferencePoint X="8960.0" Y="4035.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1035,6 +1127,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1067,9 +1163,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="23" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="23" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{6bff14da-264b-419b-a9ad-f2479992a589}">
+          <Transformation GUID="{b07a09ff-7832-4050-bad7-33ec723db30a}">
             <Position>
               <ReferencePoint X="8960.0" Y="3255.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1077,6 +1173,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1109,9 +1209,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="24" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="24" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{2493e384-ae41-4600-b79e-438cf575ac72}">
+          <Transformation GUID="{cd0298be-100c-446c-88af-7bea9a795bda}">
             <Position>
               <ReferencePoint X="8960.0" Y="2475.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1119,6 +1219,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1151,9 +1255,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="25" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="25" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{560156d8-5491-44bc-bd6c-09a925996972}">
+          <Transformation GUID="{e8ea2b60-21cf-4500-b206-6910320c85cd}">
             <Position>
               <ReferencePoint X="8960.0" Y="1695.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1161,6 +1265,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1193,9 +1301,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="26" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="26" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{57624e45-c303-4355-bf02-43b663de4b18}">
+          <Transformation GUID="{e2be3510-3b5e-4c16-9f55-49dc23a25a83}">
             <Position>
               <ReferencePoint X="8960.0" Y="915.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1203,6 +1311,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1235,9 +1347,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="27" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
+      <Part SingleMemberNumber="27" Designation="rafter" Annotation="rafter E" Group="roof" Material="timber" TimberGrade="C24" Package="new" Count="1" ProcessingQuality="visible" Length="5001.3" Height="160.0" Width="100.0">
         <Transformations>
-          <Transformation GUID="{a582abda-fbcc-4b9d-a601-d36f707a6a67}">
+          <Transformation GUID="{b6024bd3-f6f7-4aed-b0d7-261d8c6cc929}">
             <Position>
               <ReferencePoint X="8960.0" Y="135.0" Z="6097.7"/>
               <XVector X="-0.898794" Y="0.000000" Z="0.438371"/>
@@ -1245,6 +1357,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="1 x joist hanger (Balkenschuh) 100/160, rafter to ridge beam; 1 x rafter anchor (Sparrenpfettenanker), rafter on its support"/>
+        </UserAttributes>
         <Processings>
           <JackRafterCut Name="plumb cut, eaves" ProcessID="1" ReferencePlaneID="1">
             <Orientation>start</Orientation>
@@ -1277,9 +1393,9 @@
           </BirdsMouth>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="28" Designation="purlin" Annotation="purlin W W" Group="roof" Material="timber" TimberGrade="GL24h" Count="1" ProcessingQuality="visible" Length="9840.0" Height="600.0" Width="180.0">
+      <Part SingleMemberNumber="28" Designation="purlin" Annotation="purlin W W" Group="roof" Material="timber" TimberGrade="GL24h" Package="new" Count="1" ProcessingQuality="visible" Length="9840.0" Height="600.0" Width="180.0">
         <Transformations>
-          <Transformation GUID="{284a44a3-f28f-4343-8046-88d03de0d977}">
+          <Transformation GUID="{44e8584e-c5fd-4650-bb2d-d0b2f9d4c6ba}">
             <Position>
               <ReferencePoint X="1320.0" Y="9840.0" Z="6122.6"/>
               <XVector X="0.000000" Y="-1.000000" Z="0.000000"/>
@@ -1287,6 +1403,10 @@
             </Position>
           </Transformation>
         </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Status" Value="new"/>
+          <UserAttribute Name="Hardware" Value="2 x bearing / post base, purlin 180/600 (per engineer)"/>
+        </UserAttributes>
       </Part>
     </Parts>
   </Project>

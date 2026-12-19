@@ -830,7 +830,8 @@
           "v0": 5325,
           "v1": 6785
         }
-      ]
+      ],
+      "status": "existing"
     },
     {
       "label": "roof window bedroom SO",
@@ -859,7 +860,8 @@
           "v0": 10005,
           "v1": 10685
         }
-      ]
+      ],
+      "status": "existing"
     },
     {
       "label": "roof window room DG NW (former kitchen)",
@@ -888,7 +890,8 @@
           "v0": 2985,
           "v1": 3665
         }
-      ]
+      ],
+      "status": "existing"
     },
     {
       "label": "roof window room west (existing)",
@@ -917,7 +920,8 @@
           "v0": 10005,
           "v1": 10685
         }
-      ]
+      ],
+      "status": "existing"
     },
     {
       "label": "dormer",
@@ -956,13 +960,30 @@
           "v0": 645,
           "v1": 6785
         }
-      ]
+      ],
+      "status": "new"
     }
   ],
   "notes": [
     {
       "code": "N_DORMER",
       "message": "gable dormer on E: 6140 clear (8 bays), about a third of the house's longer side 13280; centred at 3715 (asked for 3715), dormer roof 20° (ASSUMED unless given), its ridge from the front wall to the upper header 950 below the ridge beam."
+    },
+    {
+      "code": "W_OPENING_STATUS",
+      "message": "roof window bedroom SO: no status given in an existing roof, taken as existing (set \"status\": \"new\" for a new window)."
+    },
+    {
+      "code": "W_OPENING_STATUS",
+      "message": "roof window room DG NW (former kitchen): no status given in an existing roof, taken as existing (set \"status\": \"new\" for a new window)."
+    },
+    {
+      "code": "W_OPENING_STATUS",
+      "message": "roof window room west (existing): no status given in an existing roof, taken as existing (set \"status\": \"new\" for a new window)."
+    },
+    {
+      "code": "N_STATUS",
+      "message": "existing roof (config): new openings dormer; only new members and their hardware go to the BTLx."
     },
     {
       "code": "N_RAFTER_GRID",
@@ -2113,6 +2134,8 @@
     ],
     "screwRd": null
   },
+  "roofStatus": "existing",
+  "roofStatusFrom": "config",
   "level": 2,
   "levelName": "Dachgeschoss",
   "ring": [

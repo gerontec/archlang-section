@@ -36,7 +36,9 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
                    every member placed, rafter end cuts and birdsmouths over the wall plates
                    and purlins; config btlx.ridgeTop = height of the rafters' top at the ridge
                    line (mm), btlx.ridgeJoint "butt" (default) or "birdsmouth", btlx.birdsmouth
-                   { depth, plate } or false. Rudimentary: check it in a viewer
+                   { depth, plate } or false, btlx.status "new" | "existing" | "modified"
+                   or a map by kind (ridge, purlin, rafter, rafter-cut, header, trimmer,
+                   default). Rudimentary: check it in a viewer
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);
@@ -62,13 +64,14 @@ if (values.btlx) {
   const bt = config.btlx ?? {};
   const vert = frame.buildUp ? Object.values(frame.buildUp.vertical)[0] : 0;
   const ridgeTop = bt.ridgeTop ?? (bt.roofTop !== undefined ? bt.roofTop - vert : undefined);
-  const { xml } = frameBtlx(frame, { ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version,
-    ridgeJoint: bt.ridgeJoint, birdsmouth: bt.birdsmouth });
+  const { xml, hardware } = frameBtlx(frame, { ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version,
+    ridgeJoint: bt.ridgeJoint, birdsmouth: bt.birdsmouth, status: bt.status, exportExisting: bt.exportExisting });
   writeFileSync(prefix + ".btlx", xml);
+  writeFileSync(prefix + ".hardware.csv", "item,count\n" + hardware.map((h) => `"${h.item.replace(/"/g, '""')}",${h.count}`).join("\n") + "\n");
 }
 if (values.png) {
   const { renderPngFromSvg } = await import("@chanmeng666/archlang");
   writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
 }
 for (const n of frame.notes) console.log(`${n.code}: ${n.message}`);
-console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${frame.pv.length ? ", .pv.csv" : ""}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx" : ""}${values.png ? ", .frame.png" : ""}`);
+console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${frame.pv.length ? ", .pv.csv" : ""}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? ", .frame.png" : ""}`);

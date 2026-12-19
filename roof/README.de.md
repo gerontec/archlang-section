@@ -136,10 +136,25 @@ ist gegen das offizielle Schema gültig. Der Export ist **rudimentär**:
   - `"birdsmouth"`: die Sparren laufen über die Firstpfette bis zur Firstlinie, sind auf sie
     aufgekervt und treffen den Gegensparren mit lotrechtem Firstschnitt; die Firstpfette liegt
     tiefer, ihre Oberkante auf der Auflagefläche;
-- keine Blätter, Zapfen, Bohrungen oder Verbindungsmittel, kein Gaubentragwerk, keine Lattung.
+- **nur was zu fertigen ist**: Ein neues Dach geht ganz hinaus; bei einem bestehenden (`roof …
+  status existing` im Plan, ArchLang mit ChanMeng666/archlang#1906, oder `"roofStatus": "existing"`
+  in der Konfiguration) bleiben Firstpfette, Pfetten und Sparren, und nur die neuen Bauteile gehen
+  hinaus: die Wechsel neuer Öffnungen (ein Dachfenster mit `"status": "new"`, eine Gaube), eine
+  **Aufdopplung** neben einem bestehenden Wechselsparren, der mehr Breite braucht, und die
+  Firstpfette einer Giebelgaube. Für eine neue Öffnung geschnittene Sparren sind `modified`
+  (Schnitt vor Ort). Jedes Teil trägt seinen Status (`Package`, `UserAttribute Status`);
+  `btlx.exportExisting: true` schreibt alle Teile;
+- das **Zubehör**, das die neuen Teile brauchen, je Teil (`UserAttribute Hardware`), in den
+  Projektattributen und in `<prefix>.hardware.csv`: Balkenschuhe für Wechsel, für die an einem
+  neuen Wechsel geschnittenen Sparren und (eingehängter First) für die Sparren am Firstbalken, ein
+  Sparrenpfettenanker je Kerve, die Auflager eines neuen Trägers, die Verbindungsmittel einer
+  Aufdopplung. Typ und Größe folgen den Querschnitten; die Produkte wählt der Statiker;
+- keine Blätter, Zapfen, Bohrungen oder Verbindungsmittel, keine Gaubensparren, Wangen oder Fußpfetten, keine Lattung.
 
 ```json
-"btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 } }
+"roofStatus": "existing",
+"roofWindows": [{ "label": "bedroom", "status": "new", … }],
+"btlx": { "roofTop": 8780, "ridgeJoint": "butt", "birdsmouth": { "depth": 40, "plate": 160 }, "exportExisting": false }
 ```
 
 Ein echtes Projekt zum Nachprüfen, mit allen Exporten (Sparrenpläne, Holzlisten, Vorbemessungen,

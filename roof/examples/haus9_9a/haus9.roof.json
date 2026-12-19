@@ -1,5 +1,7 @@
 {
   "$comment": "Variant Haus 9 + 9a, one roof (owner 2026-12-19): as haus9_dormer.roof.json; the Haus's roof ends at its north wall (y 0), where Haus Nord's (haus9a.roof.json) takes over.",
+  "roofStatus": "existing",
+  "$roofStatus": "Haus 9's roof is existing (grey in the Eingabeplan): only the new members (dormer headers, doublings, dormer ridge purlin) and their hardware go to the BTLx. Moves into haus.arch as `roof ... status existing` once ArchLang ships it (ChanMeng666/archlang#1906).",
   "level": 2,
   "ridge": {
     "axis": "y",
