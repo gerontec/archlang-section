@@ -458,14 +458,14 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     .sort((p, q) => p.b * p.h - q.b * q.h || p.h - q.h);
   // a level beam from a to b (m) under line loads qG, qS (kN/m) and point loads, on supports vs:
   // forSec(sec) adds its own weight and checks it
-  const levelBeam = (a, b, qG0, qS0, pts = { G: [], S: [] }) => (vs) => {
+  const levelBeam = (a, b, qG0, qS0, pts = { G: [], S: [] }, mat = mB) => (vs) => {
     const L = (q, points) => beam({ x0: a, x1: b, supports: vs, uniform: [{ x0: a, x1: b, q }], points });
     const zeros = pts.G.map((q) => ({ x: q.x, P: 0 }));   // the same nodes for every load case
     const unit = L(1, zeros), bG = L(qG0, pts.G), bS = L(qS0, pts.S);
     return (sec) => {
-      const sw = (sec.b * sec.h * 1e-6) * mB.weight;
+      const sw = (sec.b * sec.h * 1e-6) * mat.weight;
       const G = combine([[1, bG], [sw, unit]]), S = combine([[1, bS]]);
-      return { G, S, sw, check: checkMember({ section: sec, mat: mB, G, S, supports: vs, cos: 1, env }) };
+      return { G, S, sw, check: checkMember({ section: sec, mat, G, S, supports: vs, cos: 1, env }) };
     };
   };
   // the search over the candidate supports of a level beam (see search.js); candidates from the
@@ -539,16 +539,18 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       what = found.best[0].supports.map((c) => c.what);
     }
     if (ps.length < 2) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
-    const forSec = levelBeam(pv0, pv1, qp("G"), qp("S"))(ps);
+    const mP = p.material ? MATERIALS[p.material] : mB;
+    const forSec = levelBeam(pv0, pv1, qp("G"), qp("S"), undefined, mP)(ps);
     let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
-    if (select) {
+    // an existing beam (p.fixed): its own section, checked, not picked
+    if (select && !p.fixed) {
       const ok = sectionsUpTo(p.search?.maxDepth ?? search?.maxDepth).find((c) => forSec(c).check.ok);
       if (ok) sec = ok;
       else notes.push({ code: "W_DESIGN_PURLIN", message: `purlin ${p.label ?? k + 1}: no ${mB.name} section passes; more posts needed.` });
     }
     const res = forSec(sec);
     return {
-      label: p.label ?? `purlin ${p.side}`, side: p.side, u: p.at, v0: pv0 * 1000, v1: pv1 * 1000, section: sec, material: mB.name,
+      label: p.label ?? `purlin ${p.side}`, side: p.side, u: p.at, v0: pv0 * 1000, v1: pv1 * 1000, section: sec, material: mP.name, fixed: !!p.fixed,
       q: { G: qp("G") + res.sw, S: qp("S") }, check: res.check,
       search: found,
       supports: ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post", G: res.G.reactions[i].R, S: res.S.reactions[i].R, design: GAMMA_G * res.G.reactions[i].R + GAMMA_Q * res.S.reactions[i].R })),

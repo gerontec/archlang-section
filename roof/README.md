@@ -163,6 +163,24 @@ The birdsmouths follow the BTLx 2.1 manual (BirdsMouth: reference point at the n
 Inclination1 = the seat, Inclination2 = the plumb face, both from +X). Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
 Hundegger's own BVN/BVX formats are not published; their machines also read BTLx.
 
+## Existing and new (against)
+
+With `against` the tool also lays out the roof that stands, from the as-built plan and its own config,
+and compares the two frames member by member by geometry:
+
+```json
+"against": { "plan": "../bestand/haus.arch", "config": "haus9a_bestand.roof.json" }
+```
+
+A member on the same line under the same plane (within 50 mm) stays (`existing`); one partly covered
+keeps that part and gets a new piece (`extension`, a splice in the hardware); the rest is new; what of
+the standing frame no new member keeps is listed in `<prefix>.demolish.csv`. An existing ridge beam or
+purlin under the new plane becomes the new roof's purlin on that slope by itself (`reuse`, default on).
+If its section does not carry, the tool puts posts under it until it does; with `"verified": true` in
+the existing roof's config (checked by an engineer) it compares the new load with the one the beam
+carries today instead, and keeps it without posts when the new load is no greater. The BTLx, cut list
+and hardware then hold only what is to be made.
+
 ## Lean-to roof (veranda)
 
 A config with `leanTo` frames a shed roof against the house instead, wrapped round its corners in

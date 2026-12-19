@@ -25,6 +25,94 @@ export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficie
 export { designReport } from "./report.js";
 export { searchSupports, lineCandidates } from "./search.js";
 export { frameBtlx } from "./btlx.js";
+export { compareFrames, demolishCsv } from "./against.js";
+import { compareFrames } from "./against.js";
+
+/**
+ * The roof to be built against the one that stands: both laid out by this package (the existing one
+ * from the as-built plan and its own config), compared member by member (src/against.js). With
+ * `config.reuse` not false, an existing ridge beam or purlin that lies under the new roof plane (within
+ * 50 mm) becomes a purlin of the new roof on that slope, in place of a configured one there (its
+ * supports kept): the tool decides itself what can stay. Returns the new frame with every member's
+ * status, the extensions, `against` (summary, demolition list) and the cut list of the new parts only.
+ */
+export function planFrameAgainst(source, config, oldSource, oldConfig, opts = {}) {
+  const old = planFrame(oldSource, oldConfig, { world: opts.oldWorld ?? opts.world });
+  const topN = config.btlx?.roofTop, topO = oldConfig.btlx?.roofTop;
+  if (topN === undefined || topO === undefined) throw new Error("against: both configs need btlx.roofTop (the roof's top at the ridge line, same datum) to compare the planes.");
+  const cfg = { ...config, purlins: [...(config.purlins ?? [])] };
+  const notes = [];
+  const tan = (p, sd) => Math.tan(((typeof p === "number" ? p : p[sd]) * Math.PI) / 180);
+  const [sLo, sHi] = config.ridge.axis === "y" ? ["W", "E"] : ["N", "S"];
+  const zN = (u) => topN - Math.abs(u - config.ridge.at) * tan(config.pitch, u < config.ridge.at ? sLo : sHi);
+  const zO = (u) => topO - Math.abs(u - old.ridge) * tan(old.pitch, u < old.ridge ? sLo : sHi);
+  if (config.reuse !== false) {
+    for (const m of old.members.filter((q) => q.type === "ridge" || q.type === "purlin")) {
+      const uc = (m.u0 + m.u1) / 2, sd = uc < config.ridge.at ? sLo : sHi;
+      if (Math.abs(uc - config.ridge.at) < 300) continue;            // under the new ridge: compared as it is
+      const dz = zN(uc) - zO(uc);
+      if (Math.abs(dz) > 50) continue;
+      const mine = cfg.purlins.find((p) => p.side === sd);
+      const supports = mine?.supports ?? m.supports;
+      if (!supports) { notes.push({ code: "W_REUSE_SUPPORTS", message: `the existing ${m.label} lies under the new ${sd} slope and could stay as its purlin: give a purlin on ${sd} with its supports.` }); continue; }
+      cfg.purlins = cfg.purlins.filter((p) => p.side !== sd);
+      cfg.purlins.push({ label: `purlin ${sd}`, side: sd, at: Math.round(uc), supports, what: mine?.what, width: m.section[0], depth: m.section[1], existing: m.label, fixed: true, material: oldConfig.material ?? "C24" });
+      notes.push({ code: "N_REUSE", message: `the existing ${m.label} (${m.section.join("/")}, u ${Math.round(uc)}) lies ${Math.round(dz)} mm under the new ${sd} slope: it stays as the purlin ${sd}${mine ? ` (in place of the configured one at ${mine.at})` : ""}.` });
+    }
+  }
+  let frame = planFrame(source, cfg, opts);
+  // an existing beam the engineer has verified in the standing roof (oldConfig.verified): it carries the
+  // new roof as it stands when the new load on it is no greater than the old, both under today's loads
+  // (same design block, the old roof's own supports): no posts, whatever section the config assumes
+  if (oldConfig.verified && config.design) {
+    for (const p of cfg.purlins.filter((q) => q.fixed)) {
+      const oldD = planFrame(oldSource, { ...oldConfig, design: { ...config.design, select: false, ridgeSupports: oldConfig.ridgeSupports ?? p.supports } }, { world: opts.oldWorld ?? opts.world }).design;
+      const was = p.existing === "ridge beam" ? oldD?.ridge?.check : oldD?.purlins?.find((q) => Math.abs(q.u - p.at) < 60)?.check;
+      const now = frame.design?.purlins?.find((d) => d.label === p.label)?.check;
+      if (!was || !now) continue;
+      const mx = (c, k) => Math.max(...c.uls.map((u) => u[k]));
+      const rM = mx(now, "Md") / mx(was, "Md"), rV = mx(now, "Vd") / mx(was, "Vd");
+      if (rM <= 1 && rV <= 1) {
+        p.proven = { rM, rV };
+        const d = frame.design.purlins.find((q) => q.label === p.label);
+        d.proven = { rM, rV, by: "the existing roof, verified by the engineer" };
+        notes.push({ code: "N_REUSE_PROVEN", message: `the existing ${p.existing} as purlin ${p.side}: ${Math.round(rM * 100)} % of the moment and ${Math.round(rV * 100)} % of the shear it carries in the verified existing roof (today's loads): it carries without posts. Its section in the config (${p.width}/${p.depth}) is not the evidence; the engineer confirms that his check of the existing roof covers it.` });
+      } else notes.push({ code: "W_REUSE_MORE", message: `the existing ${p.existing} as purlin ${p.side} gets more than in the verified existing roof (moment ${Math.round(rM * 100)} %, shear ${Math.round(rV * 100)} %): check or reinforce.` });
+    }
+  }
+  // an existing beam kept as a purlin that does not carry the new roof: posts (Stiele) under it, evenly
+  // in its longest spans, until its own section passes (at most 6)
+  for (const p of cfg.purlins.filter((q) => q.fixed && !q.proven)) {
+    const chk = () => frame.design?.purlins?.find((d) => d.label === p.label)?.check;
+    const base = [...p.supports].sort((a, b) => a - b), whatBase = p.what;
+    let n = 0;
+    while (frame.design && !chk()?.ok && n < 6) {
+      n += 1;
+      const vs = [...base];
+      for (let k = 0; k < n; k++) {
+        // split the longest span
+        let iMax = 0;
+        for (let i = 1; i < vs.length - 1; i++) if (vs[i + 1] - vs[i] > vs[iMax + 1] - vs[iMax]) iMax = i;
+        vs.splice(iMax + 1, 0, Math.round((vs[iMax] + vs[iMax + 1]) / 2));
+      }
+      p.supports = vs;
+      p.what = vs.map((v) => (base.includes(v) ? whatBase?.[base.indexOf(v)] ?? "support" : "new post (Stiel) under the existing beam"));
+      frame = planFrame(source, cfg, opts);
+    }
+    if (n) {
+      const added = p.supports.filter((v) => !base.includes(v));
+      notes.push({ code: chk()?.ok ? "N_REUSE_POSTS" : "W_REUSE_POSTS", message: `the existing ${p.existing} as purlin ${p.side}: ${chk()?.ok ? `carries with ${added.length} new post(s) under it` : `does not carry even with ${added.length} posts: replace or reinforce it`} at v ${added.join(", ")} (η ${chk()?.eta.toFixed(2)}); the posts stand on the floor below: check their bearing.` });
+      frame.reusePosts = (frame.reusePosts ?? []).concat(added.map((v) => ({ purlin: p.label, side: p.side, u: p.at, v, existing: p.existing })));
+    }
+  }
+  const cmp = compareFrames(frame, old, { roofTop: { next: topN, old: topO } });
+  frame.members = cmp.members;
+  frame.notes.push(...notes, ...cmp.notes);
+  frame.against = { summary: cmp.summary, demolish: cmp.demolish, ridge: old.ridge, pitch: old.pitch };
+  frame.cutListAll = frame.cutList;
+  frame.cutList = cutList(frame.members.filter((m) => m.status === "new"));
+  return frame;
+}
 export { planLeanTo, leanToSvg, leanToReport, leanToBtlx, leanToHardware, leanToCutListCsv } from "./leanto.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */

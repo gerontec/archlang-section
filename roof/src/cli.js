@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { planFrame, nodeWorld, frameSvg, cutListCsv, pvCsv, designReport, frameBtlx } from "./index.js";
+import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, cutListCsv, pvCsv, designReport, frameBtlx } from "./index.js";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -75,7 +75,14 @@ if (config.leanTo) {
 if (values.dormer) config.dormer = { ...config.dormer, side: values.dormer.toUpperCase() };
 if (values["dormer-type"]) config.dormer = { ...config.dormer, type: values["dormer-type"] };
 if (values["no-design"]) delete config.design;
-const frame = planFrame(readFileSync(plan, "utf8"), config, { world: nodeWorld(plan) });
+let frame;
+if (config.against) {
+  // Bestand and delta: the existing roof from the as-built plan and its config (paths relative to the config)
+  const base = dirname(resolve(values.config));
+  const oldPlan = resolve(base, config.against.plan);
+  const oldCfg = typeof config.against.config === "string" ? JSON.parse(readFileSync(resolve(base, config.against.config), "utf8")) : config.against.config;
+  frame = planFrameAgainst(readFileSync(plan, "utf8"), config, readFileSync(oldPlan, "utf8"), oldCfg, { world: nodeWorld(plan), oldWorld: nodeWorld(oldPlan) });
+} else frame = planFrame(readFileSync(plan, "utf8"), config, { world: nodeWorld(plan) });
 const prefix = values.out ?? basename(plan, extname(plan));
 mkdirSync(dirname(resolve(prefix)), { recursive: true });
 const svg = frameSvg(frame, { scale: values.scale ? Number(values.scale) : 50 });
@@ -83,6 +90,7 @@ writeFileSync(prefix + ".frame.svg", svg);
 const { walls, ...data } = frame;
 writeFileSync(prefix + ".frame.json", JSON.stringify(data, null, 2) + "\n");
 writeFileSync(prefix + ".cutlist.csv", cutListCsv(frame.cutList));
+if (frame.against) writeFileSync(prefix + ".demolish.csv", demolishCsv(frame.against.demolish));
 if (frame.pv.length) writeFileSync(prefix + ".pv.csv", pvCsv(frame));
 if (frame.design) writeFileSync(prefix + ".design.md", designReport(frame, { plan: basename(plan) }));
 if (values.btlx) {
@@ -94,6 +102,8 @@ if (values.btlx) {
   const { xml, hardware } = frameBtlx(frame, { ridgeTop, project: config.btlx?.project ?? basename(plan, extname(plan)), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version,
     ridgeJoint: bt.ridgeJoint, birdsmouth: bt.birdsmouth, status: bt.status, exportExisting: bt.exportExisting });
   writeFileSync(prefix + ".btlx", xml);
+  // new posts (Stiele) the tool put under an existing beam it keeps: cut to length on site
+  for (const q of frame.reusePosts ?? []) hardware.push({ item: `post (Stiel) 120/120 under the existing ${q.existing} (purlin ${q.side}) at v ${q.v}, on the floor below, with post base and head (length on site, per engineer)`, count: 1 });
   writeFileSync(prefix + ".hardware.csv", "item,count\n" + hardware.map((h) => `"${h.item.replace(/"/g, '""')}",${h.count}`).join("\n") + "\n");
 }
 if (values.png) {

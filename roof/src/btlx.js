@@ -62,6 +62,7 @@ export function frameBtlx(frame, o = {}) {
   const openingOf = (label) => (frame.openings ?? []).find((op) => label === `header, ${op.label}` || label === op.label);
   // a member's status as derived from the roof and its openings (before any override)
   const derived = (m, extra) => {
+    if (m.status) return m.status;                 // from the comparison with the existing frame (against)
     if (!existingRoof) return "new";
     if (extra.doubling) return "new";
     if (extra.dormerPurlin) return extra.opening?.status ?? "new";
@@ -264,6 +265,7 @@ export function frameBtlx(frame, o = {}) {
         const n = p.procs.filter((q) => q.kind === "BirdsMouth").length;
         if (n) need(p, "rafter anchor (Sparrenpfettenanker), rafter on its support", n);
       }
+      if (p.m.extension) need(p, `splice: extension ${sec} to the existing ${p.m.type === "ridge" || p.m.type === "purlin" ? "beam" : "rafter"} (side laps or nail plates, per engineer)`, 1);
       if (p.doubling) need(p, `fixings doubling ${sec} to the existing rafter (screws/nails per engineer)`, 1);
       if (p.dormerPurlin) {
         need(p, `joist hanger (Balkenschuh) ${sec}, dormer ridge purlin to upper header`, 1);

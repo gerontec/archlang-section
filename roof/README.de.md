@@ -171,6 +171,19 @@ Inclination1 = Auflagefläche, Inclination2 = Lotschnitt, beide von +X gemessen)
 bevor etwas abgebunden wird. Die eigenen Formate BVN/BVX von Hundegger sind nicht veröffentlicht;
 deren Maschinen lesen auch BTLx.
 
+## Bestand und Delta (against)
+
+Mit `against` konstruiert das Tool auch das bestehende Dach, aus dem Bestandsplan und einer eigenen
+Konfiguration, und vergleicht beide Dachstühle Bauteil für Bauteil geometrisch (Beispiel im englischen
+README). Ein Bauteil auf derselben Linie unter derselben Ebene (bis 50 mm) bleibt (`existing`); ein
+teilweise gedecktes behält diesen Teil und bekommt ein neues Anschlussstück (`extension`, Stoß im
+Zubehör); der Rest ist neu; was vom Bestand kein neues Bauteil übernimmt, steht in
+`<prefix>.demolish.csv`. Eine bestehende Firstpfette oder Pfette unter der neuen Ebene wird von selbst
+zur Pfette des neuen Dachs (`reuse`). Trägt ihr Querschnitt nicht, setzt das Tool Stiele darunter; mit
+`"verified": true` in der Bestandskonfiguration (vom Statiker geprüft) vergleicht es stattdessen die
+neue Last mit der heutigen und behält sie ohne Stiele, wenn die neue nicht größer ist. BTLx, Holzliste
+und Zubehör enthalten dann nur, was zu fertigen ist.
+
 ## Pultdach über Eck (Veranda)
 
 Eine Konfiguration mit `leanTo` konstruiert stattdessen ein Pultdach am Haus, über Ecken gezogen in
