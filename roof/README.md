@@ -163,6 +163,32 @@ The birdsmouths follow the BTLx 2.1 manual (BirdsMouth: reference point at the n
 Inclination1 = the seat, Inclination2 = the plumb face, both from +X). Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
 Hundegger's own BVN/BVX formats are not published; their machines also read BTLx.
 
+## Lean-to roof (veranda)
+
+A config with `leanTo` frames a shed roof against the house instead, wrapped round its corners in
+faces of one pitch, with a hip where two faces meet (Pultdach über Eck), e.g. over a veranda. The
+outline is the plan's `roof polygon` on that level; the config gives the wall line it hangs on:
+
+```json
+"leanTo": {
+  "level": 0,
+  "wall": [[-140, 12740], [-140, 13140], [5040, 13140]],
+  "high": 3000, "low": 2500,
+  "posts": "auto", "postSpacing": 3000, "postSize": [120, 120],
+  "rafter": { "width": 80, "centres": 750 }, "hip": { "width": 120 },
+  "eaveBeam": { "width": 120 }, "ledger": { "width": 100, "depth": 160 }
+}
+```
+
+Outline edges on the wall line are the high edge, edges touching it are verges, the rest eaves:
+one face each, hips on the bisectors up to the wall. The frame: ledgers on the wall, eave beams on
+posts (mitred at the hips' feet), rafters to the wall, jack rafters to the hips (compound cut), hips
+backed into the faces. `posts: "auto"` places the posts itself (each hip's foot, each verge end, and
+between them no span over `postSpacing`; a post on a wall starts at its top), otherwise the plan's
+`column`s. With `design`: rafters, hips and eave beams picked, posts checked for buckling, the
+ledgers' anchor force; `design.snow.drift { h, b1, upperPitch }` adds drift against the house
+(EN 1991-1-3 5.3.6). Writes the same files as a gable roof (`--btlx`: every member a part).
+
 ## Preliminary design
 
 Add a `design` block and the sections are picked, not given:

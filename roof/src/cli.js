@@ -45,6 +45,33 @@ A preliminary design, not a structural proof; not an electrical or fire-safety d
 }
 const plan = resolve(positionals[0]);
 const config = JSON.parse(readFileSync(values.config, "utf8"));
+if (config.leanTo) {
+  // lean-to mode: a shed roof against the house, wrapped round its corners (see src/leanto.js)
+  const { planLeanTo, leanToSvg, leanToReport, leanToBtlx, leanToCutListCsv } = await import("./leanto.js");
+  if (values["no-design"]) delete config.design;
+  const f = planLeanTo(readFileSync(plan, "utf8"), config, { world: nodeWorld(plan) });
+  const prefix = values.out ?? basename(plan, extname(plan));
+  mkdirSync(dirname(resolve(prefix)), { recursive: true });
+  const svg = leanToSvg(f, { scale: values.scale ? Number(values.scale) : 50 });
+  writeFileSync(prefix + ".frame.svg", svg);
+  writeFileSync(prefix + ".cutlist.csv", leanToCutListCsv(f));
+  if (f.design) writeFileSync(prefix + ".design.md", leanToReport(f, { plan: basename(plan) }));
+  if (values.btlx) {
+    const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    const { xml, hardware } = leanToBtlx(f, { project: config.btlx?.project ?? basename(prefix), fileName: basename(prefix) + ".btlx", sourceFile: basename(plan), version });
+    writeFileSync(prefix + ".btlx", xml);
+    writeFileSync(prefix + ".hardware.csv", "item,count\n" + hardware.map((h) => `"${h.item.replace(/"/g, '""')}",${h.count}`).join("\n") + "\n");
+  }
+  const { members, ...rest } = f;
+  writeFileSync(prefix + ".frame.json", JSON.stringify({ ...rest, members: members.map(({ part, ...m }) => ({ ...m, origin: part.origin, X: part.X, Y: part.Y })) }, null, 2) + "\n");
+  if (values.png) {
+    const { renderPngFromSvg } = await import("@chanmeng666/archlang");
+    writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
+  }
+  for (const n of f.notes) console.log(`${n.code}: ${n.message}`);
+  console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${f.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? ", .frame.png" : ""}`);
+  process.exit(0);
+}
 if (values.dormer) config.dormer = { ...config.dormer, side: values.dormer.toUpperCase() };
 if (values["dormer-type"]) config.dormer = { ...config.dormer, type: values["dormer-type"] };
 if (values["no-design"]) delete config.design;

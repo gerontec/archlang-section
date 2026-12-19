@@ -171,6 +171,23 @@ Inclination1 = Auflagefläche, Inclination2 = Lotschnitt, beide von +X gemessen)
 bevor etwas abgebunden wird. Die eigenen Formate BVN/BVX von Hundegger sind nicht veröffentlicht;
 deren Maschinen lesen auch BTLx.
 
+## Pultdach über Eck (Veranda)
+
+Eine Konfiguration mit `leanTo` konstruiert stattdessen ein Pultdach am Haus, über Ecken gezogen in
+Flächen gleicher Neigung, mit einem Grat, wo zwei Flächen zusammentreffen, etwa über einer Veranda.
+Der Umriss ist das `roof polygon` des Plans auf dieser Ebene; die Konfiguration gibt die Wandlinie,
+an der es hängt (Beispiel wie oben im englischen README: `wall`, `high`, `low`, `posts`).
+
+Umrisskanten auf der Wandlinie sind die hohe Kante, Kanten, die sie berühren, Ortgänge, die übrigen
+Traufen: je eine Fläche, Grate auf den Winkelhalbierenden bis zur Wand. Das Tragwerk: Wandpfetten,
+Traufpfetten auf Stützen (an den Gratfüßen auf Gehrung), Sparren bis zur Wand, Schifter bis zum Grat
+(Schiftschnitt), Grate abgegratet. `posts: "auto"` setzt die Stützen selbst (an jeden Gratfuß, an
+jedes Ortgangende und dazwischen kein Feld über `postSpacing`; eine Stütze auf einer Mauer beginnt
+auf deren Krone), sonst die `column`s des Plans. Mit `design`: Sparren, Grate und Traufpfetten
+bemessen, Stützen auf Knicken, Ankerkraft der Wandpfetten; `design.snow.drift { h, b1, upperPitch }`
+setzt die Verwehung am Haus an (EN 1991-1-3 5.3.6). Ausgabe wie beim Satteldach (`--btlx`: jedes
+Bauteil ein Part).
+
 ## Vorbemessung
 
 Mit einem `design`-Block werden die Querschnitte gewählt statt angegeben:

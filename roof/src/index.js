@@ -25,6 +25,7 @@ export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficie
 export { designReport } from "./report.js";
 export { searchSupports, lineCandidates } from "./search.js";
 export { frameBtlx } from "./btlx.js";
+export { planLeanTo, leanToSvg, leanToReport, leanToBtlx, leanToHardware, leanToCutListCsv } from "./leanto.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */
 export function nodeWorld(planPath) {
