@@ -507,31 +507,58 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       best: res.best.map((r) => ({ cost: r.cost, supportCost: r.supportCost, section: r.section, eta: r.eta, supports: r.supports.map((c) => ({ ...c, v: Math.round(c.v * 1000) })) })),
     };
   };
-  // a level beam along the ridge cut at the fire walls (frame.fireWalls): one simple or continuous
-  // beam per piece, on the supports inside it plus the fire wall faces it ends at; one section for
-  // all pieces. Without fire walls: one piece on all the supports, as before.
+  // a level beam along the ridge cut at the fire walls (frame.fireWalls) and, for a new beam longer
+  // than its stock length (cfg.joints.maxLength, default 18000 glulam / 13000 solid timber), at joints
+  // over supports: the fewest pieces, each as long as it may be. Each piece is a simple or continuous
+  // beam on the supports inside it plus the fire wall faces and joints it ends at; one section for
+  // all pieces. Without fire walls and joints: one piece on all the supports, as before.
   const zones = frame.fireWalls ?? [];
-  const piecedBeam = (name, a, b, qG0, qS0, pts, sups, mat = mB) => {
-    const runs = splitAtFireWalls(a * 1000, b * 1000, zones).map((pc) => {
+  const jointsOn = cfg.joints !== false;
+  const stockOf = (mat) => cfg.joints?.maxLength ?? (mat.glulam ? 18000 : 13000);
+  const piecedBeam = (name, a, b, qG0, qS0, pts, sups, mat = mB, joints = jointsOn) => {
+    const maxLen = stockOf(mat);
+    const pieces = [];
+    for (const pc of splitAtFireWalls(a * 1000, b * 1000, zones)) {
+      let start = pc.a, jointA = false;
+      if (joints) {
+        while (pc.b - start > maxLen + 1) {
+          const cands = sups.map((x) => x.v).filter((v) => v > start + 1 && v <= start + maxLen + 1 && v < pc.b - 1);
+          if (!cands.length) {
+            notes.push({ code: "W_JOINT_NO_SUPPORT", message: `${name}: no support within ${maxLen} of ${Math.round(start)} to joint it over; a piece ${Math.round(pc.b - start)} long stays (posts, or a longer stock length).` });
+            break;
+          }
+          const v = Math.max(...cands);
+          pieces.push({ a: start, b: v, wallA: jointA ? null : pc.wallA, wallB: null, jointA, jointB: true });
+          start = v; jointA = true;
+        }
+      }
+      pieces.push({ a: start, b: pc.b, wallA: jointA ? null : pc.wallA, wallB: pc.wallB, jointA, jointB: false });
+    }
+    const split = pieces.length > 1;
+    const runs = pieces.map((pc) => {
       const pa = pc.a / 1000, pb = pc.b / 1000;
-      let ss = zones.length ? sups.filter((x) => x.v >= pc.a - 1 && x.v <= pc.b + 1) : [...sups];
+      let ss = split ? sups.filter((x) => x.v >= pc.a - 1 && x.v <= pc.b + 1) : [...sups];
       for (const [w, v] of [[pc.wallA, pc.a], [pc.wallB, pc.b]]) {
         if (w && !ss.some((x) => Math.abs(x.v - v) < 1)) ss.push({ v, what: `${w.what} (face)` });
       }
-      if (zones.length) ss = [...ss].sort((p, q) => p.v - q.v);
-      if (ss.length < 2) throw new Error(`${name} from ${Math.round(pc.a)} to ${Math.round(pc.b)} (between fire walls): give at least two supports in it.`);
+      if (split) ss = [...ss].sort((p, q) => p.v - q.v);
+      if (ss.length < 2) throw new Error(`${name} from ${Math.round(pc.a)} to ${Math.round(pc.b)}${zones.length ? " (between fire walls)" : ""}: give at least two supports in it.`);
       const keep = pts.G.map((q, i) => (q.x >= pa - 1e-9 && q.x <= pb + 1e-9 ? i : -1)).filter((i) => i >= 0);
       const pp = { G: keep.map((i) => pts.G[i]), S: keep.map((i) => pts.S[i]) };
-      return { a: pc.a, b: pc.b, sups: ss, forSec: levelBeam(pa, pb, qG0, qS0, pp, mat)(ss.map((x) => x.v / 1000)) };
+      return { ...pc, sups: ss, forSec: levelBeam(pa, pb, qG0, qS0, pp, mat)(ss.map((x) => x.v / 1000)) };
     });
+    const jointAt = runs.filter((r) => r.jointB).map((r) => r.b);
+    if (jointAt.length) {
+      notes.push({ code: "N_JOINT", message: `${name}: longer than its stock length ${maxLen}, ${jointAt.length} joint(s) over the supports at ${jointAt.map(Math.round).join(", ")}; pieces ${runs.map((r) => Math.round(r.b - r.a)).join(", ")}. Both ends bear on the support there (bearing length and connector per engineer).` });
+    }
     return (sec) => {
       const res = runs.map((r) => ({ r, ...r.forSec(sec) }));
       const worst = res.reduce((m, x) => (x.check.eta > m.check.eta ? x : m), res[0]);
       return {
         sw: res[0].sw, G: worst.G, S: worst.S,
         check: { ...worst.check, ok: res.every((x) => x.check.ok) },
-        reactions: res.flatMap((x) => x.r.sups.map((sp, i) => ({ v: sp.v, what: sp.what, G: x.G.reactions[i].R, S: x.S.reactions[i].R }))),
-        pieces: zones.length ? res.map((x) => ({ v0: x.r.a, v1: x.r.b, supports: x.r.sups.map((sp) => sp.v), eta: x.check.eta })) : undefined,
+        reactions: res.flatMap((x) => x.r.sups.map((sp, i) => ({ v: sp.v, what: sp.what + (x.r.jointA && Math.abs(sp.v - x.r.a) < 1 || x.r.jointB && Math.abs(sp.v - x.r.b) < 1 ? " (joint)" : ""), G: x.G.reactions[i].R, S: x.S.reactions[i].R }))),
+        pieces: split || zones.length ? res.map((x) => ({ v0: x.r.a, v1: x.r.b, supports: x.r.sups.map((sp) => sp.v), joints: [x.r.jointA, x.r.jointB], eta: x.check.eta })) : undefined,
       };
     };
   };
@@ -565,7 +592,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     }
     if (ps.length < 2 && !zones.length) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
     const mP = p.material ? MATERIALS[p.material] : mB;
-    const forSec = piecedBeam(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post" })), mP);
+    const forSec = piecedBeam(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post" })), mP, jointsOn && !p.fixed);
     let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
     // an existing beam (p.fixed): its own section, checked, not picked
     if (select && !p.fixed) {

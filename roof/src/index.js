@@ -17,6 +17,7 @@ import { layoutPv } from "./pv.js";
 import { designRoof, planSupports } from "./design.js";
 import { designReport } from "./report.js";
 import { lineCandidates } from "./search.js";
+import { dormersFromPlan } from "./dormers.js";
 
 export { layoutFrame, cutList, ringBox, fireWallZones, splitAtFireWalls } from "./layout.js";
 export { frameSvg } from "./svg.js";
@@ -25,6 +26,7 @@ export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficie
 export { designReport } from "./report.js";
 export { searchSupports, lineCandidates } from "./search.js";
 export { frameBtlx } from "./btlx.js";
+export { dormersFromPlan } from "./dormers.js";
 export { compareFrames, demolishCsv } from "./against.js";
 import { compareFrames } from "./against.js";
 
@@ -218,8 +220,25 @@ export function planFrame(source, config, opts = {}) {
   });
   // dormers: `dormer` (one, in the middle of one slope, about a third of the house's longer side, or
   // at `at`) and/or `dormers` (a list, each placed by `at` or by its outer faces `from`/`to`)
+  // `dormers: "auto"` (or { auto: true, type, top, pitch, status, sides, minDepth }): read them off the
+  // plan, where a habitable room reaches past the knee line towards the eaves (src/dormers.js)
+  const auto = cfg.dormers === "auto" ? {} : cfg.dormers && !Array.isArray(cfg.dormers) && cfg.dormers.auto ? cfg.dormers : null;
+  if (cfg.dormers && !Array.isArray(cfg.dormers) && !auto) throw new Error('dormers: a list, "auto", or { "auto": true, … }.');
+  let listed = Array.isArray(cfg.dormers) ? cfg.dormers : [];
+  if (auto || (!cfg.dormer && !cfg.dormers)) {
+    const { found, knee } = dormersFromPlan(ir, axis, cfg.ridge.at, box, { eaves: supports.eaves, ...(auto ?? {}) });
+    const where = found.map((d) => `${d.side} ${d.from}-${d.to} (${d.rooms.join(", ")}, ${d.depth} past the knee line ${Math.round(knee[d.side])})`).join("; ");
+    if (auto) {
+      listed = found.map((d, i) => ({ label: `${i + 1} (from plan)`, side: d.side, from: d.from, to: d.to, type: auto.type, top: auto.top, pitch: auto.pitch, status: auto.status }));
+      notes.push({ code: "N_DORMERS_FROM_PLAN", message: found.length
+        ? `${found.length} dormer(s) read off the plan, where a habitable room reaches past the knee line towards the eaves: ${where}. Outer faces = the walls beside them as drawn; their height (top) ${auto.top === undefined ? "ASSUMED" : "given"}.`
+        : "dormers: \"auto\": no habitable room reaches past the knee line; no dormer placed." });
+    } else if (found.length) {
+      notes.push({ code: "N_DORMER_CANDIDATES", message: `the plan suggests ${found.length} dormer(s): ${where}. Set "dormers": "auto" to frame them.` });
+    }
+  }
   const dormerCfgs = [...(cfg.dormer ? [{ ...cfg.dormer, label: cfg.dormer.label ?? "dormer" }] : []),
-    ...(cfg.dormers ?? []).map((d, i) => ({ ...d, label: `dormer ${d.label ?? i + 1}` }))];
+    ...listed.map((d, i) => ({ ...d, label: `dormer ${d.label ?? i + 1}` }))];
   if (new Set(dormerCfgs.map((d) => d.label)).size !== dormerCfgs.length) throw new Error("dormers: give each one its own label.");
   if (dormerCfgs.length) {
     const ls = lay().lines;
@@ -236,7 +255,10 @@ export function planFrame(source, config, opts = {}) {
   if (cfg.design) {
     const sizes = { rafter: cfg.rafter, ridgeBeam: cfg.ridgeBeam };
     const pvSides = (cfg.pv ?? []).map((p) => p.side);
-    const run = () => designRoof(frame, { ...cfg.design, ...(bu ? { g: bu.g(cfg.rafter) } : {}), purlins: cfg.purlins }, supports, sizes, pvSides);
+    // joints only in new beams: an existing roof's ridge beam is not cut
+    const existingRoof = (roof.status ?? cfg.roofStatus) === "existing";
+    const joints = existingRoof ? false : cfg.joints;
+    const run = () => designRoof(frame, { ...cfg.design, ...(bu ? { g: bu.g(cfg.rafter) } : {}), purlins: cfg.purlins, joints }, supports, sizes, pvSides);
     let d = run();
     if (bu && cfg.design.select !== false && d.rafter.section.h !== cfg.rafter.depth) {
       // once more with the picked rafter's own weight
@@ -252,12 +274,18 @@ export function planFrame(source, config, opts = {}) {
     }
     frame.design = d;
     frame.notes.push(...d.notes);
+    // the ridge beam in the pieces the design cut it into (fire walls, joints)
+    if (d.ridge.pieces) {
+      const tpl = frame.members.find((m) => m.type === "ridge");
+      frame.members = frame.members.filter((m) => m.type !== "ridge");
+      d.ridge.pieces.forEach((pc, k) => frame.members.splice(k, 0, { ...tpl, label: d.ridge.pieces.length > 1 ? `ridge beam ${k + 1}` : "ridge beam", v0: pc.v0, v1: pc.v1, length: Math.round(pc.v1 - pc.v0) }));
+    }
   }
   // purlins (Mittelpfetten): level beams under the rafters of one slope, on posts
   for (const [k, p] of (cfg.purlins ?? []).entries()) {
     const dp = frame.design?.purlins?.[k];
     const sec = dp ? [dp.section.b, dp.section.h] : [p.width ?? 160, p.depth ?? 240];
-    const pieces = splitAtFireWalls(p.from ?? box.v0, p.to ?? box.v1, frame.fireWalls);
+    const pieces = dp?.pieces ? dp.pieces.map((pc) => ({ a: pc.v0, b: pc.v1 })) : splitAtFireWalls(p.from ?? box.v0, p.to ?? box.v1, frame.fireWalls);
     for (const { a: v0, b: v1 } of pieces) {
       frame.members.push({ type: "purlin", label: p.label ?? `purlin ${p.side}`, side: p.side, section: sec, u0: p.at - sec[0] / 2, u1: p.at + sec[0] / 2, v0, v1, length: Math.round(v1 - v0) });
     }
