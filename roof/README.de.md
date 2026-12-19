@@ -1,0 +1,327 @@
+# archlang-roof
+
+[English](https://github.com/gerontec/archlang-section/blob/main/roof/README.md) · **Deutsch**
+
+Das Dach eines [ArchLang](https://github.com/ChanMeng666/archlang)-Plans: ein Holzdachstuhl und die
+Belegung mit PV-Modulen.
+
+Ein Holzdachstuhl für [ArchLang](https://github.com/ChanMeng666/archlang)-Pläne: die Firstpfette,
+die Sparren in festem lichtem Abstand und die Wechsel um alles, was das Dach durchdringt, am
+Kamin also der *Kaminwechsel*. Das Paket zeichnet einen Sparrenplan und schreibt eine Holzliste.
+Mit der Schneelastzone und der Höhenlage des Bauorts macht es außerdem eine **Vorbemessung**: Es
+wählt die Querschnitte von Sparren, Firstpfette und Wechseln und schreibt einen Bericht mit
+Lasten, Ausnutzungen und Auflagerkräften für den Tragwerksplaner. Wahlweise setzt es eine
+Schleppgaube in die Mitte einer Dachfläche.
+
+> **Eine Vorbemessung, kein Standsicherheitsnachweis; keine Elektro- oder Brandschutzplanung.** Die
+> Bemessung umfasst nur Schnee und ständige Lasten (kein Wind, keine Schneeverwehungen) und lässt
+> Verbindungen, Auflagerpressung, Normalkräfte, Stabilität und Brand weg; die PV-Belegung kennt
+> keine Befestigung, keine Strings und keine Erträge. Den Dachstuhl prüft und unterschreibt ein
+> Tragwerksplaner, die PV-Anlage ein Solarinstallateur. archlang-roof ist ein unabhängiges
+> Community-Paket. Es gehört nicht zu ArchLang und wird von dessen Maintainern nicht geprüft.
+
+![Sparrenplan des Beispielhauses](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
+
+## Was es macht
+
+ArchLang zeichnet ein Dach nur als Traufumriss (`roof polygon …` oder `roof overhang …`), ohne
+Neigung, First oder Tragwerk. Dieses Paket liest den Umriss und die Kamine des Plans
+(`wall … chimney`) aus dem aufgelösten Plan, dem öffentlichen `resolvePlan`. Den Rest gibt eine
+kleine Konfiguration: Firstlinie, Neigung, Querschnitte, Abstand und Dachfenster. Daraus legt es an:
+
+- die **Firstpfette** entlang des Firsts, von Ortgang zu Ortgang;
+- die **Sparren** auf beiden Dachflächen, von der Firstpfette bis zur Traufkante, in **lichtem
+  Abstand** (z. B. 680 zwischen den Sparren, 780 Achsmaß). Das Raster wird so gelegt, dass ein
+  Sparrenfeld mittig auf `align` liegt, meist der Mittellinie eines Dachfensters;
+- die **Wechsel** an der oberen und unteren Kante jeder Öffnung, gespannt zwischen den ganzen
+  Sparren links und rechts. Ein Kamin (mit seinem Abstand, Standard 60) schneidet die Sparren, die
+  er trifft; die abgeschnittenen Stücke tragen die Wechsel. Ein Dachfenster **so breit wie der
+  lichte Abstand**, in ein Sparrenfeld gesetzt, schneidet keinen Sparren und braucht nur seine
+  zwei kurzen Wechsel. Die Hinweise sagen, welche Öffnungen ohne Schnitt auskämen.
+
+Ausgaben, für `-o out/haus`:
+
+| Datei | Was es ist |
+| --- | --- |
+| `haus.frame.svg` (`.png` mit `--png`) | Sparrenplan 1:50 über den Wänden des Geschosses, Legende und Holzliste |
+| `haus.frame.json` | Jedes Bauteil (Art, Querschnitt, Rechteck im Grundriss, Länge in Dachneigung), die Öffnungen, die Hinweise |
+| `haus.cutlist.csv` | Art, Querschnitt, Länge (auf 10 mm aufgerundet), Anzahl |
+| `haus.pv.csv` | Mit PV-Feldern: Seite, Reihe, Spalte, Rechteck im Grundriss und Abstände in Dachneigung jedes Moduls |
+| `haus.design.md` | Mit einem `design`-Block: die Vorbemessung für den Tragwerksplaner |
+| `haus.btlx` | Mit `--btlx`: die Bauteile als BTLx-2.1.0-Teile für Abbundsoftware und -maschinen (rudimentär, siehe unten) |
+
+Längen sind in Dachneigung gemessen, ohne Lot- und Kervenschnitte an First und Traufe.
+
+## Benutzung
+
+```sh
+npm install archlang-roof @chanmeng666/archlang
+npx archlang-roof plan.arch --config plan.roof.json -o out/plan --png
+npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E   # mit Schleppgaube
+```
+
+`--no-design` übergeht den `design`-Block der Konfiguration und behält die angegebenen Querschnitte.
+
+```js
+import { readFileSync } from "node:fs";
+import { planFrame, nodeWorld, frameSvg, cutListCsv } from "archlang-roof";
+
+const frame = planFrame(readFileSync("plan.arch", "utf8"), config, { world: nodeWorld("plan.arch") });
+frame.notes;    // [{ code, message }]
+frame.members;  // ridge, rafter, rafter-cut, header
+frameSvg(frame);
+cutListCsv(frame.cutList);
+```
+
+`layoutFrame` nimmt statt eines Plans einfache Zahlen, für den Einsatz ohne ArchLang.
+
+## Konfiguration
+
+```json
+{
+  "level": 2,
+  "ridge": { "axis": "y", "at": 4455 },
+  "pitch": 26,
+  "ridgeBeam": { "width": 160, "depth": 240 },
+  "rafter": { "width": 100, "depth": 200, "clear": 680 },
+  "align": 10345,
+  "chimneyClearance": 60,
+  "roofWindows": [
+    { "label": "bedroom", "side": "E", "at": 10345, "across": 7470, "width": 680, "length": 1180 }
+  ]
+}
+```
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `level` | Das Geschoss, dessen `roof` und Kamine verwendet werden (Standard: das oberste) |
+| `ridge.axis`, `ridge.at` | Der First läuft entlang `x` oder `y`, an dieser Koordinate der anderen Achse |
+| `pitch` | Dachneigung in Grad: eine Zahl für beide Dachflächen oder je Seite (`{ "W": 26, "E": 32 }`) |
+| `ridgeBeam`, `rafter` | Querschnitte in mm; `rafter.clear` ist der lichte Abstand zwischen den Sparren |
+| `align` | Entlang des Firsts: die Mitte eines Sparrenfelds |
+| `chimneyClearance` | Abstand um die Außenseite eines Kamins, mm (Standard 60) |
+| `roofWindows` | `at` entlang des Firsts (Mitte), `across` die Lage seiner Mitte im Grundriss, `width`, `length` in Dachneigung, `side` (W/E oder N/S, Standard aus `across`) |
+| `roof` | Index des Dachs im Geschoss, wenn quer zum First mehrere liegen |
+| `buildUp` | Der Dachaufbau über den Sparren, z. B. sichtbare Sparren mit Aufsparrendämmung: `{ "exposed": true, "layers": [{ "name": "boarding", "thickness": 24, "load": 0.12 }, …], "screwRd": 2.0 }` (mm, kN/m² Dachfläche, von den Sparren nach oben). Ergibt `g` (Schichten plus Sparren), die Höhe der Dachhaut über den Sparren, Sichtqualität und die Hangabtriebskraft für die Schrauben durch die Dämmung (mit Abstand, wenn `screwRd`, der Bemessungswert des Herstellers je Schraube, angegeben ist) |
+| `purlins` | Mittelpfetten für lange Sparren: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, die Pfettenachse `at` quer zum First, `supports` entlang der Pfette (Wände oder Stützen, `what` benennt sie); wahlweise `from`/`to`, `label` und `width`/`depth` ohne `design`-Block |
+
+Solange ArchLang kein eigenes Dachfenster hat, werden Dachfenster hier angegeben.
+
+## BTLx-Export
+
+`--btlx` schreibt den Dachstuhl als [BTLx](https://www.design2machine.com/btlx/index.html) 2.1.0,
+das offene Austauschformat von design2machine, das Abbundsoftware und -maschinen lesen. Die Datei
+ist gegen das offizielle Schema gültig. Der Export ist **rudimentär**:
+
+- jedes Bauteil (Firstpfette, Pfetten, Sparren, geschnittene Sparren, Wechsel) ist ein Teil mit
+  Querschnitt, Festigkeitsklasse und seiner Lage im Projekt (x = Plan-x, y = −Plan-y, z nach oben;
+  `btlx.ridgeTop` in der Konfiguration ist die Höhe der Sparrenoberkante an der Firstlinie,
+  Standard 0, oder `btlx.roofTop` die Höhe der Dachhaut dort, abzüglich `buildUp`); mit
+  `buildUp.exposed` ist jedes Teil als Sichtqualität markiert;
+- die Sparren bekommen ihre Endschnitte (`JackRafterCut`): lotrecht an der Traufkante und an der
+  Firstpfette, rechtwinklig, wo sie an einem Wechsel enden. Ein verbreiterter Wechselsparren ist
+  ein Teil dieser Breite;
+- keine Kerven, Ausklinkungen, Blätter, Bohrungen oder Verbindungsmittel, kein Gaubentragwerk, keine Lattung.
+
+Beispiel: [`examples/haus.btlx`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.btlx),
+aus `example/haus.arch` mit
+[`examples/haus.roof.json`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.roof.json):
+`npx archlang-roof ../example/haus.arch --config examples/haus.roof.json -o out/haus --btlx`.
+
+Die Datei in einem BTLx-Viewer öffnen und von der Software des Zimmerers vervollständigen lassen,
+bevor etwas abgebunden wird. Die eigenen Formate BVN/BVX von Hundegger sind nicht veröffentlicht;
+deren Maschinen lesen auch BTLx.
+
+## Vorbemessung
+
+Mit einem `design`-Block werden die Querschnitte gewählt statt angegeben:
+
+```json
+"design": {
+  "snow": { "zone": "3", "altitude": 681 },
+  "g": 1.0,
+  "pvLoad": 0.15,
+  "serviceClass": 1
+}
+```
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `snow.zone`, `snow.altitude` | Deutsche Schneelastzone (1, 1a, 2, 2a, 3) und Höhe des Bauorts in m: s_k nach DIN EN 1991-1-3/NA. Oder `snow.sk` direkt in kN/m² (andere Länder) |
+| `g` | Ständige Last in kN/m² Dachfläche: Deckung, Lattung, Dämmung, Bekleidung und Sparren (Standard 1,0) |
+| `pvLoad` | Zusätzliche kN/m² auf Dachflächen mit PV (Standard 0,15) |
+| `serviceClass` | Nutzungsklasse 1, 2 oder 3 (EN 1995-1-1), Standard 1 |
+| `rafterMaterial`, `ridgeMaterial` | `C24` oder `GL24h` (Standard C24 und GL24h) |
+| `eaves`, `ridgeSupports` | Ersetzen die aus dem Plan gelesenen Auflager: `eaves.lo` / `eaves.hi` (u der Fußpfetten), `ridgeSupports` (v jedes Auflagers oder `{ "v": …, "what": "north wall" }`) |
+| `select` | `false` weist die konfigurierten Querschnitte nach, statt sie zu wählen |
+| `search` | Sucht die Auflager der Firstpfette (außer bei `ridgeSupports`) und jeder Pfette ohne `supports`, siehe unten |
+
+### Auflagersuche
+
+Mit `design.search` wählt das Werkzeug die Auflager der Firstpfette und der Pfetten selbst:
+welche der möglichen Auflager entlang der Trägerlinie verwendet werden, sodass Träger und Auflager
+zusammen am wenigsten kosten. Kandidaten sind die Wände quer zur Linie (Außenwände mit
+`costs.exterior`, Standard 0, andere Wände mit `costs.partition`, Standard 500, für eine Stütze
+darauf), die Stützen des Plans auf der Linie (`costs.column`, Standard 0) und die in der
+Konfiguration angegebenen.
+
+```json
+"design": {
+  "search": {
+    "maxSupports": 4, "keep": 3, "beamPerM3": 1200,
+    "ridge": {
+      "maxDepth": 400,
+      "candidates": [{ "v": -8800, "what": "steel column outside the north wall, footing", "cost": 2500 }],
+      "forbid": [{ "from": -5200, "to": -2600, "why": "no wall under it in the garage" }]
+    }
+  }
+},
+"purlins": [{ "side": "W", "at": 1230, "search": { "candidates": [{ "v": 0, "what": "north wall Haus" }] } }]
+```
+
+Die Suche läuft rekursiv in die Tiefe über die Kandidaten in ihrer Reihenfolge entlang der Linie
+(Branch and Bound). Jede Menge aus zwei oder mehr Auflagern wird vollständig bemessen
+(Durchlaufträger, der kleinste Querschnitt innerhalb `maxDepth`, der nachgewiesen ist); die Kosten
+sind die Kosten der Auflager plus das Trägervolumen mal `beamPerM3`. Ein Zweig endet, wenn
+
+1. seine bisherigen Kosten plus der billigste Träger die `keep`-beste Lösung erreichen (Schranke);
+2. das erste Auflager so weit innen liegt, dass der Kragarm selbst mit dem tiefsten zulässigen
+   Querschnitt versagt;
+3. der Abstand zum nächsten Kandidaten selbst mit der günstigsten Durchlaufwirkung
+   (|M| ≥ qL²/16, V ≥ qL/2) mit dem tiefsten Querschnitt versagt, denn jeder spätere Kandidat
+   vergrößert ihn nur;
+4. er `maxSupports` Auflager hat.
+
+Ein Kandidat aus der Konfiguration ersetzt einen aus dem Plan im Umkreis von 50 mm; `forbid`
+streicht Kandidaten in einem Bereich (ein Raum darunter, in dem nichts eine Stütze trägt, eine Tür,
+ein Stellplatz). Die `keep` besten Lösungen gehen in den Hinweis `N_SEARCH` und in den Bericht; die
+erste wird verwendet. Trägt keine Lösung den Träger, bricht der Lauf mit einem Fehler ab, der die
+Kandidaten nennt. Der Plan sagt nichts darüber, was unter dem Dachgeschoss steht; eine Trennwand,
+die weiter unten auf nichts steht, braucht deshalb ein `forbid` oder höhere Kosten.
+
+So funktioniert es:
+
+- **Auflager aus dem Plan.** Die Sparren liegen auf den Traufwänden (je Seite die längste Außenwand
+  parallel zum First, in ihrer Achse) und auf der Firstpfette. Die Firstpfette liegt auf den
+  Außenwänden quer zu ihr (den Giebeln) und auf jeder `column` auf ihrer Linie.
+- **Lasten.** Schnee s = μ1 · s_k (μ1 aus der Neigung) auf die Grundfläche, die ständige Last auf
+  die Dachfläche. Kombinationen im GZT 1,35 G und 1,35 G + 1,5 S mit kmod für ständig und für Schnee
+  (kurz bis 1000 m, mittel darüber); γ_M = 1,3.
+- **Bauteile.** Jeder Sparren ist ein Träger über seine Grundrisslänge, mit dem Traufüberstand als
+  Kragarm; die Firstpfette ist ein Durchlaufträger über ihre Auflager, belastet durch die Sparren
+  beider Dachflächen und ihr Eigengewicht. Von einer Öffnung geschnittene Sparren geben ihre Last an
+  die Wechsel, die Wechsel an die Sparren neben der Öffnung (die Wechselsparren); wo diese der
+  Firstpfette mehr oder weniger geben als ein regulärer Sparren, kommt der Unterschied als
+  Einzellast darauf.
+- **Nachweise** (EN 1995-1-1 mit DIN EN 1995-1-1/NA): Biegung und Schub sowie die Durchbiegungen
+  w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300 für jedes Feld und jeden Kragarm.
+- **Pfetten.** Eine Mittelpfette macht jeden Sparren ihrer Dachfläche zum Zweifeldträger
+  (Fußpfette, Mittelpfette, Firstpfette). Die Pfette ist ein waagrechter Träger über ihre Auflager,
+  belastet durch die Auflagerkraft eines regulären Sparrens und ihr Eigengewicht, und wird wie die
+  Firstpfette gewählt; die Auflagerkräfte ihrer Stützen stehen im Bericht.
+- **Wahl.** Die Sparrenhöhe (die Breite bleibt, damit auch das Raster), die kleinste
+  Brettschichtholz-Firstpfette und für jeden Wechsel der Sparrenquerschnitt, wenn er nachgewiesen
+  ist, sonst der kleinste, der es ist. Braucht ein Wechselsparren mehr Breite, steht das im Bericht
+  (z. B. gedoppelt). Danach wird der Dachstuhl mit den gewählten Querschnitten neu angelegt.
+- **Bericht.** `design.md`: Grundlagen, Lasten je Dachfläche, die Querschnitte mit ihren
+  Ausnutzungen, die Nachweise im Einzelnen und die Auflagerkräfte: Linienlasten auf die Traufwände,
+  Einzellasten auf Giebel und Stützen, für die Lastweiterleitung bis zu den Fundamenten.
+
+### Gaube
+
+`--dormer W` (oder `"dormer": { "side": "W" }` in der Konfiguration) setzt eine Schleppgaube in die
+Mitte dieser Dachfläche. Ihre Länge ist etwa ein Drittel der längeren Hausseite (die größte
+geschlossene Außenwand), auf ganze Sparrenfelder gerundet und mittig zum Haus. Ihre Frontwand
+steht über der Traufwand, ihr oberes Ende trifft das Dach `top` (im Grundriss, Standard 1000) unter
+der Firstpfette; `pitch` ist ihre Dachneigung (Standard 15°, ANGENOMMEN), `length` ersetzt das
+Drittel und `at` (entlang des Firsts) die Mitte: Es werden die nächstgelegenen Sparrenfelder
+genommen. Die Öffnung wird gewechselt wie jede andere; mit einem `design`-Block belastet ihr Dach
+den oberen Wechsel und ihre Frontwand die Traufwand. Das Tragwerk der Gaube selbst (Frontwand,
+Wangen, Gaubensparren) wird nicht bemessen. Ein Dachfenster oder PV-Feld auf derselben Dachfläche
+wird als Kollision gemeldet.
+
+`--dormer-type gable` (oder `"type": "gable"`) macht daraus eine Giebelgaube: Eine waagrechte
+Firstpfette quer zum Hauptfirst, von der Frontwand bis zum oberen Wechsel, trägt die halbe Breite
+des Gaubendachs und wird bemessen; ihre Auflagerkraft kommt als Einzellast auf den oberen Wechsel.
+Die Traufen der Gaube liegen auf Fußpfetten auf den Wangen, die auf den Wechselsparren stehen
+(Linienlast über die Traufenlänge, bis die Traufen das Hauptdach treffen; die Kehlen und
+Schiftersparren dahinter werden nicht bemessen). Standardneigung 20°.
+
+## PV
+
+Jeder Eintrag in `pv` belegt eine Dachfläche mit Modulen, Reihe für Reihe von der Traufe (oder von
+knapp unter einem Dachfenster) bis zum First:
+
+```json
+"pv": [{
+  "side": "W",
+  "module": { "length": 1767, "width": 1041, "wp": 410 },
+  "orientation": "portrait",
+  "columns": 7,
+  "along": { "from": "chimney dgkamin", "to": 14340 },
+  "margins": { "verge": 150, "opening": 300, "ridge": 300 },
+  "firstRow": { "below": "room west (existing)", "gap": 250 },
+  "lanes": [{ "from": "room west (existing)", "towards": "N" }]
+}]
+```
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `module` | Länge, Breite (mm) und Wp |
+| `orientation` | `portrait` (Längsseite in Dachneigung, Standard) oder `landscape` |
+| `columns` | Module je Reihe; Standard so viele, wie passen |
+| `along.from`, `along.to` | Der Abschnitt entlang des Firsts: eine Koordinate oder die Beschriftung einer Öffnung (ihre ferne Kante) |
+| `margins` | `eaves`, `ridge`, `verge`, `opening` (um Dachfenster), `chimney` (zusätzlich zum Abstand des Kamins selbst, Standard 0) |
+| `firstRow.below` | Die erste Reihe knapp unter diesem Dachfenster beginnen, `gap` darunter, statt am Traufrand |
+| `lanes` | Eine Wartungsgasse freihalten: in den Reihen neben einer Öffnung keine Module `towards` N/S/E/W davon |
+| `rows` | Höchstens so viele Reihen |
+| `slide` | `false` hält das Feld mittig; standardmäßig wandert es entlang des Firsts, innerhalb des Ortgangrands, an die Stelle mit den meisten Modulen |
+| `lift` | Höhe der Module über dem Dach (für 3D), Standard 120 |
+
+Module innerhalb der Ränder eines Dachfensters oder Kamins entfallen. Die Hinweise nennen Reihen,
+Anzahl und kWp. Das Feld des Beispiels (17 Module: 7 / 3 / 7 um ein Dachfenster, eine Gasse
+nördlich davon) ist im Sparrenplan oben eingezeichnet.
+
+## Grenzen
+
+- Ein Satteldach: zwei Dachflächen und ein gerader First. Der First darf außermittig liegen, und
+  jede Dachfläche darf ihre eigene Neigung haben (ein asymmetrisches Satteldach, siehe
+  `examples/haus_nord.roof.json`). Die Traufkanten sind die Kanten des Dachumrisses, ein
+  außermittiger First ergibt also zwei Traufhöhen. Ein Dachumriss, der kein Rechteck ist, wird über
+  sein umschließendes Rechteck abgebunden (mit Warnung). Noch keine Walme, Kehlen, Kehlbalken; eine
+  Gaube je Dachfläche (Schlepp- oder Giebelgaube), in ganzen Sparrenfeldern.
+- Die Bemessung ist eine Vorbemessung: kein Wind, kein verwehter oder außergewöhnlicher Schnee,
+  keine Normalkräfte, Verbindungen, Auflagerpressung, Stützenknicken, Kippen der Firstpfette oder
+  Brand. Die Randsparren und die Sparren neben Öffnungen werden mit der Lasteinzugsbreite eines
+  regulären Sparrens angesetzt.
+- Öffnungen sind Rechtecke im Grundriss. Ein Kamin ist das umschließende Rechteck seines
+  `wall … chimney`-Rings.
+- PV: ein rechteckiges Raster je Dachfläche, durchgehend dasselbe Modul.
+
+## Beispiel
+
+Der Plan in [`../example/haus.arch`](https://github.com/gerontec/archlang-section/blob/main/example/haus.arch)
+hat ein Satteldach mit 26° und dem First entlang y bei x 4455. Mit
+[`examples/haus.roof.json`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus.roof.json)
+hat der Dachstuhl 20 Sparren je Dachfläche. Der Kamin schneidet einen Sparren und ist über zwei
+Sparrenfelder gewechselt. Die vier Dachfenster sind 680 breit und liegen je in einem Sparrenfeld.
+`npm run example` schreibt das nach `out/`.
+
+Mit dem Bauort Lenggries (Schneelastzone 3, 681 m: s_k = 3,71 kN/m²) wählt die Vorbemessung
+Sparren 100/220 C24 und eine Firstpfette 200/360 GL24h auf den beiden Giebelwänden und den zwei
+Stützen im Dachgeschoss (die stärker belastete Stütze trägt 129 kN Bemessungslast); die zwei
+Sparren neben dem Kamin brauchen 150 Breite (gedoppelt). Mit `--dormer E` ist die Gaube 4580 licht
+(6 Sparrenfelder, ein Drittel des 13,28 m langen Hauses), ihr oberer Wechsel 120/320 GL24h, die
+Sparren daneben 300 breit, die Firstpfette 160/520, und sie kollidiert mit dem Dachfenster des Bads.
+
+Das zweite Haus im selben Plan (Haus Nord, Dach auf Ebene 1) hat ein asymmetrisches Satteldach: Sein
+First liegt 3230 östlich der Westseite, bei 26° auf beiden Seiten ist die östliche Dachfläche
+im Grundriss also 7390 lang, die westliche 4350, und die Traufen liegen 3,6 m und 2,2 m unter dem
+First ([`examples/haus_nord.roof.json`](https://github.com/gerontec/archlang-section/blob/main/roof/examples/haus_nord.roof.json)).
+Der Kamin des anderen Hauses steht im selben Geschoss, aber außerhalb dieses Dachs, und bleibt außen vor.
+
+![Sparrenplan des asymmetrischen Satteldachs](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan-asymmetric.png)
+
+## Lizenz
+
+MIT
