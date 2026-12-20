@@ -378,6 +378,35 @@ roof window) up to the ridge:
 | `lift` | Height of the modules over the roof (for 3D use), default 120 |
 | `fireWalls` | `false` to lay one field over the `fireWalls`; by default a fire wall across the field splits it into one field a stretch (`part`), `margins.fireWall` off the wall's faces (not with `columns`). The distance itself is the fire code's to set, not checked |
 
+**On a dormer.** `"pv": {}` in a `dormer` (or an entry of `dormers`, or beside `"auto": true` for all
+of them) lays modules on the dormer's own roof, both faces of a gable dormer:
+
+```json
+"dormers": { "auto": true, "type": "gable", "pitch": 15, "top": 2300, "width": 3360, "overhang": 0,
+             "pv": { "module": { "length": 1722, "width": 1134, "wp": 430 }, "margins": { "ridge": 15, "eaves": 0 } } }
+```
+
+`width` beside `"auto": true` is the dormers' width over the cheeks as built, where the plan shows
+another one (their centres stay). `overhang` is the dormer roof's reach past the cheeks, `front` past the front wall over the eaves wall
+(default 300 and as `overhang`, ASSUMED). The modules stay inside the dormer roof, clear of the valleys:
+`margins` `ridge` 50, `eaves` 50, `valley` 100, `front` 100; `orientation` is the one that takes more
+modules unless given. The field on the main slope keeps off a dormer roof whose `overhang` is given or
+assumed this way, and the dormer is designed with `design.pvLoad` on it.
+
+**On balcony railings.** `balconyPv` hangs modules upright on the railings of the plan's balconies, on
+every storey: each `outdoor … balcony` whose `rail` has the side asked for (a loggia without a railing
+there is passed over).
+
+```json
+"balconyPv": { "side": "S", "count": 1, "module": { "length": 1722, "width": 1134, "wp": 430 } }
+```
+
+`side` N/S/E/W (S = the plan's `bottom`), `orientation` `landscape` (default) or `portrait`, `count` a
+balcony (default 1; fewer where it is too narrow, with a warning), `tilt` 90, `margin` 50 to the
+railing's ends, `gap` 20, `levels` to restrict the storeys. The PV plan draws them as a line at the
+railing with a table row a storey, `haus.pv.csv` lists them. A module that is the barrier itself needs
+its approval as one; that is not checked.
+
 Modules within the margins of a roof window or chimney are left out. The notes give the rows, the
 count and the kWp. The example's field (17 modules: 7 / 3 / 7 round a roof window, a lane north of
 it) is drawn under the rafters in the framing plan above.

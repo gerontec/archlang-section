@@ -92,7 +92,7 @@ const { walls, ...data } = frame;
 writeFileSync(prefix + ".frame.json", JSON.stringify(data, null, 2) + "\n");
 writeFileSync(prefix + ".cutlist.csv", cutListCsv(frame.cutList));
 if (frame.against) writeFileSync(prefix + ".demolish.csv", demolishCsv(frame.against.demolish));
-const pvPlan = frame.pv.length ? pvSvg(frame) : null;
+const pvPlan = frame.pv.length || frame.balconyPv?.length ? pvSvg(frame) : null;
 if (pvPlan) {
   writeFileSync(prefix + ".pv.csv", pvCsv(frame));
   writeFileSync(prefix + ".pv.svg", pvPlan);

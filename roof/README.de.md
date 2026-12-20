@@ -383,6 +383,35 @@ Module innerhalb der Ränder eines Dachfensters oder Kamins entfallen. Die Hinwe
 Anzahl und kWp. Das Feld des Beispiels (17 Module: 7 / 3 / 7 um ein Dachfenster, eine Gasse
 nördlich davon) ist im Sparrenplan oben eingezeichnet.
 
+**Auf einer Gaube.** `"pv": {}` in einer `dormer` (oder in einem Eintrag von `dormers`, oder neben
+`"auto": true` für alle) legt Module auf das Dach der Gaube, bei einer Giebelgaube auf beide Seiten:
+
+```json
+"dormers": { "auto": true, "type": "gable", "pitch": 15, "top": 2300, "width": 3360, "overhang": 0,
+             "pv": { "module": { "length": 1722, "width": 1134, "wp": 430 }, "margins": { "ridge": 15, "eaves": 0 } } }
+```
+
+`width` neben `"auto": true` ist die gebaute Breite der Gauben über die Wangen, wenn der Plan eine andere
+zeigt (ihre Mitte bleibt). `overhang` ist der Überstand des Gaubendachs über die Wangen, `front` der über die Vorderwand auf der
+Traufwand (Vorgabe 300 bzw. wie `overhang`, ANGENOMMEN). Die Module bleiben auf dem Gaubendach und frei
+von den Kehlen: `margins` `ridge` 50, `eaves` 50, `valley` 100, `front` 100; ohne `orientation` gilt die
+Lage, in der mehr Module passen. Das Feld auf der Hauptdachfläche hält Abstand zu einem Gaubendach mit
+so gegebenem oder angenommenem Überstand, und die Gaube wird mit `design.pvLoad` bemessen.
+
+**An Balkonbrüstungen.** `balconyPv` hängt Module senkrecht an die Brüstungen der Balkone im Plan, in
+jedem Geschoss: an jedes `outdoor … balcony`, dessen `rail` die gewünschte Seite hat (eine Loggia ohne
+Brüstung dort wird übergangen).
+
+```json
+"balconyPv": { "side": "S", "count": 1, "module": { "length": 1722, "width": 1134, "wp": 430 } }
+```
+
+`side` N/S/E/W (S = `bottom` im Plan), `orientation` `landscape` (Vorgabe, quer) oder `portrait`, `count`
+je Balkon (Vorgabe 1; weniger, wo er zu schmal ist, mit Warnung), `tilt` 90, `margin` 50 zu den Enden der
+Brüstung, `gap` 20, `levels` für nur einzelne Geschosse. Der PV-Plan zeigt sie als Strich an der Brüstung
+mit einer Tabellenzeile je Geschoss, `haus.pv.csv` listet sie. Ein Modul, das selbst die Absturzsicherung
+ist, braucht dafür eine Zulassung; das wird nicht geprüft.
+
 `haus.pv.svg` ist ein eigener Plan: die Module mit der Nummer Reihe.Spalte wie in `haus.pv.csv`, die
 Öffnungen, Brandwände und der First, eine Maßkette entlang jeder Traufe und eine Tabelle der Felder
 mit Reihen, kWp und Rändern. Öffnungen sind nummeriert, mit einer Liste darunter, wo ihre Namen keinen

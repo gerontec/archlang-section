@@ -37,7 +37,7 @@ export function layoutPv(frame, pv, ridgeBeamWidth) {
   // the openings on this slope, in (s, v)
   const ops = frame.openings.filter((o) => o.side === side).map((o) => {
     const sa = sOf(o.u0), sb = sOf(o.u1);
-    return { label: o.label, kind: o.kind, s0: Math.min(sa, sb), s1: Math.max(sa, sb), v0: o.v0, v1: o.v1 };
+    return { label: o.label, kind: o.kind, s0: Math.min(sa, sb), s1: Math.max(sa, sb), v0: o.v0 - (o.overhang ?? 0), v1: o.v1 + (o.overhang ?? 0) }; // a dormer's roof past its cheeks
   });
   const find = (label) => {
     const o = ops.find((x) => x.label === label || x.label.endsWith(" " + label));

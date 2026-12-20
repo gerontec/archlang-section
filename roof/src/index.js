@@ -22,6 +22,10 @@ import { dormersFromPlan } from "./dormers.js";
 export { layoutFrame, cutList, ringBox, fireWallZones, splitAtFireWalls } from "./layout.js";
 export { frameSvg } from "./svg.js";
 export { pvSvg } from "./pvsvg.js";
+export { layoutDormerPv, dormerRoof } from "./dormerpv.js";
+import { layoutDormerPv } from "./dormerpv.js";
+export { layoutBalconyPv } from "./balconypv.js";
+import { layoutBalconyPv } from "./balconypv.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
 export { designReport } from "./report.js";
@@ -230,7 +234,12 @@ export function planFrame(source, config, opts = {}) {
     const { found, knee } = dormersFromPlan(ir, axis, cfg.ridge.at, box, { eaves: supports.eaves, ...(auto ?? {}) });
     const where = found.map((d) => `${d.side} ${d.from}-${d.to} (${d.rooms.join(", ")}, ${d.depth} past the knee line ${Math.round(knee[d.side])})`).join("; ");
     if (auto) {
-      listed = found.map((d, i) => ({ label: `${i + 1} (from plan)`, side: d.side, from: d.from, to: d.to, type: auto.type, top: auto.top, pitch: auto.pitch, status: auto.status }));
+      // `width`: as built over the cheeks, where that is not what the plan shows; the plan gives the centre
+      if (auto.width !== undefined && !(auto.width > 0)) throw new Error("dormers.width: the width over the cheeks, mm.");
+      const half = (d) => (auto.width ?? d.to - d.from) / 2, mid = (d) => (d.from + d.to) / 2;
+      if (auto.width !== undefined) for (const d of found) notes.push({ code: "N_DORMER_WIDTH", message: `dormer on ${d.side} at ${Math.round(mid(d))}: ${auto.width} wide over the cheeks (given); the plan shows ${d.to - d.from}.` });
+      listed = found.map((d, i) => ({ label: `${i + 1} (from plan)`, side: d.side, from: mid(d) - half(d), to: mid(d) + half(d), type: auto.type, top: auto.top, pitch: auto.pitch, status: auto.status,
+        ...(auto.overhang !== undefined ? { overhang: auto.overhang } : {}), ...(auto.front !== undefined ? { front: auto.front } : {}), ...(auto.pv ? { pv: auto.pv } : {}) }));
       notes.push({ code: "N_DORMERS_FROM_PLAN", message: found.length
         ? `${found.length} dormer(s) read off the plan, where a habitable room reaches past the knee line towards the eaves: ${where}. Outer faces = the walls beside them as drawn; their height (top) ${auto.top === undefined ? "ASSUMED" : "given"}.`
         : "dormers: \"auto\": no habitable room reaches past the knee line; no dormer placed." });
@@ -331,7 +340,13 @@ export function planFrame(source, config, opts = {}) {
     for (const n of f.notes) n.message = n.message.replace(`PV ${f.side}:`, `PV ${f.side} (${q.part}):`);
     return { ...f, part: q.part };
   }));
+  for (const op of frame.openings) if (op.kind === "dormer" && op.pv) frame.pv.push(layoutDormerPv(frame, op));
   for (const f of frame.pv) frame.notes.push(...f.notes);
+  if (cfg.balconyPv) {
+    const { fields, notes: bn } = layoutBalconyPv(levels, cfg.balconyPv);
+    frame.balconyPv = fields;
+    frame.notes.push(...bn);
+  }
   for (const z of frame.fireWalls ?? []) {
     const n = frame.pv.reduce((k, f) => k + f.modules.filter((mo) => mo.v0 < z.f1 && mo.v1 > z.f0).length, 0);
     if (n) frame.notes.push({ code: "W_FIREWALL_PV", message: `${n} PV module(s) lie over ${z.what}: keep the field off the wall (and the distance the fire code asks for).` });
@@ -392,6 +407,16 @@ function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
     label: dm.label, kind: "dormer", side: dm.side, dormerType: type, dormerPitch: dm.pitch ?? (type === "gable" ? 20 : 15),
     u0, u1, v0: place.v0, v1: place.v1, dormerStatus: dm.status,
   };
+  // the dormer's roof past its walls: `overhang` past the cheeks, `front` past the front wall, which
+  // stands over the eaves wall; needed for PV on it, and the main roof's modules keep clear of it
+  if (dm.pv || dm.overhang !== undefined) {
+    op.overhang = dm.overhang ?? 300;
+    const wall = ir.walls.filter((w) => w.category === "exterior" && w.points.some((p) => Math.abs((axis === "y" ? p.x : p.y) - plate) < 1));
+    const out = Math.max(0, ...wall.map((w) => w.thickness ?? 0)) / 2 + (dm.front ?? op.overhang);
+    op.front = dm.side === lo ? plate - out : plate + out;
+    if (dm.pv) op.pv = dm.pv;
+    if (dm.overhang === undefined) notes.push({ code: "N_DORMER_OVERHANG", message: `${dm.label}: its roof reaches 300 past the cheeks and the front wall (ASSUMED: give overhang and front).` });
+  }
   notes.push({
     code: "N_DORMER",
     message: (explicit
@@ -407,7 +432,7 @@ function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
       notes.push({ code: "W_DORMER_CLASH", message: `${dm.label} overlaps roof window ${rw.label ?? ""} on ${sd}: move or drop one of them.` });
     }
   }
-  if ((cfg.pv ?? []).some((p) => p.side === dm.side)) notes.push({ code: "W_DORMER_PV", message: `the slope ${dm.side} also carries PV: check the modules against the ${dm.label}.` });
+  if (op.overhang === undefined && (cfg.pv ?? []).some((p) => p.side === dm.side)) notes.push({ code: "W_DORMER_PV", message: `the slope ${dm.side} also carries PV: check the modules against the ${dm.label}.` });
   return op;
 }
 
@@ -457,7 +482,7 @@ function pvParts(frame, p) {
 /** The PV modules as CSV: side, row, column, plan rectangle (x, y), slope distances, mm; a part column with fire walls. */
 export function pvCsv(frame) {
   const P = (u, v) => (frame.axis === "y" ? [u, v] : [v, u]);
-  const parts = (frame.pv ?? []).some((f) => f.part);
+  const parts = (frame.pv ?? []).some((f) => f.part) || (frame.balconyPv ?? []).length > 0;
   const rows = ["side,row,col,x0,y0,x1,y1,slope_from,slope_to,wp" + (parts ? ",part" : "")];
   for (const f of frame.pv ?? []) {
     for (const mo of f.modules) {
@@ -465,6 +490,11 @@ export function pvCsv(frame) {
       rows.push([f.side, mo.row, mo.col, xa, ya, xb, yb, mo.s0, mo.s1].map((x) => (typeof x === "number" ? Math.round(x) : x)).join(",") + "," + f.module.wp
         + (parts ? `,"${f.part ?? ""}"` : ""));
     }
+  }
+  // upright on a railing: a line in plan, the slope distances are the module's own height
+  for (const f of frame.balconyPv ?? []) for (const mo of f.modules) {
+    rows.push([f.side, mo.row, mo.col, ...[mo.x0, mo.y0, mo.x1, mo.y1, 0, f.orientation === "landscape" ? f.module.width : f.module.length].map(Math.round), f.module.wp].join(",")
+      + `,"${`${f.name}: ${mo.label}`.replace(/"/g, '""')}"`);
   }
   return rows.join("\n") + "\n";
 }

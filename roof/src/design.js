@@ -350,7 +350,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const beta = op.dormerPitch ?? (gable ? 20 : 15), cb = Math.cos((beta * Math.PI) / 180);
     const xTop = Math.max(...op.headers.map((hh) => sl.X((hh.u0 + hh.u1) / 2)));
     const run = Math.max(0, xTop - sl.xp);
-    const gD = cfg.dormerG ?? g, sD = shapeCoefficient(beta) * sk;
+    const gD = (cfg.dormerG ?? g) + (op.pv ? pvLoad : 0), sD = shapeCoefficient(beta) * sk;
     const qa = { G: gD / cb, S: sD };                       // per m2 of plan
     if (!gable) return { type: "shed", pitch: beta, run, G: qa.G * run / 2, S: qa.S * run / 2 };
     const B = (op.v1 - op.v0) / 1000;                       // dormer width (between the trimming rafters)

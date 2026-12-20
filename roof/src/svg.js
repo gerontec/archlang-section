@@ -128,7 +128,7 @@ ${(frame.fireWalls ?? []).length ? `    .firewall{fill:rgba(200,30,30,.28);strok
   out.push(sw("ridge", "ridge beam", 0) + sw("rafter", "rafter", 1) + sw("header", "header (Wechsel)", 2) + sw("open", "opening", 3) + ((frame.fireWalls ?? []).length ? sw("firewall", "fire wall", 4) : ""));
   if ((frame.pv ?? []).length) {
     ly += 6 * k;
-    out.push(sw("pv", frame.pv.map((f) => `PV ${f.side}: ${f.count} modules ${f.module.length} x ${f.module.width}, ${f.kwp.toFixed(2)} kWp`).join("; "), 0));
+    out.push(sw("pv", frame.pv.map((f) => `PV ${f.dormer ? "on " + f.dormer : f.side}: ${f.count} modules ${f.module.length} x ${f.module.width}, ${f.kwp.toFixed(2)} kWp`).join("; "), 0));
   }
   ly += 9 * k;
   out.push(`<text x="${lx}" y="${ly}" font-size="${fs(2.8)}" font-weight="bold">Cut list</text>`);
