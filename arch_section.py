@@ -20,6 +20,8 @@ compiler still accepts the file unchanged:
   # @datum 0                         level whose finished floor is +-0.00 (default 0)
   # @stairwell closed                default open: slab above a cut stair is left out
   # @stair tr goings 9 1             goings per flight (default: shared by run); winders as planned
+  # @stair ka outside ground=-1530 rim=-1400 goings=5 pit=kat wall=kaw
+        a cellar stair outside the house, up to the ground (see outside_stair.py)
   # @roof level=2 ridge=x:4455 pitch=26 top=3077 t=300 overhang=500
         gable roof over level 2: ridge line at x = 4455 (runs along y; ridge=y:... runs
         along x), pitch in degrees, top = underside of the rafters at the ridge (top of
@@ -105,7 +107,7 @@ def load_plan(arch):
 
 
 def parse_directives(arch):
-    d = {"sections": {}, "floors": {}, "ground": None, "datum": 0, "stairwell": "open", "stair_goings": {},
+    d = {"sections": {}, "floors": {}, "ground": None, "datum": 0, "stairwell": "open", "stair_goings": {}, "outside": {},
          "roof": None, "chimneys": []}
     for no, line in enumerate(open(arch, encoding="utf-8"), 1):
         m = re.match(r"\s*#\s*@(\w+)\s*(.*)$", line)
@@ -135,6 +137,11 @@ def parse_directives(arch):
                 d["datum"] = int(rest)
             elif key == "stair":                      # @stair <id> goings <n> [<n> ...]
                 tok = rest.split()
+                if len(tok) > 1 and tok[1] == "outside":   # a cellar stair outside, up to the ground
+                    kv = dict(re.findall(r"(\w+)=(\S+)", rest))
+                    d["outside"][tok[0]] = {"ground": float(kv["ground"]), "rim": float(kv.get("rim", kv["ground"])),
+                                            "goings": int(kv["goings"]), "pit": kv["pit"], "wall": kv["wall"], "up": float(kv.get("up", 100))}
+                    continue
                 if len(tok) < 3 or tok[1] != "goings":
                     raise ValueError("expected: @stair <id> goings <n> [<n> ...] (one count per flight)")
                 d["stair_goings"][tok[0]] = [int(x) for x in tok[2:]]
@@ -803,7 +810,14 @@ def build_section(levels, d, name):
             zl = z0 if st["dir"] == "up" else z0 - next((x["height"] for x in levels if x["n"] == n - 1), H)
             Hs = H if st["dir"] == "up" else z0 - zl
             vl = n + 1 if st["dir"] == "up" else n
-            g = stair_section_view(st["v"], zl, Hs, axis, pos, look, U, d["stair_goings"].get(st["v"].get("id")))
+            goings, outside = d["stair_goings"].get(st["v"].get("id")), d["outside"].get(st["v"].get("id"))
+            if outside:                    # climbs to the ground, not to the next floor; drawn only where it is cut
+                bb = st["v"]["bbox"]
+                lo, w_ = (bb["x"], bb["w"]) if axis == "x" else (bb["y"], bb["h"])
+                if not lo < pos < lo + w_:
+                    continue
+                zl, Hs, goings, vl = z0, outside["ground"] - z0, [outside["goings"]], None
+            g = stair_section_view(st["v"], zl, Hs, axis, pos, look, U, goings)
             els["stair_cut"] += g["cut"]
             els["stair_cut_lines"] += g["cut_lines"]
             els["views"] += g["view_lines"]

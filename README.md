@@ -109,6 +109,23 @@ on the walking line are equal, and the treads are tapered gradually over the win
 ./stair_quarter_turn.py --height 2660 --width 1000 --run1 2700 --run2 560 --straight 9 -o treppe
 ```
 
+## Outside cellar stair
+
+`outside_stair.py` constructs a straight cellar stair outside the house with its sunken forecourt and retaining wall.
+Flight, paving and wall are drawn in the plan; the heights come from
+
+```
+# @stair ka outside ground=-1530 rim=-1400 goings=5 pit=kat wall=kaw
+```
+
+(`ground` = terrain at the head of the flight, `rim` = highest terrain along the wall, mm relative to the datum). It
+computes risers, going and `2h + a`, draws a section along the flight and one across the forecourt, and writes the solids
+for a 3D model (`--json`). In the building sections such a stair climbs to the ground, not to the next floor.
+
+```sh
+./outside_stair.py plan.arch --stair ka -o out/ --json stairs.json
+```
+
 ## Stair check before drawing
 
 `arch_export.py` first runs `stair_check.py plan.arch`, which puts every quarter-turn stair with
