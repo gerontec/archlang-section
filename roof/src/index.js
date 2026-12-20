@@ -322,7 +322,14 @@ export function planFrame(source, config, opts = {}) {
   frame.walls = ir.walls.map((w) => ({ points: w.points, closed: w.closed, thickness: w.thickness, category: w.category }));
   frame.cutList = cutList(frame.members);
   // PV fields, one per entry of config.pv (a slope each)
-  frame.pv = (cfg.pv ?? []).map((p) => layoutPv(frame, p, cfg.ridgeBeam.width));
+  // A fire wall splits a field into one per stretch between the walls, kept margins.fireWall off
+  // the wall faces (fireWalls: false in the entry keeps one field over them).
+  frame.pv = (cfg.pv ?? []).flatMap((p) => pvParts(frame, p).map((q) => {
+    const f = layoutPv(frame, q, cfg.ridgeBeam.width);
+    if (!q.part) return f;
+    for (const n of f.notes) n.message = n.message.replace(`PV ${f.side}:`, `PV ${f.side} (${q.part}):`);
+    return { ...f, part: q.part };
+  }));
   for (const f of frame.pv) frame.notes.push(...f.notes);
   for (const z of frame.fireWalls ?? []) {
     const n = frame.pv.reduce((k, f) => k + f.modules.filter((mo) => mo.v0 < z.f1 && mo.v1 > z.f0).length, 0);
@@ -388,7 +395,7 @@ function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
     code: "N_DORMER",
     message: (explicit
       ? `${dm.label}: ${type} on ${dm.side}, from ${Math.round(op.v0)} to ${Math.round(op.v1)} (${Math.round(op.v1 - op.v0)} over the cheeks, given), top ${top} below the ridge beam${dm.top === undefined ? " (ASSUMED)" : ""}; `
-        + `dormer roof ${op.dormerPitch}° (ASSUMED unless given)`
+        + `dormer roof ${op.dormerPitch}° ${dm.pitch === undefined ? "(ASSUMED)" : "(given)"}`
       : `${dm.label === "dormer" ? "" : dm.label + ": "}${type} dormer on ${dm.side}: ${Math.round(op.v1 - op.v0)} clear (${bays} bays), about a third of the house's longer side ${Math.round(longer)}; `
         + `centred at ${Math.round(place.m)} (${dm.at === undefined ? "house middle" : "asked for"} ${Math.round(mid)}), dormer roof ${op.dormerPitch}° (ASSUMED unless given)`)
       + (type === "gable" ? `, its ridge from the front wall to the upper header ${top} below the ridge beam.` : "."),
@@ -403,14 +410,59 @@ function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
   return op;
 }
 
-/** The PV modules as CSV: side, row, column, plan rectangle (x, y), slope distances, mm. */
+/**
+ * One PV entry split at the fire walls across its stretch: the parts between the walls, each with
+ * a numeric `along` and a `part` name; the entry itself when no fire wall crosses it.
+ */
+function pvParts(frame, p) {
+  const zones = frame.fireWalls ?? [];
+  if (!zones.length || p.fireWalls === false) return [p];
+  const { box } = frame;
+  const edge = (x, high) => {
+    if (typeof x === "number") return x;
+    const o = frame.openings.find((q) => q.side === p.side && (q.label === x || q.label.endsWith(" " + x)));
+    if (!o) throw new Error(`pv: no opening "${x}" on side ${p.side}`);
+    return high ? o.v1 : o.v0;
+  };
+  let a0 = p.along?.from !== undefined ? edge(p.along.from, true) : box.v0;
+  let a1 = p.along?.to !== undefined ? edge(p.along.to, false) : box.v1;
+  if (a0 > a1) [a0, a1] = [a1, a0];
+  const cut = zones.filter((z) => z.f1 > a0 && z.f0 < a1).sort((x, y) => x.f0 - y.f0);
+  if (!cut.length) return [p];
+  if (p.columns !== undefined) throw new Error(`pv ${p.side}: "columns" with a fire wall across the field; give one entry per stretch with "along", or "fireWalls": false.`);
+  const verge = p.margins?.verge ?? 300, mf = p.margins?.fireWall ?? 500;
+  const portrait = (p.orientation ?? "portrait") === "portrait";
+  const mv = portrait ? (p.module?.width ?? 1134) : (p.module?.length ?? 1722), gap = p.gap ?? 20;
+  const ends = [{ v: a0, what: null }];
+  for (const z of cut) ends.push({ v: z.f0 - mf + verge, what: z.what, side: "before" }, { v: z.f1 + mf - verge, what: z.what, side: "after" });
+  ends.push({ v: a1, what: null });
+  const parts = [];
+  for (let i = 0; i < ends.length; i += 2) {
+    const [e0, e1] = [ends[i], ends[i + 1]];
+    const name = e0.what && e1.what ? `between ${e0.what} and ${e1.what}` : e1.what ? `before ${e1.what}` : `after ${e0.what}`;
+    if (e1.v - e0.v - 2 * verge + gap < mv + gap) {
+      frame.notes.push({ code: "N_PV_PART_EMPTY", message: `PV ${p.side} (${name}): no module fits.` });
+      continue;
+    }
+    parts.push({ ...p, along: { from: e0.v, to: e1.v }, part: name });
+  }
+  frame.notes.push({
+    code: "N_PV_FIREWALL",
+    message: `PV ${p.side}: the field is split at ${cut.map((z) => z.what).join(", ")}, modules kept ${mf} off the wall faces (margins.fireWall, ASSUMED: the fire code decides the distance).`,
+  });
+  return parts;
+}
+
+/** The PV modules as CSV: side, row, column, plan rectangle (x, y), slope distances, mm; a part column with fire walls. */
 export function pvCsv(frame) {
   const P = (u, v) => (frame.axis === "y" ? [u, v] : [v, u]);
-  const rows = ["side,row,col,x0,y0,x1,y1,slope_from,slope_to,wp"];
+  const parts = (frame.pv ?? []).some((f) => f.part);
+  const rows = ["side,row,col,x0,y0,x1,y1,slope_from,slope_to,wp" + (parts ? ",part" : "")];
   for (const f of frame.pv ?? []) {
     for (const mo of f.modules) {
       const [xa, ya] = P(mo.u0, mo.v0), [xb, yb] = P(mo.u1, mo.v1);
-      rows.push([f.side, mo.row, mo.col, xa, ya, xb, yb, mo.s0, mo.s1].map((x) => (typeof x === "number" ? Math.round(x) : x)).join(",") + "," + f.module.wp);
+      rows.push([f.side, mo.row, mo.col, xa, ya, xb, yb, mo.s0, mo.s1].map((x) => (typeof x === "number" ? Math.round(x) : x)).join(",") + "," + f.module.wp
+        + (parts ? `,"${f.part ?? ""}"` : ""));
     }
   }
   return rows.join("\n") + "\n";

@@ -369,12 +369,13 @@ knapp unter einem Dachfenster) bis zum First:
 | `orientation` | `portrait` (Längsseite in Dachneigung, Standard) oder `landscape` |
 | `columns` | Module je Reihe; Standard so viele, wie passen |
 | `along.from`, `along.to` | Der Abschnitt entlang des Firsts: eine Koordinate oder die Beschriftung einer Öffnung (ihre ferne Kante) |
-| `margins` | `eaves`, `ridge`, `verge`, `opening` (um Dachfenster), `chimney` (zusätzlich zum Abstand des Kamins selbst, Standard 0) |
+| `margins` | `eaves`, `ridge`, `verge`, `opening` (um Dachfenster), `chimney` (zusätzlich zum Abstand des Kamins selbst, Standard 0), `fireWall` (Abstand zu den Flächen einer Brandwand, Standard 500) |
 | `firstRow.below` | Die erste Reihe knapp unter diesem Dachfenster beginnen, `gap` darunter, statt am Traufrand |
 | `lanes` | Eine Wartungsgasse freihalten: in den Reihen neben einer Öffnung keine Module `towards` N/S/E/W davon |
 | `rows` | Höchstens so viele Reihen |
 | `slide` | `false` hält das Feld mittig; standardmäßig wandert es entlang des Firsts, innerhalb des Ortgangrands, an die Stelle mit den meisten Modulen |
 | `lift` | Höhe der Module über dem Dach (für 3D), Standard 120 |
+| `fireWalls` | `false` legt ein Feld über die `fireWalls`; sonst teilt eine Brandwand das Feld in ein Feld je Abschnitt (`part`), `margins.fireWall` von den Wandflächen entfernt (nicht mit `columns`). Den Abstand selbst regelt das Brandschutzrecht, er wird nicht geprüft |
 
 Module innerhalb der Ränder eines Dachfensters oder Kamins entfallen. Die Hinweise nennen Reihen,
 Anzahl und kWp. Das Feld des Beispiels (17 Module: 7 / 3 / 7 um ein Dachfenster, eine Gasse

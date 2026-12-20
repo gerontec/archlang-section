@@ -368,12 +368,13 @@ roof window) up to the ridge:
 | `orientation` | `portrait` (long side up the slope, default) or `landscape` |
 | `columns` | Modules a row; default as many as fit |
 | `along.from`, `along.to` | The stretch along the ridge: a coordinate, or an opening's label (its far edge) |
-| `margins` | `eaves`, `ridge`, `verge`, `opening` (round roof windows), `chimney` (on top of the chimney's own clearance, default 0) |
+| `margins` | `eaves`, `ridge`, `verge`, `opening` (round roof windows), `chimney` (on top of the chimney's own clearance, default 0), `fireWall` (off a fire wall's faces, default 500) |
 | `firstRow.below` | Start the first row just below this roof window, `gap` under it, instead of at the eaves margin |
 | `lanes` | Keep a maintenance lane: in the rows beside an opening, no modules `towards` N/S/E/W of it |
 | `rows` | At most this many rows |
 | `slide` | `false` to keep the field centred; by default it slides along the ridge, within the verge margin, to the position that keeps the most modules |
 | `lift` | Height of the modules over the roof (for 3D use), default 120 |
+| `fireWalls` | `false` to lay one field over the `fireWalls`; by default a fire wall across the field splits it into one field a stretch (`part`), `margins.fireWall` off the wall's faces (not with `columns`). The distance itself is the fire code's to set, not checked |
 
 Modules within the margins of a roof window or chimney are left out. The notes give the rows, the
 count and the kWp. The example's field (17 modules: 7 / 3 / 7 round a roof window, a lane north of

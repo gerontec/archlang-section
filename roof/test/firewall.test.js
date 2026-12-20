@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { layoutFrame, planFrame, nodeWorld, frameBtlx, frameSvg } from "../src/index.js";
+import { layoutFrame, planFrame, nodeWorld, frameBtlx, frameSvg, pvCsv } from "../src/index.js";
 
 const base = {
   box: { u0: 0, u1: 8000, v0: 0, v1: 20000 }, axis: "y", ridge: 4000, pitch: 30,
@@ -46,6 +46,7 @@ const config = () => JSON.parse(readFileSync(here("../examples/haus.roof.json"),
 test("fire wall in a designed plan: each ridge piece on its own supports and the wall's face", () => {
   const c = config();
   c.fireWalls = [{ v: 7300, thickness: 240, what: "fire wall" }];
+  c.pv = c.pv.map((p) => ({ ...p, fireWalls: false })); // the frame is tested here; its PV entry has "columns"
   const f = planFrame(source, c, { world: nodeWorld(planPath) });
   const ridges = f.members.filter((m) => m.type === "ridge");
   assert.equal(ridges.length, 2);
@@ -109,4 +110,39 @@ test("a purlin through a dormer is flagged", () => {
   c.purlins = [{ side: "E", at: Math.round((d.u0 + d.u1) / 2), supports: [0, 13000] }];
   const f = planFrame(source, c, { world: nodeWorld(planPath) });
   assert.ok(f.notes.some((n) => n.code === "W_PURLIN_OPENING" && n.message.includes("dormer a")));
+});
+
+const pvPlan = (entry = {}, walls = [{ v: 7300, thickness: 240, what: "fire wall" }]) => {
+  const c = config();
+  const { columns, along, ...p } = c.pv[0];
+  c.pv = [{ ...p, ...entry }];
+  if (walls) c.fireWalls = walls;
+  return planFrame(source, c, { world: nodeWorld(planPath) });
+};
+
+test("PV: a fire wall splits the field, modules kept margins.fireWall off its faces", () => {
+  for (const [entry, off] of [[{}, 500], [{ margins: { fireWall: 1250 } }, 1250]]) {
+    const f = pvPlan(entry);
+    assert.deepEqual(f.pv.map((x) => x.part), ["before fire wall", "after fire wall"]);
+    const [before, after] = f.pv.map((x) => x.modules);
+    assert.ok(before.length > 0 && after.length > 0);
+    assert.ok(Math.max(...before.map((m) => m.v1)) <= 7180 - off + 1e-6);
+    assert.ok(Math.min(...after.map((m) => m.v0)) >= 7420 + off - 1e-6);
+    assert.ok(f.notes.some((n) => n.code === "N_PV_FIREWALL"));
+    const rows = pvCsv(f).trim().split("\n");
+    assert.ok(rows[0].endsWith(",part"));
+    assert.ok(rows[1].endsWith(',"before fire wall"'));
+  }
+});
+
+test("PV: fireWalls false, or no fire wall, keeps one field and the CSV without a part column", () => {
+  for (const f of [pvPlan({ fireWalls: false }), pvPlan({}, null)]) {
+    assert.equal(f.pv.length, 1);
+    assert.equal("part" in f.pv[0], false);
+    assert.ok(pvCsv(f).split("\n")[0].endsWith(",wp"));
+  }
+});
+
+test("PV: columns with a fire wall across the field are refused", () => {
+  assert.throws(() => pvPlan({ columns: 7 }), /"columns" with a fire wall across the field/);
 });
