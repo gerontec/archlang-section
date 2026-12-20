@@ -252,7 +252,7 @@ Mit einem `design`-Block werden die Querschnitte gewählt statt angegeben:
 | `pvLoad` | Zusätzliche kN/m² auf Dachflächen mit PV (Standard 0,15) |
 | `serviceClass` | Nutzungsklasse 1, 2 oder 3 (EN 1995-1-1), Standard 1 |
 | `rafterMaterial`, `ridgeMaterial` | `C24` oder `GL24h` (Standard C24 und GL24h) |
-| `eaves`, `ridgeSupports` | Ersetzen die aus dem Plan gelesenen Auflager: `eaves.lo` / `eaves.hi` (u der Fußpfetten), `ridgeSupports` (v jedes Auflagers oder `{ "v": …, "what": "north wall" }`) |
+| `eaves`, `ridgeSupports` | Ersetzen die aus dem Plan gelesenen Auflager: `eaves.lo` / `eaves.hi` (u der Fußpfetten), `ridgeSupports` (v jedes Auflagers oder `{ "v": …, "what": "north wall", "bearing": 240 }`, `bearing` seine Breite in Balkenrichtung, sonst aus Wand oder Stütze des Plans an dieser Stelle) |
 | `select` | `false` weist die konfigurierten Querschnitte nach, statt sie zu wählen |
 | `search` | Sucht die Auflager der Firstpfette (außer bei `ridgeSupports`) und jeder Pfette ohne `supports`, siehe unten |
 
@@ -315,6 +315,8 @@ So funktioniert es:
   Einzellast darauf.
 - **Nachweise** (EN 1995-1-1 mit DIN EN 1995-1-1/NA): Biegung und Schub sowie die Durchbiegungen
   w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300 für jedes Feld und jeden Kragarm.
+  Ein Ende, das auf seinem Auflager bleibt (höchstens die halbe Wand oder Stütze hinter der Achse),
+  liegt auf und kragt nicht aus; dort entfällt die Durchbiegungsprüfung.
 - **Pfetten.** Eine Mittelpfette macht jeden Sparren ihrer Dachfläche zum Zweifeldträger
   (Fußpfette, Mittelpfette, Firstpfette). Die Pfette ist ein waagrechter Träger über ihre Auflager,
   belastet durch die Auflagerkraft eines regulären Sparrens und ihr Eigengewicht, und wird wie die

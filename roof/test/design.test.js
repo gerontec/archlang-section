@@ -233,3 +233,47 @@ test("support search on the example: given candidates, forbidden zones and a dep
   const ends = free.search.candidates.map((c) => c.v);
   assert.throws(() => run({ ridge: { maxDepth: 320, forbid: [{ from: Math.min(...ends) + 10, to: Math.max(...ends) - 10 }] } }), /support search/);
 });
+
+// a beam's end on its support is bearing, not a cantilever
+const garage = (reach = 0) => `plan "G" {
+  units mm
+  level 0 "Garage" height 5700 {
+    wall exterior thickness 240 { (120,120) (5430,120) (5430,8880) (120,8880) close }
+    room id=g at (120,120) size 5310x8760 label "Garage" uses garage
+    roof polygon (0,${-reach}) (5550,${-reach}) (5550,${9000 + reach}) (0,${9000 + reach})
+  }
+}`;
+const garageCfg = (design = {}) => ({ ridge: { axis: "y", at: 2775 }, pitch: 45, ridgeBeam: { width: 120, depth: 200 }, rafter: { width: 80, depth: 140, clear: 680 }, design: { snow: { zone: "2", altitude: 519 }, serviceClass: 2, ...design } });
+
+test("bearing: a ridge beam ending at the gables' outer faces is designed by its span", () => {
+  const d = planFrame(garage(), garageCfg()).design, c = d.ridge.check;
+  assert.deepEqual(c.sls.map((s) => s.cantilever), [false]);
+  assert.equal(c.onSupport.length, 2);
+  for (const r of d.rafters ?? []) assert.ok(r.sls.every((s) => !s.cantilever));
+  // the span governs: the next smaller beam fails on its own strength or deflection, not on a stub
+  assert.ok(c.eta <= 1 && d.ridge.section.h < 600, `${d.ridge.section.b}/${d.ridge.section.h}`);
+});
+
+test("bearing: past the wall's face it is a cantilever again, checked over its whole length from the axis", () => {
+  const c = planFrame(garage(400), garageCfg()).design.ridge.check;
+  const cant = c.sls.filter((s) => s.cantilever);
+  assert.equal(cant.length, 2);
+  for (const s of cant) near(s.span[1] - s.span[0], 0.52, 1e-9, "from the wall's axis");
+  assert.equal(c.onSupport, undefined);
+});
+
+test("bearing: supports given in the config take the plan's wall, or their own `bearing`", () => {
+  const given = (s) => planFrame(garage(), garageCfg({ ridgeSupports: s })).design.ridge.check;
+  assert.equal(given([120, 8880]).onSupport.length, 2);
+  assert.equal(given([200, 8800]).onSupport, undefined);                 // no wall axis there: unknown width
+  assert.equal(given([{ v: 200, bearing: 400 }, { v: 8800, bearing: 400 }]).onSupport.length, 2);
+});
+
+test("bearing: strength over the support is still checked with the whole load", () => {
+  const sup = [0.12, 4], mk = (q) => beam({ x0: 0, x1: 4.12, supports: sup, uniform: [{ x0: 0, x1: 4.12, q }] });
+  const m = { section: { b: 100, h: 200 }, mat: MATERIALS.C24, G: mk(1), S: mk(2), supports: sup, cos: 1, env: { serviceClass: 1, snowDuration: "short", psi2: 0 } };
+  const free = checkMember(m), rest = checkMember({ ...m, bearing: sup.map((x) => ({ x, half: 0.12 })) });
+  assert.deepEqual(rest.uls, free.uls);
+  assert.equal(rest.sls.length, 1);
+  near(rest.sls[0].eta, free.sls.find((s) => !s.cantilever).eta, 1e-12);
+});

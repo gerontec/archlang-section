@@ -21,6 +21,7 @@ function detail(r) {
   for (const s of r.sls) {
     out.push(`- SLS ${s.cantilever ? "cantilever" : "span"} ${f(s.span[0])}–${f(s.span[1])} m (l = ${s.l} mm${s.cantilever ? ", 2 × cantilever" : ""}): w_inst,Q = ${f(s.wInstQ, 1)} ≤ ${f(s.l / 300, 1)}; w_fin − w_G,inst = ${f(s.wFinMinusG, 1)} ≤ ${f(s.l / 200, 1)}; w_net,fin = ${f(s.wNetFin, 1)} ≤ ${f(s.l / 300, 1)} mm`);
   }
+  for (const [a, b] of r.onSupport ?? []) out.push(`- The end ${f(a)}–${f(b)} m lies on its support (within the wall or post): bearing, not a cantilever, so no deflection check there`);
   return out.join("\n");
 }
 

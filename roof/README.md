@@ -257,7 +257,7 @@ Add a `design` block and the sections are picked, not given:
 | `pvLoad` | Extra kN/m² on slopes that carry PV (default 0.15) |
 | `serviceClass` | 1, 2 or 3 (EN 1995-1-1), default 1 |
 | `rafterMaterial`, `ridgeMaterial` | `C24` or `GL24h` (defaults C24 and GL24h) |
-| `eaves`, `ridgeSupports` | Override the supports read from the plan: `eaves.lo` / `eaves.hi` (u of the wall plates), `ridgeSupports` (v of each support, or `{ "v": …, "what": "north wall" }`) |
+| `eaves`, `ridgeSupports` | Override the supports read from the plan: `eaves.lo` / `eaves.hi` (u of the wall plates), `ridgeSupports` (v of each support, or `{ "v": …, "what": "north wall", "bearing": 240 }`, `bearing` its width along the beam, else read from the plan's wall or column at that place) |
 | `select` | `false` checks the configured sections instead of picking them |
 | `search` | Find the supports of the ridge beam (unless `ridgeSupports` is given) and of every purlin without `supports`, see below |
 
@@ -315,6 +315,8 @@ How it works:
   or less than a regular one, the difference goes on it as a point load.
 - **Checks** (EN 1995-1-1 with DIN EN 1995-1-1/NA): bending and shear, and the deflections
   w_inst,Q ≤ l/300, w_fin − w_G,inst ≤ l/200, w_net,fin ≤ l/300 for every span and cantilever.
+  An end that stays within its support (half the wall or post past its axis) is bearing, not a
+  cantilever, and gets no deflection check.
 - **Purlins.** A purlin makes every rafter of its slope a beam over two fields (wall plate,
   purlin, ridge beam). The purlin is a level beam over its supports, loaded by a regular rafter's
   reaction on it and its own weight, and picked like the ridge beam; its supports' reactions are

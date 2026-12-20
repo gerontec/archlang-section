@@ -166,6 +166,8 @@ function kh(mat, h) {
  * @param {number[]} m.supports  m
  * @param {number} m.cos  1 for a level beam; cos(pitch) for a rafter modelled on its plan run
  * @param {object} m.env  { serviceClass, snowDuration, psi2 }
+ * @param {{x:number,half:number}[]} [m.bearing]  half the width of the supports, m: an end no further
+ *   past its support's axis than that lies on the support and is no free cantilever (no SLS check there)
  */
 export function checkMember(m) {
   const { b, h } = m.section, mat = m.mat, c = m.cos ?? 1;
@@ -187,10 +189,11 @@ export function checkMember(m) {
   // SLS per span: between neighbouring supports, and the free ends
   const sup = [...m.supports].sort((a, b) => a - b);
   const xs = m.G.x;
-  const segs = [];
-  if (xs[0] < sup[0] - 1e-6) segs.push({ a: xs[0], b: sup[0], cantilever: true });
+  const segs = [], onSupport = [];
+  const rests = (x, end) => (m.bearing ?? []).some((q) => Math.abs(q.x - x) < 1.5e-3 && Math.abs(end - x) <= q.half + 1e-6);
+  if (xs[0] < sup[0] - 1e-6) (rests(sup[0], xs[0]) ? onSupport : segs).push({ a: xs[0], b: sup[0], cantilever: true });
   for (let i = 0; i < sup.length - 1; i++) segs.push({ a: sup[i], b: sup[i + 1], cantilever: false });
-  if (xs.at(-1) > sup.at(-1) + 1e-6) segs.push({ a: sup.at(-1), b: xs.at(-1), cantilever: true });
+  if (xs.at(-1) > sup.at(-1) + 1e-6) (rests(sup.at(-1), xs.at(-1)) ? onSupport : segs).push({ a: sup.at(-1), b: xs.at(-1), cantilever: true });
   const kdef = KDEF[m.env.serviceClass], psi2 = m.env.psi2;
   const sls = segs.map((s) => {
     const inSeg = (i) => xs[i] >= s.a - 1e-9 && xs[i] <= s.b + 1e-9;
@@ -205,13 +208,14 @@ export function checkMember(m) {
     };
   });
   const eta = Math.max(...uls.map((u) => Math.max(u.eta_m, u.eta_v)), ...sls.map((s) => s.eta));
-  return { section: { b, h }, material: mat.name, uls, sls, eta, ok: eta <= 1 + 1e-9 };
+  return { section: { b, h }, material: mat.name, uls, sls, ...(onSupport.length ? { onSupport: onSupport.map((s) => [s.a, s.b]) } : {}), eta, ok: eta <= 1 + 1e-9 };
 }
 
 /**
  * Supports of the frame read from the plan: the wall plates (the longest exterior wall parallel to
  * the ridge on each side), and under the ridge beam the exterior walls across it (gables) and the
- * columns standing on its line. All in the frame's local u/v (mm).
+ * columns standing on its line. All in the frame's local u/v (mm). `bearing(u)`: half the width of
+ * every exterior wall and column a member along the ridge at u crosses; `eavesHalf`: of the eaves walls.
  */
 export function planSupports(ir, axis, ridge, ridgeWidth) {
   const L = (p) => (axis === "y" ? { u: p.x, v: p.y } : { u: p.y, v: p.x });
@@ -219,23 +223,29 @@ export function planSupports(ir, axis, ridge, ridgeWidth) {
   for (const w of ir.walls.filter((w) => w.category === "exterior")) {
     const pts = w.points.map(L);
     const n = w.closed ? pts.length : pts.length - 1;
-    for (let i = 0; i < n; i++) segs.push([pts[i], pts[(i + 1) % pts.length]]);
+    for (let i = 0; i < n; i++) segs.push([pts[i], pts[(i + 1) % pts.length], (w.thickness ?? 0) / 2]);
   }
-  const along = segs.filter(([a, b]) => Math.abs(a.u - b.u) < 1).map(([a, b]) => ({ u: a.u, len: Math.abs(b.v - a.v) }));
-  const pick = (cands) => cands.sort((p, q) => q.len - p.len)[0]?.u;
-  const eaves = { lo: pick(along.filter((s) => s.u < ridge)), hi: pick(along.filter((s) => s.u > ridge)) };
+  const along = segs.filter(([a, b]) => Math.abs(a.u - b.u) < 1).map(([a, b, half]) => ({ u: a.u, len: Math.abs(b.v - a.v), half }));
+  const pick = (cands) => cands.sort((p, q) => q.len - p.len)[0];
+  const wallLo = pick(along.filter((s) => s.u < ridge)), wallHi = pick(along.filter((s) => s.u > ridge));
+  const eaves = { lo: wallLo?.u, hi: wallHi?.u }, eavesHalf = { lo: wallLo?.half ?? 0, hi: wallHi?.half ?? 0 };
   const gables = segs.filter(([a, b]) => Math.abs(a.v - b.v) < 1 && Math.min(a.u, b.u) <= ridge && ridge <= Math.max(a.u, b.u)).map(([a]) => ({ v: a.v, what: "gable wall" }));
-  const cols = [];
+  const cols = [], posts = [];
   for (const e of ir.elements.filter((e) => e.kind === "column")) {
     const sz = e.size ?? { w: 0, h: 0 };
     const cx = e.at.x + sz.w / 2, cy = e.at.y + sz.h / 2;
     const p = L({ x: cx, y: cy });
     const half = (axis === "y" ? sz.w : sz.h) / 2;
+    posts.push({ u: p.u, v: p.v, halfU: half, half: (axis === "y" ? sz.h : sz.w) / 2 });
     if (Math.abs(p.u - ridge) <= half + ridgeWidth / 2) cols.push({ v: p.v, what: `post ${e.id ?? ""}`.trim(), size: sz });
   }
   const ridgeSupports = [...gables, ...cols].sort((a, b) => a.v - b.v)
     .filter((s, i, arr) => i === 0 || Math.abs(s.v - arr[i - 1].v) > 1);
-  return { eaves, ridgeSupports };
+  const bearing = (u) => [
+    ...segs.filter(([a, b]) => Math.abs(a.v - b.v) < 1 && Math.min(a.u, b.u) <= u && u <= Math.max(a.u, b.u)).map(([a, , half]) => ({ v: a.v, half })),
+    ...posts.filter((q) => Math.abs(q.u - u) <= q.halfU + ridgeWidth / 2),
+  ].map(({ v, half }) => ({ x: v / 1000, half: half / 1000 }));
+  return { eaves, eavesHalf, ridgeSupports, bearing };
 }
 
 /**
@@ -270,6 +280,9 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const search = cfg.search ? { maxSupports: 4, keep: 3, beamPerM3: 1200, ...cfg.search, costs: { exterior: 0, column: 0, partition: 500, ...cfg.search.costs } } : null;
   const searchRidge = search && !cfg.ridgeSupports;
   let ridgeSup = cfg.ridgeSupports ? cfg.ridgeSupports.map((v) => (typeof v === "number" ? { v, what: "given" } : { v: v.v, what: v.what ?? "given" })) : supports.ridgeSupports;
+  // the supports' widths: the plan's walls and columns on the line, and a `bearing` given in the config
+  const bearingAt = (u, given) => [...(supports.bearing?.(u) ?? []), ...(given ?? []).filter((s) => s?.bearing).map((s) => ({ x: s.v / 1000, half: s.bearing / 2000 }))];
+  const ridgeBearing = bearingAt(ridge, [...(cfg.ridgeSupports ?? []), ...(cfg.search?.ridge?.candidates ?? [])]);
   if (!searchRidge && ridgeSup.length < 2) throw new Error("the ridge beam needs at least two supports (gable walls or posts on its line), or set design.ridgeSupports.");
 
   // per slope: plan run from the eaves edge (x = 0) to the ridge line
@@ -285,7 +298,9 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const xp = X(eavesU[sd]), xr = X(ridge);
     for (const x of purl) if (!(x > Math.min(xp, xr) && x < Math.max(xp, xr))) throw new Error(`purlin on ${sd} must lie between the eaves wall and the ridge.`);
     const sups = [...new Set([xp, ...purl, xr].map((x) => Math.round(x * 1e6) / 1e6))].sort((a, b) => a - b);
-    return { side: sd, X, cos, alpha, mu, s, gArea, xp, xr, purl, sups, gh: (gArea / cos) * e, sh: s * e };
+    // the rafter's end on the wall plate; an eaves wall given in the config has no known width
+    const half = (lo ? cfg.eaves?.lo : cfg.eaves?.hi) === undefined ? (supports.eavesHalf?.[lo ? "lo" : "hi"] ?? 0) / 1000 : 0;
+    return { side: sd, X, cos, alpha, mu, s, gArea, xp, xr, purl, bearing: [{ x: xp, half }], sups, gh: (gArea / cos) * e, sh: s * e };
   });
 
   // a rafter: uniform loads on its plan run, optional point loads (kN) from headers
@@ -296,7 +311,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   });
   const pickRafter = (cases) => {
     for (const h of RAFTER_DEPTHS) {
-      const r = cases.map(([sl, bm]) => checkMember({ section: { b: sizes.rafter.width, h }, mat: mR, ...bm, supports: bm.supports, cos: sl.cos, env }));
+      const r = cases.map(([sl, bm]) => checkMember({ section: { b: sizes.rafter.width, h }, mat: mR, ...bm, supports: bm.supports, bearing: sl.bearing, cos: sl.cos, env }));
       if (r.every((x) => x.ok)) return { h, results: r };
     }
     return null;
@@ -312,7 +327,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     else notes.push({ code: "W_DESIGN_RAFTER", message: `no rafter ${sizes.rafter.width} wide up to ${RAFTER_DEPTHS.at(-1)} deep passes; kept ${rafterH}. Closer spacing, a purlin or a wider section needed.` });
   }
   const rafterSec = { b: sizes.rafter.width, h: rafterH };
-  const rafterChecks = regular.map((r) => ({ side: r.sl.side, ...checkMember({ section: rafterSec, mat: mR, ...r.bm, cos: r.sl.cos, env }), reactions: { G: r.bm.G.reactions, S: r.bm.S.reactions } }));
+  const rafterChecks = regular.map((r) => ({ side: r.sl.side, ...checkMember({ section: rafterSec, mat: mR, ...r.bm, bearing: r.sl.bearing, cos: r.sl.cos, env }), reactions: { G: r.bm.G.reactions, S: r.bm.S.reactions } }));
 
   // headers and the rafters that carry them
   const headers = [], trimmers = new Map(); // key side|line -> {sl, line, G:[], S:[]}
@@ -434,11 +449,11 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   }
   const trimmerChecks = [...trimmers.values()].map((t) => {
     const bm = rafterBeam(t.sl, { G: t.G, S: t.S, UG: t.UG, US: t.US });
-    let check = checkMember({ section: rafterSec, mat: mR, ...bm, supports: t.sl.sups, cos: t.sl.cos, env });
+    let check = checkMember({ section: rafterSec, mat: mR, ...bm, supports: t.sl.sups, bearing: t.sl.bearing, cos: t.sl.cos, env });
     let width = rafterSec.b;
     if (!check.ok) {
       for (const f of [1.5, 2, 2.5, 3]) {
-        const c2 = checkMember({ section: { b: rafterSec.b * f, h: rafterSec.h }, mat: mR, ...bm, supports: t.sl.sups, cos: t.sl.cos, env });
+        const c2 = checkMember({ section: { b: rafterSec.b * f, h: rafterSec.h }, mat: mR, ...bm, supports: t.sl.sups, bearing: t.sl.bearing, cos: t.sl.cos, env });
         if (c2.ok) { check = c2; width = rafterSec.b * f; break; }
       }
     }
@@ -459,19 +474,19 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     .sort((p, q) => p.b * p.h - q.b * q.h || p.h - q.h);
   // a level beam from a to b (m) under line loads qG, qS (kN/m) and point loads, on supports vs:
   // forSec(sec) adds its own weight and checks it
-  const levelBeam = (a, b, qG0, qS0, pts = { G: [], S: [] }, mat = mB) => (vs) => {
+  const levelBeam = (a, b, qG0, qS0, pts = { G: [], S: [] }, mat = mB, bearing = []) => (vs) => {
     const L = (q, points) => beam({ x0: a, x1: b, supports: vs, uniform: [{ x0: a, x1: b, q }], points });
     const zeros = pts.G.map((q) => ({ x: q.x, P: 0 }));   // the same nodes for every load case
     const unit = L(1, zeros), bG = L(qG0, pts.G), bS = L(qS0, pts.S);
     return (sec) => {
       const sw = (sec.b * sec.h * 1e-6) * mat.weight;
       const G = combine([[1, bG], [sw, unit]]), S = combine([[1, bS]]);
-      return { G, S, sw, check: checkMember({ section: sec, mat, G, S, supports: vs, cos: 1, env }) };
+      return { G, S, sw, check: checkMember({ section: sec, mat, G, S, supports: vs, bearing, cos: 1, env }) };
     };
   };
   // the search over the candidate supports of a level beam (see search.js); candidates from the
   // plan, those given in the config (they replace a plan one within 50 mm), less the forbidden zones
-  const runSearch = (name, a, b, qG0, qS0, pts, planCands, own = {}) => {
+  const runSearch = (name, a, b, qG0, qS0, pts, planCands, own = {}, bearing = []) => {
     const maxDepth = own.maxDepth ?? search.maxDepth;
     const secs = sectionsUpTo(maxDepth);
     if (!secs.length) throw new Error(`${name}: no section up to ${maxDepth} deep.`);
@@ -485,7 +500,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const fmd = (kmodS * mB.fmk * kh(mB, big.h)) / GAMMA_M, fvd = (kmodS * mB.fvk) / GAMMA_M;
     const MRd = fmd * (big.b * big.h * big.h) / 6 * 1e-6, VRd = (fvd * mB.kcr * big.b * big.h) / 1.5 * 1e-3; // kNm, kN
     const cost = (sec) => (sec.b * sec.h * 1e-6) * (b - a) * search.beamPerM3;
-    const design = levelBeam(a, b, qG0, qS0, pts);
+    const design = levelBeam(a, b, qG0, qS0, pts, mB, bearing);
     const res = searchSupports({
       x0: a, x1: b, candidates: cands, maxSupports: own.maxSupports ?? search.maxSupports, keep: search.keep,
       cantileverOk: (len) => len <= 1e-9 || qd * len * len / 2 <= MRd,
@@ -515,7 +530,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const zones = frame.fireWalls ?? [];
   const jointsOn = cfg.joints !== false;
   const stockOf = (mat) => cfg.joints?.maxLength ?? (mat.glulam ? 18000 : 13000);
-  const piecedBeam = (name, a, b, qG0, qS0, pts, sups, mat = mB, joints = jointsOn) => {
+  const piecedBeam = (name, a, b, qG0, qS0, pts, sups, mat = mB, joints = jointsOn, bearing = []) => {
     const maxLen = stockOf(mat);
     const pieces = [];
     for (const pc of splitAtFireWalls(a * 1000, b * 1000, zones)) {
@@ -545,7 +560,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       if (ss.length < 2) throw new Error(`${name} from ${Math.round(pc.a)} to ${Math.round(pc.b)}${zones.length ? " (between fire walls)" : ""}: give at least two supports in it.`);
       const keep = pts.G.map((q, i) => (q.x >= pa - 1e-9 && q.x <= pb + 1e-9 ? i : -1)).filter((i) => i >= 0);
       const pp = { G: keep.map((i) => pts.G[i]), S: keep.map((i) => pts.S[i]) };
-      return { ...pc, sups: ss, forSec: levelBeam(pa, pb, qG0, qS0, pp, mat)(ss.map((x) => x.v / 1000)) };
+      return { ...pc, sups: ss, forSec: levelBeam(pa, pb, qG0, qS0, pp, mat, bearing)(ss.map((x) => x.v / 1000)) };
     });
     const jointAt = runs.filter((r) => r.jointB).map((r) => r.b);
     if (jointAt.length) {
@@ -564,10 +579,10 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   };
   let ridgeSearch = null;
   if (searchRidge) {
-    ridgeSearch = runSearch("ridge beam", v0, v1, qG, qS, ridgePoints, supports.ridgeCandidates ?? supports.ridgeSupports.map((c) => ({ ...c, cost: 0 })), search.ridge);
+    ridgeSearch = runSearch("ridge beam", v0, v1, qG, qS, ridgePoints, supports.ridgeCandidates ?? supports.ridgeSupports.map((c) => ({ ...c, cost: 0 })), search.ridge, ridgeBearing);
     ridgeSup = ridgeSearch.best[0].supports.map((c) => ({ v: c.v, what: c.what }));
   }
-  const ridgeFor = piecedBeam("ridge beam", v0, v1, qG, qS, ridgePoints, ridgeSup);
+  const ridgeFor = piecedBeam("ridge beam", v0, v1, qG, qS, ridgePoints, ridgeSup, mB, jointsOn, ridgeBearing);
   let ridgeSec = { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth };
   if (select) {
     const ok = sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth).find((sec) => ridgeFor(sec).check.ok);
@@ -586,13 +601,13 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     let what = p.what, found = null;
     let ps = (p.supports ?? []).map((v) => v / 1000);
     if (search && !p.supports) {
-      found = runSearch(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, supports.lineCandidates ? supports.lineCandidates(p.at) : [], p.search);
+      found = runSearch(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, supports.lineCandidates ? supports.lineCandidates(p.at) : [], p.search, bearingAt(p.at, p.search?.candidates));
       ps = found.best[0].supports.map((c) => c.v / 1000);
       what = found.best[0].supports.map((c) => c.what);
     }
     if (ps.length < 2 && !zones.length) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
     const mP = p.material ? MATERIALS[p.material] : mB;
-    const forSec = piecedBeam(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post" })), mP, jointsOn && !p.fixed);
+    const forSec = piecedBeam(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post" })), mP, jointsOn && !p.fixed, bearingAt(p.at, p.search?.candidates));
     let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
     // an existing beam (p.fixed): its own section, checked, not picked
     if (select && !p.fixed) {
@@ -625,7 +640,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       g, pvLoad, pvSides, serviceClass, ...env, gammaM: GAMMA_M, centres: frame.centres,
       materials: { rafter: mR, ridge: mB },
     },
-    slopes: slopes.map(({ X, ...s }) => s),
+    slopes: slopes.map(({ bearing: _b, X, ...s }) => s),
     rafter: { section: rafterSec, checks: rafterChecks.map(({ reactions, ...c }) => c) },
     trimmers: trimmerChecks.map(({ reactions, ...c }) => c),
     headers,
