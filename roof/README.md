@@ -18,6 +18,11 @@ middle of the slope or at a chosen place along the ridge.
 > design covers snow and permanent loads only (no wind, no drifts) and leaves out connections,
 > bearing pressure, axial forces, stability and fire; the PV layout knows no fixings, strings or
 > yields. A structural engineer checks and signs the frame, a solar installer the PV system.
+>
+> **It does not check compliance with any code or standard.** The preliminary design uses formulas
+> and values from EN 1995-1-1 and its German National Annex to propose sections; a utilisation below
+> 100 % in the report does not mean that the roof complies with them.
+>
 > archlang-roof is an independent community package. It is not part of ArchLang and is not reviewed
 > by ArchLang's maintainers.
 

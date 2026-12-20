@@ -18,8 +18,14 @@ einer gewählten Stelle entlang des Firsts.
 > Bemessung umfasst nur Schnee und ständige Lasten (kein Wind, keine Schneeverwehungen) und lässt
 > Verbindungen, Auflagerpressung, Normalkräfte, Stabilität und Brand weg; die PV-Belegung kennt
 > keine Befestigung, keine Strings und keine Erträge. Den Dachstuhl prüft und unterschreibt ein
-> Tragwerksplaner, die PV-Anlage ein Solarinstallateur. archlang-roof ist ein unabhängiges
-> Community-Paket. Es gehört nicht zu ArchLang und wird von dessen Maintainern nicht geprüft.
+> Tragwerksplaner, die PV-Anlage ein Solarinstallateur.
+>
+> **Das Paket prüft nicht, ob Vorschriften oder Normen eingehalten sind.** Die Vorbemessung nutzt
+> Formeln und Werte aus EN 1995-1-1 und dem deutschen Nationalen Anhang, um Querschnitte
+> vorzuschlagen; eine Ausnutzung unter 100 % im Bericht heißt nicht, dass das Dach die Norm erfüllt.
+>
+> archlang-roof ist ein unabhängiges Community-Paket. Es gehört nicht zu ArchLang und wird von
+> dessen Maintainern nicht geprüft.
 
 ![Sparrenplan des Beispielhauses](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
