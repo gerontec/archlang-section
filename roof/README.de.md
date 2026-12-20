@@ -412,6 +412,21 @@ Brüstung, `gap` 20, `levels` für nur einzelne Geschosse. Der PV-Plan zeigt sie
 mit einer Tabellenzeile je Geschoss, `haus.pv.csv` listet sie. Ein Modul, das selbst die Absturzsicherung
 ist, braucht dafür eine Zulassung; das wird nicht geprüft.
 
+**An einer ganzen Fassade.** `facadePv` belegt die Außenwand einer Seite mit senkrechten Modulen:
+
+```json
+"facadePv": { "side": "E", "module": { "length": 1722, "width": 1134, "wp": 430 } }
+```
+
+Die Maße kommen aus dem Plan: die Wand Geschoss für Geschoss, die Geschosshöhen, Fenster und Türen mit
+Brüstung und Sturz, Balkone auf dieser Seite sowie `# @roof ridge=12030 t=300` (Oberkante Dach am First
+und Dachstärke) und `# @ground -1350` (für eine Seite: `# @ground -1020 side=E`), mm über dem Fußboden
+von level 0. Die Belegung sucht das Tool selbst: Reihen oder Spalten, quer und hochkant gemischt, die
+Wand geteilt, wo das mehr Module bringt, und der Rest gefüllt. `margins` `edge` 200, `roof` 200,
+`opening` 150, `ground` 300; `orientation` legt eine Lage fest; eine Liste ergibt mehrere Fassaden.
+`haus.facade-E.svg` (`.png`) ist die Ansicht, nummeriert Teil.Nummer wie in `haus.pv.csv`, deren
+Neigungsspalten dann die Höhen enthalten. Befestigung, Wind und Brandschutz werden nicht geprüft.
+
 `haus.pv.svg` ist ein eigener Plan: die Module mit der Nummer Reihe.Spalte wie in `haus.pv.csv`, die
 Öffnungen, Brandwände und der First, eine Maßkette entlang jeder Traufe und eine Tabelle der Felder
 mit Reihen, kWp und Rändern. Öffnungen sind nummeriert, mit einer Liste darunter, wo ihre Namen keinen

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, cutListCsv, pvCsv, pvSvg, designReport, frameBtlx } from "./index.js";
+import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, cutListCsv, pvCsv, pvSvg, facadeSvg, designReport, frameBtlx } from "./index.js";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -92,7 +92,9 @@ const { walls, ...data } = frame;
 writeFileSync(prefix + ".frame.json", JSON.stringify(data, null, 2) + "\n");
 writeFileSync(prefix + ".cutlist.csv", cutListCsv(frame.cutList));
 if (frame.against) writeFileSync(prefix + ".demolish.csv", demolishCsv(frame.against.demolish));
-const pvPlan = frame.pv.length || frame.balconyPv?.length ? pvSvg(frame) : null;
+const pvPlan = frame.pv.length || frame.balconyPv?.length || frame.facadePv?.some((f) => f.count) ? pvSvg(frame) : null;
+const facades = (frame.facadePv ?? []).filter((f) => f.count).map((f) => [`.facade-${f.side}`, facadeSvg(f)]);
+for (const [name, s] of facades) writeFileSync(prefix + name + ".svg", s);
 if (pvPlan) {
   writeFileSync(prefix + ".pv.csv", pvCsv(frame));
   writeFileSync(prefix + ".pv.svg", pvPlan);
@@ -115,6 +117,7 @@ if (values.png) {
   const { renderPngFromSvg } = await import("@chanmeng666/archlang");
   writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
   if (pvPlan) writeFileSync(prefix + ".pv.png", await renderPngFromSvg(pvPlan));
+  for (const [name, s] of facades) writeFileSync(prefix + name + ".png", await renderPngFromSvg(s));
 }
 for (const n of frame.notes) console.log(`${n.code}: ${n.message}`);
-console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${pvPlan ? ", .pv.csv, .pv.svg" : ""}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? (pvPlan ? ", .frame.png, .pv.png" : ", .frame.png") : ""}`);
+console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${pvPlan ? ", .pv.csv, .pv.svg" : ""}${facades.map(([n]) => `, ${n}.svg`).join("")}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? (pvPlan ? ", .frame.png, .pv.png" : ", .frame.png") : ""}`);

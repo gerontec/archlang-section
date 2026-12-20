@@ -16,6 +16,7 @@ compiler still accepts the file unchanged:
         ceiling above the top storey. Missing -> 250 mm "assumed" (red, TODO).
         Names may be quoted: "Holzbalken mit Fuellung":220
   # @ground -200                     terrain line, mm relative to the datum
+  # @ground -100 side=E              the same along one facade; not used for the section
   # @datum 0                         level whose finished floor is +-0.00 (default 0)
   # @stairwell closed                default open: slab above a cut stair is left out
   # @stair tr goings 9 1             goings per flight (default: shared by run); winders as planned
@@ -128,7 +129,8 @@ def parse_directives(arch):
                     layers.append((nm.replace("_", " "), float(mm)))
                 d["floors"][lvl] = layers
             elif key == "ground":
-                d["ground"] = float(rest)
+                if "side=" not in rest:   # the ground along one facade (read by archlang-roof)
+                    d["ground"] = float(rest)
             elif key == "datum":
                 d["datum"] = int(rest)
             elif key == "stair":                      # @stair <id> goings <n> [<n> ...]

@@ -21,7 +21,15 @@ function lanesOf(fields) {
  * @param {{scale?: number, title?: string}} [o]  scale: default the finest of 1:50 to 1:500 that fits A3
  */
 export function pvSvg(frame, o = {}) {
-  const all = frame.pv ?? [], balc = (frame.balconyPv ?? []).filter((f) => f.count);
+  const all = frame.pv ?? [], balc = [
+    ...(frame.balconyPv ?? []).map((f) => ({ ...f, what: `balcony railings, ${f.name}`, how: `${f.orientation}, ${f.tilt}° from the horizontal`, on: `on ${new Set(f.modules.map((m) => m.balcony)).size} of ${f.balconies} balconies` })),
+    // a facade is a line along its wall in plan; its own elevation shows the modules (facadeSvg)
+    ...(frame.facadePv ?? []).map((f) => {
+      const a = Math.min(...f.modules.map((m) => m.h0)), b = Math.max(...f.modules.map((m) => m.h1));
+      return { ...f, what: `facade ${f.side}`, how: `${f.parts} part${f.parts === 1 ? "" : "s"}, ${f.tilt}° from the horizontal`, on: `on the facade: edge ${f.margins.edge}, roof ${f.margins.roof}, opening ${f.margins.opening}, ground ${f.margins.ground}`,
+        modules: [f.vertical ? { x0: f.face, x1: f.face, y0: a, y1: b } : { x0: a, x1: b, y0: f.face, y1: f.face }] };
+    }),
+  ].filter((f) => f.count);
   if (!all.length && !balc.length) throw new Error("pvSvg: the frame has no PV fields.");
   const { box, axis } = frame;
   const P = (u, v) => (axis === "y" ? [u, v] : [v, u]);
@@ -143,7 +151,7 @@ export function pvSvg(frame, o = {}) {
     out.push(line("rail", b.u0, b.v0, b.u1, b.v1));
     const sign = b.u0 > frame.ridge ? 1 : -1;
     if (Math.abs(b.u1 - b.u0) < 1) out.push(along(b.u0 + sign * 2 * k, (b.v0 + b.v1) / 2, 2.1, names.join(" ")));
-    else { const [x, y] = P((b.u0 + b.u1) / 2, b.v0 > (box.v0 + box.v1) / 2 ? b.v0 + 2 * k : b.v0 - 2 * k); out.push(text(x, y, 2.1, names.join(" "), ' text-anchor="middle" dominant-baseline="middle"')); }
+    else { const [x, y] = P((b.u0 + b.u1) / 2, b.v0 > (box.v0 + box.v1) / 2 ? b.v0 + 2 * k : b.v0 - 2 * k); out.push(halo(x, y, 2.4, names.join(" "), k)); }
   }
 
   // a chain per lane outside the eaves: verge, field, fire wall, field, verge
@@ -181,7 +189,7 @@ export function pvSvg(frame, o = {}) {
   }
   for (const f of balc) {
     ty += 4.2 * k;
-    out.push(row([f.id, f.side, `balcony railings, ${f.name}`, String(f.count), f.kwp.toFixed(2), `${f.module.length} x ${f.module.width}`, `${f.orientation}, ${f.tilt}° from the horizontal`, `on ${new Set(f.modules.map((m) => m.balcony)).size} of ${f.balconies} balconies`]));
+    out.push(row([f.id, f.side, f.what, String(f.count), f.kwp.toFixed(2), `${f.module.length} x ${f.module.width}`, f.how, f.on]));
   }
   ty += 4.2 * k;
   out.push(row(["Total", "", "", String(total), kwp.toFixed(2), "", "", ""], ' font-weight="bold"'));

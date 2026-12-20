@@ -26,6 +26,8 @@ export { layoutDormerPv, dormerRoof } from "./dormerpv.js";
 import { layoutDormerPv } from "./dormerpv.js";
 export { layoutBalconyPv } from "./balconypv.js";
 import { layoutBalconyPv } from "./balconypv.js";
+export { layoutFacadePv, facadeSvg } from "./facadepv.js";
+import { layoutFacadePv, heightDirectives } from "./facadepv.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
 export { designReport } from "./report.js";
@@ -347,6 +349,12 @@ export function planFrame(source, config, opts = {}) {
     frame.balconyPv = fields;
     frame.notes.push(...bn);
   }
+  // upright on whole facades: heights from the plan's `# @roof` and `# @ground`; the config may override
+  if (cfg.facadePv) {
+    const given = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+    frame.facadePv = [cfg.facadePv].flat().map((c) => layoutFacadePv(levels, frame, { ...given({ ridgeTop: cfg.btlx?.roofTop }), ...given(heightDirectives(source, c.side)), ...c }));
+    for (const f of frame.facadePv) { frame.notes.push(...f.notes); delete f.notes; }
+  }
   for (const z of frame.fireWalls ?? []) {
     const n = frame.pv.reduce((k, f) => k + f.modules.filter((mo) => mo.v0 < z.f1 && mo.v1 > z.f0).length, 0);
     if (n) frame.notes.push({ code: "W_FIREWALL_PV", message: `${n} PV module(s) lie over ${z.what}: keep the field off the wall (and the distance the fire code asks for).` });
@@ -482,7 +490,7 @@ function pvParts(frame, p) {
 /** The PV modules as CSV: side, row, column, plan rectangle (x, y), slope distances, mm; a part column with fire walls. */
 export function pvCsv(frame) {
   const P = (u, v) => (frame.axis === "y" ? [u, v] : [v, u]);
-  const parts = (frame.pv ?? []).some((f) => f.part) || (frame.balconyPv ?? []).length > 0;
+  const parts = (frame.pv ?? []).some((f) => f.part) || (frame.balconyPv ?? []).length > 0 || (frame.facadePv ?? []).length > 0;
   const rows = ["side,row,col,x0,y0,x1,y1,slope_from,slope_to,wp" + (parts ? ",part" : "")];
   for (const f of frame.pv ?? []) {
     for (const mo of f.modules) {
@@ -495,6 +503,11 @@ export function pvCsv(frame) {
   for (const f of frame.balconyPv ?? []) for (const mo of f.modules) {
     rows.push([f.side, mo.row, mo.col, ...[mo.x0, mo.y0, mo.x1, mo.y1, 0, f.orientation === "landscape" ? f.module.width : f.module.length].map(Math.round), f.module.wp].join(",")
       + `,"${`${f.name}: ${mo.label}`.replace(/"/g, '""')}"`);
+  }
+  // on a facade: a line in plan, the slope distances are heights over the floor of level 0
+  for (const f of frame.facadePv ?? []) for (const mo of f.modules) {
+    const at = f.vertical ? [f.face, mo.h0, f.face, mo.h1] : [mo.h0, f.face, mo.h1, f.face];
+    rows.push([f.side, mo.row, mo.col, ...[...at, mo.z0, mo.z1].map(Math.round), f.module.wp].join(",") + `,"facade ${f.side}, ${mo.orientation}"`);
   }
   return rows.join("\n") + "\n";
 }

@@ -407,6 +407,21 @@ railing's ends, `gap` 20, `levels` to restrict the storeys. The PV plan draws th
 railing with a table row a storey, `haus.pv.csv` lists them. A module that is the barrier itself needs
 its approval as one; that is not checked.
 
+**On a whole facade.** `facadePv` clads the outer wall on one side with upright modules:
+
+```json
+"facadePv": { "side": "E", "module": { "length": 1722, "width": 1134, "wp": 430 } }
+```
+
+The dimensions come from the plan: the wall storey by storey, the storey heights, the windows and doors
+with sill and head, balconies on that side, and the plan's `# @roof ridge=12030 t=300` (top of the roof at
+the ridge and its thickness) and `# @ground -1350` (one side: `# @ground -1020 side=E`), mm over the floor
+of level 0. The layout is the tool's own search: rows or columns, landscape and portrait mixed, the wall
+cut in parts where that takes more modules, and the rest filled. `margins` `edge` 200, `roof` 200,
+`opening` 150, `ground` 300; `orientation` restricts it to one; a list gives several facades.
+`haus.facade-E.svg` (`.png`) is the elevation, numbered part.number as in `haus.pv.csv`, whose slope
+columns then hold the heights. Fixings, wind and fire safety are not checked.
+
 Modules within the margins of a roof window or chimney are left out. The notes give the rows, the
 count and the kWp. The example's field (17 modules: 7 / 3 / 7 round a roof window, a lane north of
 it) is drawn under the rafters in the framing plan above.
