@@ -72,6 +72,7 @@ Outputs, for `-o out/haus`:
 | `haus.frame.svg` (`.png` with `--png`) | Framing plan at 1:50 over the storey's walls, legend and cut list |
 | `haus.frame.json` | Every member (type, section, plan rectangle, length along the slope), the openings, the notes |
 | `haus.cutlist.csv` | Type, section, length (rounded up to 10 mm), count |
+| `haus.pv.svg` (`.png` with `--png`) | With PV fields: the PV layout plan, at the finest scale that fits A3 (see [PV](#pv)) |
 | `haus.pv.csv` | With PV fields: each module's side, row, column, plan rectangle and slope distances |
 | `haus.design.md` | With a `design` block: the preliminary design for the structural engineer |
 | `haus.btlx` | With `--btlx`: the members as BTLx 2.1.0 parts for joinery software and machines (rudimentary, see below) |
@@ -91,12 +92,13 @@ npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E --dor
 
 ```js
 import { readFileSync } from "node:fs";
-import { planFrame, nodeWorld, frameSvg, cutListCsv } from "archlang-roof";
+import { planFrame, nodeWorld, frameSvg, pvSvg, cutListCsv } from "archlang-roof";
 
 const frame = planFrame(readFileSync("plan.arch", "utf8"), config, { world: nodeWorld("plan.arch") });
 frame.notes;    // [{ code, message }]
 frame.members;  // ridge, rafter, rafter-cut, header
 frameSvg(frame);
+pvSvg(frame);   // with PV fields; { scale: 100 } sets the scale
 cutListCsv(frame.cutList);
 ```
 
@@ -378,7 +380,13 @@ roof window) up to the ridge:
 
 Modules within the margins of a roof window or chimney are left out. The notes give the rows, the
 count and the kWp. The example's field (17 modules: 7 / 3 / 7 round a roof window, a lane north of
-it) is drawn in the framing plan above.
+it) is drawn under the rafters in the framing plan above.
+
+`haus.pv.svg` is a plan of its own: the modules numbered row.column as in `haus.pv.csv`, the openings,
+fire walls and ridge, a dimension chain along each eaves, and a table of the fields with their rows,
+kWp and margins. Openings are numbered, with a list below, where their names would not fit.
+
+![PV layout plan of the example house](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/pv-plan.png)
 
 ## Limits
 

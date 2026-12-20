@@ -21,6 +21,7 @@ import { dormersFromPlan } from "./dormers.js";
 
 export { layoutFrame, cutList, ringBox, fireWallZones, splitAtFireWalls } from "./layout.js";
 export { frameSvg } from "./svg.js";
+export { pvSvg } from "./pvsvg.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
 export { designReport } from "./report.js";

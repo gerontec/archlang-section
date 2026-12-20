@@ -73,6 +73,7 @@ Ausgaben, für `-o out/haus`:
 | `haus.frame.svg` (`.png` mit `--png`) | Sparrenplan 1:50 über den Wänden des Geschosses, Legende und Holzliste |
 | `haus.frame.json` | Jedes Bauteil (Art, Querschnitt, Rechteck im Grundriss, Länge in Dachneigung), die Öffnungen, die Hinweise |
 | `haus.cutlist.csv` | Art, Querschnitt, Länge (auf 10 mm aufgerundet), Anzahl |
+| `haus.pv.svg` (`.png` mit `--png`) | Mit PV-Feldern: der PV-Belegungsplan, im größten Maßstab, der auf A3 passt (siehe [PV](#pv)) |
 | `haus.pv.csv` | Mit PV-Feldern: Seite, Reihe, Spalte, Rechteck im Grundriss und Abstände in Dachneigung jedes Moduls |
 | `haus.design.md` | Mit einem `design`-Block: die Vorbemessung für den Tragwerksplaner |
 | `haus.btlx` | Mit `--btlx`: die Bauteile als BTLx-2.1.0-Teile für Abbundsoftware und -maschinen (rudimentär, siehe unten) |
@@ -92,12 +93,13 @@ npx archlang-roof plan.arch --config plan.roof.json -o out/plan --dormer E --dor
 
 ```js
 import { readFileSync } from "node:fs";
-import { planFrame, nodeWorld, frameSvg, cutListCsv } from "archlang-roof";
+import { planFrame, nodeWorld, frameSvg, pvSvg, cutListCsv } from "archlang-roof";
 
 const frame = planFrame(readFileSync("plan.arch", "utf8"), config, { world: nodeWorld("plan.arch") });
 frame.notes;    // [{ code, message }]
 frame.members;  // ridge, rafter, rafter-cut, header
 frameSvg(frame);
+pvSvg(frame);   // mit PV-Feldern; { scale: 100 } setzt den Maßstab
 cutListCsv(frame.cutList);
 ```
 
@@ -380,6 +382,13 @@ knapp unter einem Dachfenster) bis zum First:
 Module innerhalb der Ränder eines Dachfensters oder Kamins entfallen. Die Hinweise nennen Reihen,
 Anzahl und kWp. Das Feld des Beispiels (17 Module: 7 / 3 / 7 um ein Dachfenster, eine Gasse
 nördlich davon) ist im Sparrenplan oben eingezeichnet.
+
+`haus.pv.svg` ist ein eigener Plan: die Module mit der Nummer Reihe.Spalte wie in `haus.pv.csv`, die
+Öffnungen, Brandwände und der First, eine Maßkette entlang jeder Traufe und eine Tabelle der Felder
+mit Reihen, kWp und Rändern. Öffnungen sind nummeriert, mit einer Liste darunter, wo ihre Namen keinen
+Platz haben.
+
+![PV-Belegungsplan des Beispielhauses](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/pv-plan.png)
 
 ## Grenzen
 

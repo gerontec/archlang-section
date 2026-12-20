@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, cutListCsv, pvCsv, designReport, frameBtlx } from "./index.js";
+import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, cutListCsv, pvCsv, pvSvg, designReport, frameBtlx } from "./index.js";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -24,7 +24,8 @@ if (values.help || positionals.length !== 1 || !values.config) {
                      [--dormer <side>] [--no-design] [--btlx]
 
 Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings, notes) and
-<prefix>.cutlist.csv, and <prefix>.pv.csv when the config has PV fields. With a "design" block in
+<prefix>.cutlist.csv, and <prefix>.pv.csv and <prefix>.pv.svg (PV layout plan) when the config has
+PV fields. With a "design" block in
 the config it also picks the sections (preliminary design after EN 1995-1-1 with the German
 National Annex) and writes <prefix>.design.md for the structural engineer.
 
@@ -91,7 +92,11 @@ const { walls, ...data } = frame;
 writeFileSync(prefix + ".frame.json", JSON.stringify(data, null, 2) + "\n");
 writeFileSync(prefix + ".cutlist.csv", cutListCsv(frame.cutList));
 if (frame.against) writeFileSync(prefix + ".demolish.csv", demolishCsv(frame.against.demolish));
-if (frame.pv.length) writeFileSync(prefix + ".pv.csv", pvCsv(frame));
+const pvPlan = frame.pv.length ? pvSvg(frame) : null;
+if (pvPlan) {
+  writeFileSync(prefix + ".pv.csv", pvCsv(frame));
+  writeFileSync(prefix + ".pv.svg", pvPlan);
+}
 if (frame.design) writeFileSync(prefix + ".design.md", designReport(frame, { plan: basename(plan) }));
 if (values.btlx) {
   const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -109,6 +114,7 @@ if (values.btlx) {
 if (values.png) {
   const { renderPngFromSvg } = await import("@chanmeng666/archlang");
   writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
+  if (pvPlan) writeFileSync(prefix + ".pv.png", await renderPngFromSvg(pvPlan));
 }
 for (const n of frame.notes) console.log(`${n.code}: ${n.message}`);
-console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${frame.pv.length ? ", .pv.csv" : ""}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? ", .frame.png" : ""}`);
+console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${pvPlan ? ", .pv.csv, .pv.svg" : ""}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? (pvPlan ? ", .frame.png, .pv.png" : ", .frame.png") : ""}`);

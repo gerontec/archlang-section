@@ -1,6 +1,36 @@
 // The framing plan: the roof frame seen from above, over the storey's walls, at 1:50.
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** About how wide a text is, paper mm (DejaVu Sans). */
+export const textWidth = (s, mm) => String(s).length * mm * 0.62;
+
+/** A centred text with a white halo, drawn as two texts: not every SVG reader knows `paint-order`. */
+export function halo(x, y, mm, s, k, attr = "") {
+  const a = `x="${x}" y="${y}" font-size="${(mm * k).toFixed(0)}" text-anchor="middle" dominant-baseline="middle"${attr}`;
+  return `<text ${a} stroke="#fff" stroke-width="${(0.8 * k).toFixed(1)}" stroke-linejoin="round">${esc(s)}</text><text ${a}>${esc(s)}</text>`;
+}
+
+/**
+ * What to write on each opening: its label, or a number with a list where the labels would run into
+ * one another (`tight`: where one is wider than its opening). Texts are `mm` high at 1:`k`.
+ */
+export function openingLabels(frame, k, mm, tight = false) {
+  const ops = frame.openings;
+  const boxes = ops.map((op) => {
+    const u = (op.u0 + op.u1) / 2, v = (op.v0 + op.v1) / 2;
+    const [x, y] = frame.axis === "y" ? [u, v] : [v, u];
+    return { x, y, w: textWidth(op.label, mm) * k, room: frame.axis === "y" ? op.u1 - op.u0 : op.v1 - op.v0 };
+  });
+  const clash = boxes.some((a, i) => (tight && a.w > a.room)
+    || boxes.some((b, j) => j > i && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < 2.4 * mm * k));
+  const no = new Map(ops.map((op, i) => [op, i + 1]));
+  return {
+    numbered: clash,
+    of: (op) => (clash ? String(no.get(op)) : op.label),
+    list: clash ? ops.map((op, i) => `${i + 1}  ${op.label}`) : [],
+  };
+}
 
 /**
  * @param {object} frame  the result of `planFrame`
@@ -19,7 +49,10 @@ export function frameSvg(frame, o = {}) {
   };
 
   const xs = frame.ring.map((p) => p.x), ys = frame.ring.map((p) => p.y);
-  const margin = 25 * k, legendH = (30 + (frame.cutList.length + 2) * 3.8 + ((frame.pv ?? []).length ? 6 : 0)) * k;
+  const labels = openingLabels(frame, k, 2.4);
+  const perCol = Math.max(1, Math.floor(((Math.max(...xs) - Math.min(...xs)) / k + 50 - 130) / 85));
+  const listRows = Math.max(frame.cutList.length, Math.ceil(labels.list.length / perCol));
+  const margin = 25 * k, legendH = (30 + (listRows + 2) * 3.8 + ((frame.pv ?? []).length ? 6 : 0)) * k;
   const x0 = Math.min(...xs) - margin, y0 = Math.min(...ys) - margin - 14 * k;
   const w = Math.max(...xs) - Math.min(...xs) + 2 * margin;
   const h = Math.max(...ys) - Math.min(...ys) + 2 * margin + 14 * k + legendH;
@@ -38,7 +71,7 @@ export function frameSvg(frame, o = {}) {
     .open{fill:rgba(52,120,200,.12);stroke:#2f6fb5;stroke-width:${pen(0.3)};stroke-dasharray:${pen(1.2)} ${pen(0.8)}}
     .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
     .dim{stroke:#222;stroke-width:${pen(0.18)};fill:none}
-    .pv{fill:rgba(25,40,80,.55);stroke:#9aa6b8;stroke-width:${pen(0.18)}}
+    .pv{fill:#d3dbec;stroke:#7f8fb3;stroke-width:${pen(0.18)}}
 ${(frame.fireWalls ?? []).length ? `    .firewall{fill:rgba(200,30,30,.28);stroke:#b00;stroke-width:${pen(0.35)}}\n` : ""}  </style>`);
   out.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>`);
   const title = o.title ?? `Roof frame, level ${frame.level}${frame.levelName ? " (" + frame.levelName + ")" : ""}`;
@@ -58,19 +91,20 @@ ${(frame.fireWalls ?? []).length ? `    .firewall{fill:rgba(200,30,30,.28);strok
   for (const z of frame.fireWalls ?? []) {
     out.push(rect({ u0: frame.box.u0, u1: frame.box.u1, v0: z.f0, v1: z.f1 }, "firewall"));
     const [tx, ty] = P(frame.box.u0 - 150, z.v);
-    out.push(`<text x="${tx}" y="${ty}" font-size="${fs(2.4)}" text-anchor="end" dominant-baseline="middle" fill="#b00"${axis === "y" ? "" : ` transform="rotate(-90 ${tx} ${ty})"`}>${esc(z.what)}</text>`);
+    out.push(`<text x="${tx}" y="${ty}" font-size="${fs(2.4)}" text-anchor="${axis === "y" ? "end" : "start"}" dominant-baseline="middle" style="fill:#b00"${axis === "y" ? "" : ` transform="rotate(-90 ${tx} ${ty})"`}>${esc(z.what)}</text>`);
   }
+  // the PV modules under the timber: the frame stays readable (the PV plan is pvSvg)
+  for (const f of frame.pv ?? []) for (const mo of f.modules) out.push(rect(mo, "pv"));
   for (const op of frame.openings) out.push(rect(op, `open ${op.kind}`));
   for (const m of frame.members) if (m.type !== "ridge" && m.type !== "purlin") out.push(rect(m, m.type));
   for (const m of frame.members) if (m.type === "ridge" || m.type === "purlin") out.push(rect(m, "ridge"));
-  for (const f of frame.pv ?? []) for (const mo of f.modules) out.push(rect(mo, "pv"));
 
   // opening labels, outside the opening on the eaves side
   for (const op of frame.openings) {
     const [cx, cy] = P((op.u0 + op.u1) / 2, (op.v0 + op.v1) / 2);
     const fits = op.fits ? "in one bay" : `${op.cuts.length} rafter(s) cut`;
-    out.push(`<text x="${cx}" y="${cy}" font-size="${fs(2.4)}" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="${pen(0.8)}" paint-order="stroke">${esc(op.label)}</text>`);
-    out.push(`<text x="${cx}" y="${cy + 3.2 * k}" font-size="${fs(2)}" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="${pen(0.8)}" paint-order="stroke">${esc(fits)}</text>`);
+    out.push(halo(cx, cy, labels.numbered ? 3 : 2.4, labels.of(op), k));
+    if (!labels.numbered) out.push(halo(cx, cy + 3.2 * k, 2, fits, k));
   }
 
   // one bay dimensioned, on the low side near the eaves, at the middle of the rafter field
@@ -105,7 +139,12 @@ ${(frame.fireWalls ?? []).length ? `    .firewall{fill:rgba(200,30,30,.28);strok
       + `<text x="${lx + 40 * k}" y="${y}" font-size="${fs(2.5)}">${esc(r.section)}</text>`
       + `<text x="${lx + 70 * k}" y="${y}" font-size="${fs(2.5)}">${r.length} mm</text>`);
   });
-  const cy = ly + (frame.cutList.length + 2) * 3.8 * k;
+  // the numbered openings, beside the cut list
+  if (labels.numbered) {
+    out.push(`<text x="${lx + 110 * k}" y="${ly}" font-size="${fs(2.8)}" font-weight="bold">Openings</text>`);
+    frame.openings.forEach((op, i) => out.push(`<text x="${lx + (110 + Math.floor(i / listRows) * 85) * k}" y="${ly + ((i % listRows) + 1) * 3.8 * k}" font-size="${fs(2.5)}">${esc(labels.list[i])}: ${op.fits ? "in one bay" : `${op.cuts.length} rafter(s) cut`}</text>`));
+  }
+  const cy = ly + (listRows + 2) * 3.8 * k;
   out.push(`<text x="${lx}" y="${cy}" font-size="${fs(2.3)}" fill="#a00">${frame.design ? "Sections from a preliminary design (see design.md), not a structural proof: the structural engineer checks and signs." : "Not a structural design or check: sections and spacing are as given; have the frame designed by a carpenter or engineer."}</text>`);
   out.push(`<text x="${lx}" y="${cy + 3.4 * k}" font-size="${fs(2.1)}" fill="#666">archlang-roof, an independent community package, not part of ArchLang and not reviewed by its maintainers. Lengths along the slope, without cuts at ridge and eaves.</text>`);
   out.push("</svg>");
