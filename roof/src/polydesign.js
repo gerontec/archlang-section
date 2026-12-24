@@ -18,6 +18,7 @@
 //   overhang  the wall plate's distance inside the eaves line, along the rafter in plan (mm, default 500)
 //   posts     [[x, y], ...] extra supports under the ridge beams (plan mm)
 //   freeEnds  [[x, y], ...] ridge-beam ends with no support (without a plan: none)
+//   maxPoints how many of the largest point loads to report (default 4): ridge supports, hip and valley feet
 //   masonry   { fk } characteristic compressive strength of the walls (N/mm2, default 2.5: old solid
 //             brick in lime mortar, ASSUMED), gammaM 2.5
 //
@@ -91,30 +92,67 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   const e = ((c.rafter?.width ?? 100) + (c.rafter?.clear ?? 680)) / 1000; // rafter spacing, m
 
   const P = (m) => ({ x: m.x / 1000, y: m.y / 1000 });
-  const jacks = frame.members.filter((m) => !["ridge beam", "hip rafter", "valley rafter"].includes(m.kind));
+  const jacks = frame.members.filter((m) => !["ridge beam", "hip rafter", "valley rafter", "header"].includes(m.kind));
+  const headers = frame.members.filter((m) => m.kind === "header");
   const beams = frame.members.filter((m) => ["hip rafter", "valley rafter"].includes(m.kind));
   const ridges = frame.members.filter((m) => m.kind === "ridge beam");
 
   // --- rafters and jacks: one model each, loads per m of plan run ---
-  const rafterModel = (m) => {
+  const rafterModel = (m, pts = []) => {
     const L = m.planLength / 1000;
     const mu = mu1;
     const lo = m.bottom === "eave" ? Math.min(ov, L * 0.5) : 0;
     const supports = [lo, L];
-    const G = beam({ x0: 0, x1: L, supports, uniform: [{ x0: 0, x1: L, q: (g * e) / cosA }] });
-    const S = beam({ x0: 0, x1: L, supports, uniform: [{ x0: 0, x1: L, q: mu * sk * e }] });
+    const at = (x) => Math.min(Math.max(x, 0), L);
+    const G = beam({ x0: 0, x1: L, supports, uniform: [{ x0: 0, x1: L, q: (g * e) / cosA }], points: pts.map((q) => ({ x: at(q.d), P: q.G })) });
+    const S = beam({ x0: 0, x1: L, supports, uniform: [{ x0: 0, x1: L, q: mu * sk * e }], points: pts.map((q) => ({ x: at(q.d), P: q.S })) });
     return { m, L, mu, supports, G, S };
   };
-  const rModels = jacks.map(rafterModel);
+  let rModels = jacks.map((m) => rafterModel(m));
   const pickRafter = () => {
     const depths = cfg.search === false ? [c.rafter?.depth ?? 200] : RAFTER_DEPTHS;
     const b = c.rafter?.width ?? 100;
     for (const h of depths) {
-      const checks = rModels.map((r) => checkMember({ section: { b, h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosA, env }));
+      const checks = rModels.filter((r) => !r.m.trimmer).map((r) => checkMember({ section: { b, h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosA, env }));
       if (checks.every((k) => k.ok) || h === depths.at(-1)) return { section: { b, h }, checks };
     }
   };
   const raf = pickRafter();
+
+  // --- headers (Wechsel) at the openings: the cut pieces' ends as point loads, on the two trimmers ---
+  const hdr = headers.map((m) => {
+    const L = m.planLength / 1000;
+    const pts = rModels.filter((r) => r.m.face === m.face && (m.edge === "low" ? r.m.headerHigh : r.m.headerLow) === m.opening).map((r) => {
+      const end = m.edge === "low" ? r.m.b : r.m.a, i = m.edge === "low" ? -1 : 0;
+      return { d: Math.min(Math.max(Math.hypot(end.x - m.a.x, end.y - m.a.y) / 1000, 0), L), G: r.G.reactions.at(i).R, S: r.S.reactions.at(i).R };
+    });
+    const model = (sec) => {
+      const self = matB.weight * (sec.b / 1000) * (sec.h / 1000);
+      const G = beam({ x0: 0, x1: L, supports: [0, L], uniform: [{ x0: 0, x1: L, q: self }], points: pts.map((q) => ({ x: q.d, P: q.G })) });
+      const S = beam({ x0: 0, x1: L, supports: [0, L], points: pts.map((q) => ({ x: q.d, P: q.S })) });
+      return { m, L, G, S, check: checkMember({ section: sec, mat: matR, G, S, supports: [0, L], cos: 1, env }) };
+    };
+    // as deep as the rafters, as wide as it needs (a doubled or tripled header)
+    let res;
+    for (const k of [1, 2, 3]) { res = model({ b: raf.section.b * k, h: raf.section.h }); if (res.check.ok) break; }
+    return res;
+  });
+  // their end reactions onto the trimmers; the trimmers again, doubled where they need it
+  const onTrimmer = new Map();
+  for (const h of hdr) {
+    for (const [end, i] of [[h.m.a, 0], [h.m.b, 1]]) {
+      const t = rModels.find((r) => r.m.trimmer && r.m.face === h.m.face && onSeg(end, r.m.a, r.m.b, raf.section.b) !== null);
+      if (!t) { continue; }
+      const d = Math.hypot(end.x - t.m.a.x, end.y - t.m.a.y) / 1000;
+      (onTrimmer.get(t.m) ?? onTrimmer.set(t.m, []).get(t.m)).push({ d, G: h.G.reactions[i].R, S: h.S.reactions[i].R });
+    }
+  }
+  rModels = rModels.map((r) => (onTrimmer.has(r.m) ? rafterModel(r.m, onTrimmer.get(r.m)) : r));
+  const trim = rModels.filter((r) => onTrimmer.has(r.m)).map((r) => {
+    let k = 1, chk;
+    for (k of [1, 2, 3]) { chk = checkMember({ section: { b: raf.section.b * k, h: raf.section.h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosA, env }); if (chk.ok) break; }
+    return { r, k, check: chk };
+  });
 
   // reactions onto the lines (kN, characteristic G and S), at plan points
   const loadsOn = new Map(); // member -> [{ d (m from a), G, S }]
@@ -128,6 +166,7 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   const lineAtPoint = (p, kinds) => [...beams, ...ridges].find((t) => kinds.includes(t.kind) && onSeg(p, t.a, t.b) !== null);
   let lost = 0;
   for (const r of rModels) {
+    if (r.m.top === "header") { if (r.m.bottom === "valley") put(lineAtPoint(r.m.a, ["valley rafter"]), r.m.a, r.G.reactions[0].R, r.S.reactions[0].R); continue; }
     const top = r.G.reactions.at(-1), topS = r.S.reactions.at(-1);
     const tgt = lineAtPoint(r.m.b, r.m.top === "hip" ? ["hip rafter"] : ["ridge beam", "hip rafter", "valley rafter"]);
     if (!put(tgt, r.m.b, top.R, topS.R)) lost++;
@@ -192,6 +231,8 @@ export function designPolygonRoof(frame, cfg, c, plan) {
 
   // --- write the sections back into the frame ---
   for (const m of jacks) { m.width = raf.section.b; m.depth = raf.section.h; }
+  for (const t of trim) { t.r.m.width = raf.section.b * t.k; t.r.m.eta = round2(t.check.eta); }
+  for (const h of hdr) { h.m.width = h.check.section.b; h.m.depth = h.check.section.h; h.m.eta = round2(h.check.eta); }
   for (const r of [...hv, ...rb]) { r.m.width = r.check.section.b; r.m.depth = r.check.section.h; r.m.eta = Math.round(r.check.eta * 100) / 100; }
 
   // --- totals ---
@@ -202,23 +243,33 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   const fd = (cfg.masonry?.fk ?? 2.5) / (cfg.masonry?.gammaM ?? 2.5); // N/mm2
   const below = (p) => (plan?.levels ?? []).filter((l) => l.level <= frame.level).sort((a, b) => b.level - a.level)
     .map((l) => ({ level: l.level, wall: wallUnder(wallSegs(l.ir), p) }));
-  const supportsOut = rb.flatMap((r) => r.G.reactions.map((q, i) => {
-    const at = { x: Math.round(r.m.a.x + ((r.m.b.x - r.m.a.x) * q.x) / r.L), y: Math.round(r.m.a.y + ((r.m.b.y - r.m.a.y) * q.x) / r.L) };
-    const Ed = 1.35 * q.R + 1.5 * r.S.reactions[i].R;
-    const what = r.sups.find((s2) => Math.abs(s2.x - q.x) < 1e-3)?.what ?? "post";
+  const point = ({ at, under, on, G, S, b }) => {
+    const Ed = 1.35 * G + 1.5 * S;
     const down = plan ? below(at) : [];
     const top = down[0]?.wall;
     // bearing under the beam on the wall it rests on (or the post's foot on the wall below it)
-    const bearing = top ? (Ed * 1000) / (r.check.section.b * Math.min(top.t, 500)) : null;
+    const bearing = top ? (Ed * 1000) / (b * Math.min(top.t, 500)) : null;
     return {
-      at, under: r.m.label, on: what, G: round2(q.R), S: round2(r.S.reactions[i].R), Ed: round2(Ed),
+      at, under, on, G: round2(G), S: round2(S), Ed: round2(Ed),
       ...(plan ? { below: down.map((d) => ({ level: d.level, wall: d.wall ? `${d.wall.id} ${d.wall.t}${d.wall.exterior ? " exterior" : ""}` : null })) } : {}),
       ...(bearing !== null ? { bearing: round2(bearing), etaBearing: round2(bearing / fd) } : {}),
       ...(plan && (!top || down.some((d) => !d.wall)) ? { warning: "no wall below on every storey: the load needs a beam (Abfangung) onto a bearing wall" } : {}),
     };
-  }));
+  };
+  const supportsOut = rb.flatMap((r) => r.G.reactions.map((q, i) => point({
+    at: { x: Math.round(r.m.a.x + ((r.m.b.x - r.m.a.x) * q.x) / r.L), y: Math.round(r.m.a.y + ((r.m.b.y - r.m.a.y) * q.x) / r.L) },
+    under: r.m.label, on: r.sups.find((s2) => Math.abs(s2.x - q.x) < 1e-3)?.what ?? "post",
+    G: q.R, S: r.S.reactions[i].R, b: r.check.section.b,
+  })));
+  // the feet of the hip and valley rafters (the end not on a ridge beam) on the eaves walls
+  const feetOut = hv.flatMap((h) => [[h.m.a, 0], [h.m.b, 1]]
+    .filter(([end]) => !ridges.some((t) => onSeg(end, t.a, t.b) !== null) && !beams.some((t) => t !== h.m && onSeg(end, t.a, t.b) !== null && Math.hypot(end.x - t.a.x, end.y - t.a.y) > 50 && Math.hypot(end.x - t.b.x, end.y - t.b.y) > 50))
+    .map(([end, i]) => point({ at: { x: Math.round(end.x), y: Math.round(end.y) }, under: h.m.label, on: "eave", G: h.G.reactions[i].R, S: h.S.reactions[i].R, b: h.check.section.b })));
+  // the largest point loads the roof puts on the building, whatever carries them
+  const maxPoints = [...supportsOut, ...feetOut].sort((p, q) => q.Ed - p.Ed).slice(0, cfg.maxPoints ?? 4);
   const etaR = Math.max(...raf.checks.map((k) => k.eta));
-  const fails = [...hv, ...rb].filter((r) => !r.check.ok).map((r) => r.m.label);
+  const fails = [...hv, ...rb, ...hdr].filter((r) => !r.check.ok).map((r) => r.m.label);
+  for (const t of trim) if (!t.check.ok) fails.push(`trimmer ${t.r.m.headerLow ?? t.r.m.headerHigh ?? ""}`.trim());
   if (etaR > 1) fails.unshift("rafters");
   return {
     sk: round2(sk), g, mu1: round2(mu1), s: round2(mu1 * sk),
@@ -231,7 +282,9 @@ export function designPolygonRoof(frame, cfg, c, plan) {
     ridgeBeams: rb.map((r) => ({ label: r.m.label, section: r.check.section, material: matB.name, eta: round2(r.check.eta), spans: r.sup.map(round2) })),
     wallPlate: { G: round2(plate.G), S: round2(plate.S), Ed: round2(plate.Ed) },
     masonry: { fk: cfg.masonry?.fk ?? 2.5, fd: round2(fd) },
-    supports: supportsOut, fails, unplaced: lost,
+    headers: hdr.map((h) => ({ label: h.m.label, opening: h.m.opening, section: h.check.section, material: matR.name, eta: round2(h.check.eta), span: round2(h.L) })),
+    trimmers: trim.map((t) => ({ at: { x: Math.round(t.r.m.a.x), y: Math.round(t.r.m.a.y) }, times: t.k, section: { b: raf.section.b * t.k, h: raf.section.h }, eta: round2(t.check.eta) })),
+    supports: supportsOut, feet: feetOut, maxPoints, fails, unplaced: lost,
   };
 }
 

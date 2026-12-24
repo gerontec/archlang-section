@@ -12,8 +12,15 @@
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
 //   minJack   shortest jack rafter kept, along the slope (mm, default 300)
 //   design    the preliminary design and roof loads (src/polydesign.js): snow { zone, altitude } or sk, g, ...
+//   openings  [{ label, kind: "chimney" | "window", at: [x, y], size: [w, h] }] plan rectangles through the
+//             roof; besides them the plan's `wall … chimney` rings on the roof's storey, and with
+//             chimneysFromColumns its `column`s (a plan that draws its stacks as columns)
+//   chimneyClearance  mm round a chimney to the timber (default 50)
 //
-// Not yet: openings (chimneys, roof windows),
+// Openings: a rafter that crosses one is cut a rafter's width clear of it; a header (Wechsel) at each
+// edge across the slope carries the cut pieces onto the nearest whole rafters either side (trimmers).
+//
+// Not yet: (chimneys, roof windows),
 // dormers, BTLx, outlines that are not orthogonal, pitches that differ between faces.
 
 import { resolvePlan } from "@chanmeng666/archlang";
@@ -55,6 +62,55 @@ function lineAt(lines, p) {
   return null;
 }
 
+
+/** [lo, hi] minus the gaps, as the pieces left (each longer than 1 mm). */
+function subtractRanges(lo, hi, gaps) {
+  let out = [[lo, hi]];
+  for (const [g0, g1] of gaps) out = out.flatMap(([a, b]) => (g1 <= a || g0 >= b ? [[a, b]] : [[a, Math.min(b, g0)], [Math.max(a, g1), b]]).filter(([x, y]) => y - x > 1));
+  return out;
+}
+
+function inPoly(poly, p) {
+  let r = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y)) r = !r;
+  }
+  return r;
+}
+/** Does the opening's rectangle reach into the face? (a 5 x 5 grid of the rectangle, and the face's corners) */
+function overlapsPoly(o, poly) {
+  for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
+    if (inPoly(poly, { x: o.x0 + ((o.x1 - o.x0) * i) / 4, y: o.y0 + ((o.y1 - o.y0) * j) / 4 })) return true;
+  }
+  return poly.some((p) => p.x > o.x0 && p.x < o.x1 && p.y > o.y0 && p.y < o.y1);
+}
+
+/** The roof's openings as plan rectangles { label, kind, x0, y0, x1, y1 }: config, the plan's chimneys. */
+function collectOpenings(c, plan, levelNo, notes) {
+  const cl = c.chimneyClearance ?? 50;
+  const out = (c.openings ?? []).map((o, i) => ({
+    label: o.label ?? `opening ${i + 1}`, kind: o.kind ?? "window",
+    x0: o.at[0] - (o.kind === "chimney" ? cl : 0), y0: o.at[1] - (o.kind === "chimney" ? cl : 0),
+    x1: o.at[0] + o.size[0] + (o.kind === "chimney" ? cl : 0), y1: o.at[1] + o.size[1] + (o.kind === "chimney" ? cl : 0),
+  }));
+  const lv = plan?.levels.find((l) => l.level === levelNo);
+  if (lv) {
+    for (const w of lv.ir.walls.filter((w2) => w2.category === "chimney")) {
+      const t = (w.thickness ?? 0) / 2 + cl;
+      out.push({ label: `chimney ${w.id}`, kind: "chimney", x0: Math.min(...w.points.map((q) => q.x)) - t, y0: Math.min(...w.points.map((q) => q.y)) - t, x1: Math.max(...w.points.map((q) => q.x)) + t, y1: Math.max(...w.points.map((q) => q.y)) + t });
+    }
+    if (c.chimneysFromColumns) {
+      for (const [i, k] of lv.ir.elements.filter((e) => e.kind === "column").entries()) {
+        const sz = k.size ?? { w: 0, h: 0 };
+        out.push({ label: k.id ? `chimney ${k.id}` : `chimney ${i + 1}`, kind: "chimney", x0: k.at.x - cl, y0: k.at.y - cl, x1: k.at.x + sz.w + cl, y1: k.at.y + sz.h + cl });
+      }
+    }
+  }
+  if (out.length) notes.push({ code: "I_OPENINGS", message: `${out.length} opening(s) through the roof: ${out.map((o) => o.label).join(", ")}.` });
+  return out;
+}
+
 /**
  * Lay out the roof and its frame.
  *
@@ -87,6 +143,9 @@ export function planPolygonRoof(source, config, opts = {}) {
     throw new Error(`polygonRoof.edges must name every outline edge (${ring.length}): "eave" or "gable", edge i from point i to point i+1.`);
   }
   const sk = roofSkeleton(ring, c.edges);
+  const resolved = source ? resolvePlan(source, { world: opts.world }) : null;
+  const planOk = resolved && !resolved.diagnostics.some((d) => d.severity === "error") ? resolved : null;
+  const openings = collectOpenings(c, planOk, levelNo, notes);
   const tan = Math.tan((c.pitch * Math.PI) / 180), cos = Math.cos((c.pitch * Math.PI) / 180);
   const eaves = c.eaves ?? 0;
   const z = (run) => eaves + run * tan;
@@ -105,11 +164,19 @@ export function planPolygonRoof(source, config, opts = {}) {
   }
   // rafters on every eave face, at the clear spacing along its eave
   const step = rafter.width + rafter.clear;
-  let skipped = 0;
+  let skipped = 0, nHeader = 0;
+  const TOL = 2;
   for (const f of sk.faces) {
     const e = sk.edges[f.edge];
     const sOf = (p) => (p.x - e.a.x) * e.dir.x + (p.y - e.a.y) * e.dir.y;
+    const tOf = (p) => (p.x - e.a.x) * e.n.x + (p.y - e.a.y) * e.n.y;
+    const at = (s2, t2) => ({ x: e.a.x + e.dir.x * s2 + e.n.x * t2, y: e.a.y + e.dir.y * s2 + e.n.y * t2 });
     const ss = f.poly.map(sOf), s0 = Math.min(...ss), s1 = Math.max(...ss);
+    // the openings on this face, in its s (along the eave) / t (up the slope) frame
+    const ops = openings.filter((o) => overlapsPoly(o, f.poly)).map((o) => {
+      const cs = [[o.x0, o.y0], [o.x1, o.y0], [o.x1, o.y1], [o.x0, o.y1]].map(([x, y]) => ({ s: sOf({ x, y }), t: tOf({ x, y }) }));
+      return { o, s0: Math.min(...cs.map((q) => q.s)), s1: Math.max(...cs.map((q) => q.s)), t0: Math.min(...cs.map((q) => q.t)), t1: Math.max(...cs.map((q) => q.t)), cut: [], whole: [] };
+    });
     const span = s1 - s0 - rafter.width;
     if (span < 0) continue;
     const n = Math.floor(span / step) + 1;
@@ -127,13 +194,48 @@ export function planPolygonRoof(source, config, opts = {}) {
       const bottom = t0 < 1 ? "eave" : lineAt(sk.lines, a)?.kind ?? "?";
       const top = lineAt(sk.lines, b)?.kind ?? "gable";
       const kind = bottom === "valley" ? (top === "hip" ? "cripple jack" : "valley jack") : top === "hip" ? "hip jack" : "rafter";
-      members.push({
-        kind, face: f.edge, top, bottom,
-        a: { x: r1(a.x), y: r1(a.y), z: r0(z(t0)) }, b: { x: r1(b.x), y: r1(b.y), z: r0(z(t1)) },
-        planLength: r0(t1 - t0), length: r0((t1 - t0) / cos), width: rafter.width, depth: rafter.depth,
-      });
+      // the openings it crosses: cut a rafter's width clear of each
+      const hit = ops.filter((q) => Math.min(s + rafter.width / 2, q.s1) - Math.max(s - rafter.width / 2, q.s0) > TOL && q.t1 > t0 + TOL && q.t0 < t1 - TOL);
+      const gaps = hit.map((q) => [q.t0 - rafter.width, q.t1 + rafter.width]);
+      const pieces = subtractRanges(t0, t1, gaps);
+      for (const q of ops) if (!hit.includes(q)) q.whole.push({ s, t0, t1 });
+      for (const q of hit) q.cut.push({ s, t0, t1 });
+      for (const [u0, u1] of pieces) {
+        if (hit.length && (u1 - u0) / cos < (c.minJack ?? 300)) { skipped++; continue; }
+        const pa = { x: p.x + e.n.x * u0, y: p.y + e.n.y * u0 }, pb = { x: p.x + e.n.x * u1, y: p.y + e.n.y * u1 };
+        const hLo = u0 > t0 + 1 ? hit.find((q) => Math.abs(q.t1 + rafter.width - u0) < 1) : null;
+        const hHi = u1 < t1 - 1 ? hit.find((q) => Math.abs(q.t0 - rafter.width - u1) < 1) : null;
+        members.push({
+          kind: hit.length ? `${kind}, cut` : kind, face: f.edge, top: hHi ? "header" : top, bottom: hLo ? "header" : bottom,
+          ...(hLo ? { headerLow: hLo.o.label } : {}), ...(hHi ? { headerHigh: hHi.o.label } : {}),
+          _s: s, _f: f.edge,
+          a: { x: r1(pa.x), y: r1(pa.y), z: r0(z(u0)) }, b: { x: r1(pb.x), y: r1(pb.y), z: r0(z(u1)) },
+          planLength: r0(u1 - u0), length: r0((u1 - u0) / cos), width: rafter.width, depth: rafter.depth,
+        });
+      }
+    }
+    // headers: at each edge of an opening the cut pieces end on, between the whole rafters either side
+    for (const q of ops.filter((q2) => q2.cut.length)) {
+      const lo = q.whole.filter((w) => w.s + rafter.width / 2 <= q.s0 + TOL).sort((x2, y2) => y2.s - x2.s)[0];
+      const hi = q.whole.filter((w) => w.s - rafter.width / 2 >= q.s1 - TOL).sort((x2, y2) => x2.s - y2.s)[0];
+      if (!lo || !hi) { notes.push({ code: "W_NO_RAFTER_BESIDE", message: `${q.o.label}: no whole rafter on one side on face ${f.edge}; no headers.` }); continue; }
+      for (const [edge, th] of [["low", q.t0 - rafter.width / 2], ["high", q.t1 + rafter.width / 2]]) {
+        const ends = members.filter((m) => m._f === f.edge && (edge === "low" ? m.headerHigh : m.headerLow) === q.o.label);
+        if (!ends.length) continue; // the opening runs out past the rafters' end (a ridge, a hip): no header there
+        if (th < Math.max(lo.t0, hi.t0) || th > Math.min(lo.t1, hi.t1)) { notes.push({ code: "W_HEADER_OFF_TRIMMER", message: `${q.o.label}: the ${edge} header is past a trimmer's end on face ${f.edge}.` }); continue; }
+        const ha = at(lo.s + rafter.width / 2, th), hb = at(hi.s - rafter.width / 2, th);
+        nHeader++;
+        members.push({
+          kind: "header", label: `W${nHeader}`, opening: q.o.label, face: f.edge, edge, trimmers: [lo.s, hi.s], _f: f.edge, _t: th,
+          a: { x: r1(ha.x), y: r1(ha.y), z: r0(z(th)) }, b: { x: r1(hb.x), y: r1(hb.y), z: r0(z(th)) },
+          planLength: r0(hi.s - lo.s - rafter.width), length: r0(hi.s - lo.s - rafter.width), width: rafter.width, depth: rafter.depth,
+        });
+        for (const m of members.filter((m2) => m2._f === f.edge && (m2._s === lo.s || m2._s === hi.s) && !m2.kind.endsWith("cut"))) m.trimmer = true;
+      }
+      notes.push({ code: q.o.kind === "chimney" ? "N_CHIMNEY_TRIMMED" : "N_OPENING_TRIMMED", message: `${q.o.label}: cuts ${q.cut.length} rafter(s) on face ${f.edge}; headers onto the trimmers either side.` });
     }
   }
+  for (const m of members) { delete m._s; delete m._f; delete m._t; }
   notes.push({ code: "I_POLYGON_ROOF", message: `${sk.faces.length} roof faces, ${sk.lines.filter((l) => l.kind === "ridge").length} ridge(s), ${sk.lines.filter((l) => l.kind === "hip").length} hip(s), ${sk.lines.filter((l) => l.kind === "valley").length} valley(s), ${sk.gables.length} gable(s); pitch ${c.pitch} deg.` });
   if (skipped) notes.push({ code: "I_SHORT_JACKS", message: `${skipped} jack(s) shorter than ${c.minJack ?? 300} mm along the slope left out (polygonRoof.minJack).` });
   if (!c.eaves) notes.push({ code: "W_NO_EAVES_HEIGHT", message: "polygonRoof.eaves not given: heights are above the eaves line." });
@@ -145,13 +247,14 @@ export function planPolygonRoof(source, config, opts = {}) {
     faces: sk.faces.map((f) => ({ eave: f.edge, poly: f.poly.map((p) => ({ x: p.x, y: p.y, z: r0(z(p.run)) })) })),
     gables: sk.gables.map((g) => ({ edge: g.edge, poly: g.poly.map((p) => ({ x: p.x, y: p.y, z: r0(z(p.run)) })) })),
     lines: sk.lines.map((l) => ({ kind: l.kind, a: { x: l.a.x, y: l.a.y, z: r0(z(l.a.run)) }, b: { x: l.b.x, y: l.b.y, z: r0(z(l.b.run)) } })),
+    openings: openings.map((o) => ({ label: o.label, kind: o.kind, x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1 })),
     members, notes,
   };
   if (c.design) {
-    const plan = source ? resolvePlan(source, { world: opts.world }) : null;
-    const d = designPolygonRoof(frame, c.design, c, plan && !plan.diagnostics.some((x) => x.severity === "error") ? plan : null);
+    const d = designPolygonRoof(frame, c.design, c, planOk);
     frame.design = d;
     notes.push({ code: "I_DESIGN", message: `preliminary design: sk ${d.sk.toFixed(2)} kN/m2${c.design.snow ? ` (zone ${c.design.snow.zone ?? "3"}, ${c.design.snow.altitude} m)` : ""}, snow on the roof ${d.s.toFixed(2)} kN/m2 (mu1 ${d.mu1.toFixed(2)}), g ${d.g.toFixed(2)} kN/m2 of roof; roof ${d.areaSurface} m2, G ${d.totals.G} kN, S ${d.totals.S} kN; rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (${d.rafters.eta.toFixed(2)}), ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (${x.eta.toFixed(2)})`).join(", ")}. Not a structural proof.` });
+    notes.push({ code: "I_MAX_POINTS", message: `largest point loads: ${d.maxPoints.map((q) => `${q.under} ${q.on} (${q.at.x}, ${q.at.y}) ${q.Ed} kN`).join("; ")}.` });
     for (const q of d.supports.filter((q) => q.warning)) notes.push({ code: "W_SUPPORT_NO_WALL", message: `${q.under} at (${q.at.x}, ${q.at.y}), ${q.Ed} kN: ${q.below.map((b) => `L${b.level} ${b.wall ?? "none"}`).join(", ")}: ${q.warning}.` });
     for (const q of d.supports.filter((q) => q.etaBearing > 1)) notes.push({ code: "W_MASONRY_BEARING", message: `${q.under} at (${q.at.x}, ${q.at.y}): bearing ${q.bearing} N/mm2 over fd ${d.masonry.fd}: a bearing plate or padstone.` });
     if (d.fails.length) notes.push({ code: "W_DESIGN_FAILS", message: `no standard section passes for ${d.fails.join(", ")}: a post under the ridge beam (polygonRoof.design.posts) or a bigger section.` });
@@ -171,8 +274,9 @@ export function polygonCutList(frame) {
     r.count++;
     rows.set(key, r);
   }
-  const order = ["ridge beam", "hip rafter", "valley rafter", "rafter", "hip jack", "valley jack", "cripple jack"];
-  return [...rows.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.length - a.length);
+  const order = ["ridge beam", "hip rafter", "valley rafter", "rafter", "hip jack", "valley jack", "cripple jack", "header"];
+  const base = (k) => k.replace(", cut", "");
+  return [...rows.values()].sort((a, b) => order.indexOf(base(a.kind)) - order.indexOf(base(b.kind)) || b.length - a.length);
 }
 
 export function polygonCutListCsv(frame) {
@@ -197,6 +301,13 @@ export function polygonRoofSvg(frame, o = {}) {
   frame.faces.forEach((f, i) => out.push(`<polygon points="${poly(f.poly)}" fill="${shades[i % shades.length]}" stroke="none"/>`));
   for (const m of frame.members.filter((m) => !["ridge beam", "hip rafter", "valley rafter"].includes(m.kind))) {
     out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#8a6a3a" stroke-width="${(m.width * k).toFixed(2)}" stroke-opacity="0.55"/>`);
+  }
+  for (const o of frame.openings ?? []) {
+    out.push(`<rect x="${X(o.x0)}" y="${Y(o.y0)}" width="${((o.x1 - o.x0) * k).toFixed(2)}" height="${((o.y1 - o.y0) * k).toFixed(2)}" fill="#c9c2b4" stroke="#555" stroke-width="0.3"/>`);
+    out.push(`<line x1="${X(o.x0)}" y1="${Y(o.y0)}" x2="${X(o.x1)}" y2="${Y(o.y1)}" stroke="#555" stroke-width="0.2"/><line x1="${X(o.x1)}" y1="${Y(o.y0)}" x2="${X(o.x0)}" y2="${Y(o.y1)}" stroke="#555" stroke-width="0.2"/>`);
+  }
+  for (const m of frame.members.filter((m2) => m2.kind === "header" || m2.trimmer)) {
+    out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#6b3d10" stroke-width="${(m.width * k).toFixed(2)}"/>`);
   }
   const style = {
     ridge: 'stroke="#222" stroke-width="0.7"',
@@ -240,7 +351,7 @@ export function polygonRoofSvg(frame, o = {}) {
     out.push(`<text x="${pad}" y="${ly + 22}" font-size="2.6">Lasten: Schnee sk ${f2(d.sk)} kN/m², auf dem Dach s ${f2(d.s)} (μ1 ${f2(d.mu1)}), Eigengewicht g ${f2(d.g)} kN/m² Dachfläche; Dachfläche ${f2(d.areaSurface)} m², G ${d.totals.G} kN, S ${d.totals.S} kN</text>`);
     out.push(`<text x="${pad}" y="${ly + 27}" font-size="2.6">Sparren ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (η ${f2(d.rafters.eta)}); ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (η ${f2(x.eta)})`).join(", ")}</text>`);
   }
-  out.push(`<text x="${pad}" y="${ly + (d ? 33 : 22)}" font-size="2.4" fill="#a00">Vorbemessung${d ? "" : ": keine Bemessung"}, keine Öffnungen (Kamine, Dachfenster), keine Gauben, kein Wind. Kein Standsicherheitsnachweis: von einem Tragwerksplaner zu prüfen.</text>`);
+  out.push(`<text x="${pad}" y="${ly + (d ? 33 : 22)}" font-size="2.4" fill="#a00">Vorbemessung${d ? "" : ": keine Bemessung"}, Öffnungen mit Wechseln, keine Gauben, kein Wind. Kein Standsicherheitsnachweis: von einem Tragwerksplaner zu prüfen.</text>`);
   out.push("</svg>");
   return out.join("\n");
 }

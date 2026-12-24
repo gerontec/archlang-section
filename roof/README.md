@@ -37,7 +37,7 @@ The tool handles **four roof types** and **two kinds of dormer**:
 | **Gable roof** (purlin roof), symmetric or with an off-centre ridge and a pitch per side | ridge beam, purlins, rafters, trimmers round chimneys and roof windows, PV layout | `planFrame` |
 | **Shed roof** (lean-to) against one wall | rafters, wall ledger, eave beam, posts | `leanTo` |
 | **Lean-to round corners**, several faces round the building's corners (e.g. a veranda along two walls) | also hips on the bisectors, jack rafters with compound cuts, eave beams mitred | `leanTo` |
-| **Polygon roof**: one pitch over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, ridge beams, hip and valley rafters, rafters with hip and valley jacks; framing plan and cut list (no design, BTLx or openings yet) | `polygonRoof` |
+| **Polygon roof**: one pitch over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, ridge beams, hip and valley rafters, rafters with hip and valley jacks; openings (chimneys, roof windows) with headers and trimmers; preliminary design, roof loads, supports and masonry read from the plan, the largest point loads; framing plan and cut list (no BTLx or dormers yet) | `polygonRoof` |
 
 | Dormer (in a gable roof) | |
 | --- | --- |

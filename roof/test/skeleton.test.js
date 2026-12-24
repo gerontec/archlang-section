@@ -106,3 +106,23 @@ test("design with the plan: the ridge beam rests on the gable walls it crosses, 
   assert.ok(d.supports.every((q) => q.bearing > 0 && !q.warning));
   assert.ok(d.wallPlate.Ed > 0);
 });
+
+test("polygon roof: an opening cuts the rafters, headers carry them onto the trimmers; the largest point loads are listed", () => {
+  const f = planPolygonRoof(null, { polygonRoof: {
+    level: 1, outline: [[0, 0], [10000, 0], [10000, 6000], [0, 6000]],
+    edges: ["eave", "gable", "eave", "gable"], pitch: 45, eaves: 800,
+    openings: [{ label: "Kamin", kind: "chimney", at: [4600, 1200], size: [900, 600] }],
+    design: { sk: 2.0 },
+  } });
+  const hd = f.members.filter((m) => m.kind === "header");
+  assert.equal(hd.length, 2);
+  assert.ok(f.members.some((m) => m.kind === "rafter, cut" && m.top === "header"));
+  assert.ok(f.members.some((m) => m.kind === "rafter, cut" && m.bottom === "header"));
+  assert.equal(f.members.filter((m) => m.trimmer).length, 2);
+  const d = f.design;
+  assert.equal(d.headers.length, 2);
+  assert.equal(d.trimmers.length, 2);
+  assert.deepEqual(d.fails, []);
+  assert.equal(d.maxPoints.length, 2); // a plain ridge on two ends
+  assert.ok(d.maxPoints[0].Ed >= d.maxPoints[1].Ed);
+});
