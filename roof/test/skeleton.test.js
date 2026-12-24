@@ -60,3 +60,22 @@ test("frame: rafters, jacks and the hip, valley and ridge members, lengths along
   assert.ok(f.members.every((m) => m.length >= 300));
   assert.ok(polygonCutList(f).length > 0);
 });
+
+test("design: roof loads from the snow and the dead load, every reaction placed, sections that pass", () => {
+  const f = planPolygonRoof("", { polygonRoof: {
+    outline: [[0, 0], [10000, 0], [10000, 5000], [5000, 5000], [5000, 10000], [0, 10000]],
+    edges: Array(6).fill("eave"), pitch: 45, eaves: 800,
+    design: { sk: 2.0, g: 1.0, posts: [[2500, 5000], [5000, 2500]] },
+  } });
+  const d = f.design;
+  // 75 m2 in plan; snow mu1 0.4 at 45 deg: S = 0.4 * 2.0 * 75 = 60 kN; G = 1.0 * 75 / cos 45 = 106 kN
+  assert.equal(d.areaPlan, 75);
+  assert.equal(d.totals.S, 60);
+  assert.equal(d.totals.G, Math.round(75 * Math.SQRT2));
+  assert.equal(d.unplaced, 0);
+  assert.deepEqual(d.fails, []);
+  assert.ok(d.rafters.eta <= 1 && [...d.hipsValleys, ...d.ridgeBeams].every((x) => x.eta <= 1));
+  // the sections chosen are the members' in the cut list
+  assert.ok(f.members.filter((m) => m.kind === "rafter").every((m) => m.depth === d.rafters.section.h));
+  assert.ok(f.notes.some((n) => n.code === "I_DESIGN") && !f.notes.some((n) => n.code === "W_NO_DESIGN"));
+});

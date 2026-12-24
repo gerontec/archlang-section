@@ -11,12 +11,14 @@
 //   eaves     height of the eaves line above the level's floor (mm), for the heights in the report
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
 //   minJack   shortest jack rafter kept, along the slope (mm, default 300)
+//   design    the preliminary design and roof loads (src/polydesign.js): snow { zone, altitude } or sk, g, ...
 //
-// Not yet: the preliminary design (EN 1995) for this roof type, openings (chimneys, roof windows),
+// Not yet: openings (chimneys, roof windows),
 // dormers, BTLx, outlines that are not orthogonal, pitches that differ between faces.
 
 import { resolvePlan } from "@chanmeng666/archlang";
 import { roofSkeleton } from "./skeleton.js";
+import { designPolygonRoof } from "./polydesign.js";
 
 const DEF = {
   rafter: { width: 100, depth: 200, clear: 680 },
@@ -134,10 +136,9 @@ export function planPolygonRoof(source, config, opts = {}) {
   }
   notes.push({ code: "I_POLYGON_ROOF", message: `${sk.faces.length} roof faces, ${sk.lines.filter((l) => l.kind === "ridge").length} ridge(s), ${sk.lines.filter((l) => l.kind === "hip").length} hip(s), ${sk.lines.filter((l) => l.kind === "valley").length} valley(s), ${sk.gables.length} gable(s); pitch ${c.pitch} deg.` });
   if (skipped) notes.push({ code: "I_SHORT_JACKS", message: `${skipped} jack(s) shorter than ${c.minJack ?? 300} mm along the slope left out (polygonRoof.minJack).` });
-  notes.push({ code: "W_NO_DESIGN", message: "No preliminary design for a polygon roof yet: the sections are as given in the config." });
   if (!c.eaves) notes.push({ code: "W_NO_EAVES_HEIGHT", message: "polygonRoof.eaves not given: heights are above the eaves line." });
 
-  return {
+  const frame = {
     type: "polygon", level: levelNo, pitch: c.pitch, eaves,
     outline: ring.map((p) => ({ x: p.x, y: p.y })),
     edges: sk.edges.map((e) => ({ from: e.a, to: e.b, kind: e.kind })),
@@ -146,6 +147,15 @@ export function planPolygonRoof(source, config, opts = {}) {
     lines: sk.lines.map((l) => ({ kind: l.kind, a: { x: l.a.x, y: l.a.y, z: r0(z(l.a.run)) }, b: { x: l.b.x, y: l.b.y, z: r0(z(l.b.run)) } })),
     members, notes,
   };
+  if (c.design) {
+    const d = designPolygonRoof(frame, c.design, c);
+    frame.design = d;
+    notes.push({ code: "I_DESIGN", message: `preliminary design: sk ${d.sk.toFixed(2)} kN/m2${c.design.snow ? ` (zone ${c.design.snow.zone ?? "3"}, ${c.design.snow.altitude} m)` : ""}, snow on the roof ${d.s.toFixed(2)} kN/m2 (mu1 ${d.mu1.toFixed(2)}), g ${d.g.toFixed(2)} kN/m2 of roof; roof ${d.areaSurface} m2, G ${d.totals.G} kN, S ${d.totals.S} kN; rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (${d.rafters.eta.toFixed(2)}), ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (${x.eta.toFixed(2)})`).join(", ")}. Not a structural proof.` });
+    if (d.fails.length) notes.push({ code: "W_DESIGN_FAILS", message: `no standard section passes for ${d.fails.join(", ")}: a post under the ridge beam (polygonRoof.design.posts) or a bigger section.` });
+  } else {
+    notes.push({ code: "W_NO_DESIGN", message: "No preliminary design: give polygonRoof.design (snow { zone, altitude } or sk, g); the sections are as given in the config." });
+  }
+  return frame;
 }
 
 /** The cut list: members grouped by kind, section and length (to 10 mm). */
@@ -173,7 +183,7 @@ export function polygonRoofSvg(frame, o = {}) {
   const pts = frame.outline;
   const minX = Math.min(...pts.map((p) => p.x)), maxX = Math.max(...pts.map((p) => p.x));
   const minY = Math.min(...pts.map((p) => p.y)), maxY = Math.max(...pts.map((p) => p.y));
-  const pad = 25, legend = 46;
+  const pad = 25, legend = frame.design ? 56 : 46;
   const W = (maxX - minX) * k + 2 * pad, H = (maxY - minY) * k + 2 * pad + legend;
   const X = (x) => ((x - minX) * k + pad).toFixed(2), Y = (y) => ((y - minY) * k + pad).toFixed(2);
   const poly = (ps) => ps.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ");
@@ -221,7 +231,13 @@ export function polygonRoofSvg(frame, o = {}) {
   for (const m of frame.members) counts[m.kind] = (counts[m.kind] ?? 0) + 1;
   out.push(`<text x="${pad}" y="${ly + 10}" font-size="3">Dachneigung ${String(frame.pitch).replace(".", ",")}°, ${frame.eaves ? `Traufe +${(frame.eaves / 1000).toFixed(2).replace(".", ",")} über FFB` : "Höhen über Traufe (Δ)"}; M 1:${scale}</text>`);
   out.push(`<text x="${pad}" y="${ly + 16}" font-size="2.6">${Object.entries(counts).map(([k2, v]) => `${v} ${k2}`).join(", ")}</text>`);
-  out.push(`<text x="${pad}" y="${ly + 22}" font-size="2.4" fill="#a00">Vorentwurf: keine Bemessung, keine Öffnungen (Kamine, Dachfenster), keine Gauben. Von einem Tragwerksplaner zu prüfen.</text>`);
+  const d = frame.design;
+  if (d) {
+    const f2 = (v) => v.toFixed(2).replace(".", ",");
+    out.push(`<text x="${pad}" y="${ly + 22}" font-size="2.6">Lasten: Schnee sk ${f2(d.sk)} kN/m², auf dem Dach s ${f2(d.s)} (μ1 ${f2(d.mu1)}), Eigengewicht g ${f2(d.g)} kN/m² Dachfläche; Dachfläche ${f2(d.areaSurface)} m², G ${d.totals.G} kN, S ${d.totals.S} kN</text>`);
+    out.push(`<text x="${pad}" y="${ly + 27}" font-size="2.6">Sparren ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (η ${f2(d.rafters.eta)}); ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (η ${f2(x.eta)})`).join(", ")}</text>`);
+  }
+  out.push(`<text x="${pad}" y="${ly + (d ? 33 : 22)}" font-size="2.4" fill="#a00">Vorbemessung${d ? "" : ": keine Bemessung"}, keine Öffnungen (Kamine, Dachfenster), keine Gauben, kein Wind. Kein Standsicherheitsnachweis: von einem Tragwerksplaner zu prüfen.</text>`);
   out.push("</svg>");
   return out.join("\n");
 }
