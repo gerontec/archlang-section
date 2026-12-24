@@ -1,0 +1,292 @@
+# archlang-roof: every input and output
+
+A reference of everything the tool reads and writes. The [README](../README.md) explains how each
+part works; this page lists the names. German: [PARAMETER.de.md](PARAMETER.de.md).
+
+Inputs come from three places:
+
+1. **the command line** (or the JavaScript API);
+2. **the plan** (`.arch`, read through ArchLang's `resolvePlan`);
+3. **the config** (`--config x.roof.json`): one of three roof types, picked by the top-level key.
+
+| Config | Roof type | Section below |
+| --- | --- | --- |
+| no `polygonRoof` / `leanTo` key | gable roof (Satteldach), with purlins, dormers, PV | [Gable roof](#gable-roof) |
+| `"polygonRoof": { … }` | hipped roof, cross gables, valleys over an orthogonal outline | [Polygon roof](#polygon-roof) |
+| `"leanTo": { … }` | lean-to roof round a corner (veranda) | [Lean-to roof](#lean-to-roof) |
+
+Lengths are in **mm**, loads in **kN** and **kN/m²**, stresses in **N/mm²**, angles in **degrees**. Plan
+coordinates are the plan's x and y (y down the page).
+
+## Command line
+
+```sh
+npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50] [--png]
+                  [--dormer <side>] [--dormer-type shed|gable] [--no-design] [--btlx]
+```
+
+| Argument | Meaning | Default |
+| --- | --- | --- |
+| `<plan.arch>` | The ArchLang plan | required |
+| `--config` | The roof config (JSON) | required |
+| `-o` | Prefix of every file written | the plan's name, in the current folder |
+| `--scale` | Scale of the framing plan, 1:n | 50 |
+| `--png` | Also write a PNG beside each SVG | off |
+| `--dormer <side>` | Gable roof: a dormer in the middle of that slope (W/E or N/S) | none |
+| `--dormer-type` | `shed` (Schleppgaube) or `gable` (Giebelgaube) | `shed` |
+| `--no-design` | Ignore the config's `design` block; sections as given | off |
+| `--btlx` | Also write the BTLx file (gable and lean-to roof) | off |
+
+## What the plan gives
+
+| Plan element | Used for |
+| --- | --- |
+| `roof polygon …` / `roof overhang …` on the config's `level` | the eaves outline (unless the config gives `outline`) |
+| `wall … exterior` | eaves walls and gable walls: where rafters and ridge beams bear |
+| `wall … chimney` | chimneys: openings through the roof |
+| `column` | gable roof: supports under the ridge beam; polygon roof with `chimneysFromColumns`: chimneys |
+| every storey's walls under a support | polygon roof: what carries a point load down, the masonry check |
+| `outdoor … balcony` with `rail` | `balconyPv` |
+| `roof … status existing` | an existing roof (BTLx exports only new parts) |
+| `# @roof ridge=… t=…`, `# @ground …` | `facadePv`: roof and ground height on the facade |
+
+## Gable roof
+
+### Geometry and timber
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `level` | The storey whose roof and chimneys are used | top storey |
+| `roof` | Index of the level's roof, when there are several | 0 |
+| `ridge.axis`, `ridge.at` | Ridge along `x` or `y`, at this coordinate of the other axis | required |
+| `pitch` | Degrees; one number, or one per side `{ "W": 26, "E": 32 }` | required |
+| `ridgeBeam.width`, `.depth` | Ridge beam section | given or designed |
+| `rafter.width`, `.depth`, `.clear` | Rafter section and clear spacing between rafters | `clear` 680 |
+| `align` | Along the ridge: the middle of one bay | none |
+| `chimneyClearance` | Gap round a chimney to the timber | 60 |
+| `roofWindows[]` | `label`, `side`, `at`, `across`, `width`, `length`, `status` | none |
+| `dormer`, `dormers` | `side`, `type`, `at`/`length` or `from`/`to`, `pitch`, `top`, `width`, `overhang`, `front`, `status`, `pv`; `dormers: "auto"` reads them off the plan | none |
+| `purlins[]` | `side`, `at`, `supports`, `from`, `to`, `label`, `width`, `depth`, `search` | none |
+| `fireWalls[]` | `v`, `thickness`, `what`, or just the centre line | none |
+| `joints` | `{ "maxLength": … }` or `false` | 18000 glulam, 13000 solid |
+| `buildUp` | `exposed`, `layers[{ name, thickness, load }]`, `screwRd` | none |
+| `roofStatus` | `new` or `existing` | from the plan, else `new` |
+| `against` | `{ plan, config }`: the roof that stands, to compare with | none |
+
+### Design (`design`)
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `snow.zone`, `snow.altitude` | German snow zone (1, 1a, 2, 2a, 3) and altitude in m | required, or `snow.sk` |
+| `snow.sk` | Ground snow load directly, kN/m² | from zone and altitude |
+| `g` | Permanent load per m² of roof surface | 1.0 |
+| `pvLoad` | Extra load on slopes with PV | 0.15 |
+| `serviceClass` | 1, 2 or 3 (EN 1995-1-1) | 1 |
+| `rafterMaterial`, `ridgeMaterial` | `C24` or `GL24h` | C24, GL24h |
+| `eaves.lo`, `eaves.hi`, `ridgeSupports` | Supports, instead of those read from the plan | from the plan |
+| `select` | `false`: check the given sections, do not pick | pick |
+| `search` | Support search: `maxSupports`, `keep`, `beamPerM3`, `costs { exterior, partition, column }`, per beam `maxDepth`, `candidates`, `forbid` | off |
+
+### BTLx (`btlx`, with `--btlx`)
+
+`ridgeTop` or `roofTop`, `ridgeJoint` (`butt` / `birdsmouth`), `birdsmouth { depth, plate }` or `false`,
+`status`, `exportExisting`.
+
+### PV
+
+| Key | Meaning |
+| --- | --- |
+| `pv[]` | per slope: `side`, `module { length, width, wp }`, `orientation`, `columns`, `rows`, `along { from, to }`, `margins { eaves, ridge, verge, opening, chimney, fireWall }`, `firstRow { below, gap }`, `lanes[{ from, towards }]`, `slide`, `lift`, `fireWalls` |
+| `dormer.pv`, `dormers.pv` | modules on a dormer's roof; `margins { ridge, eaves, valley, front }` |
+| `balconyPv` | `side`, `module`, `orientation`, `count`, `tilt`, `margin`, `gap`, `levels` |
+| `facadePv` | `side`, `module`, `orientation`, `margins { edge, roof, opening, ground }`; or a list |
+
+## Polygon roof
+
+`"polygonRoof": { … }`: one pitch over an orthogonal outline; ridges, hips and valleys from its straight
+skeleton.
+
+### Geometry and timber
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `level` | The storey the roof stands on (its walls carry it) | top storey |
+| `roof` | Index of the level's `roof polygon`, when `outline` is not given | 0 |
+| `outline` | Eaves outline `[[x, y], …]`, orthogonal | the plan's `roof polygon` |
+| `edges` | One per outline edge: `eave` or `gable`, edge i from point i to i+1; or `"auto"`: the simplest roof form, below | `"auto"` |
+| `pitch` | Degrees, every eave the same | required |
+| `eaves` | Height of the eaves line above the level's floor | 0, with `W_NO_EAVES_HEIGHT` |
+| `rafter.width`, `.depth`, `.clear` | Rafter section and clear spacing | 100, 200, 680 |
+| `ridgeBeam`, `hipRafter`, `valleyRafter` | `{ width, depth }` sections (start values when designed) | 160/240, 120/240, 120/240 |
+| `minJack` | Jacks shorter than this along the slope are left out | 300 |
+| `openings[]` | Plan rectangles through the roof: `label`, `kind` (`chimney` / `window`), `at [x, y]` (corner), `size [w, h]` | none |
+| `chimneyClearance` | Gap round a chimney to the timber | 50 |
+| `chimneysFromColumns` | `true`: the plan's `column`s on `level` are chimneys (plans that draw stacks as columns) | `false` |
+| `design` | The preliminary design, below | none (`W_NO_DESIGN`) |
+
+The plan's `wall … chimney` rings on `level` are openings too, without any config.
+
+**`"edges": "auto"`** (also when `edges` is left out): the tool tries every way of making the edges eaves
+and gables that the skeleton accepts (no two gables side by side, each gable between two eaves at right
+angles) and takes the simplest. Score: each hip and valley 10 (a heavy rafter, compound cuts,
+flashing), each ridge 3, each roof face 1, plus 0.2 per m² of gable wall to build up (width² / 4 · tan
+pitch); on a tie the fewer gables. A rectangle gets a gable roof with its gables on the short sides; an L
+or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names the form taken.
+
+### Design (`polygonRoof.design`)
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `snow.zone`, `snow.altitude` | German snow zone and altitude in m: s_k after DIN EN 1991-1-3/NA | required, or `sk` |
+| `sk` | Ground snow load, kN/m² | from zone and altitude |
+| `g` | Permanent load per m² of roof surface (covering, battens, insulation, rafters) | 1.0 |
+| `overhang` | Wall plate inside the eaves line, plan, along the rafter | 500 |
+| `material` | Rafters, headers, trimmers | `C24` |
+| `beams` | Ridge beams, hip and valley rafters | `GL24h` |
+| `serviceClass` | 1, 2 or 3 | 1 |
+| `search` | `false`: check the given sections instead of picking | pick |
+| `posts` | `[[x, y], …]` extra supports under the ridge beams | none |
+| `freeEnds` | `[[x, y], …]` ridge-beam ends with no support | none |
+| `maxPoints` | How many of the largest point loads to report | 4 |
+| `masonry.fk` | Characteristic compressive strength of the walls, N/mm² | 2.5 (old solid brick, lime mortar, ASSUMED) |
+| `masonry.gammaM` | Partial factor of the masonry | 2.5 |
+
+Snow on the roof is s = μ1 · s_k (μ1 from the pitch), no drift. ULS 1.35 G + 1.5 S, snow short-term.
+Supports, unless `posts` / `freeEnds` say otherwise: a ridge beam rests on every exterior wall of `level`
+that crosses it (the gables) and runs on past them as a cantilever; an end inside the roof gets a post.
+
+## Lean-to roof
+
+`"leanTo": { … }`
+
+| Key | Meaning |
+| --- | --- |
+| `level` | The storey with the `roof polygon` |
+| `wall` | The wall line it hangs on, `[[x, y], …]` |
+| `high`, `low` | Height of the high edge (at the wall) and of the eaves |
+| `posts` | `"auto"`, or the plan's `column`s |
+| `postSpacing`, `postSize` | Largest span between auto posts; post section `[b, h]` |
+| `rafter { width, centres }`, `hip { width }`, `eaveBeam { width }`, `ledger { width, depth }` | Sections |
+| `design` | As for the gable roof, plus `snow.drift { h, b1, upperPitch }` (drift against the house) |
+
+## Outputs
+
+### Files
+
+| File | When | Content |
+| --- | --- | --- |
+| `<prefix>.frame.svg` (`.png`) | always | Framing plan: roof lines, every member, openings, legend, loads and sections |
+| `<prefix>.frame.json` | always | Everything computed, below |
+| `<prefix>.cutlist.csv` | always | Cut list: type/kind, section, length, count (polygon roof also total metres) |
+| `<prefix>.design.md` | gable / lean-to with `design` | Design report for the structural engineer |
+| `<prefix>.btlx` | `--btlx` | BTLx 2.1.0 parts for joinery software |
+| `<prefix>.hardware.csv` | `--btlx` | Hangers, anchors, bearings per item |
+| `<prefix>.demolish.csv` | `against` | What of the standing frame goes |
+| `<prefix>.pv.svg` (`.png`), `<prefix>.pv.csv` | PV keys | PV plan; one row per module: side, row, col, plan rectangle, slope distances, Wp |
+| `<prefix>.facade-<side>.svg` | `facadePv` | Facade elevation with the modules |
+
+Each run also prints the notes on the console; a code starting `E_` stops the run.
+
+### `frame.json` of a polygon roof
+
+| Field | Content |
+| --- | --- |
+| `type` | `"polygon"` |
+| `level`, `pitch`, `eaves` | As configured |
+| `outline` | `[{ x, y }]` |
+| `edges` | `[{ from, to, kind }]`, `kind` `eave` / `gable` |
+| `faces` | `[{ eave, poly }]`: each roof face, `eave` the index of its edge |
+| `gables` | `[{ edge, poly }]`: the gable triangles |
+| `lines` | `[{ a, b, kind }]`: ridges, hips and valleys |
+| `openings` | `[{ label, kind, x0, y0, x1, y1 }]`, the clearance included |
+| `members` | Every timber member, below |
+| `notes` | `[{ code, message }]` |
+| `design` | With `design`: below |
+
+**Members.** `kind` is one of `ridge beam`, `hip rafter`, `valley rafter`, `rafter`, `hip jack`, `valley
+jack`, `cripple jack` (each also `…, cut` when an opening cuts it), `header`.
+
+| Field | Content |
+| --- | --- |
+| `a`, `b` | End points `{ x, y, z }`; `z` above the eaves line |
+| `planLength`, `length` | Length in plan and along the member |
+| `width`, `depth` | Section (as designed) |
+| `label` | Ridge beams `F…`, hips `G…`, valleys `K…`, headers `W…` |
+| `face` | Index of the roof face (rafters, jacks, headers) |
+| `top`, `bottom` | What the rafter ends on: `eave`, `ridge`, `hip`, `valley`, `gable`, `header` |
+| `headerLow`, `headerHigh` | The opening whose header a cut piece ends on |
+| `trimmer` | `true`: a whole rafter beside an opening that carries its headers |
+| `opening`, `edge`, `trimmers` | Header: its opening, `low` or `high` edge, the trimmers' positions |
+| `eta` | Utilisation (designed members) |
+
+**`design`.**
+
+| Field | Content |
+| --- | --- |
+| `sk`, `s`, `mu1`, `g` | Ground snow, snow on the roof, shape coefficient, permanent load |
+| `pitch`, `spacing` | Pitch; rafter centres in mm |
+| `areaPlan`, `areaSurface`, `gablePlan` | Roof area in plan and along the slope, gable area, m² |
+| `totals { G, S, Ed }` | The whole roof's loads, kN; `Ed` = 1.35 G + 1.5 S |
+| `perArea { g, s, ed }` | The same per m² of plan |
+| `rafters { section, material, eta, count }` | The rafter section for all rafters and jacks |
+| `hipsValleys[]` | `label`, `kind`, `section`, `material`, `eta`, `plan` (plan length, m) |
+| `ridgeBeams[]` | `label`, `section`, `material`, `eta`, `spans` (support positions along it, m) |
+| `headers[]` | `label`, `opening`, `section`, `material`, `eta`, `span` |
+| `trimmers[]` | `at`, `times` (1 single, 2 doubled, 3 tripled), `section`, `eta` |
+| `wallPlate { G, S, Ed }` | Line load on the eaves walls, kN/m (the largest rafter foot) |
+| `masonry { fk, fd }` | Masonry strength used, N/mm² |
+| `supports[]` | Every ridge-beam support, fields below |
+| `feet[]` | The hip and valley rafters' feet on the eaves walls, same fields |
+| `maxPoints[]` | The `maxPoints` largest of `supports` and `feet`, largest first |
+| `fails` | Members that do not pass with the largest section |
+| `unplaced` | Rafter reactions with nothing found to take them (should be 0) |
+
+A load point (`supports`, `feet`, `maxPoints`):
+
+| Field | Content |
+| --- | --- |
+| `at { x, y }` | Plan position |
+| `under` | The member that puts the load there (`F3`, `G1`, …) |
+| `on` | `wall` (a gable wall), `post` (needs a post), `eave` (a hip or valley foot) |
+| `G`, `S`, `Ed` | Characteristic permanent and snow load, design load, kN |
+| `below` | `[{ level, wall }]` from the roof's storey down: the wall under the point on each storey (`id thickness exterior`), or `null` |
+| `bearing`, `etaBearing` | Bearing stress under the member on the top wall, N/mm², and its ratio to f_d |
+| `warning` | Set when some storey has no wall under it: the load needs a beam (Abfangung) |
+
+### Notes of a polygon roof
+
+| Code | Meaning |
+| --- | --- |
+| `I_EDGES_AUTO` | `edges "auto"`: the roof form taken and why |
+| `I_POLYGON_ROOF` | Faces, ridges, hips, valleys, gables, pitch |
+| `I_SHORT_JACKS` | Jacks shorter than `minJack` left out |
+| `I_OPENINGS` | The openings found |
+| `N_CHIMNEY_TRIMMED`, `N_OPENING_TRIMMED` | An opening cuts rafters; headers onto the trimmers |
+| `W_NO_RAFTER_BESIDE` | No whole rafter on one side of an opening: no headers |
+| `W_HEADER_OFF_TRIMMER` | A header would lie past a trimmer's end (a short jack): not placed |
+| `W_NO_EAVES_HEIGHT` | No `eaves` given |
+| `I_DESIGN` | Loads and sections picked |
+| `I_MAX_POINTS` | The largest point loads |
+| `W_SUPPORT_NO_WALL` | A support with no wall under it on some storey |
+| `W_MASONRY_BEARING` | Bearing stress over f_d: a padstone (Auflagerbank) |
+| `W_DESIGN_FAILS` | A member fails even with the largest section |
+| `W_NO_DESIGN` | No `design` block: sections as given |
+
+### `frame.json` of a gable roof
+
+`axis`, `ridge`, `pitch`, `box { u0, u1, v0, v1 }`, `centres`, `lines` (rafter centre lines), `members`
+(`type`, `label`, `side`, `section`, `u0`, `u1`, `v0`, `v1`, `length`; u across, v along the ridge),
+`openings` (`label`, `kind`, `side`, `status`, `u0`…`v1`, `cuts`, `between`, `fits`, `headers`), `notes`,
+`design` (`basis`, `slopes`, `rafter`, `trimmers`, `headers`, `dormers`, `ridge`, `purlins`, `plates`,
+`notes`), `roofStatus`, `level`, `levelName`, `ring`, `cutList`, `pv`. The README's sections explain each.
+
+### JavaScript API
+
+```js
+import { planFrame, planPolygonRoof, planLeanTo, nodeWorld } from "archlang-roof";
+const frame = planFrame(source, config, { world: nodeWorld("plan.arch") }); // the frame.json object
+const poly = planPolygonRoof(source, { polygonRoof: { … } }, { world: nodeWorld("plan.arch") });
+```
+
+`planFrame` is the gable roof. `planPolygonRoof(source, config)` the polygon roof (`source` may be `null`
+when the config gives `outline`), `planLeanTo` the lean-to roof; the command line picks one by the config's key.

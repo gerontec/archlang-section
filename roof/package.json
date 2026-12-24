@@ -49,6 +49,8 @@
     "!examples/haus9_9a",
     "README.md",
     "README.de.md",
+    "docs/PARAMETERS.md",
+    "docs/PARAMETER.de.md",
     "LICENSE"
   ],
   "engines": {

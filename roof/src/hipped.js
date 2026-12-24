@@ -6,7 +6,7 @@
 //   level     the plan level whose roof outline is used (default: the top level)
 //   roof      index of the roof on that level (default 0), or
 //   outline   [[x, y], ...] the eaves line in plan mm, instead of the plan's roof
-//   edges     one per outline edge: "eave" | "gable"
+//   edges     one per outline edge: "eave" | "gable"; or "auto" (the default): the simplest roof form
 //   pitch     degrees, one for the whole roof
 //   eaves     height of the eaves line above the level's floor (mm), for the heights in the report
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
@@ -112,6 +112,38 @@ function collectOpenings(c, plan, levelNo, notes) {
 }
 
 /**
+ * The simplest roof over an orthogonal outline: every way to make its edges eaves or gables that the
+ * skeleton accepts (no two gables side by side), scored by what costs in timber and work: each hip and
+ * valley (a heavy rafter, compound cuts, flashing) 10, each ridge 3, each face 1, and 0.2 a m2 of gable
+ * wall to build up (width^2 / 4 * tan pitch); ties go to fewer gables.
+ */
+export function simplestEdges(ring, pitch = 45) {
+  const n = ring.length;
+  let best = null, tried = 0;
+  for (let mask = 0; mask < 1 << n; mask++) {
+    let ok = true;
+    for (let i = 0; i < n && ok; i++) if (mask & (1 << i) && mask & (1 << ((i + 1) % n))) ok = false;
+    if (!ok) continue;
+    const kinds = ring.map((_, i) => (mask & (1 << i) ? "gable" : "eave"));
+    let sk;
+    try { sk = roofSkeleton(ring, kinds); } catch { continue; }
+    tried++;
+    const cnt = (k) => sk.lines.filter((l) => l.kind === k).length;
+    const hv = cnt("hip") + cnt("valley"), ridges = cnt("ridge");
+    // the gable walls' triangles, m2: width^2 / 4 * tan pitch
+    const tan = Math.tan((pitch * Math.PI) / 180);
+    const gableArea = kinds.reduce((a, k, i) => (k === "gable" ? a + (Math.hypot(ring[(i + 1) % n].x - ring[i].x, ring[(i + 1) % n].y - ring[i].y) / 1000) ** 2 / 4 * tan : a), 0);
+    const gables = kinds.filter((k) => k === "gable").length;
+    const score = [Math.round((10 * hv + 3 * ridges + sk.faces.length + 0.2 * gableArea) * 100) / 100, gables];
+    if (!best || score[0] < best.score[0] || (score[0] === best.score[0] && score[1] < best.score[1])) {
+      best = { edges: kinds, score, why: `${cnt("hip")} hip(s), ${cnt("valley")} valley(s), ${ridges} ridge(s), ${sk.faces.length} face(s), ${gables} gable(s), ${Math.round(gableArea)} m2 gable wall` };
+    }
+  }
+  if (!best) throw new Error("polygonRoof.edges \"auto\": no roof form fits this outline.");
+  return { ...best, tried };
+}
+
+/**
  * Lay out the roof and its frame.
  *
  * @param {string} source the .arch source
@@ -139,10 +171,16 @@ export function planPolygonRoof(source, config, opts = {}) {
     if (!roof) throw new Error(`Level ${level.level} has no roof${c.roof ? ` ${c.roof}` : ""}; give polygonRoof.outline or write \`roof polygon …\` in the plan.`);
     ring = roof.ring.map((p) => ({ x: p.x, y: p.y }));
   }
-  if (!Array.isArray(c.edges) || c.edges.length !== ring.length) {
-    throw new Error(`polygonRoof.edges must name every outline edge (${ring.length}): "eave" or "gable", edge i from point i to point i+1.`);
+  let edges = c.edges;
+  if (edges === "auto" || edges === undefined) {
+    const pick = simplestEdges(ring, c.pitch);
+    edges = pick.edges;
+    notes.push({ code: "I_EDGES_AUTO", message: `edges "auto": ${pick.tried} valid roof forms tried, the simplest taken: ${edges.join(", ")} (${pick.why}).` });
   }
-  const sk = roofSkeleton(ring, c.edges);
+  if (!Array.isArray(edges) || edges.length !== ring.length) {
+    throw new Error(`polygonRoof.edges must name every outline edge (${ring.length}): "eave" or "gable", edge i from point i to point i+1; or "auto".`);
+  }
+  const sk = roofSkeleton(ring, edges);
   const resolved = source ? resolvePlan(source, { world: opts.world }) : null;
   const planOk = resolved && !resolved.diagnostics.some((d) => d.severity === "error") ? resolved : null;
   const openings = collectOpenings(c, planOk, levelNo, notes);

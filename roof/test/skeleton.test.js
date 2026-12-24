@@ -126,3 +126,14 @@ test("polygon roof: an opening cuts the rafters, headers carry them onto the tri
   assert.equal(d.maxPoints.length, 2); // a plain ridge on two ends
   assert.ok(d.maxPoints[0].Ed >= d.maxPoints[1].Ed);
 });
+
+test('polygon roof edges "auto": the simplest roof form', () => {
+  const rect = planPolygonRoof(null, { polygonRoof: { outline: [[0, 0], [12000, 0], [12000, 8000], [0, 8000]], edges: "auto", pitch: 45, eaves: 800 } });
+  // a gable roof, its gables on the short sides
+  assert.deepEqual(rect.edges.map((e) => e.kind), ["eave", "gable", "eave", "gable"]);
+  assert.ok(rect.notes.some((n) => n.code === "I_EDGES_AUTO"));
+  const l = planPolygonRoof(null, { polygonRoof: {
+    outline: [[-500, 4550], [14650, 4550], [14650, 11575], [9000, 11575], [9000, 17150], [-500, 17150]], pitch: 45, eaves: 800 } });
+  // the L: a cross gable, gables at the two wings' ends (no edges given = "auto")
+  assert.deepEqual(l.edges.map((e) => e.kind), ["eave", "gable", "eave", "eave", "gable", "eave"]);
+});

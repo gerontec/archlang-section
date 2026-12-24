@@ -29,6 +29,8 @@ einer gewählten Stelle entlang des Firsts.
 
 ![Sparrenplan des Beispielhauses](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
+Alle Ein- und Ausgabeparameter: [docs/PARAMETER.de.md](docs/PARAMETER.de.md).
+
 ## Dachtypen
 
 Das Tool beherrscht **vier Dachtypen** und **zwei Gaubenarten**:
@@ -229,6 +231,9 @@ das gerade Skelett (straight skeleton) des Umrisses sie ergibt. Der Umriss muss 
     "edges": ["eave", "gable", "eave", "eave", "gable", "eave"],
     "pitch": 45, "eaves": 800 } }
 ```
+
+`"edges": "auto"` (oder ohne `edges`) lässt das Tool die einfachste Dachform selbst wählen: möglichst wenige
+Grate und Kehlen, dann möglichst kleine Giebelwände (siehe [docs/PARAMETER.de.md](docs/PARAMETER.de.md#polygondach)).
 
 Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`. Kante i läuft von Punkt i zu Punkt
 i+1; `eaves` ist die Traufhöhe über dem Fußboden der Ebene; `minJack` (Standard 300) lässt kürzere Schifter weg.

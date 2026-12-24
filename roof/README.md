@@ -28,6 +28,8 @@ middle of the slope or at a chosen place along the ridge.
 
 ![Framing plan of the example house](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
+Every input and output parameter: [docs/PARAMETERS.md](docs/PARAMETERS.md).
+
 ## Roof types
 
 The tool handles **four roof types** and **two kinds of dormer**:
@@ -229,6 +231,8 @@ between two eaves that run into it at right angles.
     "ridgeBeam": { "width": 160, "depth": 240 } } }
 ```
 
+`"edges": "auto"` (or no `edges`) lets the tool pick the simplest roof form itself: fewest hips and valleys,
+then the smallest gable walls (see [docs/PARAMETERS.md](docs/PARAMETERS.md#polygon-roof)).
 Without `outline` the tool takes the plan's `roof polygon …` on `level` (ArchLang draws an L outline, but
 refuses `edges` on it: it builds hips only, no valleys). Edge i runs from point i to point i+1. `eaves` is
 the height of the eaves line above the level's floor; `minJack` (default 300) drops shorter jacks.
