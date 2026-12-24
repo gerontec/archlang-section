@@ -30,13 +30,14 @@ middle of the slope or at a chosen place along the ridge.
 
 ## Roof types
 
-The tool handles **three roof types** and **two kinds of dormer**:
+The tool handles **four roof types** and **two kinds of dormer**:
 
 | Roof type | What the tool lays out | Mode |
 | --- | --- | --- |
 | **Gable roof** (purlin roof), symmetric or with an off-centre ridge and a pitch per side | ridge beam, purlins, rafters, trimmers round chimneys and roof windows, PV layout | `planFrame` |
 | **Shed roof** (lean-to) against one wall | rafters, wall ledger, eave beam, posts | `leanTo` |
 | **Lean-to round corners**, several faces round the building's corners (e.g. a veranda along two walls) | also hips on the bisectors, jack rafters with compound cuts, eave beams mitred | `leanTo` |
+| **Polygon roof**: one pitch over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, ridge beams, hip and valley rafters, rafters with hip and valley jacks; framing plan and cut list (no design, BTLx or openings yet) | `polygonRoof` |
 
 | Dormer (in a gable roof) | |
 | --- | --- |
@@ -45,8 +46,8 @@ The tool handles **three roof types** and **two kinds of dormer**:
 
 Every roof type gets a preliminary design to EN 1995, a cut list and BTLx. The gable roof also gets the
 comparison with the existing roof (`against`) and the search for supports. For a lean-to roof the tool
-can place the posts itself. **Not yet** supported: hipped, pyramid, mansard and flat roofs, valleys, and
-gable roofs on an outline that is not a rectangle.
+can place the posts itself. **Not yet** supported: mansard and flat roofs, roofs on outlines that are not
+orthogonal, different pitches on one polygon roof; for the polygon roof also the design, BTLx, openings and dormers.
 
 ## What it does
 
@@ -210,6 +211,37 @@ If its section does not carry, the tool puts posts under it until it does; with 
 the existing roof's config (checked by an engineer) it compares the new load with the one the beam
 carries today instead, and keeps it without posts when the new load is no greater. The BTLx, cut list
 and hardware then hold only what is to be made.
+
+## Polygon roof (hips and valleys)
+
+For a house that is not one rectangle: give the eaves outline and, for each of its edges, `eave` or
+`gable`. Every eave gets the same pitch; the faces meet in ridges, hips and valleys, as the straight
+skeleton of the outline gives them. The outline must run along x and y (orthogonal); a gable must stand
+between two eaves that run into it at right angles.
+
+```json
+{ "polygonRoof": {
+    "outline": [[-500, 4550], [14650, 4550], [14650, 11575], [9000, 11575], [9000, 17150], [-500, 17150]],
+    "edges": ["eave", "gable", "eave", "eave", "gable", "eave"],
+    "pitch": 45, "eaves": 800,
+    "rafter": { "width": 100, "depth": 200, "clear": 680 },
+    "hipRafter": { "width": 120, "depth": 260 }, "valleyRafter": { "width": 120, "depth": 260 },
+    "ridgeBeam": { "width": 160, "depth": 240 } } }
+```
+
+Without `outline` the tool takes the plan's `roof polygon …` on `level` (ArchLang draws an L outline, but
+refuses `edges` on it: it builds hips only, no valleys). Edge i runs from point i to point i+1. `eaves` is
+the height of the eaves line above the level's floor; `minJack` (default 300) drops shorter jacks.
+
+How it works: on an orthogonal outline the eave lines move inward at one speed and stay mitred, so a point's
+run up the roof is its L-infinity distance to the outline, and it lies on the face of the edge whose
+perpendicular distance equals that run. A gable's two neighbours are carried on outward and the faces cut at
+the gable line. Ridges, hips and valleys come out exactly, splits included.
+
+Writes `<prefix>.frame.svg` (roof plan with ridge, hip and valley lines, ridge heights and every rafter),
+`<prefix>.frame.json` (faces, lines and members with 3D end points) and `<prefix>.cutlist.csv`. Rafters on
+each face stand at the clear spacing along its eave: a common rafter runs from the eave to the ridge, a hip
+jack to a hip, a valley jack from a valley to the ridge, a cripple jack from a valley to a hip.
 
 ## Lean-to roof (veranda)
 

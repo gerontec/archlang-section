@@ -31,13 +31,14 @@ einer gewählten Stelle entlang des Firsts.
 
 ## Dachtypen
 
-Das Tool beherrscht **drei Dachtypen** und **zwei Gaubenarten**:
+Das Tool beherrscht **vier Dachtypen** und **zwei Gaubenarten**:
 
 | Dachtyp | Was das Tool anlegt | Modus |
 | --- | --- | --- |
 | **Satteldach** (Pfettendach), symmetrisch oder mit versetztem First und eigener Neigung je Seite | Firstpfette, Mittelpfetten, Sparren, Wechsel um Kamine und Dachfenster, PV-Belegung | `planFrame` |
 | **Pultdach** an einer Wand | Sparren, Wandpfette, Traufpfette, Stützen | `leanTo` |
 | **Pultdach über Eck**, mehrere Flächen um Gebäudeecken (z. B. eine Veranda an zwei Wänden) | dazu Grate auf den Winkelhalbierenden, Schifter mit Doppelschnitt, Traufpfetten auf Gehrung | `leanTo` |
+| **Polygondach**: eine Neigung über einem rechtwinkligen Umriss (L-, T-, U-Haus), jede Kante Traufe oder Giebel: Walmdach, Kreuzgiebel, Kehlen | Firste, Grate und Kehlen, wo die Flächen sich treffen, Firstpfetten, Grat- und Kehlsparren, Sparren mit Grat- und Kehlschiftern; Abbundplan und Holzliste (noch ohne Bemessung, BTLx, Öffnungen) | `polygonRoof` |
 
 | Gaube (im Satteldach) | |
 | --- | --- |
@@ -46,8 +47,8 @@ Das Tool beherrscht **drei Dachtypen** und **zwei Gaubenarten**:
 
 Für alle Dachtypen gelten: Vorbemessung nach EN 1995, Holzliste und BTLx. Beim Satteldach kommen der Abgleich
 mit dem Bestand (`against`) und die Suche nach Auflagern dazu. Beim Pultdach setzt das Tool die Stützen auf
-Wunsch selbst. **Noch nicht** unterstützt sind Walm-, Zelt-, Mansard- und Flachdach, Kehlen und
-Satteldächer mit nicht rechteckigem Umriss.
+Wunsch selbst. **Noch nicht** unterstützt sind Mansard- und Flachdach, Dächer über nicht rechtwinkligen
+Umrissen und verschiedene Neigungen in einem Polygondach; beim Polygondach außerdem Bemessung, BTLx, Öffnungen und Gauben.
 
 ## Was es macht
 
@@ -214,6 +215,32 @@ zur Pfette des neuen Dachs (`reuse`). Trägt ihr Querschnitt nicht, setzt das To
 `"verified": true` in der Bestandskonfiguration (vom Statiker geprüft) vergleicht es stattdessen die
 neue Last mit der heutigen und behält sie ohne Stiele, wenn die neue nicht größer ist. BTLx, Holzliste
 und Zubehör enthalten dann nur, was zu fertigen ist.
+
+## Polygondach (Walme und Kehlen)
+
+Für ein Haus, das kein Rechteck ist: den Traufumriss angeben und für jede Kante `eave` (Traufe) oder `gable`
+(Giebel). Alle Traufen haben dieselbe Neigung; die Flächen treffen sich in Firsten, Graten und Kehlen, so wie
+das gerade Skelett (straight skeleton) des Umrisses sie ergibt. Der Umriss muss entlang x und y laufen
+(rechtwinklig); ein Giebel steht zwischen zwei Traufen, die rechtwinklig auf ihn zulaufen.
+
+```json
+{ "polygonRoof": {
+    "outline": [[-500, 4550], [14650, 4550], [14650, 11575], [9000, 11575], [9000, 17150], [-500, 17150]],
+    "edges": ["eave", "gable", "eave", "eave", "gable", "eave"],
+    "pitch": 45, "eaves": 800 } }
+```
+
+Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`. Kante i läuft von Punkt i zu Punkt
+i+1; `eaves` ist die Traufhöhe über dem Fußboden der Ebene; `minJack` (Standard 300) lässt kürzere Schifter weg.
+
+So geht es: Bei einem rechtwinkligen Umriss laufen die Trauflinien gleich schnell nach innen und bleiben auf
+Gehrung; der Weg eines Punkts das Dach hinauf ist sein L-unendlich-Abstand zum Umriss, und er liegt auf der
+Fläche der Kante, deren senkrechter Abstand genau diesem Weg entspricht. Die Nachbarn eines Giebels werden
+nach außen verlängert und die Flächen an der Giebellinie abgeschnitten. Firste, Grate und Kehlen ergeben sich
+exakt.
+
+Schreibt `<prefix>.frame.svg` (Dachaufsicht mit First-, Grat- und Kehllinien, Firsthöhen und allen Sparren),
+`<prefix>.frame.json` und `<prefix>.cutlist.csv`.
 
 ## Pultdach über Eck (Veranda)
 

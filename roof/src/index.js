@@ -122,6 +122,8 @@ export function planFrameAgainst(source, config, oldSource, oldConfig, opts = {}
   frame.cutList = cutList(frame.members.filter((m) => m.status === "new"));
   return frame;
 }
+export { roofSkeleton } from "./skeleton.js";
+export { planPolygonRoof, polygonRoofSvg, polygonCutList, polygonCutListCsv } from "./hipped.js";
 export { planLeanTo, leanToSvg, leanToReport, leanToBtlx, leanToHardware, leanToCutListCsv } from "./leanto.js";
 
 /** A World for `resolvePlan` that reads imported `.arch` modules next to the plan file. */

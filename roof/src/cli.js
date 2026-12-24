@@ -46,6 +46,24 @@ A preliminary design, not a structural proof; not an electrical or fire-safety d
 }
 const plan = resolve(positionals[0]);
 const config = JSON.parse(readFileSync(values.config, "utf8"));
+if (config.polygonRoof) {
+  // polygon mode: one pitch over an orthogonal outline with gables, hips and valleys (src/hipped.js)
+  const { planPolygonRoof, polygonRoofSvg, polygonCutListCsv } = await import("./hipped.js");
+  const f = planPolygonRoof(readFileSync(plan, "utf8"), config, { world: nodeWorld(plan) });
+  const prefix = values.out ?? basename(plan, extname(plan));
+  mkdirSync(dirname(resolve(prefix)), { recursive: true });
+  const svg = polygonRoofSvg(f, { scale: values.scale ? Number(values.scale) : 50 });
+  writeFileSync(prefix + ".frame.svg", svg);
+  writeFileSync(prefix + ".frame.json", JSON.stringify(f, null, 2) + "\n");
+  writeFileSync(prefix + ".cutlist.csv", polygonCutListCsv(f));
+  if (values.png) {
+    const { renderPngFromSvg } = await import("@chanmeng666/archlang");
+    writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
+  }
+  for (const n of f.notes) console.log(`${n.code}: ${n.message}`);
+  console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${values.png ? ", .frame.png" : ""}`);
+  process.exit(0);
+}
 if (config.leanTo) {
   // lean-to mode: a shed roof against the house, wrapped round its corners (see src/leanto.js)
   const { planLeanTo, leanToSvg, leanToReport, leanToBtlx, leanToCutListCsv } = await import("./leanto.js");
