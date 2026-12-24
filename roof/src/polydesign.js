@@ -17,6 +17,15 @@
 //   g         dead load of the roof covering, kN/m2 of roof surface, timber of the rafters included (default 1.0)
 //   overhang  the wall plate's distance inside the eaves line, along the rafter in plan (mm, default 500)
 //   posts     [[x, y], ...] extra supports under the ridge beams (plan mm)
+//   freeEnds  [[x, y], ...] ridge-beam ends with no support (without a plan: none)
+//   masonry   { fk } characteristic compressive strength of the walls (N/mm2, default 2.5: old solid
+//             brick in lime mortar, ASSUMED), gammaM 2.5
+//
+// With the plan (planPolygonRoof passes its storeys), the supports are read from it: a ridge beam rests
+// on every exterior wall of the roof's storey that crosses it (the gable walls) and is carried on past
+// them as a cantilever to the eaves; an end inside the roof (where hips and valleys meet) needs a post.
+// Under every support the walls are looked up storey by storey down to the lowest, and the masonry
+// is checked: the bearing stress under the beam, and the wall plate's line load on the eaves walls.
 //   serviceClass (default 1), material C24 | GL24h for the rafters (default C24), beams (default GL24h)
 //   search    true (default): the smallest standard sections that pass; false: the config's sections
 
@@ -39,7 +48,39 @@ const onSeg = (p, a, b, tol = 2) => {
  * @param {object} cfg   polygonRoof.design
  * @param {object} c     the whole polygonRoof block (rafter spacing)
  */
-export function designPolygonRoof(frame, cfg, c) {
+/** Wall segments of a storey: { a, b, t (mm), id, exterior, material }. */
+function wallSegs(ir) {
+  const out = [];
+  for (const w of ir.walls) {
+    const P = w.points, n = w.closed ? P.length : P.length - 1;
+    for (let i = 0; i < n; i++) out.push({ a: P[i], b: P[(i + 1) % P.length], t: w.thickness ?? 0, id: w.id, exterior: w.category === "exterior", material: w.material });
+  }
+  return out;
+}
+const segDist = (p, a, b) => {
+  const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+  const u = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2));
+  return Math.hypot(a.x + u * dx - p.x, a.y + u * dy - p.y);
+};
+/** The wall under a plan point on one storey: the thickest whose face it lies within (100 mm), or null. */
+function wallUnder(segs, p) {
+  const hits = segs.filter((w) => segDist(p, w.a, w.b) <= w.t / 2 + 100).sort((x, y) => y.t - x.t);
+  return hits[0] ? { id: hits[0].id, t: hits[0].t, exterior: hits[0].exterior, material: hits[0].material ?? null } : null;
+}
+/** Where an exterior wall of the storey crosses the segment a-b: mm from a, with the wall. */
+function wallCrossings(segs, a, b) {
+  const out = [];
+  for (const w of segs.filter((s) => s.exterior)) {
+    const dx = b.x - a.x, dy = b.y - a.y, ex = w.b.x - w.a.x, ey = w.b.y - w.a.y;
+    const den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const t = ((w.a.x - a.x) * ey - (w.a.y - a.y) * ex) / den, u = ((w.a.x - a.x) * dy - (w.a.y - a.y) * dx) / den;
+    if (t > 1e-6 && t < 1 - 1e-6 && u >= -1e-6 && u <= 1 + 1e-6) out.push({ d: t * Math.hypot(dx, dy), wall: { id: w.id, t: w.t } });
+  }
+  return out;
+}
+
+export function designPolygonRoof(frame, cfg, c, plan) {
   const sk = cfg.sk ?? (cfg.snow ? groundSnow(cfg.snow.zone ?? "3", cfg.snow.altitude ?? 0) : undefined);
   if (!(sk > 0)) throw new Error("polygonRoof.design needs sk (kN/m2) or snow { zone, altitude }.");
   const g = cfg.g ?? 1.0, ov = (cfg.overhang ?? 500) / 1000;
@@ -119,17 +160,35 @@ export function designPolygonRoof(frame, cfg, c) {
 
   // --- ridge beams: on both ends and on the posts under them ---
   const posts = (cfg.posts ?? []).map(([x, y]) => ({ x, y }));
+  const roofLevel = plan?.levels.find((l) => l.level === frame.level);
+  const roofSegs = roofLevel ? wallSegs(roofLevel.ir) : [];
+  const free = (cfg.freeEnds ?? []).map(([x, y]) => ({ x, y }));
+  const ridgeSupports = (m) => {
+    const L = m.planLength / 1000;
+    const walls = wallCrossings(roofSegs, m.a, m.b).map((w) => ({ x: w.d / 1000, what: "wall", wall: w.wall }));
+    const ends = [[m.a, 0], [m.b, L]].flatMap(([p, d]) => {
+      if (free.some((f) => Math.hypot(f.x - p.x, f.y - p.y) < 50)) return [];
+      // an end out past a wall the beam crosses is a cantilever; an end inside the roof needs a post
+      if (walls.some((w) => (d === 0 ? w.x < L / 2 : w.x > L / 2))) return [];
+      return [{ x: d, what: "post" }];
+    });
+    const extra = posts.map((p) => onSeg(p, m.a, m.b, 50)).filter((d) => d !== null).map((d) => ({ x: d / 1000, what: "post" }));
+    return [...walls, ...ends, ...extra].filter((q, i, a) => a.findIndex((r) => Math.abs(r.x - q.x) < 1e-3) === i).sort((p, q) => p.x - q.x);
+  };
   const ridgeModel = (m, sec) => {
     const L = m.planLength / 1000;
-    const sup = [0, L, ...posts.map((p) => onSeg(p, m.a, m.b, 50)).filter((d) => d !== null).map((d) => d / 1000)]
-      .filter((x, i, a) => a.findIndex((y) => Math.abs(y - x) < 1e-3) === i).sort((a, b) => a - b);
+    const sups = ridgeSupports(m), sup = sups.map((q) => q.x);
     const pts = loadsOn.get(m) ?? [];
     const self = matB.weight * (sec.b / 1000) * (sec.h / 1000);
     const G = beam({ x0: 0, x1: L, supports: sup, uniform: [{ x0: 0, x1: L, q: self }], points: pts.map((p) => ({ x: p.d, P: p.G })) });
     const S = beam({ x0: 0, x1: L, supports: sup, points: pts.map((p) => ({ x: p.d, P: p.S })) });
-    return { m, L, sup, G, S, check: checkMember({ section: sec, mat: matB, G, S, supports: sup, cos: 1, env }) };
+    return { m, L, sup, sups, G, S, check: checkMember({ section: sec, mat: matB, G, S, supports: sup, cos: 1, env }) };
   };
   const rb = sizeEach(ridges, BEAM_SECTIONS, ridgeModel, { b: ridges[0]?.width ?? 160, h: ridges[0]?.depth ?? 240 });
+
+  // the wall plate: the foot reaction of every rafter that starts on an eave, over the spacing (kN/m)
+  const feet = rModels.filter((r) => r.m.bottom === "eave").map((r) => ({ G: r.G.reactions[0].R / e, S: r.S.reactions[0].R / e }));
+  const plate = feet.reduce((a, f) => (1.35 * f.G + 1.5 * f.S > a.Ed ? { G: f.G, S: f.S, Ed: 1.35 * f.G + 1.5 * f.S } : a), { G: 0, S: 0, Ed: 0 });
 
   // --- write the sections back into the frame ---
   for (const m of jacks) { m.width = raf.section.b; m.depth = raf.section.h; }
@@ -140,10 +199,24 @@ export function designPolygonRoof(frame, cfg, c) {
   const gablePlan = (frame.gables ?? []).reduce((s, f) => s + polyArea(f.poly), 0) / 1e6;
   const surface = area / cosA;
   const Gk = g * surface, Sk = mu1 * sk * area;
-  const supportsOut = rb.flatMap((r) => r.G.reactions.map((q, i) => ({
-    at: { x: Math.round(r.m.a.x + ((r.m.b.x - r.m.a.x) * q.x) / r.L / 1), y: Math.round(r.m.a.y + ((r.m.b.y - r.m.a.y) * q.x) / r.L) },
-    under: r.m.label, G: round2(q.R), S: round2(r.S.reactions[i].R), Ed: round2(1.35 * q.R + 1.5 * r.S.reactions[i].R),
-  })));
+  const fd = (cfg.masonry?.fk ?? 2.5) / (cfg.masonry?.gammaM ?? 2.5); // N/mm2
+  const below = (p) => (plan?.levels ?? []).filter((l) => l.level <= frame.level).sort((a, b) => b.level - a.level)
+    .map((l) => ({ level: l.level, wall: wallUnder(wallSegs(l.ir), p) }));
+  const supportsOut = rb.flatMap((r) => r.G.reactions.map((q, i) => {
+    const at = { x: Math.round(r.m.a.x + ((r.m.b.x - r.m.a.x) * q.x) / r.L), y: Math.round(r.m.a.y + ((r.m.b.y - r.m.a.y) * q.x) / r.L) };
+    const Ed = 1.35 * q.R + 1.5 * r.S.reactions[i].R;
+    const what = r.sups.find((s2) => Math.abs(s2.x - q.x) < 1e-3)?.what ?? "post";
+    const down = plan ? below(at) : [];
+    const top = down[0]?.wall;
+    // bearing under the beam on the wall it rests on (or the post's foot on the wall below it)
+    const bearing = top ? (Ed * 1000) / (r.check.section.b * Math.min(top.t, 500)) : null;
+    return {
+      at, under: r.m.label, on: what, G: round2(q.R), S: round2(r.S.reactions[i].R), Ed: round2(Ed),
+      ...(plan ? { below: down.map((d) => ({ level: d.level, wall: d.wall ? `${d.wall.id} ${d.wall.t}${d.wall.exterior ? " exterior" : ""}` : null })) } : {}),
+      ...(bearing !== null ? { bearing: round2(bearing), etaBearing: round2(bearing / fd) } : {}),
+      ...(plan && (!top || down.some((d) => !d.wall)) ? { warning: "no wall below on every storey: the load needs a beam (Abfangung) onto a bearing wall" } : {}),
+    };
+  }));
   const etaR = Math.max(...raf.checks.map((k) => k.eta));
   const fails = [...hv, ...rb].filter((r) => !r.check.ok).map((r) => r.m.label);
   if (etaR > 1) fails.unshift("rafters");
@@ -156,6 +229,8 @@ export function designPolygonRoof(frame, cfg, c) {
     rafters: { section: raf.section, material: matR.name, eta: round2(etaR), count: jacks.length },
     hipsValleys: hv.map((r) => ({ label: r.m.label, kind: r.m.kind, section: r.check.section, material: matB.name, eta: round2(r.check.eta), plan: round2(r.L) })),
     ridgeBeams: rb.map((r) => ({ label: r.m.label, section: r.check.section, material: matB.name, eta: round2(r.check.eta), spans: r.sup.map(round2) })),
+    wallPlate: { G: round2(plate.G), S: round2(plate.S), Ed: round2(plate.Ed) },
+    masonry: { fk: cfg.masonry?.fk ?? 2.5, fd: round2(fd) },
     supports: supportsOut, fails, unplaced: lost,
   };
 }

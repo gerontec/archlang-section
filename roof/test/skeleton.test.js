@@ -79,3 +79,30 @@ test("design: roof loads from the snow and the dead load, every reaction placed,
   assert.ok(f.members.filter((m) => m.kind === "rafter").every((m) => m.depth === d.rafters.section.h));
   assert.ok(f.notes.some((n) => n.code === "I_DESIGN") && !f.notes.some((n) => n.code === "W_NO_DESIGN"));
 });
+
+test("design with the plan: the ridge beam rests on the gable walls it crosses, the masonry below is checked", () => {
+  const src = `plan "G" {
+  units mm
+  level 0 "EG" height 2700 {
+    wall id=aw exterior thickness 400 material brick { (0,0) (10000,0) (10000,6000) (0,6000) close }
+    room id=r at (0,0) size 10000x6000 label "Raum" uses living
+  }
+  level 1 "DG" height 2500 {
+    wall id=aw exterior thickness 400 material brick { (0,0) (10000,0) (10000,6000) (0,6000) close }
+    room id=d at (0,0) size 10000x6000 label "Dach" uses storage
+  }
+}`;
+  const f = planPolygonRoof(src, { polygonRoof: {
+    level: 1, outline: [[-500, -500], [10500, -500], [10500, 6500], [-500, 6500]],
+    edges: ["eave", "gable", "eave", "gable"], pitch: 45, eaves: 800, design: { sk: 2.0 },
+  } });
+  const d = f.design;
+  // the ridge, 11 m from gable edge to gable edge, rests on the two gable walls 0.5 m in: one span of 10 m
+  assert.deepEqual(d.ridgeBeams[0].spans, [0.5, 10.5]);
+  assert.deepEqual(d.supports.map((q) => [q.on, q.at.x, q.below.map((b) => b.wall)]), [
+    ["wall", 0, ["aw 400 exterior", "aw 400 exterior"]],
+    ["wall", 10000, ["aw 400 exterior", "aw 400 exterior"]],
+  ]);
+  assert.ok(d.supports.every((q) => q.bearing > 0 && !q.warning));
+  assert.ok(d.wallPlate.Ed > 0);
+});

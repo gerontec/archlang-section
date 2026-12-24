@@ -148,9 +148,12 @@ export function planPolygonRoof(source, config, opts = {}) {
     members, notes,
   };
   if (c.design) {
-    const d = designPolygonRoof(frame, c.design, c);
+    const plan = source ? resolvePlan(source, { world: opts.world }) : null;
+    const d = designPolygonRoof(frame, c.design, c, plan && !plan.diagnostics.some((x) => x.severity === "error") ? plan : null);
     frame.design = d;
     notes.push({ code: "I_DESIGN", message: `preliminary design: sk ${d.sk.toFixed(2)} kN/m2${c.design.snow ? ` (zone ${c.design.snow.zone ?? "3"}, ${c.design.snow.altitude} m)` : ""}, snow on the roof ${d.s.toFixed(2)} kN/m2 (mu1 ${d.mu1.toFixed(2)}), g ${d.g.toFixed(2)} kN/m2 of roof; roof ${d.areaSurface} m2, G ${d.totals.G} kN, S ${d.totals.S} kN; rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (${d.rafters.eta.toFixed(2)}), ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (${x.eta.toFixed(2)})`).join(", ")}. Not a structural proof.` });
+    for (const q of d.supports.filter((q) => q.warning)) notes.push({ code: "W_SUPPORT_NO_WALL", message: `${q.under} at (${q.at.x}, ${q.at.y}), ${q.Ed} kN: ${q.below.map((b) => `L${b.level} ${b.wall ?? "none"}`).join(", ")}: ${q.warning}.` });
+    for (const q of d.supports.filter((q) => q.etaBearing > 1)) notes.push({ code: "W_MASONRY_BEARING", message: `${q.under} at (${q.at.x}, ${q.at.y}): bearing ${q.bearing} N/mm2 over fd ${d.masonry.fd}: a bearing plate or padstone.` });
     if (d.fails.length) notes.push({ code: "W_DESIGN_FAILS", message: `no standard section passes for ${d.fails.join(", ")}: a post under the ridge beam (polygonRoof.design.posts) or a bigger section.` });
   } else {
     notes.push({ code: "W_NO_DESIGN", message: "No preliminary design: give polygonRoof.design (snow { zone, altitude } or sk, g); the sections are as given in the config." });
