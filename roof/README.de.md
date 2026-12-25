@@ -29,7 +29,12 @@ einer gewählten Stelle entlang des Firsts.
 
 ![Sparrenplan des Beispielhauses](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
-Alle Ein- und Ausgabeparameter: [docs/PARAMETER.de.md](docs/PARAMETER.de.md).
+Alle Ein- und Ausgabeparameter: [docs/PARAMETER.de.md](docs/PARAMETER.de.md). Was neu ist:
+[Release Notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.de.md).
+
+> **Neu auf `main`, noch nicht auf npm:** Ein Polygondach mit `design`-Block wird standardmäßig in alter Bauweise gebaut,
+> mit schlanken Pfetten auf Stützen und Zangen statt Firstpfetten aus Leimholz. Das Tool rechnet immer beide und schreibt
+> das Delta ihrer Lastpunkte. `"design": { "frame": "ridge" }` behält die Firstpfetten.
 
 ## Dachtypen
 
@@ -40,7 +45,7 @@ Das Tool beherrscht **vier Dachtypen** und **zwei Gaubenarten**:
 | **Satteldach** (Pfettendach), symmetrisch oder mit versetztem First und eigener Neigung je Seite | Firstpfette, Mittelpfetten, Sparren, Wechsel um Kamine und Dachfenster, PV-Belegung | `planFrame` |
 | **Pultdach** an einer Wand | Sparren, Wandpfette, Traufpfette, Stützen | `leanTo` |
 | **Pultdach über Eck**, mehrere Flächen um Gebäudeecken (z. B. eine Veranda an zwei Wänden) | dazu Grate auf den Winkelhalbierenden, Schifter mit Doppelschnitt, Traufpfetten auf Gehrung | `leanTo` |
-| **Polygondach**: eine Neigung über einem rechtwinkligen Umriss (L-, T-, U-Haus), jede Kante Traufe oder Giebel: Walmdach, Kreuzgiebel, Kehlen | Firste, Grate und Kehlen, wo die Flächen sich treffen, Firstpfetten, Grat- und Kehlsparren, Sparren mit Grat- und Kehlschiftern; Abbundplan und Holzliste (noch ohne Bemessung, BTLx, Öffnungen) | `polygonRoof` |
+| **Polygondach**: eine Neigung, oder eine je Traufe, über einem rechtwinkligen Umriss (L-, T-, U-Haus), jede Kante Traufe oder Giebel: Walmdach, Kreuzgiebel, Kehlen | Firste, Grate und Kehlen, wo die Flächen sich treffen, Pfetten auf Stützen mit Zangen (Standard mit Bemessung) oder Firstpfetten aus Leimholz, das Delta ihrer Lastpunkte, Grat- und Kehlsparren, Sparren mit Grat- und Kehlschiftern; Öffnungen mit Wechseln; Vorbemessung, Dachlasten, Auflager und Mauerwerk aus dem Plan, größte Punktlasten; Dachplan und Holzliste (noch ohne BTLx und Gauben) | `polygonRoof` |
 
 | Gaube (im Satteldach) | |
 | --- | --- |
@@ -241,6 +246,18 @@ geschlossenen Körper für 3D.
 Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`. Kante i läuft von Punkt i zu Punkt
 i+1; `eaves` ist die Traufhöhe über dem Fußboden der Ebene; `minJack` (Standard 300) lässt kürzere Schifter weg.
 
+**Zwei Bauweisen.** Mit `design`-Block wählt `design.frame`, welche gezeichnet wird:
+
+| `design.frame` | Dachstuhl |
+| --- | --- |
+| ohne Angabe, `"auto"` oder `"simple"` | alte Bauweise: schlanke Pfetten (C24) auf Stützen, eine Zange an jedem Paar gegenüberliegender Sparren, Streben, keine Firstpfette |
+| `"ridge"` | Firstpfetten aus Leimholz von Giebel zu Giebel |
+
+Gerechnet werden immer beide. `<prefix>.delta.csv` und `design.delta` im JSON enthalten den Unterschied ihrer Lastpunkte,
+einzeln und als Summen je Giebel, innen, Überstand und Traufen: Die alte Bauweise bringt mehr, aber kleinere Lasten ins
+Hausinnere, die Firstpfetten wenige große auf die Giebel. Regeln und Einstellungen:
+[docs/PARAMETER.de.md](docs/PARAMETER.de.md#polygondach).
+
 So geht es: Bei einem rechtwinkligen Umriss laufen die Trauflinien gleich schnell nach innen und bleiben auf
 Gehrung; der Weg eines Punkts das Dach hinauf ist sein L-unendlich-Abstand zum Umriss, und er liegt auf der
 Fläche der Kante, deren senkrechter Abstand genau diesem Weg entspricht. Die Nachbarn eines Giebels werden
@@ -248,7 +265,7 @@ nach außen verlängert und die Flächen an der Giebellinie abgeschnitten. First
 exakt.
 
 Schreibt `<prefix>.frame.svg` (Dachaufsicht mit First-, Grat- und Kehllinien, Firsthöhen und allen Sparren),
-`<prefix>.frame.json` und `<prefix>.cutlist.csv`.
+`<prefix>.frame.json` und `<prefix>.cutlist.csv`, mit Bemessung auch `<prefix>.delta.csv`.
 
 ## Pultdach über Eck (Veranda)
 

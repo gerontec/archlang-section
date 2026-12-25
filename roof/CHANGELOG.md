@@ -1,0 +1,55 @@
+# Release notes: archlang-roof
+
+**English** · [Deutsch](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.de.md)
+
+## Unreleased (after 0.15.0)
+
+On `main`, not on npm yet. Everything here concerns the **polygon roof** (`polygonRoof`); gable and lean-to roofs
+are reckoned as before.
+
+### Changed: this can alter your results
+
+- **The old way of building is now the default.** With a `design` block and no `design.frame` (or `"auto"`), the tool
+  frames the roof with slender solid purlins on posts, collar ties and struts, as before glulam. Up to 0.15.0 it drew
+  glulam ridge beams. To keep those, set `"design": { "frame": "ridge" }`.
+- Without a `design` block nothing changes: ridge beams with the sections given.
+
+### New
+
+- **Purlins on posts** (`design.frame: "simple"`, CLI `--simple`): purlins, posts, hips, valleys and rafters sized in C24.
+  Purlins and posts line up with the attic's partitions where the plan has them. The rules follow the carpentry manual
+  TM 5-460 (1960):
+  - a collar tie on every pair of opposed rafters, checked in tension; rafters with none opposite get their own
+    stronger section
+  - headers and trimmers round openings always at least doubled
+  - floor beams under the posts taken from bearing wall to bearing wall, along the rafters
+  - purlins longer than `stockLength` (default 8000 mm, assumed) spliced over a post or wall
+  - further settings: `postSpacing`, `purlinAt`
+- **Both ways reckoned, with the difference of the load points.** Whichever frame is drawn, the tool also reckons the other
+  one. `design.delta` in `<prefix>.frame.json` and the new `<prefix>.delta.csv` hold every load point and the sums per
+  gable, inside, overhang and eaves; the note `I_LOAD_DELTA` sums it up. An example is under the 3D view of
+  [House 3](https://gerontec.github.io/archlang-houses/house-3/) ("Remove roof covering").
+- **A pitch per eave**: `pitch` may be a list, one value per edge; snow and dead load follow each slope.
+- **`"ridges": "level"`** brings every ridge to one height by steepening the narrower wings.
+- **`--mesh`** writes the roof as one closed solid for a 3D view (`<prefix>.roof.obj`, `mesh` in the JSON).
+- The largest point loads are labelled in kN on the framing plan; members that end at one place count as one point.
+
+### Fixed
+
+- Overlapping faces over collinear eaves (T and U outlines), and the main ridge of a T counted twice.
+- The feet of hip and valley rafters are looked up where they cross the wall, not at the tip of the eaves.
+
+### Known gaps
+
+- The clearance to a chimney is checked for rafters, headers and trimmers, not yet for purlins.
+- Not checked: the floor beams under the posts, the nailing of the collar ties, the struts, wind.
+
+As always a preliminary design, not a structural proof.
+
+## 0.15.0 (2026-12-24)
+
+- Polygon roof: hips and valleys over an orthogonal outline, `edges: "auto"`, openings with headers and trimmers.
+- Its preliminary design, with supports and the masonry below read from the plan, and the largest point loads.
+- Parameter reference in English and German.
+
+Older versions: see the [commits](https://github.com/gerontec/archlang-section/commits/main/roof).

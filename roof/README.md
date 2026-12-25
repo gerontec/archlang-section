@@ -28,7 +28,12 @@ middle of the slope or at a chosen place along the ridge.
 
 ![Framing plan of the example house](https://raw.githubusercontent.com/gerontec/archlang-section/main/roof/docs/framing-plan.png)
 
-Every input and output parameter: [docs/PARAMETERS.md](docs/PARAMETERS.md).
+Every input and output parameter: [docs/PARAMETERS.md](docs/PARAMETERS.md). What is new:
+[release notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md).
+
+> **New on `main`, not on npm yet:** a polygon roof with a `design` block is framed the old way by default, with slender
+> purlins on posts and collar ties instead of glulam ridge beams. The tool always reckons both and writes the difference
+> of their load points. `"design": { "frame": "ridge" }` keeps the ridge beams.
 
 ## Roof types
 
@@ -39,7 +44,7 @@ The tool handles **four roof types** and **two kinds of dormer**:
 | **Gable roof** (purlin roof), symmetric or with an off-centre ridge and a pitch per side | ridge beam, purlins, rafters, trimmers round chimneys and roof windows, PV layout | `planFrame` |
 | **Shed roof** (lean-to) against one wall | rafters, wall ledger, eave beam, posts | `leanTo` |
 | **Lean-to round corners**, several faces round the building's corners (e.g. a veranda along two walls) | also hips on the bisectors, jack rafters with compound cuts, eave beams mitred | `leanTo` |
-| **Polygon roof**: one pitch, or one per eave, over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, ridge beams, hip and valley rafters, rafters with hip and valley jacks; openings (chimneys, roof windows) with headers and trimmers; preliminary design, roof loads, supports and masonry read from the plan, the largest point loads; framing plan and cut list (no BTLx or dormers yet) | `polygonRoof` |
+| **Polygon roof**: one pitch, or one per eave, over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, purlins on posts with collar ties (default with a design) or glulam ridge beams, the difference of their load points, hip and valley rafters, rafters with hip and valley jacks; openings (chimneys, roof windows) with headers and trimmers; preliminary design, roof loads, supports and masonry read from the plan, the largest point loads; framing plan and cut list (no BTLx or dormers yet) | `polygonRoof` |
 
 | Dormer (in a gable roof) | |
 | --- | --- |
@@ -239,13 +244,25 @@ Without `outline` the tool takes the plan's `roof polygon …` on `level` (ArchL
 refuses `edges` on it: it builds hips only, no valleys). Edge i runs from point i to point i+1. `eaves` is
 the height of the eaves line above the level's floor; `minJack` (default 300) drops shorter jacks.
 
+**Two ways of framing it.** With a `design` block, `design.frame` chooses the frame that is drawn:
+
+| `design.frame` | Frame |
+| --- | --- |
+| left out, `"auto"` or `"simple"` | the old way: slender C24 purlins on posts, a collar tie on every pair of opposed rafters, struts, no ridge beam |
+| `"ridge"` | glulam ridge beams from gable to gable |
+
+Both are always reckoned. `<prefix>.delta.csv` and `design.delta` in the JSON hold the difference of their load points,
+one by one and summed per gable, inside, overhang and eaves: the old way brings more, smaller loads down inside the house,
+the ridge beams fewer, larger ones onto the gables. Rules and settings:
+[docs/PARAMETERS.md](docs/PARAMETERS.md#polygon-roof).
+
 How it works: on an orthogonal outline the eave lines move inward at one speed and stay mitred, so a point's
 run up the roof is its L-infinity distance to the outline, and it lies on the face of the edge whose
 perpendicular distance equals that run. A gable's two neighbours are carried on outward and the faces cut at
 the gable line. Ridges, hips and valleys come out exactly, splits included.
 
 Writes `<prefix>.frame.svg` (roof plan with ridge, hip and valley lines, ridge heights and every rafter),
-`<prefix>.frame.json` (faces, lines and members with 3D end points) and `<prefix>.cutlist.csv`. Rafters on
+`<prefix>.frame.json` (faces, lines and members with 3D end points) and `<prefix>.cutlist.csv`, with a design also `<prefix>.delta.csv`. Rafters on
 each face stand at the clear spacing along its eave: a common rafter runs from the eave to the ridge, a hip
 jack to a hip, a valley jack from a valley to the ridge, a cripple jack from a valley to a hip.
 
