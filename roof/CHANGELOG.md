@@ -11,6 +11,8 @@
 - The framing plans (SVG) of the polygon and the lean-to roof are labelled in English, with decimal points; they were in
   German up to 0.16.0.
 - Release notes in English only.
+- Python package 0.16.1 ([PyPI](https://pypi.org/project/archlang-roof/)): runs npm 0.16.1; new `mesh=` and `simple=`
+  arguments, `Roof.load_delta`, and the same on the command line. Needs Node.js 20 or later, as the npm package does.
 
 ## 0.16.0 (2026-12-25)
 
