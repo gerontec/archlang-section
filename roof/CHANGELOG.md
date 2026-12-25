@@ -2,9 +2,9 @@
 
 **English** · [Deutsch](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.de.md)
 
-## Unreleased (after 0.15.0)
+## 0.16.0 (2026-12-25)
 
-On `main`, not on npm yet. Everything here concerns the **polygon roof** (`polygonRoof`); gable and lean-to roofs
+Everything here concerns the **polygon roof** (`polygonRoof`); gable and lean-to roofs
 are reckoned as before.
 
 ### Changed: this can alter your results

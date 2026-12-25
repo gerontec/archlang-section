@@ -31,7 +31,7 @@ middle of the slope or at a chosen place along the ridge.
 Every input and output parameter: [docs/PARAMETERS.md](docs/PARAMETERS.md). What is new:
 [release notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md).
 
-> **New on `main`, not on npm yet:** a polygon roof with a `design` block is framed the old way by default, with slender
+> **New in 0.16.0:** a polygon roof with a `design` block is framed the old way by default, with slender
 > purlins on posts and collar ties instead of glulam ridge beams. The tool always reckons both and writes the difference
 > of their load points. `"design": { "frame": "ridge" }` keeps the ridge beams.
 

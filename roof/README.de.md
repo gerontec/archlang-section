@@ -32,7 +32,7 @@ einer gewählten Stelle entlang des Firsts.
 Alle Ein- und Ausgabeparameter: [docs/PARAMETER.de.md](docs/PARAMETER.de.md). Was neu ist:
 [Release Notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.de.md).
 
-> **Neu auf `main`, noch nicht auf npm:** Ein Polygondach mit `design`-Block wird standardmäßig in alter Bauweise gebaut,
+> **Neu in 0.16.0:** Ein Polygondach mit `design`-Block wird standardmäßig in alter Bauweise gebaut,
 > mit schlanken Pfetten auf Stützen und Zangen statt Firstpfetten aus Leimholz. Das Tool rechnet immer beide und schreibt
 > das Delta ihrer Lastpunkte. `"design": { "frame": "ridge" }` behält die Firstpfetten.
 

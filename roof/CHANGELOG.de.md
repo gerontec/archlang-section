@@ -2,9 +2,9 @@
 
 [English](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md) · **Deutsch**
 
-## Noch nicht veröffentlicht (nach 0.15.0)
+## 0.16.0 (25.12.2026)
 
-Auf `main`, noch nicht auf npm. Alles hier betrifft das **Polygondach** (`polygonRoof`); Sattel- und Pultdächer rechnet
+Alles hier betrifft das **Polygondach** (`polygonRoof`); Sattel- und Pultdächer rechnet
 das Tool wie bisher.
 
 ### Geändert: kann Ergebnisse verändern
