@@ -113,9 +113,9 @@ skeleton.
 | --- | --- | --- |
 | `level` | The storey the roof stands on (its walls carry it) | top storey |
 | `roof` | Index of the level's `roof polygon`, when `outline` is not given | 0 |
-| `outline` | Eaves outline `[[x, y], …]`, orthogonal | the plan's `roof polygon` |
+| `outline` | Eaves outline `[[x, y], …]`, orthogonal | the plan's `roof polygon`; without one the storey's closed exterior wall, its outer face moved out by `design.overhang` (`I_OUTLINE_WALLS`) |
 | `edges` | One per outline edge: `eave` or `gable`, edge i from point i to i+1; or `"auto"`: the simplest roof form, below | `"auto"` |
-| `pitch` | Degrees, every eave the same; or a list, one per outline edge (needs `edges` as a list): degrees, an exact slope `{ rise, run }`, `null` for a gable | required |
+| `pitch` | Degrees, every eave the same; or a list, one per outline edge (needs `edges` as a list): degrees, an exact slope `{ rise, run }`, `null` for a gable | `"rooms"` (see `headroom`), which needs `ridgeHeight` or `eaves` |
 | `ridges` | `"level"`: every ridge at the height of the highest. The tool steepens the eaves of each lower ridge; the eaves' height stays (`I_RIDGES_LEVEL` names the pitches). With `edges: "auto"` the forms are weighed that way | none |
 | `thickness` | Vertical thickness of the 3D solid (`--mesh`), mm | 200 |
 | `eaves` | Height of the eaves line (top of the rafters at the outline, i.e. at the tip of the overhang) above the level's floor | from `ridgeHeight`, else 0 with `W_NO_EAVES_HEIGHT` |
@@ -149,7 +149,7 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 | `stockLength` | `"simple"` only: longest purlin timber to be had, mm; longer purlins are spliced over a post | 8000 (ASSUMED) |
 | `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | the attic's partitions, else 0.6 |
 | `g` | Permanent load per m² of roof surface (covering, battens, insulation, rafters) | 1.0 |
-| `overhang` | Wall plate inside the eaves line, plan, along the rafter | 500 |
+| `overhang` | Wall plate inside the eaves line, plan, along the rafter. A value that does not fit the walls gives `W_OVERHANG` | measured from the outline to the walls' outer face (`I_OVERHANG`), else 500 |
 | `material` | Rafters, headers, trimmers | `C24` |
 | `beams` | Ridge beams, hip and valley rafters | `GL24h` |
 | `serviceClass` | 1, 2 or 3 | 1 |
@@ -298,6 +298,8 @@ A load point (`supports`, `feet`, `maxPoints`):
 | `W_NO_EAVES_HEIGHT` | Neither `eaves` nor `ridgeHeight` given: heights are above the eaves line |
 | `W_RIDGE_HEIGHT` | `eaves` does not fit `ridgeHeight`: the ridge comes first, the eaves line is moved |
 | `I_HEIGHTS` | Eaves line and every ridge above the floor |
+| `I_OUTLINE_WALLS` | No roof drawn: the outline comes from the exterior walls |
+| `I_OVERHANG`, `W_OVERHANG` | The overhang measured at the eaves; the given one does not fit the walls |
 | `I_PITCH_ROOMS` | The pitch taken from the attic rooms, and the room that decided it |
 | `I_HEADROOM`, `W_HEADROOM` | Clear height at the lowest edge of each attic room; less than `headroom` |
 | `I_DESIGN` | Loads and sections picked |

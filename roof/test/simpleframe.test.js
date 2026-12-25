@@ -204,6 +204,40 @@ test("the attic rooms set the pitch: one can just stand at their edges", () => {
   assert.throws(() => go({ pitch: "rooms", eaves: 200, headroom: 9000 }), /no pitch from 20 to 70/);
 });
 
+test("outline, overhang and pitch are read off the plan", () => {
+  // an L of 400 mm walls, two bedrooms' worth of attic; outer faces at -200
+  const plan = (roof = "", wall = "close") => `plan "t" { units mm
+    level 0 "Attic" height 2500 {
+      wall id=aw exterior thickness 400 { (0, 0) (12000, 0) (12000, 6000) (7000, 6000) (7000, 11000) (0, 11000) ${wall} }
+      room id=r polygon (1500, 1500) (5500, 1500) (5500, 9500) (1500, 9500) label "Bedroom" uses bedroom
+      ${roof}
+    }
+  }`;
+  const go = (src, o, d = {}) => planPolygonRoof(src, { polygonRoof: { ...o, design: { sk: 2, ...d } } });
+  const msg = (f, code) => f.notes.find((n) => n.code === code)?.message;
+  const grown = (d) => [[-d, -d], [12000 + d, -d], [12000 + d, 6000 + d], [7000 + d, 6000 + d], [7000 + d, 11000 + d], [-d, 11000 + d]];
+  // nothing but the ridge: walls, 500 of overhang, pitch from the room
+  const f = go(plan(), { ridgeHeight: 5000 });
+  assert.deepEqual(f.outline.map((p) => [p.x, p.y]), grown(700));
+  assert.match(msg(f, "I_OUTLINE_WALLS"), /wall aw.*500 mm.*ASSUMED/);
+  assert.match(msg(f, "I_PITCH_ROOMS"), /Bedroom/);
+  assert.deepEqual(go(plan(), { ridgeHeight: 5000 }, { overhang: 800 }).outline.map((p) => [p.x, p.y]), grown(1000));
+  // a drawn outline 650 outside the walls: measured, and the same roof as with 650 given
+  const drawn = { outline: grown(850), level: 0, ridgeHeight: 5000, pitch: 45 };
+  const seen = go(plan(), drawn), given = go(plan(), drawn, { overhang: 650 });
+  assert.match(msg(seen, "I_OVERHANG"), /650 mm, measured/);
+  assert.deepEqual(seen.design, given.design);
+  assert.equal(msg(given, "W_OVERHANG"), undefined);
+  assert.match(msg(go(plan(), drawn, { overhang: 300 }), "W_OVERHANG"), /300 mm.*650 mm/);
+  // the roof the plan draws comes before its walls
+  const poly = go(plan(`roof polygon ${grown(500).map((p) => `(${p})`).join(" ")}`), { ridgeHeight: 5000 });
+  assert.deepEqual(poly.outline.map((p) => [p.x, p.y]), grown(500));
+  assert.match(msg(poly, "I_OVERHANG"), /300 mm/);
+  assert.throws(() => go(plan("", ""), { ridgeHeight: 5000 }), /no closed exterior wall/);
+  assert.throws(() => go(plan(), {}), /ridgeHeight or eaves/);
+  assert.throws(() => go(plan("nonsense here"), { ...drawn, pitch: "rooms" }), /does not compile/);
+});
+
 test("simple frame: wrong settings are refused", () => {
   assert.throws(() => run(src(), { frame: "alt" }), /"simple".*"ridge"/);
   assert.throws(() => run(src(), { postSpacing: 100 }), /postSpacing/);

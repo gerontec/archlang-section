@@ -5,7 +5,8 @@
 // Config (`polygonRoof` in the frame config):
 //   level     the plan level whose roof outline is used (default: the top level)
 //   roof      index of the roof on that level (default 0), or
-//   outline   [[x, y], ...] the eaves line in plan mm, instead of the plan's roof
+//   outline   [[x, y], ...] the eaves line in plan mm, instead of the plan's roof; with neither, the exterior walls and
+//             design.overhang (src/outline.js)
 //   edges     one per outline edge: "eave" | "gable"; or "auto" (the default): the simplest roof form
 //   pitch     degrees, one for the whole roof; or a list with one per outline edge (a gable's is ignored,
 //             null will do): degrees, or { rise, run } for an exact slope, e.g. to bring two ridges of
@@ -35,6 +36,7 @@ import { resolvePlan } from "@chanmeng666/archlang";
 import { roofSkeleton } from "./skeleton.js";
 import { esc } from "./svg.js";
 import { headrooms, pitchForRooms } from "./headroom.js";
+import { measureOverhang, outlineFromWalls, OVERHANG } from "./outline.js";
 import { designPolygonRoof } from "./polydesign.js";
 import { designSimpleFrame } from "./simpleframe.js";
 import { frameSummary, loadDelta } from "./delta.js";
@@ -194,9 +196,9 @@ function levelRidges(ring, edges, tans, tan) {
  * @param {{world?: object}} [opts]
  */
 export function planPolygonRoof(source, config, opts = {}) {
-  const c = config.polygonRoof;
+  let c = config.polygonRoof;
   if (c.headroom !== undefined && !(Number.isFinite(c.headroom) && c.headroom > 0)) throw new Error("polygonRoof.headroom: the clear height at the edges of the attic rooms, mm.");
-  if (c.pitch === "rooms") return pitchFromRooms(source, config, opts);
+  if (c.pitch === "rooms" || c.pitch === undefined) return pitchFromRooms(source, config, opts);
   const rafter = { ...DEF.rafter, ...c.rafter }, hipR = { ...DEF.hipRafter, ...c.hipRafter };
   const valR = { ...DEF.valleyRafter, ...c.valleyRafter }, ridgeB = { ...DEF.ridgeBeam, ...c.ridgeBeam };
   if (c.ridges !== undefined && c.ridges !== "level") throw new Error('polygonRoof.ridges: only "level" (every ridge as high as the highest), or leave it out.');
@@ -205,20 +207,8 @@ export function planPolygonRoof(source, config, opts = {}) {
   if (!listed && !okPitch(c.pitch)) throw new Error("polygonRoof.pitch must be the roof pitch in degrees (0 < pitch < 75), a list with one per outline edge, or 'rooms'.");
   const notes = [];
 
-  let ring = c.outline?.map(([x, y]) => ({ x, y }));
-  let levelNo = c.level;
-  if (!ring) {
-    const { levels, diagnostics } = resolvePlan(source, { world: opts.world });
-    const errors = diagnostics.filter((d) => d.severity === "error");
-    if (errors.length) throw new Error("The plan does not compile: " + errors.map((e) => e.message).join("; "));
-    const level = c.level === undefined ? levels.at(-1) : levels.find((l) => l.level === c.level);
-    if (!level) throw new Error(`The plan has no level ${c.level}.`);
-    levelNo = level.level;
-    const roofs = level.ir.elements.filter((e) => e.kind === "roof");
-    const roof = roofs[c.roof ?? 0];
-    if (!roof) throw new Error(`Level ${level.level} has no roof${c.roof ? ` ${c.roof}` : ""}; give polygonRoof.outline or write \`roof polygon …\` in the plan.`);
-    ring = roof.ring.map((p) => ({ x: p.x, y: p.y }));
-  }
+  const { ring, levelNo, fromWall } = eavesRing(source, c, opts);
+  if (fromWall) notes.push({ code: "I_OUTLINE_WALLS", message: `no roof drawn on level ${levelNo} and no polygonRoof.outline: the outline is wall ${fromWall}'s outer face and ${c.design?.overhang ?? OVERHANG} mm of overhang all round${c.design?.overhang === undefined ? " (ASSUMED, design.overhang)" : ""}.` });
   let edges = c.edges;
   if (listed && !Array.isArray(edges)) throw new Error('polygonRoof.pitch as a list needs polygonRoof.edges as a list too, not "auto".');
   if (edges === "auto" || edges === undefined) {
@@ -250,6 +240,15 @@ export function planPolygonRoof(source, config, opts = {}) {
   const sk = roofSkeleton(ring, edges, perEdge ? tans.map((t) => (t === null ? 1 : tan / t)) : undefined);
   const resolved = source ? resolvePlan(source, { world: opts.world }) : null;
   const planOk = resolved && !resolved.diagnostics.some((d) => d.severity === "error") ? resolved : null;
+  // the overhang: as given, else measured from the outline to the walls
+  const ownIr = planOk?.levels.find((l) => l.level === levelNo)?.ir, seen = c.design && ownIr && !fromWall ? measureOverhang(ring, edges, ownIr) : null;
+  if (seen) {
+    const given = c.design.overhang, uneven = seen.max - seen.min > 50 ? ` (from ${seen.min} to ${seen.max} mm along the eaves; the design takes one)` : "";
+    if (given === undefined) {
+      c = { ...c, design: { ...c.design, overhang: seen.overhang } };
+      notes.push({ code: "I_OVERHANG", message: `overhang at the eaves ${seen.overhang} mm, measured from the outline to the outer face of the walls${uneven}.` });
+    } else if (given < seen.min - 50 || given > seen.max + 50) notes.push({ code: "W_OVERHANG", message: `design.overhang ${given} mm, but the outline lies ${seen.overhang} mm outside the walls${uneven}.` });
+  }
   const openings = collectOpenings(c, planOk, levelNo, notes);
   const levelNameOf = resolved?.levels.find((l) => l.level === levelNo)?.name;
   const ridgeRuns = sk.lines.filter((l) => l.kind === "ridge").map((l) => Math.max(l.a.run, l.b.run)), rise = Math.max(0, ...sk.lines.map((l) => Math.max(l.a.run, l.b.run))) * tan;
@@ -436,14 +435,31 @@ export function planPolygonRoof(source, config, opts = {}) {
   return frame;
 }
 
-/** `pitch: "rooms"`: the roof is as steep as the attic rooms need it, so that one can just stand at their edges. */
+/** The eaves outline: the config's, else the roof drawn in the plan, else the exterior walls and the overhang. */
+function eavesRing(source, c, opts) {
+  if (c.outline) return { ring: c.outline.map(([x, y]) => ({ x, y })), levelNo: c.level };
+  const { levels, diagnostics } = resolvePlan(source, { world: opts.world });
+  const errors = diagnostics.filter((d) => d.severity === "error");
+  if (errors.length) throw new Error("The plan does not compile: " + errors.map((e) => e.message).join("; "));
+  const level = c.level === undefined ? levels.at(-1) : levels.find((l) => l.level === c.level);
+  if (!level) throw new Error(`The plan has no level ${c.level}.`);
+  const roofs = level.ir.elements.filter((e) => e.kind === "roof"), roof = roofs[c.roof ?? 0];
+  if (roof) return { ring: roof.ring.map((p) => ({ x: p.x, y: p.y })), levelNo: level.level };
+  const walls = c.roof ? null : outlineFromWalls(level.ir, c.design?.overhang ?? OVERHANG);
+  if (!walls) throw new Error(`Level ${level.level} has no roof${c.roof ? ` ${c.roof}` : " and no closed exterior wall"}; give polygonRoof.outline or write \`roof polygon …\` in the plan.`);
+  return { ring: walls.ring, levelNo: level.level, fromWall: walls.wall };
+}
+
+/** `pitch: "rooms"`, also without a pitch: the roof is as steep as the attic rooms need it, so that one can just stand at their edges. */
 function pitchFromRooms(source, config, opts) {
   const c = config.polygonRoof, headroom = c.headroom ?? 1950;
   if (c.ridges === "level") throw new Error('polygonRoof.pitch "rooms" gives every eave one pitch: leave out ridges "level".');
-  if (!(c.eaves !== undefined || c.ridgeHeight !== undefined)) throw new Error('polygonRoof.pitch "rooms" needs a height to start from: ridgeHeight (measured) or eaves.');
+  if (!(c.eaves !== undefined || c.ridgeHeight !== undefined)) throw new Error('polygonRoof.pitch "rooms" (also when pitch is left out) needs a height to start from: ridgeHeight or eaves; or give the pitch in degrees.');
   const plan = source ? resolvePlan(source, { world: opts.world }) : null;
-  const { design: _design, ...bare } = c;
-  const probe = planPolygonRoof(source, { ...config, polygonRoof: { ...bare, pitch: 45, eaves: 0, ridgeHeight: undefined } }, opts);
+  const bad = plan?.diagnostics.filter((d) => d.severity === "error") ?? [];
+  if (bad.length) throw new Error("The plan does not compile: " + bad.map((e) => e.message).join("; "));
+  const { design: _design, ...bare } = c, { ring, levelNo } = eavesRing(source, c, opts);
+  const probe = planPolygonRoof(source, { ...config, polygonRoof: { ...bare, outline: ring.map((p) => [p.x, p.y]), level: levelNo, pitch: 45, eaves: 0, ridgeHeight: undefined } }, opts);
   const ir = plan?.levels.find((l) => l.level === probe.level)?.ir;
   let depth = c.rafter?.depth ?? 160, frame, pitch;
   for (let i = 0; i < 4; i++) { // the pitch depends a little on the rafters' depth, and that on the pitch

@@ -1,5 +1,16 @@
 # Release notes: archlang-roof
 
+## 0.17.0 (2026-12-25)
+
+Polygon roof: less to type in, more read from the plan. A plan, the ridge height and the snow data are now enough.
+
+- `outline` may be left out without a `roof polygon` in the plan: the storey's closed exterior wall and the overhang give it
+  (`I_OUTLINE_WALLS`).
+- `pitch` may be left out: the attic rooms set it, as with `"rooms"`.
+- Changed: without `design.overhang` the overhang is measured from the outline to the walls (`I_OVERHANG`) instead of taken as
+  500 mm; loads and sections can differ where it is not 500. A given one that does not fit the walls gives `W_OVERHANG`.
+- Fixed: with `"pitch": "rooms"` a plan that does not compile is reported as such, not as one without habitable rooms.
+
 ## 0.16.4 (2026-12-25)
 
 - Changed: a ridge height given by the planner comes first. With both `ridgeHeight` and `eaves` the eaves line now follows

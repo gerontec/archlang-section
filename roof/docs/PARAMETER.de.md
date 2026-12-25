@@ -113,9 +113,9 @@ geraden Skelett.
 | --- | --- | --- |
 | `level` | Das Geschoss, auf dem das Dach steht (seine Wände tragen es) | oberstes |
 | `roof` | Index des `roof polygon` auf dem Geschoss, wenn kein `outline` | 0 |
-| `outline` | Traufumriss `[[x, y], …]`, rechtwinklig | das `roof polygon` des Plans |
+| `outline` | Traufumriss `[[x, y], …]`, rechtwinklig | das `roof polygon` des Plans; ohne ein solches die geschlossene Außenwand des Geschosses, Außenkante um `design.overhang` nach außen versetzt (`I_OUTLINE_WALLS`) |
 | `edges` | Je Umrisskante `eave` (Traufe) oder `gable` (Giebel), Kante i von Punkt i nach i+1; oder `"auto"`: die einfachste Dachform, siehe unten | `"auto"` |
-| `pitch` | Dachneigung in Grad, alle Traufen gleich; oder eine Liste, je Umrisskante ein Wert (dann auch `edges` als Liste): Grad, eine genaue Steigung `{ rise, run }`, `null` beim Giebel | Pflicht |
+| `pitch` | Dachneigung in Grad, alle Traufen gleich; oder eine Liste, je Umrisskante ein Wert (dann auch `edges` als Liste): Grad, eine genaue Steigung `{ rise, run }`, `null` beim Giebel | `"rooms"` (siehe `headroom`), das braucht `ridgeHeight` oder `eaves` |
 | `ridges` | `"level"`: alle Firste so hoch wie der höchste. Das Tool macht die Traufflächen jedes niedrigeren Firsts steiler, die Traufhöhe bleibt (`I_RIDGES_LEVEL` nennt die Neigungen). Mit `edges: "auto"` werden die Dachformen so verglichen | keiner |
 | `thickness` | Lotrechte Dicke des 3D-Körpers (`--mesh`), mm | 200 |
 | `eaves` | Höhe der Trauflinie (Oberkante Sparren am Umriss, also an der Spitze des Überstands) über dem Fußboden des Geschosses | aus `ridgeHeight`, sonst 0 mit `W_NO_EAVES_HEIGHT` |
@@ -154,7 +154,7 @@ mit den Giebeln an den Flügelenden. Die Notiz `I_EDGES_AUTO` nennt die gewählt
 | `stockLength` | Nur `"simple"`: längstes verfügbares Pfettenholz, mm; längere Pfetten werden über einer Stütze gestoßen | 8000 (ANGENOMMEN) |
 | `purlinAt` | Nur `"simple"`: Lage der Mittelpfette zwischen Traufe (0) und First (1) | Trennwände des Dachgeschosses, sonst 0,6 |
 | `g` | Eigengewicht je m² Dachfläche (Deckung, Lattung, Dämmung, Sparren) | 1,0 |
-| `overhang` | Fußpfette innerhalb der Trauflinie, im Grundriss entlang des Sparrens | 500 |
+| `overhang` | Fußpfette innerhalb der Trauflinie, im Grundriss entlang des Sparrens. Passt der Wert nicht zu den Wänden, kommt `W_OVERHANG` | gemessen vom Umriss bis zur Außenkante der Wände (`I_OVERHANG`), sonst 500 |
 | `material` | Sparren, Wechsel, Wechselsparren | `C24` |
 | `beams` | Firstpfetten, Grat- und Kehlsparren | `GL24h` |
 | `serviceClass` | Nutzungsklasse 1, 2 oder 3 | 1 |
@@ -306,6 +306,8 @@ Ein Lastpunkt (`supports`, `feet`, `maxPoints`):
 | `W_NO_EAVES_HEIGHT` | Weder `eaves` noch `ridgeHeight` angegeben: Höhen zählen ab der Trauflinie |
 | `W_RIDGE_HEIGHT` | `eaves` passt nicht zu `ridgeHeight`: Der First hat Vorrang, die Trauflinie wird verschoben |
 | `I_HEIGHTS` | Trauflinie und jeder First über dem Fußboden |
+| `I_OUTLINE_WALLS` | Kein Dach gezeichnet: Der Umriss kommt aus den Außenwänden |
+| `I_OVERHANG`, `W_OVERHANG` | Der an der Traufe gemessene Überstand; der angegebene passt nicht zu den Wänden |
 | `I_PITCH_ROOMS` | Die aus den Dachzimmern abgeleitete Neigung und das maßgebende Zimmer |
 | `I_HEADROOM`, `W_HEADROOM` | Lichte Höhe am niedrigsten Rand jedes Dachzimmers; weniger als `headroom` |
 | `I_DESIGN` | Lasten und gewählte Querschnitte |

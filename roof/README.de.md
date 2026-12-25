@@ -243,7 +243,8 @@ Grate und Kehlen, dann möglichst kleine Giebelwände (siehe [docs/PARAMETER.de.
 schmaleren Flügel aus, sodass die Firste ohne Absatz zusammentreffen. `--mesh` schreibt das Dach als
 geschlossenen Körper für 3D.
 
-Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`. Kante i läuft von Punkt i zu Punkt
+Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`, ohne ein solches die Außenwände und den
+Überstand. Ohne `pitch` geben die Dachzimmer die Neigung vor: so steil, dass man an ihrem Rand gerade noch stehen kann. Kante i läuft von Punkt i zu Punkt
 i+1; `eaves` ist die Traufhöhe über dem Fußboden der Ebene; `minJack` (Standard 300) lässt kürzere Schifter weg.
 
 **Zwei Bauweisen.** Mit `design`-Block wählt `design.frame`, welche gezeichnet wird:
