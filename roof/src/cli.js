@@ -44,8 +44,9 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
                    default). Rudimentary: check it in a viewer
   --mesh           polygon roof: also write <prefix>.roof.obj, the roof as one closed solid for a
                    3D view (metres, y up), and the same mesh as "mesh" in <prefix>.frame.json (mm)
-  --simple         polygon roof: frame it as before glulam: slender solid purlins on posts, collar ties
-                   and struts, no ridge beam (the same as polygonRoof.design.frame "simple")
+  --simple         polygon roof: frame it as before glulam, even if the config says design.frame "ridge": slender
+                   solid purlins on posts, collar ties and struts, no ridge beam. This is also
+                   the default (design.frame left out or "auto")
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);

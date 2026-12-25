@@ -102,8 +102,16 @@ test("simple frame: headers and trimmers are doubled and stay clear of the chimn
   for (const p of f.design.posts.filter((q) => q.floorBeam)) assert.equal(p.floorBeam.span, 8000); // across, as the rafters
 });
 
+test('simple frame: the default, also as "auto" and with edges "auto"; ridge beams only when asked for', () => {
+  const kind = (design, more) => { const f = planPolygonRoof(src(), { polygonRoof: { ...RECT, ...more, design: { sk: 2.0, ...design } } }); return [f.design.frame, kinds(f, "ridge beam").length > 0]; };
+  assert.deepEqual(kind({}), ["simple", false]);
+  assert.deepEqual(kind({ frame: "auto" }), ["simple", false]);
+  assert.deepEqual(kind({}, { edges: "auto" }), ["simple", false]);
+  assert.equal(kind({ frame: "ridge" })[1], true);
+});
+
 test("simple frame: wrong settings are refused", () => {
-  assert.throws(() => run(src(), { frame: "alt" }), /"ridge".*"simple"/);
+  assert.throws(() => run(src(), { frame: "alt" }), /"simple".*"ridge"/);
   assert.throws(() => run(src(), { postSpacing: 100 }), /postSpacing/);
   assert.throws(() => run(src(), { stockLength: 100 }), /stockLength/);
   assert.throws(() => run(src(), { purlinAt: 2 }), /purlinAt/);

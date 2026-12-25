@@ -16,7 +16,8 @@
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
 //   minJack   shortest jack rafter kept, along the slope (mm, default 300)
 //   design    the preliminary design and roof loads (src/polydesign.js): snow { zone, altitude } or sk, g, ...
-//             design.frame "simple": slender purlins on posts instead of glulam ridge beams (src/simpleframe.js)
+//             design.frame "auto" (the default) or "simple": slender purlins on posts, the old way (src/simpleframe.js);
+//             "ridge": glulam ridge beams
 //   openings  [{ label, kind: "chimney" | "window", at: [x, y], size: [w, h] }] plan rectangles through the
 //             roof; besides them the plan's `wall … chimney` rings on the roof's storey, and with
 //             chimneysFromColumns its `column`s (a plan that draws its stacks as columns)
@@ -260,7 +261,8 @@ export function planPolygonRoof(source, config, opts = {}) {
   const step = rafter.width + rafter.clear;
   let skipped = 0, nHeader = 0;
   // the simple frame: headers doubled, and the rafters of faces that meet in a ridge opposite each other (collar ties)
-  const simpleFrame = c.design?.frame === "simple", hw = simpleFrame ? 2 * rafter.width : rafter.width;
+  const simpleFrame = !!c.design && c.design.frame !== "ridge", // left out or "auto": the old way
+     hw = simpleFrame ? 2 * rafter.width : rafter.width;
   const phase = {};
   if (simpleFrame) for (const f of sk.faces) {
     const e = sk.edges[f.edge], ax = Math.abs(e.dir.x) > 0.5 ? "x" : "y", gs = f.poly.map((p) => p[ax]);
@@ -365,8 +367,8 @@ export function planPolygonRoof(source, config, opts = {}) {
     members, notes,
   };
   if (c.design) {
-    if (c.design.frame !== undefined && !["ridge", "simple"].includes(c.design.frame)) throw new Error('polygonRoof.design.frame: "ridge" (ridge beams, the default) or "simple" (purlins on posts).');
-    const simple = c.design.frame === "simple";
+    if (c.design.frame !== undefined && !["auto", "simple", "ridge"].includes(c.design.frame)) throw new Error('polygonRoof.design.frame: "auto" (the default) or "simple": purlins on posts; "ridge": glulam ridge beams.');
+    const simple = simpleFrame;
     const d = (simple ? designSimpleFrame : designPolygonRoof)(frame, c.design, c, planOk);
     frame.design = d;
     notes.push({ code: "I_DESIGN", message: `preliminary design: sk ${d.sk.toFixed(2)} kN/m2${c.design.snow ? ` (zone ${c.design.snow.zone ?? "3"}, ${c.design.snow.altitude} m)` : ""}, snow on the roof ${d.s.toFixed(2)} kN/m2 (mu1 ${d.mu1.toFixed(2)}), g ${d.g.toFixed(2)} kN/m2 of roof; roof ${d.areaSurface} m2, G ${d.totals.G} kN, S ${d.totals.S} kN; rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (${d.rafters.eta.toFixed(2)}), ${[...d.hipsValleys, ...d.ridgeBeams, ...(d.purlins ?? [])].map((x) => `${x.label} ${x.section.b}/${x.section.h} (${x.eta.toFixed(2)})`).join(", ")}. Not a structural proof.` });

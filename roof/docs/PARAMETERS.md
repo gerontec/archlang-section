@@ -142,7 +142,7 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 | --- | --- | --- |
 | `snow.zone`, `snow.altitude` | German snow zone and altitude in m: s_k after DIN EN 1991-1-3/NA | required, or `sk` |
 | `sk` | Ground snow load, kN/m² | from zone and altitude |
-| `frame` | `"ridge"`: (glulam) ridge beams from gable to gable; `"simple"`: slender middle purlins on posts, as before glulam, see below. CLI: `--simple` | `"ridge"` |
+| `frame` | `"auto"` and `"simple"`: the old way, slender middle purlins on posts, as before glulam, see below; `"ridge"`: (glulam) ridge beams from gable to gable, only when asked for. CLI: `--simple` overrides `"ridge"` | `"auto"` |
 | `postSpacing` | `"simple"` only: longest purlin span, mm | 3000 |
 | `stockLength` | `"simple"` only: longest purlin timber to be had, mm; longer purlins are spliced over a post | 8000 (ASSUMED) |
 | `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | the attic's partitions, else 0.6 |
@@ -162,7 +162,7 @@ Snow on the roof is s = μ1 · s_k (μ1 from the pitch), no drift. ULS 1.35 G + 
 Supports, unless `posts` / `freeEnds` say otherwise: a ridge beam rests on every exterior wall of `level`
 that crosses it (the gables) and runs on past them as a cantilever; an end inside the roof gets a post.
 
-**`"frame": "simple"`** (purlin roof on standing posts): no ridge beam. The rafters rest on the wall plate and one middle purlin
+**`"frame": "simple"`**, also `"auto"` or left out (purlin roof on standing posts): no ridge beam. The rafters rest on the wall plate and one middle purlin
 per roof face and lean on each other at the ridge. Purlins, hip and valley rafters are solid timber (`material`), the
 posts are checked for buckling. Read from the plan: the purlin line (an attic partition along the eave), the gable walls as supports,
 bearing walls below from 200 mm (a post goes there first), and stairs, doors and openings (no post there). Every post

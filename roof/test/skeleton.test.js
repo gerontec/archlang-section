@@ -66,7 +66,7 @@ test("design: roof loads from the snow and the dead load, every reaction placed,
   const f = planPolygonRoof("", { polygonRoof: {
     outline: [[0, 0], [10000, 0], [10000, 5000], [5000, 5000], [5000, 10000], [0, 10000]],
     edges: Array(6).fill("eave"), pitch: 45, eaves: 800,
-    design: { sk: 2.0, g: 1.0, posts: [[2500, 5000], [5000, 2500]] },
+    design: { frame: "ridge", sk: 2.0, g: 1.0, posts: [[2500, 5000], [5000, 2500]] },
   } });
   const d = f.design;
   // 75 m2 in plan; snow mu1 0.4 at 45 deg: S = 0.4 * 2.0 * 75 = 60 kN; G = 1.0 * 75 / cos 45 = 106 kN
@@ -95,7 +95,7 @@ test("design with the plan: the ridge beam rests on the gable walls it crosses, 
 }`;
   const f = planPolygonRoof(src, { polygonRoof: {
     level: 1, outline: [[-500, -500], [10500, -500], [10500, 6500], [-500, 6500]],
-    edges: ["eave", "gable", "eave", "gable"], pitch: 45, eaves: 800, design: { sk: 2.0 },
+    edges: ["eave", "gable", "eave", "gable"], pitch: 45, eaves: 800, design: { frame: "ridge", sk: 2.0 },
   } });
   const d = f.design;
   // the ridge, 11 m from gable edge to gable edge, rests on the two gable walls 0.5 m in: one span of 10 m
@@ -113,7 +113,7 @@ test("polygon roof: an opening cuts the rafters, headers carry them onto the tri
     level: 1, outline: [[0, 0], [10000, 0], [10000, 6000], [0, 6000]],
     edges: ["eave", "gable", "eave", "gable"], pitch: 45, eaves: 800,
     openings: [{ label: "Kamin", kind: "chimney", at: [4600, 1200], size: [900, 600] }],
-    design: { sk: 2.0 },
+    design: { frame: "ridge", sk: 2.0 },
   } });
   const hd = f.members.filter((m) => m.kind === "header");
   assert.equal(hd.length, 2);
@@ -219,7 +219,7 @@ test("mesh: the roof is one closed solid, its volume the plan area times the thi
 });
 
 test("design with a pitch per eave: snow and dead load per face", () => {
-  const f = planPolygonRoof("", { polygonRoof: { ...KOE, pitch: [LEVEL, null, LEVEL, 45, null, 45], design: { sk: 3.91, g: 1 } } });
+  const f = planPolygonRoof("", { polygonRoof: { ...KOE, pitch: [LEVEL, null, LEVEL, 45, null, 45], design: { frame: "ridge", sk: 3.91, g: 1 } } });
   const d = f.design;
   assert.deepEqual(d.byPitch.map((p) => [p.pitch, p.mu1]), [[45, 0.4], [53.52, 0.17]]);
   assert.ok(Math.abs(d.byPitch.reduce((s, p) => s + p.areaPlan, 0) - 159.39) < 0.02);
@@ -242,7 +242,7 @@ test("T: the shoulders' faces meet over the wing without overlapping, and withou
 });
 
 test("the largest point loads: two ridges that end on one post are one point; labelled in kN on the plan", () => {
-  const f = planPolygonRoof("", { polygonRoof: { ...KOE, pitch: [LEVEL, null, LEVEL, 45, null, 45], design: { sk: 3.91, g: 1 } } });
+  const f = planPolygonRoof("", { polygonRoof: { ...KOE, pitch: [LEVEL, null, LEVEL, 45, null, 45], design: { frame: "ridge", sk: 3.91, g: 1 } } });
   const d = f.design, at = d.supports.filter((q) => q.at.x === 4250 && Math.abs(q.at.y - 8063) < 2);
   assert.equal(at.length, 2);
   assert.equal(d.maxPoints[0].under, "F2 + F4");
