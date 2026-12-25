@@ -148,6 +148,56 @@ test("framing plan: the bearing walls below are dashed, the purlins' bearings ma
   assert.ok(!bare.includes("walls-below") && !bare.includes("Bearing walls"));
 });
 
+test("a measured ridge height sets the eaves, or checks them; ridges of wings of different width keep their own height", () => {
+  const L = { level: 0, pitch: 45, edges: ["eave", "gable", "eave", "eave", "gable", "eave"], outline: [[-600, 4450], [15000, 4450], [15000, 11675], [9100, 11675], [9100, 17250], [-600, 17250]] };
+  const go = (o) => planPolygonRoof("", { polygonRoof: { ...L, ...o, design: { sk: 3.91, overhang: 600 } } });
+  const note = (f, code) => f.notes.find((n) => n.code === code)?.message;
+  const f = go({ ridgeHeight: 4950 });
+  assert.equal(f.eaves, 100);
+  assert.deepEqual([...new Set(f.lines.filter((l) => l.kind === "ridge").map((l) => l.a.z))].sort(), [3712, 4950].map((z) => z).sort());
+  assert.match(note(f, "I_HEIGHTS"), /eaves line \+0\.10 m \(from ridgeHeight\).*3\.71.*4\.95/);
+  assert.equal(note(f, "W_RIDGE_HEIGHT") ?? note(f, "W_NO_EAVES_HEIGHT"), undefined);
+  assert.deepEqual(f.design.fails, []);
+  assert.match(polygonRoofSvg(f), />\+4\.95</);
+  assert.match(note(go({ eaves: 800, ridgeHeight: 4950 }), "W_RIDGE_HEIGHT"), /\+5\.65 m, but .*\+4\.95 m.*\+0\.10 m/);
+  assert.equal(note(go({ eaves: 100, ridgeHeight: 4950 }), "W_RIDGE_HEIGHT"), undefined);
+  assert.match(note(go({}), "W_NO_EAVES_HEIGHT"), /ridgeHeight/);
+  assert.equal(go({ ridgeHeight: 4950, ridges: "level" }).lines.filter((l) => l.kind === "ridge").every((l) => l.a.z === 4950), true);
+  assert.throws(() => go({ ridgeHeight: "5 m" }), /ridgeHeight/);
+});
+
+test("the attic rooms set the pitch: one can just stand at their edges", () => {
+  // 8 m wide house, a bedroom between knee walls 1.5 m in from the walls' axes, storage beside it
+  const plan = `plan "t" { units mm
+    level 0 "Attic" height 2500 {
+      wall id=aw exterior thickness 300 { (0, 0) (10000, 0) (10000, 8000) (0, 8000) close }
+      wall id=k1 partition thickness 100 { (150, 1500) (9850, 1500) }
+      wall id=k2 partition thickness 100 { (150, 6500) (9850, 6500) }
+      room id=r polygon (0, 1500) (10000, 1500) (10000, 6500) (0, 6500) label "Bedroom" uses bedroom
+      room id=s polygon (0, 0) (10000, 0) (10000, 1500) (0, 1500) label "Store" uses storage
+    }
+  }`;
+  const go = (o) => planPolygonRoof(plan, { polygonRoof: { level: 0, outline: [[-500, -500], [10500, -500], [10500, 8500], [-500, 8500]], edges: ["eave", "gable", "eave", "gable"], ...o, design: { sk: 2 } } });
+  const msg = (f, code) => f.notes.find((n) => n.code === code)?.message;
+  const f = go({ pitch: "rooms", eaves: 200 });
+  assert.equal(f.headroom.length, 1); // not the store
+  assert.ok(Math.abs(f.headroom[0].clear - 1950) <= 40, JSON.stringify(f.headroom));
+  assert.match(msg(f, "I_PITCH_ROOMS"), /Bedroom.*ASSUMED/);
+  // by hand: 1500 + 50 + 1 + 500 mm of run, less the rafter on the slant
+  const t = Math.tan((f.pitch * Math.PI) / 180), h = f.design.rafters.section.h;
+  assert.ok(Math.abs(200 + 2051 * t - h * Math.hypot(1, t) - f.headroom[0].clear) <= 1);
+  assert.ok(go({ pitch: "rooms", eaves: 200, headroom: 2200 }).pitch > f.pitch); // taller people, steeper roof
+  // from the ridge it gives the same roof back
+  const top = Math.max(...f.lines.map((l) => l.a.z));
+  assert.equal(go({ pitch: "rooms", ridgeHeight: top }).pitch, f.pitch);
+  // a given pitch is only checked
+  assert.match(msg(go({ pitch: 30, eaves: 200, headroom: 1950 }), "W_HEADROOM"), /Bedroom/);
+  assert.equal(msg(go({ pitch: f.pitch, eaves: 200, headroom: 1950 }), "W_HEADROOM"), undefined);
+  assert.throws(() => go({ pitch: "rooms" }), /ridgeHeight.*eaves/);
+  assert.throws(() => go({ pitch: "rooms", eaves: 200, ridges: "level" }), /level/);
+  assert.throws(() => go({ pitch: "rooms", eaves: 200, headroom: 9000 }), /no pitch from 20 to 70/);
+});
+
 test("simple frame: wrong settings are refused", () => {
   assert.throws(() => run(src(), { frame: "alt" }), /"simple".*"ridge"/);
   assert.throws(() => run(src(), { postSpacing: 100 }), /postSpacing/);

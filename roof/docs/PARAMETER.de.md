@@ -118,7 +118,9 @@ geraden Skelett.
 | `pitch` | Dachneigung in Grad, alle Traufen gleich; oder eine Liste, je Umrisskante ein Wert (dann auch `edges` als Liste): Grad, eine genaue Steigung `{ rise, run }`, `null` beim Giebel | Pflicht |
 | `ridges` | `"level"`: alle Firste so hoch wie der höchste. Das Tool macht die Traufflächen jedes niedrigeren Firsts steiler, die Traufhöhe bleibt (`I_RIDGES_LEVEL` nennt die Neigungen). Mit `edges: "auto"` werden die Dachformen so verglichen | keiner |
 | `thickness` | Lotrechte Dicke des 3D-Körpers (`--mesh`), mm | 200 |
-| `eaves` | Höhe der Traufe über dem Fußboden des Geschosses | 0, mit `W_NO_EAVES_HEIGHT` |
+| `eaves` | Höhe der Trauflinie (Oberkante Sparren am Umriss, also an der Spitze des Überstands) über dem Fußboden des Geschosses | aus `ridgeHeight`, sonst 0 mit `W_NO_EAVES_HEIGHT` |
+| `ridgeHeight` | Gemessener höchster First über dem Fußboden des Geschosses, Oberkante Sparren, mm. Ohne `eaves` ergibt sich daraus die Traufhöhe; sind beide angegeben, vergleicht das Tool sie (`W_RIDGE_HEIGHT` ab 50 mm). Ohne `ridges: "level"` bleibt der First eines schmaleren Flügels tiefer | keiner |
+| `headroom` | Lichte Höhe am Rand der Dachzimmer, Fußboden bis Unterkante Sparren, mm. **`"pitch": "rooms"`** leitet daraus die Neigung ab: auf ein halbes Grad so, dass man am niedrigsten Zimmerrand gerade noch stehen kann, ausgehend von `ridgeHeight` oder `eaves` (eines davon ist nötig). Bei einer Neigung in Grad wird nur geprüft (`W_HEADROOM`). Zimmer sind die `room`s des Geschosses, deren `uses` nicht nur Lager, Flur und Ähnliches sind | 1950 bei `"rooms"` (ANGENOMMEN), sonst keine Prüfung |
 | `rafter.width`, `.depth`, `.clear` | Sparrenquerschnitt und lichter Abstand | 100, 200, 680 |
 | `ridgeBeam`, `hipRafter`, `valleyRafter` | Querschnitte `{ width, depth }` von Firstpfette, Grat- und Kehlsparren (Startwerte bei Bemessung) | 160/240, 120/240, 120/240 |
 | `minJack` | Schifter, die entlang der Neigung kürzer sind, entfallen | 300 |
@@ -225,7 +227,7 @@ Jeder Lauf gibt die Notizen auf der Konsole aus; ein Code mit `E_` bricht ab.
 | Feld | Inhalt |
 | --- | --- |
 | `type` | `"polygon"` |
-| `level`, `pitch`, `eaves` | Wie konfiguriert; `pitch` bei verschiedenen Neigungen als Liste je Kante (`null` am Giebel) |
+| `level`, `pitch`, `eaves` | Wie konfiguriert (`eaves` auch, wenn es aus `ridgeHeight` folgt; `datum` `floor` oder `eaves` sagt, ab wo Höhen zählen, `levelName` das Geschoss); `pitch` bei verschiedenen Neigungen als Liste je Kante (`null` am Giebel) |
 | `outline` | `[{ x, y }]` |
 | `edges` | `[{ from, to, kind }]`, `kind` `eave` / `gable` (bei `"auto"` die gewählten) |
 | `walls` | Die tragenden Mauern unter dem Dach, aus dem Plan: `level`, `id`, `t` (mm), `exterior`, Achse `a`, `b`. Im Dachplan gestrichelt, die Auflager der Pfetten markiert |
@@ -301,7 +303,11 @@ Ein Lastpunkt (`supports`, `feet`, `maxPoints`):
 | `N_CHIMNEY_TRIMMED`, `N_OPENING_TRIMMED` | Eine Öffnung kappt Sparren; Wechsel auf die Wechselsparren |
 | `W_NO_RAFTER_BESIDE` | Kein durchgehender Sparren auf einer Seite der Öffnung: kein Wechsel |
 | `W_HEADER_OFF_TRIMMER` | Ein Wechsel läge hinter dem Ende eines Wechselsparrens (kurzer Schifter): nicht gesetzt |
-| `W_NO_EAVES_HEIGHT` | Kein `eaves` angegeben |
+| `W_NO_EAVES_HEIGHT` | Weder `eaves` noch `ridgeHeight` angegeben: Höhen zählen ab der Trauflinie |
+| `W_RIDGE_HEIGHT` | `eaves` und Neigung führen nicht zum gemessenen `ridgeHeight` |
+| `I_HEIGHTS` | Trauflinie und jeder First über dem Fußboden |
+| `I_PITCH_ROOMS` | Die aus den Dachzimmern abgeleitete Neigung und das maßgebende Zimmer |
+| `I_HEADROOM`, `W_HEADROOM` | Lichte Höhe am niedrigsten Rand jedes Dachzimmers; weniger als `headroom` |
 | `I_DESIGN` | Lasten und gewählte Querschnitte |
 | `I_MAX_POINTS` | Die größten Punktlasten |
 | `I_LOAD_DELTA` | Lastpunkte alte Bauweise / Leimholz und ihr Unterschied |

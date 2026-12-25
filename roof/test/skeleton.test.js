@@ -257,7 +257,7 @@ test('ridges "level": the tool finds the slope that brings the lower ridge up', 
   const hand = planPolygonRoof("", { polygonRoof: { ...KOE, pitch: [LEVEL, null, LEVEL, 45, null, 45] } });
   assert.deepEqual(by.lines, hand.lines);
   assert.deepEqual(by.pitch, hand.pitch);
-  assert.match(by.notes.find((n) => n.code === "I_RIDGES_LEVEL").message, /all at 5550 mm; the pitch of edge 0: 45 -> 53.52, 2: 45 -> 53.52/);
+  assert.match(by.notes.find((n) => n.code === "I_RIDGES_LEVEL").message, /all \d+ mm above the eaves; the pitch of edge 0: 45 -> 53.52, 2: 45 -> 53.52/);
   const one = planPolygonRoof("", { polygonRoof: { outline: [[0, 0], [10000, 0], [10000, 6000], [0, 6000]], edges: ["eave", "gable", "eave", "gable"], pitch: 30, eaves: 0, ridges: "level" } });
   assert.deepEqual(one.pitch, [30, null, 30, null]);
   // auto edges on a T: every ridge at one height

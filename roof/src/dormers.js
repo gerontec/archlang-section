@@ -11,6 +11,8 @@
 // outdoor, technical and parking uses.
 
 const NOT_HABITABLE = new Set(["storage", "circulation", "void", "outdoor", "technical", "utility", "parking", "garage", "shaft"]);
+/** A room people live in: it has uses, and not only storage, circulation and the like. */
+export const habitable = (r) => (r.uses ?? []).length > 0 && !r.uses.every((u) => NOT_HABITABLE.has(u));
 
 /** u-intervals where the line v = const crosses the polygon (local u/v points). */
 function crossings(poly, v) {
@@ -37,7 +39,7 @@ export function dormersFromPlan(ir, axis, ridge, box, o = {}) {
   const minDepth = o.minDepth ?? 300, minWidth = o.minWidth ?? 800, step = o.step ?? 50;
   const maxWidth = o.maxWidth ?? (box.v1 - box.v0) / 2;
   const rooms = ir.elements.filter((e) => e.kind === "room" && (e.poly || e.size))
-    .filter((r) => !(r.uses ?? []).every((u) => NOT_HABITABLE.has(u)) && (r.uses ?? []).length)
+    .filter(habitable)
     .map((r) => ({
       id: r.id ?? r.label,
       poly: (r.poly ?? [r.at, { x: r.at.x + r.size.w, y: r.at.y }, { x: r.at.x + r.size.w, y: r.at.y + r.size.h }, { x: r.at.x, y: r.at.y + r.size.h }]).map(L),

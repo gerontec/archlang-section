@@ -1,5 +1,15 @@
 # Release notes: archlang-roof
 
+## 0.16.3 (2026-12-25)
+
+- Polygon roof: `ridgeHeight`, the highest ridge as measured above the storey's floor. The eaves' height follows from it; if
+  `eaves` is given too, `W_RIDGE_HEIGHT` says when the two do not fit together, so an assumed eaves height no longer
+  passes unnoticed. `I_HEIGHTS` lists the eaves line and every ridge.
+- Polygon roof: `"pitch": "rooms"`. The attic rooms set the pitch, as a carpenter would: just steep enough to stand at their
+  edges (`headroom`, default 1950 mm, assumed). `I_HEADROOM` always names the clear height at each attic room's lowest edge.
+- The framing plan says what its heights count from (the floor of which storey, or the eaves).
+- Fixed: a short rafter stub between a chimney and a valley was left hanging on a header past its trimmer.
+
 ## 0.16.2 (2026-12-25)
 
 - The framing plan of the polygon roof shows the bearing walls below as dashed hidden edges, taken from the plan (the roof's
