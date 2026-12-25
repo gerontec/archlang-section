@@ -259,6 +259,15 @@ export function planPolygonRoof(source, config, opts = {}) {
   // rafters on every eave face, at the clear spacing along its eave
   const step = rafter.width + rafter.clear;
   let skipped = 0, nHeader = 0;
+  // the simple frame: headers doubled, and the rafters of faces that meet in a ridge opposite each other (collar ties)
+  const simpleFrame = c.design?.frame === "simple", hw = simpleFrame ? 2 * rafter.width : rafter.width;
+  const phase = {};
+  if (simpleFrame) for (const f of sk.faces) {
+    const e = sk.edges[f.edge], ax = Math.abs(e.dir.x) > 0.5 ? "x" : "y", gs = f.poly.map((p) => p[ax]);
+    const g0 = Math.min(...gs), len = Math.max(...gs) - g0, span = len - rafter.width;
+    if (span < 0 || len <= (phase[ax]?.len ?? 0)) continue;
+    phase[ax] = { len, at: g0 + rafter.width / 2 + (span - Math.floor(span / step) * step) / 2 };
+  }
   const TOL = 2;
   for (const f of sk.faces) {
     const e = sk.edges[f.edge];
@@ -276,8 +285,13 @@ export function planPolygonRoof(source, config, opts = {}) {
     });
     const span = s1 - s0 - rafter.width;
     if (span < 0) continue;
-    const n = Math.floor(span / step) + 1;
-    const first = s0 + rafter.width / 2 + (span - (n - 1) * step) / 2;
+    let n = Math.floor(span / step) + 1;
+    let first = s0 + rafter.width / 2 + (span - (n - 1) * step) / 2;
+    if (simpleFrame) {
+      const ax = Math.abs(e.dir.x) > 0.5 ? "x" : "y", s = (phase[ax].at - e.a[ax]) * e.dir[ax], lo = s0 + rafter.width / 2;
+      first = s + Math.ceil((lo - s) / step - 1e-6) * step;
+      n = Math.floor((s1 - rafter.width / 2 - first) / step + 1e-6) + 1;
+    }
     for (let k = 0; k < n; k++) {
       const s = first + k * step;
       const p = { x: e.a.x + e.dir.x * s, y: e.a.y + e.dir.y * s };
@@ -293,15 +307,15 @@ export function planPolygonRoof(source, config, opts = {}) {
       const kind = bottom === "valley" ? (top === "hip" ? "cripple jack" : "valley jack") : top === "hip" ? "hip jack" : "rafter";
       // the openings it crosses: cut a rafter's width clear of each
       const hit = ops.filter((q) => Math.min(s + rafter.width / 2, q.s1) - Math.max(s - rafter.width / 2, q.s0) > TOL && q.t1 > t0 + TOL && q.t0 < t1 - TOL);
-      const gaps = hit.map((q) => [q.t0 - rafter.width, q.t1 + rafter.width]);
+      const gaps = hit.map((q) => [q.t0 - hw, q.t1 + hw]);
       const pieces = subtractRanges(t0, t1, gaps);
       for (const q of ops) if (!hit.includes(q)) q.whole.push({ s, t0, t1 });
       for (const q of hit) q.cut.push({ s, t0, t1 });
       for (const [u0, u1] of pieces) {
         if (hit.length && (u1 - u0) / cos < (c.minJack ?? 300)) { skipped++; continue; }
         const pa = { x: p.x + e.n.x * u0, y: p.y + e.n.y * u0 }, pb = { x: p.x + e.n.x * u1, y: p.y + e.n.y * u1 };
-        const hLo = u0 > t0 + 1 ? hit.find((q) => Math.abs(q.t1 + rafter.width - u0) < 1) : null;
-        const hHi = u1 < t1 - 1 ? hit.find((q) => Math.abs(q.t0 - rafter.width - u1) < 1) : null;
+        const hLo = u0 > t0 + 1 ? hit.find((q) => Math.abs(q.t1 + hw - u0) < 1) : null;
+        const hHi = u1 < t1 - 1 ? hit.find((q) => Math.abs(q.t0 - hw - u1) < 1) : null;
         members.push({
           kind: hit.length ? `${kind}, cut` : kind, face: f.edge, top: hHi ? "header" : top, bottom: hLo ? "header" : bottom,
           ...(hLo ? { headerLow: hLo.o.label } : {}), ...(hHi ? { headerHigh: hHi.o.label } : {}),
@@ -316,16 +330,19 @@ export function planPolygonRoof(source, config, opts = {}) {
       const lo = q.whole.filter((w) => w.s + rafter.width / 2 <= q.s0 + TOL).sort((x2, y2) => y2.s - x2.s)[0];
       const hi = q.whole.filter((w) => w.s - rafter.width / 2 >= q.s1 - TOL).sort((x2, y2) => x2.s - y2.s)[0];
       if (!lo || !hi) { notes.push({ code: "W_NO_RAFTER_BESIDE", message: `${q.o.label}: no whole rafter on one side on face ${f.edge}; no headers.` }); continue; }
-      for (const [edge, th] of [["low", q.t0 - rafter.width / 2], ["high", q.t1 + rafter.width / 2]]) {
+      for (const [edge, th] of [["low", q.t0 - hw / 2], ["high", q.t1 + hw / 2]]) {
         const ends = members.filter((m) => m._f === f.edge && (edge === "low" ? m.headerHigh : m.headerLow) === q.o.label);
         if (!ends.length) continue; // the opening runs out past the rafters' end (a ridge, a hip): no header there
-        if (th < Math.max(lo.t0, hi.t0) || th > Math.min(lo.t1, hi.t1)) { notes.push({ code: "W_HEADER_OFF_TRIMMER", message: `${q.o.label}: the ${edge} header is past a trimmer's end on face ${f.edge}.` }); continue; }
+        const off = th < Math.max(lo.t0, hi.t0) || th > Math.min(lo.t1, hi.t1);
+        // a stub with no room for its header is left out: the boarding spans it
+        if (off && simpleFrame && ends.every((m) => m.length < 600)) { for (const m of ends) members.splice(members.indexOf(m), 1); skipped += ends.length; continue; }
+        if (off) { notes.push({ code: "W_HEADER_OFF_TRIMMER", message: `${q.o.label}: the ${edge} header is past a trimmer's end on face ${f.edge}.` }); continue; }
         const ha = at(lo.s + rafter.width / 2, th), hb = at(hi.s - rafter.width / 2, th);
         nHeader++;
         members.push({
           kind: "header", label: `W${nHeader}`, opening: q.o.label, face: f.edge, edge, trimmers: [lo.s, hi.s], _f: f.edge, _t: th,
           a: { x: r1(ha.x), y: r1(ha.y), z: r0(z(th)) }, b: { x: r1(hb.x), y: r1(hb.y), z: r0(z(th)) },
-          planLength: r0(hi.s - lo.s - rafter.width), length: r0(hi.s - lo.s - rafter.width), width: rafter.width, depth: rafter.depth,
+          planLength: r0(hi.s - lo.s - rafter.width), length: r0(hi.s - lo.s - rafter.width), width: hw, depth: rafter.depth,
         });
         for (const m of members.filter((m2) => m2._f === f.edge && (m2._s === lo.s || m2._s === hi.s) && !m2.kind.endsWith("cut"))) m.trimmer = true;
       }
@@ -357,9 +374,12 @@ export function planPolygonRoof(source, config, opts = {}) {
     for (const q of d.supports.filter((q) => q.warning)) notes.push({ code: "W_SUPPORT_NO_WALL", message: `${q.under} at (${q.at.x}, ${q.at.y}), ${q.Ed} kN: ${q.below.map((b) => `L${b.level} ${b.wall ?? "none"}`).join(", ")}: ${q.warning}.` });
     for (const q of d.supports.filter((q) => q.etaBearing > 1)) notes.push({ code: "W_MASONRY_BEARING", message: `${q.under} at (${q.at.x}, ${q.at.y}): bearing ${q.bearing} N/mm2 over fd ${d.masonry.fd}: a bearing plate or padstone.` });
     if (simple) {
-      notes.push({ code: "I_SIMPLE_FRAME", message: `purlin roof on standing posts: ${d.purlins.length} purlins (${d.purlins.map((p) => `${p.label} ${p.from}, spans to ${p.maxSpan} m`).join("; ")}), ${d.posts.length} posts, ${d.ties} collar ties, ${d.struts} struts; no ridge beam. Ties and struts are not designed.` });
+      notes.push({ code: "I_SIMPLE_FRAME", message: `purlin roof on standing posts: ${d.purlins.length} purlins (${d.purlins.map((p) => `${p.label} ${p.from}, spans to ${p.maxSpan} m`).join("; ")}), ${d.posts.length} posts, ${d.ties.count} collar ties on the rafter pairs (tension to ${d.ties.Ed} kN each), ${d.struts} struts; no ridge beam. The ties' nailing and the struts are not designed.` });
       const floor = d.posts.filter((p) => p.stands === "floor");
-      if (floor.length) notes.push({ code: "I_POST_ON_FLOOR", message: `${floor.map((p) => `${p.label} ${p.Ed} kN`).join(", ")}: on the attic floor beams between bearing walls; the beams are not checked.` });
+      if (floor.length) notes.push({ code: "I_POST_ON_FLOOR", message: `${floor.map((p) => `${p.label} ${p.Ed} kN${p.floorBeam ? ` (beam ${(p.floorBeam.span / 1000).toFixed(1)} m${p.floorBeam.partitions.length ? `, over ${p.floorBeam.partitions.map((w) => w.wall).join(", ")}` : ""})` : ""}`).join(", ")}: on the attic floor beams, which run with the rafters from bearing wall to bearing wall; the beams are not checked, nor whether a light partition under them (named) carries.` });
+      if (d.stronger.length) notes.push({ code: "I_RAFTER_UNTIED", message: `${d.stronger.length} rafter(s) with no rafter opposite to tie to (at a valley, hip or chimney): their own stronger section, up to ${d.stronger.map((q) => q.section).sort((p, q) => q.b * q.h - p.b * p.h).map((q) => `${q.b}/${q.h}`)[0]}.` });
+      const cut = d.purlins.filter((p) => p.splices.length);
+      if (cut.length) notes.push({ code: "I_PURLIN_SPLICE", message: `${cut.map((p) => `${p.label} at ${p.splices.join(", ")} m`).join("; ")}: spliced over a post or wall (halved joint on a bolster), reckoned as no bending through the joint.` });
       const lifts = d.feet.filter((q) => q.Ed < 0);
       if (lifts.length) notes.push({ code: "I_FOOT_LIFTS", message: `${lifts.map((q) => `${q.under} ${q.Ed} kN`).join(", ")}: the foot lifts, as the timber is reckoned free past its last post; tie it to the wall plate.` });
       const out = d.posts.filter((p) => p.stands === "outside");

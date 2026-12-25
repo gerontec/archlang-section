@@ -144,6 +144,7 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 | `sk` | Ground snow load, kN/m² | from zone and altitude |
 | `frame` | `"ridge"`: (glulam) ridge beams from gable to gable; `"simple"`: slender middle purlins on posts, as before glulam, see below. CLI: `--simple` | `"ridge"` |
 | `postSpacing` | `"simple"` only: longest purlin span, mm | 3000 |
+| `stockLength` | `"simple"` only: longest purlin timber to be had, mm; longer purlins are spliced over a post | 8000 (ASSUMED) |
 | `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | the attic's partitions, else 0.6 |
 | `g` | Permanent load per m² of roof surface (covering, battens, insulation, rafters) | 1.0 |
 | `overhang` | Wall plate inside the eaves line, plan, along the rafter | 500 |
@@ -166,8 +167,17 @@ per roof face and lean on each other at the ridge. Purlins, hip and valley rafte
 posts are checked for buckling. Read from the plan: the purlin line (an attic partition along the eave), the gable walls as supports,
 bearing walls below from 200 mm (a post goes there first), and stairs, doors and openings (no post there). Every post
 says what it stands on: `wall`, `floor` (floor beams, with the walls either side) or `outside` (under the
-overhang). **Not checked:** the floor beams under the posts, collar ties and struts (drawn only). Rafters above
-the purlin are taken as cantilevers, on the safe side.
+overhang). **Not checked:** the floor beams under the posts, the ties' nailing and the struts.
+
+Rules from the carpentry manual (TM 5-460, 1960, par. 45, 50, 53, 14):
+
+- a collar tie at the middle purlins holds every rafter pair; the rafters stand opposite each other at the ridge. The pair cannot
+  spread, so a rafter bends as a beam on wall plate, purlin and ridge; the tie is checked in tension (`ties`)
+- rafters with none opposite (at a valley, hip or chimney) are taken as cantilevers past the purlin and get a stronger section (`I_RAFTER_UNTIED`)
+- headers and trimmers are always at least doubled
+- floor beams run with the rafters from bearing wall to bearing wall; where two wings cross, the shorter way. Light partitions
+  under them are named, not counted as supports
+- purlins longer than `stockLength` are spliced over a post or wall, with no bending through the joint (`I_PURLIN_SPLICE`)
 
 ## Lean-to roof
 

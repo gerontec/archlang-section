@@ -149,6 +149,7 @@ mit den Giebeln an den Flügelenden. Die Notiz `I_EDGES_AUTO` nennt die gewählt
 | `sk` | Schneelast am Boden, kN/m² | aus Zone und Höhe |
 | `frame` | `"ridge"`: Firstpfetten (Leimholz) von Giebel zu Giebel; `"simple"`: schlanke Mittelpfetten auf Stützen wie vor dem Leimholz, siehe unten. CLI: `--simple` | `"ridge"` |
 | `postSpacing` | Nur `"simple"`: größte Stützweite der Pfetten, mm | 3000 |
+| `stockLength` | Nur `"simple"`: längstes verfügbares Pfettenholz, mm; längere Pfetten werden über einer Stütze gestoßen | 8000 (ANGENOMMEN) |
 | `purlinAt` | Nur `"simple"`: Lage der Mittelpfette zwischen Traufe (0) und First (1) | Trennwände des Dachgeschosses, sonst 0,6 |
 | `g` | Eigengewicht je m² Dachfläche (Deckung, Lattung, Dämmung, Sparren) | 1,0 |
 | `overhang` | Fußpfette innerhalb der Trauflinie, im Grundriss entlang des Sparrens | 500 |
@@ -172,8 +173,18 @@ Mittelpfette je Dachfläche und lehnen am First aneinander. Pfetten, Grat- und K
 die Stützen werden auf Knicken nachgewiesen. Aus dem Plan kommen: die Pfettenlinie (Trennwand des Dachgeschosses
 parallel zur Traufe), die Giebelmauern als Auflager, tragende Mauern darunter ab 200 mm (dort steht zuerst eine Stütze) sowie
 Treppen, Türen und Öffnungen (dort steht keine). Jede Stütze meldet, worauf sie steht: `wall`, `floor` (Deckenbalken, mit den
-Mauern beidseits) oder `outside` (unter dem Dachüberstand). **Nicht nachgewiesen:** Deckenbalken unter den Stützen, Zangen
-und Streben (nur gezeichnet). Sparren oberhalb der Mittelpfette sind auf der sicheren Seite als Kragarm gerechnet.
+Mauern beidseits) oder `outside` (unter dem Dachüberstand). **Nicht nachgewiesen:** Deckenbalken unter
+den Stützen, Nagelung der Zangen und Streben.
+
+Regeln aus dem Zimmererhandbuch (TM 5-460, 1960, Abs. 45, 50, 53, 14):
+
+- Jedes Sparrenpaar hält eine Zange auf Höhe der Mittelpfetten; die Sparren stehen sich am First gegenüber. Das Paar spreizt nicht,
+  der Sparren wirkt als Balken auf Fußpfette, Mittelpfette und First; die Zange wird auf Zug nachgewiesen (`ties`).
+- Sparren ohne Gegenüber (an Kehle, Grat, Kamin) rechnet das Tool oberhalb der Pfette als Kragarm und wählt sie stärker (`I_RAFTER_UNTIED`).
+- Wechsel und Wechselsparren sind immer mindestens doppelt.
+- Deckenbalken laufen mit den Sparren von tragender Mauer zu tragender Mauer; wo zwei Flügel sich kreuzen, den kürzeren Weg.
+  Leichte Trennwände darunter werden genannt, nicht als Auflager gerechnet.
+- Pfetten über `stockLength` werden über einer Stütze oder Mauer gestoßen, ohne Biegung im Stoß (`I_PURLIN_SPLICE`).
 
 ## Pultdach
 

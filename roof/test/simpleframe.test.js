@@ -22,7 +22,8 @@ const kinds = (f, k) => f.members.filter((m) => m.kind === k);
 test("simple frame: no ridge beam, a purlin in each face on the gables and posts, in solid timber", () => {
   const f = run(src()), d = f.design;
   assert.equal(kinds(f, "ridge beam").length, 0);
-  assert.equal(kinds(f, "purlin").length, 2);
+  assert.equal(d.purlins.length, 2);
+  assert.equal(kinds(f, "purlin").length, 4); // 11 m each: two pieces
   assert.ok(kinds(f, "post").length >= 6 && kinds(f, "collar tie").length > 0 && kinds(f, "strut").length > 0);
   for (const p of d.purlins) {
     assert.equal(p.material, "C24");
@@ -35,7 +36,7 @@ test("simple frame: no ridge beam, a purlin in each face on the gables and posts
   assert.equal(old.ridgeBeams.length, 1);
   assert.ok(d.maxPoints[0].Ed < 0.6 * old.maxPoints[0].Ed);
   assert.ok(polygonCutList(f).some((r) => r.kind === "purlin"));
-  assert.match(polygonRoofSvg(f), />P1</);
+  assert.match(polygonRoofSvg(f), />P1\.1</);
 });
 
 test("simple frame: the loads put on equal the loads carried", () => {
@@ -70,8 +71,40 @@ test("simple frame: hips and valleys rest on posts, no post pulls up", () => {
   assert.deepEqual(d.fails, []);
 });
 
+test("simple frame: every rafter pair has a collar tie, and the pull balances the ridge", () => {
+  const f = run(src()), d = f.design;
+  assert.equal(d.ties.count, kinds(f, "rafter").length / 2);
+  for (const t of kinds(f, "collar tie")) { assert.equal(t.a.z, t.b.z); assert.ok(Math.abs(t.a.x - t.b.x) < 0.2); }
+  assert.ok(d.ties.Ed > 0 && d.ties.eta < 1);
+  assert.ok(d.rafters.section.h <= 160, JSON.stringify(d.rafters));
+});
+
+test("simple frame: a purlin longer than the timber is spliced on a support, each piece on two or more", () => {
+  const d = run(src()).design;
+  for (const p of d.purlins) {
+    assert.equal(p.splices.length, 1);
+    assert.ok(p.supports.some((q) => q.at === p.splices[0]));
+    assert.ok(Math.max(p.splices[0], 11 - p.splices[0]) <= 8);
+  }
+  assert.ok(run(src(), { stockLength: 12000 }).design.purlins.every((p) => !p.splices.length));
+});
+
+test("simple frame: headers and trimmers are doubled and stay clear of the chimney; floor beams run with the rafters", () => {
+  const op = { x0: 4600, y0: 700, x1: 5500, y1: 1300 };
+  const f = run(src(), {}, { openings: [{ label: "Kamin", kind: "chimney", at: [op.x0, op.y0], size: [900, 600] }] });
+  assert.ok(f.design.headers.length >= 1 && f.design.headers.every((h) => h.section.b >= 200));
+  assert.ok(f.design.trimmers.length === 2 && f.design.trimmers.every((t) => t.section.b >= 200));
+  for (const m of f.members.filter((q) => q.kind === "header" || q.trimmer)) {
+    const along = m.a.y === m.b.y, w = m.width / 2; // plan box of the timber
+    const box = along ? [Math.min(m.a.x, m.b.x), m.a.y - w, Math.max(m.a.x, m.b.x), m.a.y + w] : [m.a.x - w, Math.min(m.a.y, m.b.y), m.a.x + w, Math.max(m.a.y, m.b.y)];
+    assert.ok(box[2] <= op.x0 + 1 || box[0] >= op.x1 - 1 || box[3] <= op.y0 + 1 || box[1] >= op.y1 - 1, `${m.kind} ${box}`);
+  }
+  for (const p of f.design.posts.filter((q) => q.floorBeam)) assert.equal(p.floorBeam.span, 8000); // across, as the rafters
+});
+
 test("simple frame: wrong settings are refused", () => {
   assert.throws(() => run(src(), { frame: "alt" }), /"ridge".*"simple"/);
   assert.throws(() => run(src(), { postSpacing: 100 }), /postSpacing/);
+  assert.throws(() => run(src(), { stockLength: 100 }), /stockLength/);
   assert.throws(() => run(src(), { purlinAt: 2 }), /purlinAt/);
 });
