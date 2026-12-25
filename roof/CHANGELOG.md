@@ -4,6 +4,8 @@
 
 - Changed: a ridge height given by the planner comes first. With both `ridgeHeight` and `eaves` the eaves line now follows
   from the ridge, and `W_RIDGE_HEIGHT` names the `eaves` it overrules; 0.16.3 kept `eaves` and only warned.
+- Python package 0.16.4 ([PyPI](https://pypi.org/project/archlang-roof/)): runs npm 0.16.4; new `Roof.headroom`, the clear
+  height at the edges of the attic rooms.
 
 ## 0.16.3 (2026-12-25)
 

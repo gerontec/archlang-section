@@ -39,6 +39,16 @@ class RoofTest(unittest.TestCase):
         self.assertIn("roof.obj", old.files)
         self.assertIn("delta.csv", old.files)
 
+    def test_ridge_height_and_headroom(self):
+        r = roof(PLAN, {"polygonRoof": {
+            "level": 2, "outline": [[0, 0], [12000, 0], [12000, 8000], [0, 8000]], "edges": ["eave", "gable", "eave", "gable"],
+            "pitch": 45, "eaves": 0, "ridgeHeight": 4600, "design": {"sk": 2.0},
+        }})
+        self.assertEqual(r.frame["eaves"], 600)  # the ridge comes first: 4600 less 4000 of rise
+        self.assertIn("W_RIDGE_HEIGHT", [n["code"] for n in r.warnings])
+        self.assertTrue(r.headroom)
+        self.assertGreater(r.headroom[0]["clear"], 0)
+
     def test_versions_agree(self):
         text = (HERE.parent / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn(f'version = "{__version__}"', text)
