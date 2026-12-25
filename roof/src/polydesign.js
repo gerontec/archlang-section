@@ -37,7 +37,7 @@ const HIP_SECTIONS = [100, 120, 140, 160, 180, 200].flatMap((b) => [180, 200, 22
 const BEAM_SECTIONS = [120, 140, 160, 180, 200, 240].flatMap((b) => [200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600].map((h) => ({ b, h })));
 const bySize = (a, b) => a.b * a.h - b.b * b.h || a.h - b.h;
 
-const onSeg = (p, a, b, tol = 2) => {
+export const onSeg = (p, a, b, tol = 2) => {
   const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
   const u = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (L * L);
   if (u < -1e-6 || u > 1 + 1e-6) return null;
@@ -50,7 +50,7 @@ const onSeg = (p, a, b, tol = 2) => {
  * @param {object} c     the whole polygonRoof block (rafter spacing)
  */
 /** Wall segments of a storey: { a, b, t (mm), id, exterior, material }. */
-function wallSegs(ir) {
+export function wallSegs(ir) {
   const out = [];
   for (const w of ir.walls) {
     const P = w.points, n = w.closed ? P.length : P.length - 1;
@@ -58,18 +58,18 @@ function wallSegs(ir) {
   }
   return out;
 }
-const segDist = (p, a, b) => {
+export const segDist = (p, a, b) => {
   const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
   const u = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2));
   return Math.hypot(a.x + u * dx - p.x, a.y + u * dy - p.y);
 };
 /** The wall under a plan point on one storey: the thickest whose face it lies within (100 mm), or null. */
-function wallUnder(segs, p) {
+export function wallUnder(segs, p) {
   const hits = segs.filter((w) => segDist(p, w.a, w.b) <= w.t / 2 + 100).sort((x, y) => y.t - x.t);
   return hits[0] ? { id: hits[0].id, t: hits[0].t, exterior: hits[0].exterior, material: hits[0].material ?? null } : null;
 }
 /** Where an exterior wall of the storey crosses the segment a-b: mm from a, with the wall. */
-function wallCrossings(segs, a, b) {
+export function wallCrossings(segs, a, b) {
   const out = [];
   for (const w of segs.filter((s) => s.exterior)) {
     const dx = b.x - a.x, dy = b.y - a.y, ex = w.b.x - w.a.x, ey = w.b.y - w.a.y;
@@ -254,9 +254,9 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   const fd = (cfg.masonry?.fk ?? 2.5) / (cfg.masonry?.gammaM ?? 2.5); // N/mm2
   const below = (p) => (plan?.levels ?? []).filter((l) => l.level <= frame.level).sort((a, b) => b.level - a.level)
     .map((l) => ({ level: l.level, wall: wallUnder(wallSegs(l.ir), p) }));
-  const point = ({ at, under, on, G, S, b }) => {
+  const point = ({ at, bears, under, on, G, S, b }) => {
     const Ed = 1.35 * G + 1.5 * S;
-    const down = plan ? below(at) : [];
+    const down = plan ? below(bears ?? at) : [];
     const top = down[0]?.wall;
     // bearing under the beam on the wall it rests on (or the post's foot on the wall below it)
     const bearing = top ? (Ed * 1000) / (b * Math.min(top.t, 500)) : null;
@@ -273,10 +273,16 @@ export function designPolygonRoof(frame, cfg, c, plan) {
     G: q.R, S: r.S.reactions[i].R, b: r.check.section.b, z: Math.round(r.m.a.z + ((r.m.b.z - r.m.a.z) * q.x) / r.L),
   })));
   const supportsOut = supportsIn.map(point);
-  // the feet of the hip and valley rafters (the end not on a ridge beam) on the eaves walls
+  // the feet of the hip and valley rafters (the end not on a ridge beam) on the eaves walls: they bear where they
+  // cross the wall, not at the tip of the overhang
+  const bearsAt = (m, end) => {
+    const o = end === m.a ? m.b : m.a, d = wallCrossings(roofSegs, end, o).map((w) => w.d).sort((p, q) => p - q)[0];
+    const L = Math.hypot(o.x - end.x, o.y - end.y);
+    return d === undefined ? {} : { bears: { x: end.x + ((o.x - end.x) * d) / L, y: end.y + ((o.y - end.y) * d) / L } };
+  };
   const feetIn = hv.flatMap((h) => [[h.m.a, 0], [h.m.b, 1]]
     .filter(([end]) => !ridges.some((t) => onSeg(end, t.a, t.b) !== null) && !beams.some((t) => t !== h.m && onSeg(end, t.a, t.b) !== null && Math.hypot(end.x - t.a.x, end.y - t.a.y) > 50 && Math.hypot(end.x - t.b.x, end.y - t.b.y) > 50))
-    .map(([end, i]) => ({ at: { x: Math.round(end.x), y: Math.round(end.y) }, under: h.m.label, on: "eave", G: h.G.reactions[i].R, S: h.S.reactions[i].R, b: h.check.section.b, z: end.z })));
+    .map(([end, i]) => ({ at: { x: Math.round(end.x), y: Math.round(end.y) }, under: h.m.label, on: "eave", G: h.G.reactions[i].R, S: h.S.reactions[i].R, b: h.check.section.b, z: end.z, ...bearsAt(h.m, end) })));
   const feetOut = feetIn.map(point);
   // the largest point loads the roof puts on the building, whatever carries them
   // (members that end at one place share its support: one point with their sum, e.g. two ridges that meet)
@@ -308,9 +314,9 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   };
 }
 
-function polyArea(poly) {
+export function polyArea(poly) {
   let a = 0;
   for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; a += p.x * q.y - q.x * p.y; }
   return Math.abs(a) / 2;
 }
-const round2 = (v) => Math.round(v * 100) / 100;
+export const round2 = (v) => Math.round(v * 100) / 100;

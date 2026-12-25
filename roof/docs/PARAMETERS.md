@@ -142,6 +142,9 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 | --- | --- | --- |
 | `snow.zone`, `snow.altitude` | German snow zone and altitude in m: s_k after DIN EN 1991-1-3/NA | required, or `sk` |
 | `sk` | Ground snow load, kN/m² | from zone and altitude |
+| `frame` | `"ridge"`: (glulam) ridge beams from gable to gable; `"simple"`: slender middle purlins on posts, as before glulam, see below. CLI: `--simple` | `"ridge"` |
+| `postSpacing` | `"simple"` only: longest purlin span, mm | 3000 |
+| `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | the attic's partitions, else 0.6 |
 | `g` | Permanent load per m² of roof surface (covering, battens, insulation, rafters) | 1.0 |
 | `overhang` | Wall plate inside the eaves line, plan, along the rafter | 500 |
 | `material` | Rafters, headers, trimmers | `C24` |
@@ -157,6 +160,14 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 Snow on the roof is s = μ1 · s_k (μ1 from the pitch), no drift. ULS 1.35 G + 1.5 S, snow short-term.
 Supports, unless `posts` / `freeEnds` say otherwise: a ridge beam rests on every exterior wall of `level`
 that crosses it (the gables) and runs on past them as a cantilever; an end inside the roof gets a post.
+
+**`"frame": "simple"`** (purlin roof on standing posts): no ridge beam. The rafters rest on the wall plate and one middle purlin
+per roof face and lean on each other at the ridge. Purlins, hip and valley rafters are solid timber (`material`), the
+posts are checked for buckling. Read from the plan: the purlin line (an attic partition along the eave), the gable walls as supports,
+bearing walls below from 200 mm (a post goes there first), and stairs, doors and openings (no post there). Every post
+says what it stands on: `wall`, `floor` (floor beams, with the walls either side) or `outside` (under the
+overhang). **Not checked:** the floor beams under the posts, collar ties and struts (drawn only). Rafters above
+the purlin are taken as cantilevers, on the safe side.
 
 ## Lean-to roof
 

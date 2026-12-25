@@ -16,6 +16,7 @@
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
 //   minJack   shortest jack rafter kept, along the slope (mm, default 300)
 //   design    the preliminary design and roof loads (src/polydesign.js): snow { zone, altitude } or sk, g, ...
+//             design.frame "simple": slender purlins on posts instead of glulam ridge beams (src/simpleframe.js)
 //   openings  [{ label, kind: "chimney" | "window", at: [x, y], size: [w, h] }] plan rectangles through the
 //             roof; besides them the plan's `wall … chimney` rings on the roof's storey, and with
 //             chimneysFromColumns its `column`s (a plan that draws its stacks as columns)
@@ -29,6 +30,7 @@
 import { resolvePlan } from "@chanmeng666/archlang";
 import { roofSkeleton } from "./skeleton.js";
 import { designPolygonRoof } from "./polydesign.js";
+import { designSimpleFrame } from "./simpleframe.js";
 
 const DEF = {
   rafter: { width: 100, depth: 200, clear: 680 },
@@ -346,13 +348,24 @@ export function planPolygonRoof(source, config, opts = {}) {
     members, notes,
   };
   if (c.design) {
-    const d = designPolygonRoof(frame, c.design, c, planOk);
+    if (c.design.frame !== undefined && !["ridge", "simple"].includes(c.design.frame)) throw new Error('polygonRoof.design.frame: "ridge" (ridge beams, the default) or "simple" (purlins on posts).');
+    const simple = c.design.frame === "simple";
+    const d = (simple ? designSimpleFrame : designPolygonRoof)(frame, c.design, c, planOk);
     frame.design = d;
-    notes.push({ code: "I_DESIGN", message: `preliminary design: sk ${d.sk.toFixed(2)} kN/m2${c.design.snow ? ` (zone ${c.design.snow.zone ?? "3"}, ${c.design.snow.altitude} m)` : ""}, snow on the roof ${d.s.toFixed(2)} kN/m2 (mu1 ${d.mu1.toFixed(2)}), g ${d.g.toFixed(2)} kN/m2 of roof; roof ${d.areaSurface} m2, G ${d.totals.G} kN, S ${d.totals.S} kN; rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (${d.rafters.eta.toFixed(2)}), ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (${x.eta.toFixed(2)})`).join(", ")}. Not a structural proof.` });
+    notes.push({ code: "I_DESIGN", message: `preliminary design: sk ${d.sk.toFixed(2)} kN/m2${c.design.snow ? ` (zone ${c.design.snow.zone ?? "3"}, ${c.design.snow.altitude} m)` : ""}, snow on the roof ${d.s.toFixed(2)} kN/m2 (mu1 ${d.mu1.toFixed(2)}), g ${d.g.toFixed(2)} kN/m2 of roof; roof ${d.areaSurface} m2, G ${d.totals.G} kN, S ${d.totals.S} kN; rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (${d.rafters.eta.toFixed(2)}), ${[...d.hipsValleys, ...d.ridgeBeams, ...(d.purlins ?? [])].map((x) => `${x.label} ${x.section.b}/${x.section.h} (${x.eta.toFixed(2)})`).join(", ")}. Not a structural proof.` });
     notes.push({ code: "I_MAX_POINTS", message: `largest point loads: ${d.maxPoints.map((q) => `${q.under} ${q.on} (${q.at.x}, ${q.at.y}) ${q.Ed} kN`).join("; ")}.` });
     for (const q of d.supports.filter((q) => q.warning)) notes.push({ code: "W_SUPPORT_NO_WALL", message: `${q.under} at (${q.at.x}, ${q.at.y}), ${q.Ed} kN: ${q.below.map((b) => `L${b.level} ${b.wall ?? "none"}`).join(", ")}: ${q.warning}.` });
     for (const q of d.supports.filter((q) => q.etaBearing > 1)) notes.push({ code: "W_MASONRY_BEARING", message: `${q.under} at (${q.at.x}, ${q.at.y}): bearing ${q.bearing} N/mm2 over fd ${d.masonry.fd}: a bearing plate or padstone.` });
-    if (d.fails.length) notes.push({ code: "W_DESIGN_FAILS", message: `no standard section passes for ${d.fails.join(", ")}: a post under the ridge beam (polygonRoof.design.posts) or a bigger section.` });
+    if (simple) {
+      notes.push({ code: "I_SIMPLE_FRAME", message: `purlin roof on standing posts: ${d.purlins.length} purlins (${d.purlins.map((p) => `${p.label} ${p.from}, spans to ${p.maxSpan} m`).join("; ")}), ${d.posts.length} posts, ${d.ties} collar ties, ${d.struts} struts; no ridge beam. Ties and struts are not designed.` });
+      const floor = d.posts.filter((p) => p.stands === "floor");
+      if (floor.length) notes.push({ code: "I_POST_ON_FLOOR", message: `${floor.map((p) => `${p.label} ${p.Ed} kN`).join(", ")}: on the attic floor beams between bearing walls; the beams are not checked.` });
+      const lifts = d.feet.filter((q) => q.Ed < 0);
+      if (lifts.length) notes.push({ code: "I_FOOT_LIFTS", message: `${lifts.map((q) => `${q.under} ${q.Ed} kN`).join(", ")}: the foot lifts, as the timber is reckoned free past its last post; tie it to the wall plate.` });
+      const out = d.posts.filter((p) => p.stands === "outside");
+      if (out.length) notes.push({ code: "I_POST_OUTSIDE", message: `${out.map((p) => `${p.label} ${p.Ed} kN`).join(", ")}: under the overhang outside the house (balcony); what carries it is not checked.` });
+    }
+    if (d.fails.length) notes.push({ code: "W_DESIGN_FAILS", message: `no standard section passes for ${d.fails.join(", ")}: ${simple ? "closer posts (polygonRoof.design.postSpacing)" : "a post under the ridge beam (polygonRoof.design.posts)"} or a bigger section.` });
   } else {
     notes.push({ code: "W_NO_DESIGN", message: "No preliminary design: give polygonRoof.design (snow { zone, altitude } or sk, g); the sections are as given in the config." });
   }
@@ -369,7 +382,7 @@ export function polygonCutList(frame) {
     r.count++;
     rows.set(key, r);
   }
-  const order = ["ridge beam", "hip rafter", "valley rafter", "rafter", "hip jack", "valley jack", "cripple jack", "header"];
+  const order = ["ridge beam", "purlin", "post", "collar tie", "strut", "hip rafter", "valley rafter", "rafter", "hip jack", "valley jack", "cripple jack", "header"];
   const base = (k) => k.replace(", cut", "");
   return [...rows.values()].sort((a, b) => order.indexOf(base(a.kind)) - order.indexOf(base(b.kind)) || b.length - a.length);
 }
@@ -394,7 +407,7 @@ export function polygonRoofSvg(frame, o = {}) {
   out.push(`<rect width="100%" height="100%" fill="white"/>`);
   const shades = ["#f3efe6", "#e9e3d6", "#efe9dc", "#e4ddcc"];
   frame.faces.forEach((f, i) => out.push(`<polygon points="${poly(f.poly)}" fill="${shades[i % shades.length]}" stroke="none"/>`));
-  for (const m of frame.members.filter((m) => !["ridge beam", "hip rafter", "valley rafter"].includes(m.kind))) {
+  for (const m of frame.members.filter((m) => !["ridge beam", "hip rafter", "valley rafter", "purlin", "post", "collar tie", "strut"].includes(m.kind))) {
     out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#8a6a3a" stroke-width="${(m.width * k).toFixed(2)}" stroke-opacity="0.55"/>`);
   }
   for (const o of frame.openings ?? []) {
@@ -415,6 +428,10 @@ export function polygonRoofSvg(frame, o = {}) {
     const mx = (m.a.x + m.b.x) / 2, my = (m.a.y + m.b.y) / 2;
     out.push(`<text x="${X(mx)}" y="${Y(my)}" font-size="2.6" fill="#222" dx="1" dy="-1">${m.label} ${(m.length / 1000).toFixed(2).replace(".", ",")}</text>`);
   }
+  if (!frame.members.some((m) => m.kind === "ridge beam")) for (const l of frame.lines.filter((q) => q.kind === "ridge")) out.push(`<line x1="${X(l.a.x)}" y1="${Y(l.a.y)}" x2="${X(l.b.x)}" y2="${Y(l.b.y)}" stroke="#222" stroke-width="0.35"/>`);
+  for (const m of frame.members.filter((q) => q.kind === "collar tie" || q.kind === "strut")) out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#4d7a3a" stroke-width="0.5"${m.kind === "strut" ? ' stroke-dasharray="1.5 1"' : ""}/>`);
+  for (const m of frame.members.filter((q) => q.kind === "purlin")) out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#7a4a12" stroke-width="${(m.width * k).toFixed(2)}"/><text x="${X((m.a.x + m.b.x) / 2)}" y="${Y((m.a.y + m.b.y) / 2)}" font-size="2.6" dx="1.5" dy="-2">${m.label}</text>`);
+  for (const m of frame.members.filter((q) => q.kind === "post")) out.push(`<rect x="${(Number(X(m.a.x)) - m.width * k / 2 - 0.4).toFixed(2)}" y="${(Number(Y(m.a.y)) - m.width * k / 2 - 0.4).toFixed(2)}" width="${(m.width * k + 0.8).toFixed(2)}" height="${(m.width * k + 0.8).toFixed(2)}" fill="#222"/><text x="${X(m.a.x)}" y="${Y(m.a.y)}" font-size="2.2" dx="2" dy="3">${m.label}</text>`);
   out.push(`<polygon points="${poly(pts)}" fill="none" stroke="#000" stroke-width="0.5"/>`);
   // the largest point loads, design values in kN
   const comma = (v, n) => v.toFixed(n).replace(".", ",");
@@ -453,7 +470,7 @@ export function polygonRoofSvg(frame, o = {}) {
   if (d) {
     const f2 = (v) => v.toFixed(2).replace(".", ",");
     out.push(`<text x="${pad}" y="${ly + 22}" font-size="2.6">Lasten: Schnee sk ${f2(d.sk)} kN/m², auf dem Dach s ${f2(d.s)} (μ1 ${f2(d.mu1)}), Eigengewicht g ${f2(d.g)} kN/m² Dachfläche; Dachfläche ${f2(d.areaSurface)} m², G ${d.totals.G} kN, S ${d.totals.S} kN</text>`);
-    out.push(`<text x="${pad}" y="${ly + 27}" font-size="2.6">Sparren ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (η ${f2(d.rafters.eta)}); ${[...d.hipsValleys, ...d.ridgeBeams].map((x) => `${x.label} ${x.section.b}/${x.section.h} (η ${f2(x.eta)})`).join(", ")}</text>`);
+    out.push(`<text x="${pad}" y="${ly + 27}" font-size="2.6">Sparren ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (η ${f2(d.rafters.eta)}); ${[...d.hipsValleys, ...d.ridgeBeams, ...(d.purlins ?? [])].map((x) => `${x.label} ${x.section.b}/${x.section.h} (η ${f2(x.eta)})`).join(", ")}</text>`);
   }
   out.push(`<text x="${pad}" y="${ly + (d ? 33 : 22)}" font-size="2.4" fill="#a00">Vorbemessung${d ? "" : ": keine Bemessung"}, Öffnungen mit Wechseln, keine Gauben, kein Wind. Kein Standsicherheitsnachweis: von einem Tragwerksplaner zu prüfen.</text>`);
   out.push("</svg>");

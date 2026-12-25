@@ -1,0 +1,399 @@
+// The polygon roof's frame as a carpenter built it before glulam (`polygonRoof.design.frame: "simple"`, CLI --simple):
+// a purlin roof on standing posts (Pfettendach mit stehendem Stuhl). No ridge beam: the rafters lean on each other at
+// the ridge and rest on the wall plate and on a slender middle purlin in every roof face; the purlins, in
+// solid timber, stand on posts every few metres, tied across by collar ties, with struts to the floor.
+// src/polydesign.js's own frame instead spans glulam ridge beams from gable to gable.
+//
+// Read from the plan: the purlin lines (attic partitions along the eave: the posts stand in them), the gable
+// walls the purlins rest on, bearing walls below (a post goes there first), stairs, doors and openings (no post
+// there). Without them: 0.6 of the way from eave to ridge, posts at `postSpacing`.
+//
+// Kept simple, on the safe side for bending: the rafter past the purlin and the hip and valley past their last post are
+// cantilevers (that they lean on their counterpart is left out). Collar ties and struts are drawn, not designed.
+// The floor beams under the posts are NOT checked; each post says which bearing walls lie either side.
+// Not a structural proof.
+//
+// Config (`polygonRoof.design`, besides sk / snow, g, overhang, masonry, maxPoints, material, serviceClass):
+//   postSpacing  the longest purlin span (mm, default 3000)
+//   purlinAt     the purlin's place from eave (0) to ridge (1); default: the plan's partitions, else 0.6
+
+import { beam, checkMember, groundSnow, MATERIALS, shapeCoefficient } from "./design.js";
+import { onSeg, polyArea, round2, segDist, wallCrossings, wallSegs, wallUnder } from "./polydesign.js";
+
+const RAFTER_DEPTHS = [100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
+const SECTIONS = [100, 120, 140, 160, 180, 200].flatMap((b) => [120, 140, 160, 180, 200, 220, 240, 260].map((h) => ({ b, h }))).filter((s) => s.h >= s.b).sort((a, b) => a.b * a.h - b.b * b.h || a.h - b.h);
+const POSTS = [120, 140, 160, 180, 200];
+const BEARING = 200; // mm: a wall this thick carries a post
+const lerp = (a, b, u) => a + (b - a) * u;
+const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+
+/** The attic frame's design; replaces the ridge beams in frame.members by purlins, posts, ties and struts. */
+export function designSimpleFrame(frame, cfg, c, plan) {
+  const sk = cfg.sk ?? (cfg.snow ? groundSnow(cfg.snow.zone ?? "3", cfg.snow.altitude ?? 0) : undefined);
+  if (!(sk > 0)) throw new Error("polygonRoof.design needs sk (kN/m2) or snow { zone, altitude }.");
+  const g = cfg.g ?? 1.0, ov = cfg.overhang ?? 500, maxSpan = cfg.postSpacing ?? 3000;
+  if (!(maxSpan >= 1000)) throw new Error("polygonRoof.design.postSpacing: mm, 1000 or more.");
+  if (cfg.purlinAt !== undefined && !(cfg.purlinAt > 0.2 && cfg.purlinAt < 0.9)) throw new Error("polygonRoof.design.purlinAt: between 0.2 and 0.9 of the way from eave to ridge.");
+  const mat = MATERIALS[cfg.material ?? "C24"];
+  const env = { serviceClass: cfg.serviceClass ?? 1, snowDuration: "short", psi2: 0 };
+  const e = ((c.rafter?.width ?? 100) + (c.rafter?.clear ?? 680)) / 1000;
+  const mixed = Array.isArray(frame.pitch), pitchOfFace = (f) => f.pitch ?? frame.pitch;
+  const cosOf = (a) => Math.cos((a * Math.PI) / 180), tanOf = (a) => Math.tan((a * Math.PI) / 180);
+  const faces = new Map(frame.faces.map((f) => [f.eave, f]));
+
+  const upper = plan?.levels.find((l) => l.level === frame.level), lower = plan?.levels.filter((l) => l.level < frame.level).sort((a, b) => b.level - a.level)[0];
+  const walls = upper ? wallSegs(upper.ir) : [], wallsBelow = lower ? wallSegs(lower.ir) : [];
+  const bearing = wallsBelow.filter((w) => w.t >= BEARING);
+  const els = upper?.ir.elements ?? [];
+
+  // --- where no post can stand: stairs, floor openings, chimneys and roof windows, doorways ---
+  const PAD = 60;
+  const rects = [
+    ...els.filter((q) => (q.kind === "stair" || q.kind === "void") && q.size).map((q) => [q.at.x, q.at.y, q.at.x + q.size.w, q.at.y + q.size.h]),
+    ...(frame.openings ?? []).map((o) => [o.x0, o.y0, o.x1, o.y1]),
+  ];
+  const doors = els.filter((q) => q.kind === "door" && q.host);
+  const isFree = (p) => !rects.some(([x0, y0, x1, y1]) => p.x > x0 - PAD && p.x < x1 + PAD && p.y > y0 - PAD && p.y < y1 + PAD)
+    && !doors.some((d) => segDist(p, d.host.a, d.host.b) < d.host.thickness / 2 + PAD && dist(p, d.at) < d.width / 2 + PAD);
+
+  // --- the purlins: one line in every face, along its eave ---
+  const purlins = [];
+  for (const f of frame.faces) {
+    const E = frame.edges[f.eave], len = dist(E.from, E.to), dir = { x: (E.to.x - E.from.x) / len, y: (E.to.y - E.from.y) / len };
+    let n = { x: -dir.y, y: dir.x };
+    const tOf0 = (p) => (p.x - E.from.x) * n.x + (p.y - E.from.y) * n.y;
+    if (f.poly.reduce((s, p) => s + tOf0(p), 0) < 0) n = { x: -n.x, y: -n.y };
+    const tOf = (p) => (p.x - E.from.x) * n.x + (p.y - E.from.y) * n.y, sOf = (p) => (p.x - E.from.x) * dir.x + (p.y - E.from.y) * dir.y;
+    const top = Math.max(...f.poly.map(tOf));
+    let run = (cfg.purlinAt ?? 0.6) * top, from = cfg.purlinAt ? "config" : "0.6 of the run";
+    if (cfg.purlinAt === undefined) {
+      const byRun = new Map();
+      for (const w of walls.filter((q) => !q.exterior)) {
+        const ta = tOf(w.a), tb = tOf(w.b);
+        if (Math.abs(ta - tb) > 20 || ta < 0.35 * top || ta > 0.8 * top) continue;
+        const ss = f.poly.map(sOf), l = Math.min(Math.max(sOf(w.a), sOf(w.b)), Math.max(...ss)) - Math.max(Math.min(sOf(w.a), sOf(w.b)), Math.min(...ss));
+        if (l > 1000) byRun.set(Math.round(ta), (byRun.get(Math.round(ta)) ?? 0) + l);
+      }
+      const best = [...byRun].sort((p, q) => q[1] - p[1])[0];
+      if (best) { run = best[0]; from = "plan partition"; }
+    }
+    const ss = [];
+    for (let i = 0; i < f.poly.length; i++) {
+      const p = f.poly[i], q = f.poly[(i + 1) % f.poly.length], tp = tOf(p), tq = tOf(q);
+      if ((tp - run) * (tq - run) < 0) ss.push(lerp(sOf(p), sOf(q), (run - tp) / (tq - tp)));
+    }
+    if (ss.length < 2) continue;
+    ss.sort((p, q) => p - q);
+    const at = (s) => ({ x: E.from.x + dir.x * s + n.x * run, y: E.from.y + dir.y * s + n.y * run });
+    const a = at(ss[0]), b = at(ss.at(-1));
+    if (dist(a, b) < 1000) continue;
+    purlins.push({ label: `P${purlins.length + 1}`, face: f.eave, run, from, a, b, n, L: dist(a, b), z: frame.eaves + run * tanOf(pitchOfFace(f)), pitch: pitchOfFace(f) });
+  }
+
+  const slopers = frame.members.filter((m) => ["hip rafter", "valley rafter"].includes(m.kind));
+  const lineOf = (p) => slopers.find((m) => onSeg(p, m.a, m.b) !== null);
+  const along = (p, d) => ({ x: lerp(p.a.x, p.b.x, d / p.L), y: lerp(p.a.y, p.b.y, d / p.L) });
+  /** The free place nearest to d on the purlin, not further off than `reach`; null if there is none. */
+  const freeNear = (p, d, reach) => {
+    for (let k = 0; k <= reach; k += 25) for (const s of [d + k, d - k]) if (s >= 0 && s <= p.L && isFree(along(p, s))) return s;
+    return null;
+  };
+
+  for (const p of purlins) {
+    const sup = [];
+    const add = (q) => { if (!sup.some((r) => Math.abs(r.d - q.d) < 400)) sup.push(q); };
+    const gable = wallCrossings(walls, p.a, p.b).sort((q, r) => q.d - r.d);
+    for (const w of gable) add({ d: w.d, on: "wall" });
+    for (const [d, end] of [[0, p.a], [p.L, p.b]]) {
+      const h = lineOf(end);
+      if (h) {                                      // at a hip or valley: a post for both, or one lies on the other
+        const s = freeNear(p, d, 600);
+        if (s === d) { add({ d, on: "post", sloper: h }); p[d ? "endB" : "endA"] = { m: h, how: "post" }; }
+        else if (s !== null) { add({ d: s, on: "post" }); p[d ? "endB" : "endA"] = { m: h, how: "purlin" }; }
+        else { add({ d, on: "hip", sloper: h }); p[d ? "endB" : "endA"] = { m: h, how: "hip" }; }
+        continue;
+      }
+      // a gable edge: past the wall a short cantilever, or a post under the overhang; no wall: a post
+      const w = d ? gable.at(-1) : gable[0], inside = d ? p.L - ov : ov;
+      if (!w) add({ d: freeNear(p, inside, 600) ?? inside, on: "post" });
+      else if (Math.abs(d - w.d) > 1200) add({ d: inside, on: "post", outside: true });
+    }
+    for (const w of bearing) {                      // over a bearing wall of the storey below
+      const x = wallCrossings([{ ...w, exterior: true }], p.a, p.b)[0];
+      const s = x && freeNear(p, x.d, w.t / 2);
+      if (x && s !== null) add({ d: s, on: "post" });
+    }
+    sup.sort((q, r) => q.d - r.d);
+    for (let i = 0; i + 1 < sup.length; i++) {
+      const [q, r] = [sup[i], sup[i + 1]], k = Math.ceil((r.d - q.d) / maxSpan - 1e-9);
+      if (k < 2) continue;
+      const more = [];
+      for (let j = 1; j < k; j++) { const s = freeNear(p, q.d + ((r.d - q.d) * j) / k, 700); if (s !== null) more.push({ d: s, on: "post" }); }
+      const kept = more.filter((m) => m.d - q.d > 400 && r.d - m.d > 400);
+      sup.splice(i + 1, 0, ...kept);
+      i += kept.length;
+    }
+    p.sup = sup;
+  }
+
+  // --- supports of the hips and valleys: the eaves wall, posts and purlins, partitions they cross ---
+  const hv = slopers.map((m) => {
+    const [lo, hi] = m.a.z <= m.b.z ? [m.a, m.b] : [m.b, m.a], L = m.planLength, dOf = (p) => dist(lo, p);
+    const foot = wallCrossings(walls, lo, hi).map((w) => w.d).sort((p, q) => p - q)[0] ?? Math.min(ov * Math.SQRT2, L / 4);
+    const sup = [{ d: foot, on: "eave" }];
+    for (const p of purlins) for (const [end, q, d] of [[p.endA, p.a, 0], [p.endB, p.b, p.L]]) if (end?.m === m && end.how !== "hip") sup.push({ d: dOf(q), on: end.how, purlin: p, pd: d });
+    for (const w of walls.filter((q) => !q.exterior)) {
+      const x = wallCrossings([{ ...w, exterior: true }], lo, hi)[0];
+      if (!x) continue;
+      const at = { x: lerp(lo.x, hi.x, x.d / L), y: lerp(lo.y, hi.y, x.d / L) };
+      if (isFree(at) && sup.every((q) => Math.abs(q.d - x.d) > 700)) sup.push({ d: x.d, on: "post" });
+    }
+    sup.sort((p, q) => p.d - q.d);
+    // two supports close together would pry on each other: the upper one carries
+    for (let i = sup.length - 2; i > 0; i--) if (sup[i + 1].d - sup[i].d < 700) sup.splice(i, 1);
+    // the last span, too long to reach out over: the purlin roof's post under the top
+    if (sup.length < 2 || L - sup.at(-1).d > maxSpan) sup.push({ d: L, on: "post" });
+    return { m, lo, hi, L, sup, cos: L / m.length };
+  });
+
+  // --- rafters and jacks ---
+  const raft = frame.members.filter((m) => !["ridge beam", "hip rafter", "valley rafter", "header"].includes(m.kind));
+  const headers = frame.members.filter((m) => m.kind === "header");
+  const models = raft.map((m) => {
+    const L = m.planLength, p = purlins.find((q) => q.face === m.face);
+    const cross = p && crossAt(m, p), sup = [];
+    if (cross !== null && cross !== undefined) sup.push({ d: cross, to: "purlin", p });
+    const near = (d) => sup.some((q) => Math.abs(q.d - d) < 400);
+    if (m.bottom === "eave") sup.push({ d: Math.min(ov, L / 2), to: "eave" });
+    else if (!near(0)) sup.push({ d: 0, to: m.bottom });
+    if (m.top !== "ridge" && !near(L)) sup.push({ d: L, to: m.top });
+    // one support left under it: it leans on the rafter across the ridge
+    if (sup.length < 2) sup.push({ d: m.top === "ridge" ? L : near(L) ? 0 : L, to: m.top === "ridge" ? "partner" : near(L) ? m.bottom : m.top });
+    sup.sort((q, r) => q.d - r.d);
+    return { m, L: L / 1000, sup, pitch: m.pitch ?? pitchOfFace(faces.get(m.face)), pts: [] };
+  });
+  const solve = (r) => {
+    const mu = shapeCoefficient(r.pitch), o = { x0: 0, x1: r.L, supports: r.sup.map((q) => clamp(q.d / 1000, 0, r.L)) };
+    r.G = beam({ ...o, uniform: [{ x0: 0, x1: r.L, q: (g * e) / cosOf(r.pitch) }], points: r.pts.map((q) => ({ x: q.d, P: q.G })) });
+    r.S = beam({ ...o, uniform: [{ x0: 0, x1: r.L, q: mu * sk * e }], points: r.pts.map((q) => ({ x: q.d, P: q.S })) });
+    r.sup.forEach((q, i) => { q.G = r.G.reactions[i].R; q.S = r.S.reactions[i].R; });
+  };
+  const ptOn = (m, d) => ({ x: lerp(m.a.x, m.b.x, d / m.planLength), y: lerp(m.a.y, m.b.y, d / m.planLength) });
+  let hdr = [], lost = 0;
+  const solveHeader = (m, sec) => {
+    const L = m.planLength / 1000, pts = [];
+    for (const r of models) if (r.m.face === m.face && (m.edge === "low" ? r.m.headerHigh : r.m.headerLow) === m.opening) {
+      const q = r.sup.find((s) => s.to === "header");
+      if (q) pts.push({ d: clamp(dist(ptOn(r.m, q.d), m.a) / 1000, 0, L), G: q.G, S: q.S });
+    }
+    const G = beam({ x0: 0, x1: L, supports: [0, L], uniform: [{ x0: 0, x1: L, q: (mat.weight * sec.b * sec.h) / 1e6 }], points: pts.map((q) => ({ x: q.d, P: q.G })) });
+    const S = beam({ x0: 0, x1: L, supports: [0, L], points: pts.map((q) => ({ x: q.d, P: q.S })) });
+    return { m, L, G, S, check: checkMember({ section: sec, mat, G, S, supports: [0, L], cos: 1, env }) };
+  };
+  const rw = c.rafter?.width ?? 100;
+  // loads pass from cut rafters to headers to trimmers, and over the ridge: a few rounds settle them
+  for (let round = 0; round < 5; round++) {
+    models.forEach(solve);
+    hdr = headers.map((m) => solveHeader(m, { b: rw, h: 160 }));
+    for (const r of models) r.pts = [];
+    lost = 0;
+    for (const h of hdr) for (const [end, i] of [[h.m.a, 0], [h.m.b, 1]]) {
+      const t = models.find((r) => r.m.trimmer && r.m.face === h.m.face && onSeg(end, r.m.a, r.m.b, rw) !== null);
+      if (t) { t.trims = true; t.pts.push({ d: clamp(dist(end, t.m.a) / 1000, 0, t.L), G: h.G.reactions[i].R, S: h.S.reactions[i].R }); } else lost++;
+    }
+    for (const r of models) for (const q of r.sup.filter((s) => s.to === "partner")) {
+      const best = models.filter((t) => t !== r && t.m.top === "ridge" && t.m.face !== r.m.face && !t.sup.some((s) => s.to === "partner")).sort((s, t) => dist(s.m.b, r.m.b) - dist(t.m.b, r.m.b))[0];
+      if (best && dist(best.m.b, r.m.b) <= e * 1000) best.pts.push({ d: best.L, G: q.G, S: q.S }); else lost++;
+    }
+  }
+  models.forEach(solve);
+  const checkR = (r, b, h) => checkMember({ section: { b, h }, mat, G: r.G, S: r.S, supports: r.sup.map((q) => clamp(q.d / 1000, 0, r.L)), cos: cosOf(r.pitch), env });
+  let raf;
+  for (const h of cfg.search === false ? [c.rafter?.depth ?? 200] : RAFTER_DEPTHS) {
+    const checks = models.filter((r) => !r.trims).map((r) => checkR(r, rw, h));
+    raf = { section: { b: rw, h }, eta: Math.max(...checks.map((k) => k.eta)) };
+    if (raf.eta <= 1) break;
+  }
+  const widen = (check) => { for (const k of [1, 2, 3]) { const r = check(rw * k); if ((r.check ?? r).ok || k === 3) return r; } };
+  hdr = headers.map((m) => widen((b) => solveHeader(m, { b, h: raf.section.h })));
+  const trim = models.filter((r) => r.trims).map((r) => ({ r, check: widen((b) => checkR(r, b, raf.section.h)) }));
+
+  // --- purlins, hips and valleys: loads from the rafters, and from each other ---
+  const onPurlin = new Map(purlins.map((p) => [p, []])), onSloper = new Map(hv.map((h) => [h, []]));
+  for (const r of models) for (const q of r.sup) {
+    const at = ptOn(r.m, q.d);
+    if (q.to === "purlin") onPurlin.get(q.p).push({ d: dist(at, q.p.a), G: q.G, S: q.S });
+    else if (q.to === "hip" || q.to === "valley") {
+      const h = hv.find((t) => onSeg(at, t.m.a, t.m.b) !== null);
+      if (h) onSloper.get(h).push({ d: dist(at, h.lo), G: q.G, S: q.S }); else lost++;
+    }
+  }
+  const line = (t, L, cos, loads, sec) => {
+    const Lm = L / 1000, o = { x0: 0, x1: Lm, supports: t.sup.map((q) => clamp(q.d / 1000, 0, Lm)) };
+    const G = beam({ ...o, uniform: [{ x0: 0, x1: Lm, q: (mat.weight * sec.b * sec.h) / 1e6 / cos }], points: loads.map((q) => ({ x: clamp(q.d / 1000, 0, Lm), P: q.G })) });
+    const S = beam({ ...o, points: loads.map((q) => ({ x: clamp(q.d / 1000, 0, Lm), P: q.S })) });
+    t.sup.forEach((q, i) => { q.G = G.reactions[i].R; q.S = S.reactions[i].R; });
+    return checkMember({ section: sec, mat, G, S, supports: o.supports, cos, env });
+  };
+  const size = (t, L, cos, loads, given) => {
+    for (const s of cfg.search === false ? [given] : SECTIONS) { t.check = line(t, L, cos, loads, s); if (t.check.ok) break; }
+  };
+  for (let round = 0; round < 4; round++) {
+    for (const h of hv) {
+      const extra = purlins.flatMap((p) => p.sup.filter((q) => q.on === "hip" && q.sloper === h.m && q.G !== undefined).map((q) => ({ d: dist(along(p, q.d), h.lo), G: q.G, S: q.S })));
+      size(h, h.L, h.cos, [...onSloper.get(h), ...extra], { b: h.m.width, h: h.m.depth });
+    }
+    for (const p of purlins) {
+      const extra = hv.flatMap((h) => h.sup.filter((q) => q.on === "purlin" && q.purlin === p).map((q) => ({ d: q.pd, G: q.G, S: q.S })));
+      size(p, p.L, 1, [...onPurlin.get(p), ...extra], { b: c.purlin?.width ?? 140, h: c.purlin?.depth ?? 180 });
+    }
+  }
+
+  // --- what stands on the building: posts, gable walls, the hips' and valleys' feet ---
+  const rafV = (pitch) => raf.section.h / cosOf(pitch);
+  const dropOf = (p) => Math.round(rafV(p.pitch) - 30);          // the purlin's top under the roof plane, rafters notched 30 mm
+  const sites = [];
+  const place = (at, under, on, q, b, z, more = {}) => {
+    const same = sites.find((s) => s.on === on && dist(s.at, at) < 150);
+    if (same) { same.under += ` + ${under}`; same.G += q.G; same.S += q.S; same.b = Math.max(same.b, b); same.head = Math.min(same.head ?? Infinity, more.head ?? Infinity); same.outside ||= more.outside; }
+    else sites.push({ at: { x: Math.round(at.x), y: Math.round(at.y) }, under, on, G: q.G, S: q.S, b, z: Math.round(z), ...more });
+  };
+  for (const p of purlins) for (const q of p.sup) if (q.on !== "hip") place(along(p, q.d), p.label, q.on, q, p.check.section.b, p.z, { head: p.z - dropOf(p) - p.check.section.h, purlin: p, outside: q.outside });
+  for (const h of hv) for (const q of h.sup) if (q.on !== "purlin") {
+    const u = q.d / h.L, z = lerp(h.lo.z, h.hi.z, u);
+    place({ x: lerp(h.lo.x, h.hi.x, u), y: lerp(h.lo.y, h.hi.y, u) }, h.m.label, q.on, q, h.check.section.b, z, { head: z - h.check.section.h / h.cos });
+  }
+  const fd = (cfg.masonry?.fk ?? 2.5) / (cfg.masonry?.gammaM ?? 2.5);
+  const storeys = (plan?.levels ?? []).filter((l) => l.level <= frame.level).sort((a, b) => b.level - a.level).map((l) => ({ level: l.level, segs: wallSegs(l.ir) }));
+  /** The bearing walls of the storey below either side of a post: the floor beam's shortest span. */
+  const between = (at) => {
+    let best = null;
+    for (const [k, o] of [["x", "y"], ["y", "x"]]) {
+      const hits = bearing.filter((w) => Math.abs(w.a[k] - w.b[k]) < 1 && at[o] >= Math.min(w.a[o], w.b[o]) - 1 && at[o] <= Math.max(w.a[o], w.b[o]) + 1).map((w) => ({ id: w.id, d: w.a[k] - at[k] }));
+      const lo = hits.filter((h) => h.d <= 0).sort((p, q) => q.d - p.d)[0], hi = hits.filter((h) => h.d > 0).sort((p, q) => p.d - q.d)[0];
+      if (lo && hi && (!best || hi.d - lo.d < best.span)) best = { span: Math.round(hi.d - lo.d), walls: [lo, hi].map((h) => ({ wall: h.id, away: Math.round(Math.abs(h.d)) })) };
+    }
+    return best;
+  };
+  const point = (q) => {
+    const Ed = 1.35 * q.G + 1.5 * q.S, out = { at: q.at, under: q.under, on: q.on, G: round2(q.G), S: round2(q.S), Ed: round2(Ed), z: q.z };
+    if (!plan) return out;
+    if (q.on === "post") {
+      const w = wallsBelow.filter((s) => s.t >= BEARING && segDist(q.at, s.a, s.b) <= s.t / 2 + 1)[0];
+      const span = !w && !q.outside && between(q.at);
+      return { ...out, stands: q.outside ? "outside" : w ? "wall" : "floor", ...(w ? { wall: `${w.id} ${w.t}` } : {}), ...(span ? { floorBeam: span } : {}) };
+    }
+    const down = storeys.map((l) => ({ level: l.level, wall: wallUnder(l.segs, q.at) }));
+    const top = down[0]?.wall, sigma = top ? (Ed * 1000) / (q.b * Math.min(top.t, 500)) : null;
+    return {
+      ...out, below: down.map((d) => ({ level: d.level, wall: d.wall ? `${d.wall.id} ${d.wall.t}${d.wall.exterior ? " exterior" : ""}` : null })),
+      ...(sigma !== null ? { bearing: round2(sigma), etaBearing: round2(sigma / fd) } : {}),
+      ...(!top ? { warning: "no wall under it on the roof's storey" } : {}),
+    };
+  };
+  const all = sites.map((q) => ({ q, out: point(q) }));
+
+  // posts: buckling about either side, pinned at both ends (EN 1995-1-1 6.3.2)
+  const posts = all.filter((s) => s.q.on === "post").sort((s, t) => t.out.Ed - s.out.Ed).map((s, i) => {
+    const l = Math.max(s.q.head, 300);
+    let sec, eta;
+    for (sec of POSTS) {
+      const lam = (l / (sec / Math.sqrt(12))) / Math.PI * Math.sqrt(21 / 7400), k = 0.5 * (1 + 0.2 * (lam - 0.3) + lam * lam);
+      const kc = lam <= 0.3 ? 1 : 1 / (k + Math.sqrt(k * k - lam * lam));
+      eta = (s.out.Ed * 1000) / (sec * sec) / (kc * 0.6 * 21 / 1.3);  // kmod of the permanent load: on the safe side
+      if (eta <= 1) break;
+    }
+    s.out.post = `S${i + 1}`;
+    return { ...s, label: `S${i + 1}`, sec, eta, l };
+  });
+
+  // --- the members ---
+  for (const m of raft) { m.width = rw; m.depth = raf.section.h; }
+  for (const t of trim) { t.r.m.width = t.check.section.b; t.r.m.eta = round2(t.check.eta); }
+  for (const r of [...hdr, ...hv]) { r.m.width = r.check.section.b; r.m.depth = r.check.section.h; r.m.eta = round2(r.check.eta); }
+  const P3 = (p, z) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, z: Math.round(z) });
+  const push = (kind, a, b, width, depth, more = {}) => {
+    const planLength = Math.round(Math.hypot(b.x - a.x, b.y - a.y));
+    frame.members.push({ kind, ...more, a, b, planLength, length: Math.round(Math.hypot(planLength, b.z - a.z)), width, depth });
+  };
+  frame.members = frame.members.filter((m) => m.kind !== "ridge beam");
+  // a.z, b.z of these members: their own top (the rafters' is the roof plane)
+  for (const p of purlins) push("purlin", P3(p.a, p.z - dropOf(p)), P3(p.b, p.z - dropOf(p)), p.check.section.b, p.check.section.h, { label: p.label, eta: round2(p.check.eta) });
+  for (const s of posts) push("post", P3(s.q.at, 0), P3(s.q.at, s.q.head), s.sec, s.sec, { label: s.label, eta: round2(s.eta) });
+  // collar ties: at the purlin's posts, across to the purlin the other side of the ridge, where both are at one height
+  let ties = 0;
+  const tied = new Set();
+  for (const p of purlins) for (const q of p.sup.filter((s) => s.on === "post" && !s.outside)) {
+    const at = along(p, q.d);
+    for (const o of purlins) {
+      if (o === p || Math.abs(o.n.x + p.n.x) + Math.abs(o.n.y + p.n.y) > 1e-6 || Math.abs(o.z - p.z) > 100) continue;
+      const w = (o.a.x - at.x) * p.n.x + (o.a.y - at.y) * p.n.y, to = { x: at.x + p.n.x * w, y: at.y + p.n.y * w };
+      if (w <= 0 || onSeg(to, o.a, o.b, 5) === null) continue;
+      const mid = `${Math.round((at.x + to.x) / 2 / 600)},${Math.round((at.y + to.y) / 2 / 600)}`;
+      const box = (frame.openings ?? []).some((b) => Math.max(at.x, to.x) > b.x0 && Math.min(at.x, to.x) < b.x1 && Math.max(at.y, to.y) > b.y0 && Math.min(at.y, to.y) < b.y1);
+      if (tied.has(mid) || box) continue;
+      tied.add(mid);
+      const z = Math.min(p.z - dropOf(p), o.z - dropOf(o));
+      push("collar tie", P3(at, z), P3(to, z), 80, 160);
+      ties++;
+    }
+  }
+  // struts: from the post's head down and out to the floor beam
+  let struts = 0;
+  for (const s of posts) {
+    const p = s.q.purlin;
+    if (!p || s.q.outside) continue;
+    const out = wallCrossings(walls, s.q.at, { x: s.q.at.x - p.n.x * p.run, y: s.q.at.y - p.n.y * p.run })[0];
+    const reach = Math.min(1400, (out ? out.d - out.wall.t / 2 : p.run - ov) - 100), foot = { x: s.q.at.x - p.n.x * reach, y: s.q.at.y - p.n.y * reach };
+    if (reach < 600 || rects.some(([x0, y0, x1, y1]) => [0.25, 0.5, 0.75, 1].some((u) => { const x = lerp(s.q.at.x, foot.x, u), y = lerp(s.q.at.y, foot.y, u); return x > x0 && x < x1 && y > y0 && y < y1; }))) continue;
+    push("strut", P3(foot, 0), P3(s.q.at, s.q.head - 150), 100, 120);
+    struts++;
+  }
+
+  const feetE = models.flatMap((r) => r.sup.filter((q) => q.to === "eave").map((q) => ({ G: q.G / e, S: q.S / e })));
+  const plate = feetE.reduce((a, f) => (1.35 * f.G + 1.5 * f.S > 1.35 * a.G + 1.5 * a.S ? f : a), { G: 0, S: 0 });
+  const pitches = [...new Set(frame.faces.map(pitchOfFace))].sort((a, b) => a - b);
+  const byPitch = pitches.map((a) => {
+    const areaPlan = frame.faces.filter((f) => pitchOfFace(f) === a).reduce((s, f) => s + polyArea(f.poly), 0) / 1e6, mu = shapeCoefficient(a);
+    return { pitch: a, mu1: mu, s: mu * sk, areaPlan, areaSurface: areaPlan / cosOf(a), g: g / cosOf(a), ed: (1.35 * g) / cosOf(a) + 1.5 * mu * sk };
+  });
+  const worst = byPitch.reduce((a, p) => (p.mu1 > a.mu1 ? p : a)), sum = (f) => byPitch.reduce((s, p) => s + f(p), 0);
+  const Gk = g * sum((p) => p.areaSurface), Sk = sum((p) => p.s * p.areaPlan);
+  const fails = [...hv, ...hdr].filter((r) => !r.check.ok).map((r) => r.m.label);
+  for (const p of purlins) if (!p.check.ok) fails.push(p.label);
+  for (const s of posts) if (s.eta > 1) fails.push(s.label);
+  for (const t of trim) if (!t.check.ok) fails.push("trimmer");
+  if (raf.eta > 1) fails.unshift("rafters");
+  const sorted = all.map((s) => s.out).sort((p, q) => q.Ed - p.Ed);
+  return {
+    frame: "simple", sk: round2(sk), g, mu1: round2(worst.mu1), s: round2(worst.s), pitch: mixed ? pitches : frame.pitch, spacing: Math.round(e * 1000),
+    areaPlan: round2(sum((p) => p.areaPlan)), areaSurface: round2(sum((p) => p.areaSurface)),
+    gablePlan: round2((frame.gables ?? []).reduce((s, f) => s + polyArea(f.poly), 0) / 1e6),
+    // what the timbers put on the building: point loads, and the rafters' feet on the wall plate (kN)
+    carried: ["G", "S"].reduce((o, k) => ({ ...o, [k]: round2(sites.reduce((s, q) => s + q[k], 0) + models.reduce((s, r) => s + r.sup.filter((q) => q.to === "eave").reduce((t, q) => t + q[k], 0), 0)) }), {}),
+    totals: { G: Math.round(Gk), S: Math.round(Sk), Ed: Math.round(1.35 * Gk + 1.5 * Sk) },
+    perArea: { g: round2(worst.g), s: round2(worst.s), ed: round2(worst.ed) },
+    ...(mixed ? { byPitch: byPitch.map((p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, round2(v)]))) } : {}),
+    rafters: { section: raf.section, material: mat.name, eta: round2(raf.eta), count: raft.length },
+    hipsValleys: hv.map((h) => ({ label: h.m.label, kind: h.m.kind, section: h.check.section, material: mat.name, eta: round2(h.check.eta), plan: round2(h.L / 1000), supports: h.sup.map((q) => ({ at: round2(q.d / 1000), on: q.on })) })),
+    ridgeBeams: [],
+    purlins: purlins.map((p) => ({ label: p.label, section: p.check.section, material: mat.name, eta: round2(p.check.eta), run: Math.round(p.run), from: p.from, supports: p.sup.map((q) => ({ at: round2(q.d / 1000), on: q.on })), maxSpan: round2(Math.max(0, ...p.sup.slice(1).map((q, i) => q.d - p.sup[i].d)) / 1000) })),
+    posts: posts.map((s) => ({ label: s.label, at: s.q.at, under: s.q.under, section: { b: s.sec, h: s.sec }, material: mat.name, height: Math.round(s.l), Ed: s.out.Ed, eta: round2(s.eta), stands: s.out.stands, ...(s.out.floorBeam ? { floorBeam: s.out.floorBeam } : {}) })),
+    ties, struts,
+    wallPlate: { G: round2(plate.G), S: round2(plate.S), Ed: round2(1.35 * plate.G + 1.5 * plate.S) },
+    masonry: { fk: cfg.masonry?.fk ?? 2.5, fd: round2(fd) },
+    headers: hdr.map((h) => ({ label: h.m.label, opening: h.m.opening, section: h.check.section, material: mat.name, eta: round2(h.check.eta), span: round2(h.L) })),
+    trimmers: trim.map((t) => ({ at: { x: Math.round(t.r.m.a.x), y: Math.round(t.r.m.a.y) }, times: t.check.section.b / rw, section: t.check.section, eta: round2(t.check.eta) })),
+    supports: sorted.filter((q) => q.on !== "eave"), feet: sorted.filter((q) => q.on === "eave"), maxPoints: sorted.slice(0, cfg.maxPoints ?? 4), fails, unplaced: lost,
+  };
+}
+
+/** mm from the rafter's foot (a) to where the purlin crosses it in plan, or null. */
+function crossAt(m, p) {
+  const dx = m.b.x - m.a.x, dy = m.b.y - m.a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const d = ((p.a.x - m.a.x) * p.n.x + (p.a.y - m.a.y) * p.n.y) / (ux * p.n.x + uy * p.n.y);
+  if (!(d > -1 && d < L + 1)) return null;
+  const at = { x: m.a.x + ux * d, y: m.a.y + uy * d };
+  return onSeg(at, p.a, p.b, 5) === null ? null : clamp(d, 0, m.planLength);
+}

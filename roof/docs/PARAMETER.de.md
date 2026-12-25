@@ -147,6 +147,9 @@ mit den Giebeln an den Flügelenden. Die Notiz `I_EDGES_AUTO` nennt die gewählt
 | --- | --- | --- |
 | `snow.zone`, `snow.altitude` | Schneelastzone und Höhe ü. NN in m: s_k nach DIN EN 1991-1-3/NA | Pflicht, oder `sk` |
 | `sk` | Schneelast am Boden, kN/m² | aus Zone und Höhe |
+| `frame` | `"ridge"`: Firstpfetten (Leimholz) von Giebel zu Giebel; `"simple"`: schlanke Mittelpfetten auf Stützen wie vor dem Leimholz, siehe unten. CLI: `--simple` | `"ridge"` |
+| `postSpacing` | Nur `"simple"`: größte Stützweite der Pfetten, mm | 3000 |
+| `purlinAt` | Nur `"simple"`: Lage der Mittelpfette zwischen Traufe (0) und First (1) | Trennwände des Dachgeschosses, sonst 0,6 |
 | `g` | Eigengewicht je m² Dachfläche (Deckung, Lattung, Dämmung, Sparren) | 1,0 |
 | `overhang` | Fußpfette innerhalb der Trauflinie, im Grundriss entlang des Sparrens | 500 |
 | `material` | Sparren, Wechsel, Wechselsparren | `C24` |
@@ -163,6 +166,14 @@ Schnee auf dem Dach s = μ1 · s_k (μ1 aus der Neigung), ohne Verwehung. Grenzz
 kurz. Auflager, sofern `posts` / `freeEnds` nichts anderes sagen: Eine Firstpfette liegt auf jeder
 Außenmauer von `level`, die sie kreuzt (den Giebeln), und kragt darüber hinaus aus; ein Ende im Dachinneren
 bekommt eine Stütze.
+
+**`"frame": "simple"`** (Pfettendach mit stehendem Stuhl): keine Firstpfette. Die Sparren liegen auf Fußpfette und einer
+Mittelpfette je Dachfläche und lehnen am First aneinander. Pfetten, Grat- und Kehlsparren sind Vollholz (`material`),
+die Stützen werden auf Knicken nachgewiesen. Aus dem Plan kommen: die Pfettenlinie (Trennwand des Dachgeschosses
+parallel zur Traufe), die Giebelmauern als Auflager, tragende Mauern darunter ab 200 mm (dort steht zuerst eine Stütze) sowie
+Treppen, Türen und Öffnungen (dort steht keine). Jede Stütze meldet, worauf sie steht: `wall`, `floor` (Deckenbalken, mit den
+Mauern beidseits) oder `outside` (unter dem Dachüberstand). **Nicht nachgewiesen:** Deckenbalken unter den Stützen, Zangen
+und Streben (nur gezeichnet). Sparren oberhalb der Mittelpfette sind auf der sicheren Seite als Kragarm gerechnet.
 
 ## Pultdach
 

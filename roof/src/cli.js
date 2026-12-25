@@ -14,6 +14,7 @@ const { values, positionals } = parseArgs({
     png: { type: "boolean" },
     btlx: { type: "boolean" },
     mesh: { type: "boolean" },
+    simple: { type: "boolean" },
     dormer: { type: "string" },
     "dormer-type": { type: "string" },
     "no-design": { type: "boolean" },
@@ -22,7 +23,7 @@ const { values, positionals } = parseArgs({
 });
 if (values.help || positionals.length !== 1 || !values.config) {
   console.log(`usage: archlang-roof <plan.arch> --config <frame.json> [-o out/prefix] [--scale 50] [--png]
-                     [--dormer <side>] [--no-design] [--btlx] [--mesh]
+                     [--dormer <side>] [--no-design] [--btlx] [--mesh] [--simple]
 
 Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings, notes) and
 <prefix>.cutlist.csv, and <prefix>.pv.csv and <prefix>.pv.svg (PV layout plan) when the config has
@@ -43,12 +44,18 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
                    default). Rudimentary: check it in a viewer
   --mesh           polygon roof: also write <prefix>.roof.obj, the roof as one closed solid for a
                    3D view (metres, y up), and the same mesh as "mesh" in <prefix>.frame.json (mm)
+  --simple         polygon roof: frame it as before glulam: slender solid purlins on posts, collar ties
+                   and struts, no ridge beam (the same as polygonRoof.design.frame "simple")
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);
 }
 const plan = resolve(positionals[0]);
 const config = JSON.parse(readFileSync(values.config, "utf8"));
+if (values.simple) {
+  if (!config.polygonRoof?.design) { console.error("--simple needs a config with polygonRoof and its design block."); process.exit(2); }
+  config.polygonRoof.design.frame = "simple";
+}
 if (config.polygonRoof) {
   // polygon mode: an orthogonal outline with gables, hips and valleys (src/hipped.js)
   const { planPolygonRoof, polygonRoofSvg, polygonCutListCsv } = await import("./hipped.js");
