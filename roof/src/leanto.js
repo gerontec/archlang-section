@@ -627,10 +627,10 @@ export function leanToSvg(f, o = {}) {
   for (const m of f.members.filter((q) => q.type === "post")) S.push(`<text x="${m.plan[0][0] + 120}" y="${m.plan[0][1] + 220}" font-size="${fs}">${m.label.replace("post ", "")}</text>`);
   const d = f.design;
   const lines = [
-    `Pultdach über Eck (lean-to): Neigung ${f.pitch.toFixed(1)}°, Sparrenoberkante Wand ${Math.round(f.high)}, Traufe ${Math.round(f.low)} (über FFB ${f.levelName ?? ""})`,
-    `Flächen ${f.faces.map((q) => q.name).join(", ")}; Grate ${f.hips.map((h) => `${h.label} ${h.plan} lang (Grundriss)`).join(", ")}`,
-    d ? `Sparren ${d.rafter.section.b}/${d.rafter.section.h} ${d.rafter.material} (η ${d.rafter.check.eta.toFixed(2)})${d.hip ? `, Grat ${d.hip.section.b}/${d.hip.section.h} ${d.hip.material}` : ""}, Traufpfette ${d.eaveBeams[0]?.section.b}/${d.eaveBeams[0]?.section.h} ${d.eaveBeams[0]?.material ?? ""}, Stützen ${[...new Set(d.posts.map((p) => p.size.join("/")))].join(", ")}` : "ohne Vorbemessung",
-    "Vorbemessung, kein Standsicherheitsnachweis. archlang-roof",
+    `Lean-to roof: pitch ${f.pitch.toFixed(1)}°, top of rafters at the wall ${Math.round(f.high)}, at the eaves ${Math.round(f.low)} (above the floor${f.levelName ? `, ${f.levelName}` : ""})`,
+    `Faces ${f.faces.map((q) => q.name).join(", ")}${f.hips.length ? `; hips ${f.hips.map((h) => `${h.label} ${h.plan} long (plan)`).join(", ")}` : ""}`,
+    d ? `Rafters ${d.rafter.section.b}/${d.rafter.section.h} ${d.rafter.material} (η ${d.rafter.check.eta.toFixed(2)})${d.hip ? `, hip ${d.hip.section.b}/${d.hip.section.h} ${d.hip.material}` : ""}, eave beam ${d.eaveBeams[0]?.section.b}/${d.eaveBeams[0]?.section.h} ${d.eaveBeams[0]?.material ?? ""}, posts ${[...new Set(d.posts.map((p) => p.size.join("/")))].join(", ")}` : "no preliminary design",
+    "Preliminary design, not a structural proof. archlang-roof",
   ];
   lines.forEach((t, i) => S.push(`<text x="${x0 + 200}" y="${y0 + H - 820 + i * 190}" font-size="${fs * 1.3}">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>`));
   S.push("</svg>");

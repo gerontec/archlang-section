@@ -1,6 +1,10 @@
 # Release notes: archlang-roof
 
-**English** · [Deutsch](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.de.md)
+## 0.16.1 (2026-12-25)
+
+- The framing plans (SVG) of the polygon and the lean-to roof are labelled in English, with decimal points; they were in
+  German up to 0.16.0.
+- Release notes in English only.
 
 ## 0.16.0 (2026-12-25)
 

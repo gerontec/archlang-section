@@ -249,7 +249,7 @@ test("the largest point loads: two ridges that end on one post are one point; la
   assert.ok(Math.abs(d.maxPoints[0].Ed - at[0].Ed - at[1].Ed) < 0.02);
   assert.equal(d.maxPoints[0].z, 5550);
   const svg = polygonRoofSvg(f);
-  for (const q of d.maxPoints) assert.ok(svg.includes(`>${q.under}: ${q.Ed.toFixed(1).replace(".", ",")} kN<`), q.under);
+  for (const q of d.maxPoints) assert.ok(svg.includes(`>${q.under}: ${q.Ed.toFixed(1)} kN<`), q.under);
 });
 
 test('ridges "level": the tool finds the slope that brings the lower ridge up', () => {

@@ -462,7 +462,7 @@ export function polygonRoofSvg(frame, o = {}) {
     const kind = m.kind.split(" ")[0];
     out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" ${style[kind]}/>`);
     const mx = (m.a.x + m.b.x) / 2, my = (m.a.y + m.b.y) / 2;
-    out.push(`<text x="${X(mx)}" y="${Y(my)}" font-size="2.6" fill="#222" dx="1" dy="-1">${m.label} ${(m.length / 1000).toFixed(2).replace(".", ",")}</text>`);
+    out.push(`<text x="${X(mx)}" y="${Y(my)}" font-size="2.6" fill="#222" dx="1" dy="-1">${m.label} ${(m.length / 1000).toFixed(2)}</text>`);
   }
   if (!frame.members.some((m) => m.kind === "ridge beam")) for (const l of frame.lines.filter((q) => q.kind === "ridge")) out.push(`<line x1="${X(l.a.x)}" y1="${Y(l.a.y)}" x2="${X(l.b.x)}" y2="${Y(l.b.y)}" stroke="#222" stroke-width="0.35"/>`);
   for (const m of frame.members.filter((q) => q.kind === "collar tie" || q.kind === "strut")) out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#4d7a3a" stroke-width="0.5"${m.kind === "strut" ? ' stroke-dasharray="1.5 1"' : ""}/>`);
@@ -470,9 +470,8 @@ export function polygonRoofSvg(frame, o = {}) {
   for (const m of frame.members.filter((q) => q.kind === "post")) out.push(`<rect x="${(Number(X(m.a.x)) - m.width * k / 2 - 0.4).toFixed(2)}" y="${(Number(Y(m.a.y)) - m.width * k / 2 - 0.4).toFixed(2)}" width="${(m.width * k + 0.8).toFixed(2)}" height="${(m.width * k + 0.8).toFixed(2)}" fill="#222"/><text x="${X(m.a.x)}" y="${Y(m.a.y)}" font-size="2.2" dx="2" dy="3">${m.label}</text>`);
   out.push(`<polygon points="${poly(pts)}" fill="none" stroke="#000" stroke-width="0.5"/>`);
   // the largest point loads, design values in kN
-  const comma = (v, n) => v.toFixed(n).replace(".", ",");
   for (const q of frame.design?.maxPoints ?? []) {
-    const cx = Number(X(q.at.x)), cy = Number(Y(q.at.y)), txt = `${q.under}: ${comma(q.Ed, 1)} kN`, w = txt.length * 1.75 + 2;
+    const cx = Number(X(q.at.x)), cy = Number(Y(q.at.y)), txt = `${q.under}: ${q.Ed.toFixed(1)} kN`, w = txt.length * 1.75 + 2;
     const left = cx + 3 + w > W - 2; // no room on the right
     const x0 = left ? cx - 3 - w : cx + 3;
     out.push(`<g class="load-point"><circle cx="${cx}" cy="${cy}" r="1.8" fill="#c0392b" stroke="#fff" stroke-width="0.4"/><rect x="${x0.toFixed(2)}" y="${(cy - 7).toFixed(2)}" width="${w.toFixed(2)}" height="4.6" rx="0.8" fill="#fff" stroke="#c0392b" stroke-width="0.3"/><text x="${(x0 + w / 2).toFixed(2)}" y="${(cy - 3.6).toFixed(2)}" font-size="3" font-weight="bold" text-anchor="middle" fill="#c0392b">${txt}</text></g>`);
@@ -487,28 +486,28 @@ export function polygonRoofSvg(frame, o = {}) {
       const key = `${Math.round(p.x)},${Math.round(p.y)}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push(`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="0.7" fill="#222"/><text x="${X(p.x)}" y="${Y(p.y)}" font-size="2.4" dx="1" dy="3">${frame.eaves ? "+" : "Δ"}${(p.z / 1000).toFixed(2).replace(".", ",")}</text>`);
+      out.push(`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="0.7" fill="#222"/><text x="${X(p.x)}" y="${Y(p.y)}" font-size="2.4" dx="1" dy="3">${frame.eaves ? "+" : "Δ"}${(p.z / 1000).toFixed(2)}</text>`);
     }
   }
   const ly = (maxY - minY) * k + 2 * pad + 6;
-  const legendItems = [["ridge", "First"], ["hip", "Grat"], ["valley", "Kehle"]];
+  const legendItems = [["ridge", "Ridge"], ["hip", "Hip"], ["valley", "Valley"]];
   legendItems.forEach(([kind, txt], i) => {
     const x = pad + i * 38;
     out.push(`<line x1="${x}" y1="${ly}" x2="${x + 12}" y2="${ly}" ${style[kind]}/><text x="${x + 14}" y="${ly + 1}" font-size="3">${txt}</text>`);
   });
-  out.push(`<line x1="${pad + 114}" y1="${ly}" x2="${pad + 126}" y2="${ly}" stroke="#000" stroke-width="1.4"/><text x="${pad + 128}" y="${ly + 1}" font-size="3">Giebel</text>`);
+  out.push(`<line x1="${pad + 114}" y1="${ly}" x2="${pad + 126}" y2="${ly}" stroke="#000" stroke-width="1.4"/><text x="${pad + 128}" y="${ly + 1}" font-size="3">Gable</text>`);
   const counts = {};
   for (const m of frame.members) counts[m.kind] = (counts[m.kind] ?? 0) + 1;
-  if (frame.design?.maxPoints?.length) out.push(`<circle cx="${pad + 150}" cy="${ly}" r="1.8" fill="#c0392b"/><text x="${pad + 154}" y="${ly + 1}" font-size="3">Hauptlastpunkte, E_d in kN</text>`);
-  out.push(`<text x="${pad}" y="${ly + 10}" font-size="3">Dachneigung ${pitchText(frame.pitch).replaceAll(".", ",")}°, ${frame.eaves ? `Traufe +${(frame.eaves / 1000).toFixed(2).replace(".", ",")} über FFB` : "Höhen über Traufe (Δ)"}; M 1:${scale}</text>`);
+  if (frame.design?.maxPoints?.length) out.push(`<circle cx="${pad + 150}" cy="${ly}" r="1.8" fill="#c0392b"/><text x="${pad + 154}" y="${ly + 1}" font-size="3">Main load points, E_d in kN</text>`);
+  out.push(`<text x="${pad}" y="${ly + 10}" font-size="3">Pitch ${pitchText(frame.pitch)}°, ${frame.eaves ? `eaves +${(frame.eaves / 1000).toFixed(2)} m above the floor` : "heights above the eaves (Δ)"}; scale 1:${scale}</text>`);
   out.push(`<text x="${pad}" y="${ly + 16}" font-size="2.6">${Object.entries(counts).map(([k2, v]) => `${v} ${k2}`).join(", ")}</text>`);
   const d = frame.design;
   if (d) {
-    const f2 = (v) => v.toFixed(2).replace(".", ",");
-    out.push(`<text x="${pad}" y="${ly + 22}" font-size="2.6">Lasten: Schnee sk ${f2(d.sk)} kN/m², auf dem Dach s ${f2(d.s)} (μ1 ${f2(d.mu1)}), Eigengewicht g ${f2(d.g)} kN/m² Dachfläche; Dachfläche ${f2(d.areaSurface)} m², G ${d.totals.G} kN, S ${d.totals.S} kN</text>`);
-    out.push(`<text x="${pad}" y="${ly + 27}" font-size="2.6">Sparren ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (η ${f2(d.rafters.eta)}); ${[...d.hipsValleys, ...d.ridgeBeams, ...(d.purlins ?? [])].map((x) => `${x.label} ${x.section.b}/${x.section.h} (η ${f2(x.eta)})`).join(", ")}</text>`);
+    const f2 = (v) => v.toFixed(2);
+    out.push(`<text x="${pad}" y="${ly + 22}" font-size="2.6">Loads: snow sk ${f2(d.sk)} kN/m², on the roof s ${f2(d.s)} (μ1 ${f2(d.mu1)}), dead load g ${f2(d.g)} kN/m² of roof; roof area ${f2(d.areaSurface)} m², G ${d.totals.G} kN, S ${d.totals.S} kN</text>`);
+    out.push(`<text x="${pad}" y="${ly + 27}" font-size="2.6">Rafters ${d.rafters.section.b}/${d.rafters.section.h} ${d.rafters.material} (η ${f2(d.rafters.eta)}); ${[...d.hipsValleys, ...d.ridgeBeams, ...(d.purlins ?? [])].map((x) => `${x.label} ${x.section.b}/${x.section.h} (η ${f2(x.eta)})`).join(", ")}</text>`);
   }
-  out.push(`<text x="${pad}" y="${ly + (d ? 33 : 22)}" font-size="2.4" fill="#a00">Vorbemessung${d ? "" : ": keine Bemessung"}, Öffnungen mit Wechseln, keine Gauben, kein Wind. Kein Standsicherheitsnachweis: von einem Tragwerksplaner zu prüfen.</text>`);
+  out.push(`<text x="${pad}" y="${ly + (d ? 33 : 22)}" font-size="2.4" fill="#a00">${d ? "Preliminary design" : "Layout only, no design"}: openings with headers, no dormers, no wind. Not a structural proof; a structural engineer has to check it.</text>`);
   out.push("</svg>");
   return out.join("\n");
 }
