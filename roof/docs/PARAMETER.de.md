@@ -228,6 +228,7 @@ Jeder Lauf gibt die Notizen auf der Konsole aus; ein Code mit `E_` bricht ab.
 | `level`, `pitch`, `eaves` | Wie konfiguriert; `pitch` bei verschiedenen Neigungen als Liste je Kante (`null` am Giebel) |
 | `outline` | `[{ x, y }]` |
 | `edges` | `[{ from, to, kind }]`, `kind` `eave` / `gable` (bei `"auto"` die gewählten) |
+| `walls` | Die tragenden Mauern unter dem Dach, aus dem Plan: `level`, `id`, `t` (mm), `exterior`, Achse `a`, `b`. Im Dachplan gestrichelt, die Auflager der Pfetten markiert |
 | `faces` | `[{ eave, poly }]`: jede Dachfläche, `eave` der Index ihrer Kante |
 | `gables` | `[{ edge, poly }]`: die Giebeldreiecke |
 | `lines` | `[{ a, b, kind }]`: Firste, Grate, Kehlen |

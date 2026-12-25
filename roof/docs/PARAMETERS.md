@@ -221,6 +221,7 @@ Each run also prints the notes on the console; a code starting `E_` stops the ru
 | `level`, `pitch`, `eaves` | As configured; `pitch` is a list per edge (`null` at a gable) with different pitches |
 | `outline` | `[{ x, y }]` |
 | `edges` | `[{ from, to, kind }]`, `kind` `eave` / `gable` |
+| `walls` | The bearing walls under the roof, from the plan: `level`, `id`, `t` (mm), `exterior`, centre line `a`, `b`. Dashed on the framing plan, with the bearings of purlins and ridge beams marked |
 | `faces` | `[{ eave, poly }]`: each roof face, `eave` the index of its edge |
 | `gables` | `[{ edge, poly }]`: the gable triangles |
 | `lines` | `[{ a, b, kind }]`: ridges, hips and valleys |

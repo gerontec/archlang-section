@@ -33,6 +33,7 @@ import { roofSkeleton } from "./skeleton.js";
 import { designPolygonRoof } from "./polydesign.js";
 import { designSimpleFrame } from "./simpleframe.js";
 import { frameSummary, loadDelta } from "./delta.js";
+import { bearingRect, wallEdges, wallsUnder } from "./walls.js";
 
 const DEF = {
   rafter: { width: 100, depth: 200, clear: 680 },
@@ -365,6 +366,7 @@ export function planPolygonRoof(source, config, opts = {}) {
     gables: sk.gables.map((g) => ({ edge: g.edge, poly: g.poly.map((p) => ({ x: p.x, y: p.y, z: r0(z(p.run)) })) })),
     lines: sk.lines.map((l) => ({ kind: l.kind, a: { x: l.a.x, y: l.a.y, z: r0(z(l.a.run)) }, b: { x: l.b.x, y: l.b.y, z: r0(z(l.b.run)) } })),
     openings: openings.map((o) => ({ label: o.label, kind: o.kind, x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1 })),
+    walls: wallsUnder(planOk, levelNo),
     members, notes,
   };
   if (c.design) {
@@ -453,6 +455,9 @@ export function polygonRoofSvg(frame, o = {}) {
   for (const m of frame.members.filter((m2) => m2.kind === "header" || m2.trimmer)) {
     out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#6b3d10" stroke-width="${(m.width * k).toFixed(2)}"/>`);
   }
+  // the bearing walls underneath: hidden edges, dashed
+  const masonry = wallEdges(frame.walls ?? [], pts), hidden = 'stroke="#444" stroke-width="0.35" stroke-dasharray="2 1"';
+  if (masonry.length) out.push(`<g class="walls-below" ${hidden}>${masonry.map((l) => `<line x1="${X(l.a.x)}" y1="${Y(l.a.y)}" x2="${X(l.b.x)}" y2="${Y(l.b.y)}"/>`).join("")}</g>`);
   const style = {
     ridge: 'stroke="#222" stroke-width="0.7"',
     hip: 'stroke="#b03a2e" stroke-width="0.6" stroke-dasharray="3 1.2"',
@@ -469,6 +474,9 @@ export function polygonRoofSvg(frame, o = {}) {
   for (const m of frame.members.filter((q) => q.kind === "purlin")) out.push(`<line x1="${X(m.a.x)}" y1="${Y(m.a.y)}" x2="${X(m.b.x)}" y2="${Y(m.b.y)}" stroke="#7a4a12" stroke-width="${(m.width * k).toFixed(2)}"/><text x="${X((m.a.x + m.b.x) / 2)}" y="${Y((m.a.y + m.b.y) / 2)}" font-size="2.6" dx="1.5" dy="-2">${m.label}</text>`);
   for (const m of frame.members.filter((q) => q.kind === "post")) out.push(`<rect x="${(Number(X(m.a.x)) - m.width * k / 2 - 0.4).toFixed(2)}" y="${(Number(Y(m.a.y)) - m.width * k / 2 - 0.4).toFixed(2)}" width="${(m.width * k + 0.8).toFixed(2)}" height="${(m.width * k + 0.8).toFixed(2)}" fill="#222"/><text x="${X(m.a.x)}" y="${Y(m.a.y)}" font-size="2.2" dx="2" dy="3">${m.label}</text>`);
   out.push(`<polygon points="${poly(pts)}" fill="none" stroke="#000" stroke-width="0.5"/>`);
+  // where the beams lie on the masonry
+  const bearings = (frame.design?.supports ?? []).filter((q) => q.on === "wall").map((q) => bearingRect(q, frame)).filter(Boolean);
+  for (const [x0, y0, x1, y1] of bearings) out.push(`<rect class="bearing" x="${X(x0)}" y="${Y(y0)}" width="${((x1 - x0) * k).toFixed(2)}" height="${((y1 - y0) * k).toFixed(2)}" fill="#111"/>`);
   // the largest point loads, design values in kN
   for (const q of frame.design?.maxPoints ?? []) {
     const cx = Number(X(q.at.x)), cy = Number(Y(q.at.y)), txt = `${q.under}: ${q.Ed.toFixed(1)} kN`, w = txt.length * 1.75 + 2;
@@ -496,10 +504,13 @@ export function polygonRoofSvg(frame, o = {}) {
     out.push(`<line x1="${x}" y1="${ly}" x2="${x + 12}" y2="${ly}" ${style[kind]}/><text x="${x + 14}" y="${ly + 1}" font-size="3">${txt}</text>`);
   });
   out.push(`<line x1="${pad + 114}" y1="${ly}" x2="${pad + 126}" y2="${ly}" stroke="#000" stroke-width="1.4"/><text x="${pad + 128}" y="${ly + 1}" font-size="3">Gable</text>`);
+  if (masonry.length) out.push(`<line x1="${pad}" y1="${ly + 5}" x2="${pad + 12}" y2="${ly + 5}" ${hidden}/><text x="${pad + 14}" y="${ly + 6}" font-size="3">Bearing walls below</text>`);
+  if (bearings.length) out.push(`<rect x="${pad + 60}" y="${ly + 4}" width="8" height="2" fill="#111"/><text x="${pad + 70}" y="${ly + 6}" font-size="3">Bearing of a purlin or ridge beam</text>`);
+  if (frame.design?.posts?.length) out.push(`<rect x="${pad + 124}" y="${ly + 3.6}" width="2.8" height="2.8" fill="#222"/><text x="${pad + 128}" y="${ly + 6}" font-size="3">Post</text>`);
   const counts = {};
   for (const m of frame.members) counts[m.kind] = (counts[m.kind] ?? 0) + 1;
   if (frame.design?.maxPoints?.length) out.push(`<circle cx="${pad + 150}" cy="${ly}" r="1.8" fill="#c0392b"/><text x="${pad + 154}" y="${ly + 1}" font-size="3">Main load points, E_d in kN</text>`);
-  out.push(`<text x="${pad}" y="${ly + 10}" font-size="3">Pitch ${pitchText(frame.pitch)}°, ${frame.eaves ? `eaves +${(frame.eaves / 1000).toFixed(2)} m above the floor` : "heights above the eaves (Δ)"}; scale 1:${scale}</text>`);
+  out.push(`<text x="${pad}" y="${ly + 12}" font-size="3">Pitch ${pitchText(frame.pitch)}°, ${frame.eaves ? `eaves +${(frame.eaves / 1000).toFixed(2)} m above the floor` : "heights above the eaves (Δ)"}; scale 1:${scale}</text>`);
   out.push(`<text x="${pad}" y="${ly + 16}" font-size="2.6">${Object.entries(counts).map(([k2, v]) => `${v} ${k2}`).join(", ")}</text>`);
   const d = frame.design;
   if (d) {

@@ -1,5 +1,11 @@
 # Release notes: archlang-roof
 
+## 0.16.2 (2026-12-25)
+
+- The framing plan of the polygon roof shows the bearing walls below as dashed hidden edges, taken from the plan (the roof's
+  storey and the one below it), and marks where purlins and ridge beams lie on them. `walls` in `<prefix>.frame.json`
+  holds the walls.
+
 ## 0.16.1 (2026-12-25)
 
 - The framing plans (SVG) of the polygon and the lean-to roof are labelled in English, with decimal points; they were in

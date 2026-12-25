@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { wallEdges } from "../src/walls.js";
 import { deltaCsv } from "../src/delta.js";
 import { planPolygonRoof, polygonCutList, polygonRoofSvg } from "../src/hipped.js";
 
@@ -131,6 +132,20 @@ test("both ways are always reckoned: the load points of purlins on posts against
   // without a plan the end supports of the purlins still count for the gables
   const bare = planPolygonRoof("", { polygonRoof: { ...RECT, outline: [[0, 0], [12000, 0], [12000, 8000], [0, 8000]], design: { sk: 2 } } }).design.delta;
   assert.ok(bare.groups.filter((g) => g.where.startsWith("gable")).every((g) => g.old > 0 && g.modern > g.old), JSON.stringify(bare.groups));
+});
+
+test("framing plan: the bearing walls below are dashed, the purlins' bearings marked", () => {
+  const f = run(src()), svg = polygonRoofSvg(f);
+  assert.ok(f.walls.length >= 4 && f.walls.every((w) => w.t >= 200 || w.exterior));
+  assert.match(svg, /class="walls-below"[^>]*stroke-dasharray/);
+  assert.equal((svg.match(/class="bearing"/g) ?? []).length, f.design.supports.filter((q) => q.on === "wall").length);
+  assert.match(svg, /Bearing walls below/);
+  // one outline for the ring: no seams at the corners
+  const box = [[0, 0, 4000, 0], [4000, 0, 4000, 3000], [4000, 3000, 0, 3000], [0, 3000, 0, 0]].map(([x, y, u, v]) => ({ t: 300, a: { x: x + 150 * Math.sign(x - u), y: y + 150 * Math.sign(y - v) }, b: { x: u + 150 * Math.sign(u - x), y: v + 150 * Math.sign(v - y) } }));
+  assert.equal(wallEdges(box, [{ x: -500, y: -500 }, { x: 4500, y: -500 }, { x: 4500, y: 3500 }, { x: -500, y: 3500 }]).length, 8);
+  // without a plan nothing is drawn
+  const bare = polygonRoofSvg(planPolygonRoof("", { polygonRoof: { ...RECT, outline: [[0, 0], [12000, 0], [12000, 8000], [0, 8000]], design: { sk: 2 } } }));
+  assert.ok(!bare.includes("walls-below") && !bare.includes("Bearing walls"));
 });
 
 test("simple frame: wrong settings are refused", () => {
