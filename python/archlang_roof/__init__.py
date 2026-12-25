@@ -2,12 +2,13 @@
 
 The roof is computed by the Node tool (``npx archlang-roof``); this module writes the config, runs it
 and reads what it wrote back into Python objects. Nothing is computed twice, so the results are the
-npm version's. Needs Node.js (>= 18) on the PATH.
+npm version's. Needs Node.js (>= 20) on the PATH.
 
     from archlang_roof import roof
     r = roof("haus.arch", {"polygonRoof": {"pitch": 45, "eaves": 800, "design": {"snow": {"zone": "3", "altitude": 705}}}})
     r.design["totals"]           # {'G': ..., 'S': ..., 'Ed': ...}
     for p in r.max_points: print(p["under"], p["Ed"], p.get("warning"))
+    r.load_delta["max"]          # {'old': ..., 'modern': ..., 'delta': ...}: purlins on posts against glulam ridge beams
 
 Which tool runs: ``cli=`` if given, else the environment variable ARCHLANG_ROOF_CLI (a path to
 ``src/cli.js`` or a command), else ``archlang-roof`` on the PATH, else ``npx --yes archlang-roof@<version>``.
@@ -27,9 +28,9 @@ from pathlib import Path
 from typing import Any
 
 __all__ = ["roof", "Roof", "RoofError", "NPM_VERSION", "__version__"]
-__version__ = "0.15.0"
+__version__ = "0.16.1"
 #: the npm version npx fetches when nothing else is installed
-NPM_VERSION = "0.15.0"
+NPM_VERSION = "0.16.1"
 
 
 class RoofError(RuntimeError):
@@ -82,6 +83,11 @@ class Roof:
         return (self.design or {}).get("maxPoints", [])
 
     @property
+    def load_delta(self) -> dict[str, Any] | None:
+        """Polygon roof: the load points of purlins on posts against glulam ridge beams (``design.delta``), kN."""
+        return (self.design or {}).get("delta")
+
+    @property
     def edges(self) -> list[str]:
         """Polygon roof: ``eave`` / ``gable`` per outline edge (the ones taken with ``"auto"``)."""
         return [e["kind"] for e in self.frame.get("edges", [])]
@@ -131,6 +137,8 @@ def roof(
     out: str | os.PathLike | None = None,
     png: bool = False,
     btlx: bool = False,
+    mesh: bool = False,
+    simple: bool = False,
     design: bool = True,
     scale: int | None = None,
     dormer: str | None = None,
@@ -142,8 +150,8 @@ def roof(
 
     ``out`` is the prefix of the files written (``out/haus``); without it they go to a new temporary
     folder, which is not deleted: ``Roof.prefix`` says where.
-    The other arguments are the command line's (``--png``, ``--btlx``, ``--no-design``, ``--scale``,
-    ``--dormer``, ``--dormer-type``). Raises RoofError when the tool stops with an error.
+    The other arguments are the command line's (``--png``, ``--btlx``, ``--mesh``, ``--simple``,
+    ``--no-design``, ``--scale``, ``--dormer``, ``--dormer-type``). Raises RoofError when the tool stops with an error.
     """
     plan = Path(plan).resolve()
     if not plan.is_file():
@@ -162,6 +170,10 @@ def roof(
         cmd.append("--png")
     if btlx:
         cmd.append("--btlx")
+    if mesh:
+        cmd.append("--mesh")
+    if simple:
+        cmd.append("--simple")
     if not design:
         cmd.append("--no-design")
     if scale:

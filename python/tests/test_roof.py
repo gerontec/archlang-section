@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("ARCHLANG_ROOF_CLI", str(HERE.parent.parent / "roof" / "src" / "cli.js"))
 PLAN = HERE.parent.parent / "example" / "haus.arch"
 
-from archlang_roof import RoofError, roof  # noqa: E402
+from archlang_roof import RoofError, __version__, roof  # noqa: E402
 
 
 class RoofTest(unittest.TestCase):
@@ -19,10 +19,29 @@ class RoofTest(unittest.TestCase):
         self.assertEqual(r.kind, "polygon")
         self.assertEqual(r.edges, ["eave", "gable", "eave", "gable"])
         self.assertGreater(r.design["totals"]["Ed"], 0)
-        self.assertEqual(len(r.max_points), 2)
+        self.assertEqual(r.design["frame"], "simple")  # purlins on posts are the default
+        self.assertEqual(len(r.max_points), 4)
         self.assertGreaterEqual(r.max_points[0]["Ed"], r.max_points[1]["Ed"])
         self.assertTrue(r.cut_list())
         self.assertIn("frame.svg", r.files)
+
+    def test_load_delta_mesh_simple(self):
+        cfg = {"polygonRoof": {
+            "level": 2, "outline": [[0, 0], [12000, 0], [12000, 8000], [0, 8000]], "edges": "auto",
+            "pitch": 40, "eaves": 600, "design": {"sk": 2.0, "frame": "ridge"},
+        }}
+        ridge = roof(PLAN, cfg)
+        self.assertEqual(len(ridge.max_points), 2)
+        old = roof(PLAN, cfg, simple=True, mesh=True)
+        self.assertEqual(old.design["frame"], "simple")
+        self.assertEqual(old.load_delta, ridge.load_delta)
+        self.assertLess(old.load_delta["max"]["delta"], 0)
+        self.assertIn("roof.obj", old.files)
+        self.assertIn("delta.csv", old.files)
+
+    def test_versions_agree(self):
+        text = (HERE.parent / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{__version__}"', text)
 
     def test_gable_example_config_file(self):
         r = roof(PLAN, HERE.parent.parent / "roof" / "examples" / "haus.roof.json")
