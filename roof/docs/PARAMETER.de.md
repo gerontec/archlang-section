@@ -35,6 +35,7 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `--dormer <seite>` | Satteldach: eine Gaube in der Mitte dieser Dachseite (W/E oder N/S) | keine |
 | `--dormer-type` | `shed` (Schleppgaube) oder `gable` (Giebelgaube) | `shed` |
 | `--no-design` | Den `design`-Block ignorieren, Querschnitte wie angegeben | aus |
+| `--mesh` | Polygondach: das Dach auch als geschlossenen Körper schreiben | aus |
 | `--btlx` | Auch die BTLx-Datei schreiben (Satteldach und Pultdach) | aus |
 
 ## Was der Plan liefert
@@ -103,7 +104,7 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 
 ## Polygondach
 
-`"polygonRoof": { … }`: eine Neigung über einem rechtwinkligen Umriss; Firste, Grate und Kehlen aus dem
+`"polygonRoof": { … }`: eine Neigung, oder je Traufe eine, über einem rechtwinkligen Umriss; Firste, Grate und Kehlen aus dem
 geraden Skelett.
 
 ### Geometrie und Holz
@@ -114,7 +115,9 @@ geraden Skelett.
 | `roof` | Index des `roof polygon` auf dem Geschoss, wenn kein `outline` | 0 |
 | `outline` | Traufumriss `[[x, y], …]`, rechtwinklig | das `roof polygon` des Plans |
 | `edges` | Je Umrisskante `eave` (Traufe) oder `gable` (Giebel), Kante i von Punkt i nach i+1; oder `"auto"`: die einfachste Dachform, siehe unten | `"auto"` |
-| `pitch` | Dachneigung in Grad, alle Traufen gleich | Pflicht |
+| `pitch` | Dachneigung in Grad, alle Traufen gleich; oder eine Liste, je Umrisskante ein Wert (dann auch `edges` als Liste): Grad, eine genaue Steigung `{ rise, run }`, `null` beim Giebel | Pflicht |
+| `ridges` | `"level"`: alle Firste so hoch wie der höchste. Das Tool macht die Traufflächen jedes niedrigeren Firsts steiler, die Traufhöhe bleibt (`I_RIDGES_LEVEL` nennt die Neigungen). Mit `edges: "auto"` werden die Dachformen so verglichen | keiner |
+| `thickness` | Lotrechte Dicke des 3D-Körpers (`--mesh`), mm | 200 |
 | `eaves` | Höhe der Traufe über dem Fußboden des Geschosses | 0, mit `W_NO_EAVES_HEIGHT` |
 | `rafter.width`, `.depth`, `.clear` | Sparrenquerschnitt und lichter Abstand | 100, 200, 680 |
 | `ridgeBeam`, `hipRafter`, `valleyRafter` | Querschnitte `{ width, depth }` von Firstpfette, Grat- und Kehlsparren (Startwerte bei Bemessung) | 160/240, 120/240, 120/240 |
@@ -185,6 +188,7 @@ bekommt eine Stütze.
 | `<prefix>.frame.json` | immer | Alles Berechnete, siehe unten |
 | `<prefix>.cutlist.csv` | immer | Holzliste: Art, Querschnitt, Länge, Stückzahl (Polygondach auch laufende Meter) |
 | `<prefix>.design.md` | Sattel- / Pultdach mit `design` | Bemessungsbericht für den Tragwerksplaner |
+| `<prefix>.roof.obj` | `--mesh` | Das Polygondach als geschlossener Körper, Meter, y nach oben; derselbe in `mesh { positions, triangles }` (mm, z nach oben) von `frame.json` |
 | `<prefix>.btlx` | `--btlx` | BTLx 2.1.0 für Abbundsoftware |
 | `<prefix>.hardware.csv` | `--btlx` | Balkenschuhe, Sparrenpfettenanker, Auflager je Posten |
 | `<prefix>.demolish.csv` | `against` | Was vom stehenden Dach abgebaut wird |
@@ -198,7 +202,7 @@ Jeder Lauf gibt die Notizen auf der Konsole aus; ein Code mit `E_` bricht ab.
 | Feld | Inhalt |
 | --- | --- |
 | `type` | `"polygon"` |
-| `level`, `pitch`, `eaves` | Wie konfiguriert |
+| `level`, `pitch`, `eaves` | Wie konfiguriert; `pitch` bei verschiedenen Neigungen als Liste je Kante (`null` am Giebel) |
 | `outline` | `[{ x, y }]` |
 | `edges` | `[{ from, to, kind }]`, `kind` `eave` / `gable` (bei `"auto"` die gewählten) |
 | `faces` | `[{ eave, poly }]`: jede Dachfläche, `eave` der Index ihrer Kante |
@@ -234,7 +238,8 @@ Jeder Lauf gibt die Notizen auf der Konsole aus; ein Code mit `E_` bricht ab.
 | `pitch`, `spacing` | Neigung; Sparrenabstand (Achsen) in mm |
 | `areaPlan`, `areaSurface`, `gablePlan` | Dachfläche im Grundriss und geneigt, Giebelfläche, m² |
 | `totals { G, S, Ed }` | Lasten des ganzen Dachs, kN; `Ed` = 1,35 G + 1,5 S |
-| `perArea { g, s, ed }` | Dasselbe je m² Grundriss |
+| `perArea { g, s, ed }` | Dasselbe je m² Grundriss (bei verschiedenen Neigungen `mu1`, `s`, `perArea` der Fläche mit dem meisten Schnee) |
+| `byPitch[]` | Nur bei verschiedenen Neigungen: `mu1`, `s`, `g`, `ed` je `pitch` |
 | `rafters { section, material, eta, count }` | Der Sparrenquerschnitt für alle Sparren und Schifter |
 | `hipsValleys[]` | `label`, `kind`, `section`, `material`, `eta`, `plan` (Grundrisslänge, m) |
 | `ridgeBeams[]` | `label`, `section`, `material`, `eta`, `spans` (Lage der Auflager entlang, m) |
@@ -244,7 +249,7 @@ Jeder Lauf gibt die Notizen auf der Konsole aus; ein Code mit `E_` bricht ab.
 | `masonry { fk, fd }` | Angesetzte Mauerwerksfestigkeit, N/mm² |
 | `supports[]` | Jedes Firstpfettenauflager, Felder unten |
 | `feet[]` | Die Füße der Grat- und Kehlsparren auf den Traufmauern, gleiche Felder |
-| `maxPoints[]` | Die `maxPoints` größten aus `supports` und `feet`, größter zuerst |
+| `maxPoints[]` | Die `maxPoints` größten aus `supports` und `feet`, größter zuerst, mit Höhe `z`; Hölzer, die an einer Stelle enden, sind ein Punkt mit ihrer Summe (`F2 + F4`). Im Dachplan in kN beschriftet |
 | `fails` | Hölzer, die auch mit dem größten Querschnitt nicht reichen |
 | `unplaced` | Sparrenauflagerkräfte ohne gefundenen Abnehmer (soll 0 sein) |
 

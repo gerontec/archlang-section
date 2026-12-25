@@ -13,6 +13,7 @@ const { values, positionals } = parseArgs({
     scale: { type: "string" },
     png: { type: "boolean" },
     btlx: { type: "boolean" },
+    mesh: { type: "boolean" },
     dormer: { type: "string" },
     "dormer-type": { type: "string" },
     "no-design": { type: "boolean" },
@@ -21,7 +22,7 @@ const { values, positionals } = parseArgs({
 });
 if (values.help || positionals.length !== 1 || !values.config) {
   console.log(`usage: archlang-roof <plan.arch> --config <frame.json> [-o out/prefix] [--scale 50] [--png]
-                     [--dormer <side>] [--no-design] [--btlx]
+                     [--dormer <side>] [--no-design] [--btlx] [--mesh]
 
 Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings, notes) and
 <prefix>.cutlist.csv, and <prefix>.pv.csv and <prefix>.pv.svg (PV layout plan) when the config has
@@ -40,6 +41,8 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
                    { depth, plate } or false, btlx.status "new" | "existing" | "modified"
                    or a map by kind (ridge, purlin, rafter, rafter-cut, header, trimmer,
                    default). Rudimentary: check it in a viewer
+  --mesh           polygon roof: also write <prefix>.roof.obj, the roof as one closed solid for a
+                   3D view (metres, y up), and the same mesh as "mesh" in <prefix>.frame.json (mm)
 
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);
@@ -47,11 +50,16 @@ A preliminary design, not a structural proof; not an electrical or fire-safety d
 const plan = resolve(positionals[0]);
 const config = JSON.parse(readFileSync(values.config, "utf8"));
 if (config.polygonRoof) {
-  // polygon mode: one pitch over an orthogonal outline with gables, hips and valleys (src/hipped.js)
+  // polygon mode: an orthogonal outline with gables, hips and valleys (src/hipped.js)
   const { planPolygonRoof, polygonRoofSvg, polygonCutListCsv } = await import("./hipped.js");
   const f = planPolygonRoof(readFileSync(plan, "utf8"), config, { world: nodeWorld(plan) });
   const prefix = values.out ?? basename(plan, extname(plan));
   mkdirSync(dirname(resolve(prefix)), { recursive: true });
+  if (values.mesh) {
+    const { roofMesh, roofObj } = await import("./mesh.js");
+    f.mesh = roofMesh(f, { thickness: config.polygonRoof.thickness });
+    writeFileSync(prefix + ".roof.obj", roofObj(f.mesh));
+  }
   const svg = polygonRoofSvg(f, { scale: values.scale ? Number(values.scale) : 50 });
   writeFileSync(prefix + ".frame.svg", svg);
   writeFileSync(prefix + ".frame.json", JSON.stringify(f, null, 2) + "\n");
@@ -61,7 +69,7 @@ if (config.polygonRoof) {
     writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
   }
   for (const n of f.notes) console.log(`${n.code}: ${n.message}`);
-  console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${values.png ? ", .frame.png" : ""}`);
+  console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${values.mesh ? ", .roof.obj" : ""}${values.png ? ", .frame.png" : ""}`);
   process.exit(0);
 }
 if (config.leanTo) {

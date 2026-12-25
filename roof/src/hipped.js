@@ -1,4 +1,4 @@
-// A roof of one pitch over an orthogonal outline with gables, hips and valleys (src/skeleton.js), and
+// A roof of one pitch, or a pitch per eave, over an orthogonal outline with gables, hips and valleys (src/skeleton.js), and
 // its timber frame: ridge beams, hip and valley rafters, and on every face the rafters at a clear
 // spacing, cut where they meet a hip (hip jacks) or start on a valley (valley jacks).
 //
@@ -7,7 +7,11 @@
 //   roof      index of the roof on that level (default 0), or
 //   outline   [[x, y], ...] the eaves line in plan mm, instead of the plan's roof
 //   edges     one per outline edge: "eave" | "gable"; or "auto" (the default): the simplest roof form
-//   pitch     degrees, one for the whole roof
+//   pitch     degrees, one for the whole roof; or a list with one per outline edge (a gable's is ignored,
+//             null will do): degrees, or { rise, run } for an exact slope, e.g. to bring two ridges of
+//             different span to one height. All eaves stay at one height.
+//   ridges    "level": every ridge at the height of the highest; the tool steepens the two eaves of each lower
+//             ridge until it gets there (the eaves stay), so that ridges of wings of different width meet
 //   eaves     height of the eaves line above the level's floor (mm), for the heights in the report
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
 //   minJack   shortest jack rafter kept, along the slope (mm, default 300)
@@ -20,8 +24,7 @@
 // Openings: a rafter that crosses one is cut a rafter's width clear of it; a header (Wechsel) at each
 // edge across the slope carries the cut pieces onto the nearest whole rafters either side (trimmers).
 //
-// Not yet: (chimneys, roof windows),
-// dormers, BTLx, outlines that are not orthogonal, pitches that differ between faces.
+// Not yet: dormers, BTLx, outlines that are not orthogonal, eaves at different heights.
 
 import { resolvePlan } from "@chanmeng666/archlang";
 import { roofSkeleton } from "./skeleton.js";
@@ -34,6 +37,8 @@ const DEF = {
   ridgeBeam: { width: 160, depth: 240 },
 };
 const r0 = (v) => Math.round(v);
+const degOf = (t) => Math.round(((Math.atan(t) * 180) / Math.PI) * 100) / 100;
+const pitchText = (p) => (Array.isArray(p) ? [...new Set(p.filter((v) => v !== null))].join(" / ") : String(p));
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /** Where the line p + t*n (t real) crosses the polygon's boundary: the parameters t, sorted. */
@@ -115,9 +120,10 @@ function collectOpenings(c, plan, levelNo, notes) {
  * The simplest roof over an orthogonal outline: every way to make its edges eaves or gables that the
  * skeleton accepts (no two gables side by side), scored by what costs in timber and work: each hip and
  * valley (a heavy rafter, compound cuts, flashing) 10, each ridge 3, each face 1, and 0.2 a m2 of gable
- * wall to build up (width^2 / 4 * tan pitch); ties go to fewer gables.
+ * wall to build up (width^2 / 4 * tan pitch); ties go to fewer gables. With `level` every form is
+ * weighed with its ridges brought to one height (polygonRoof.ridges).
  */
-export function simplestEdges(ring, pitch = 45) {
+export function simplestEdges(ring, pitch = 45, level = false) {
   const n = ring.length;
   let best = null, tried = 0;
   for (let mask = 0; mask < 1 << n; mask++) {
@@ -126,12 +132,16 @@ export function simplestEdges(ring, pitch = 45) {
     if (!ok) continue;
     const kinds = ring.map((_, i) => (mask & (1 << i) ? "gable" : "eave"));
     let sk;
-    try { sk = roofSkeleton(ring, kinds); } catch { continue; }
+    const tan = Math.tan((pitch * Math.PI) / 180);
+    let tans = kinds.map((k) => (k === "gable" ? null : tan));
+    try {
+      if (level) tans = levelRidges(ring, kinds, tans, tan).tans;
+      sk = roofSkeleton(ring, kinds, level ? tans.map((t) => (t === null ? 1 : tan / t)) : undefined);
+    } catch { continue; }
     tried++;
     const cnt = (k) => sk.lines.filter((l) => l.kind === k).length;
     const hv = cnt("hip") + cnt("valley"), ridges = cnt("ridge");
     // the gable walls' triangles, m2: width^2 / 4 * tan pitch
-    const tan = Math.tan((pitch * Math.PI) / 180);
     const gableArea = kinds.reduce((a, k, i) => (k === "gable" ? a + (Math.hypot(ring[(i + 1) % n].x - ring[i].x, ring[(i + 1) % n].y - ring[i].y) / 1000) ** 2 / 4 * tan : a), 0);
     const gables = kinds.filter((k) => k === "gable").length;
     const score = [Math.round((10 * hv + 3 * ridges + sk.faces.length + 0.2 * gableArea) * 100) / 100, gables];
@@ -141,6 +151,29 @@ export function simplestEdges(ring, pitch = 45) {
   }
   if (!best) throw new Error("polygonRoof.edges \"auto\": no roof form fits this outline.");
   return { ...best, tried };
+}
+
+/**
+ * The slopes that bring every ridge to the height of the highest: a ridge between two parallel eaves D
+ * apart is at D / 2 * tan, so its two eaves get tan = rise / (D / 2). Returns the changed tangents.
+ */
+function levelRidges(ring, edges, tans, tan) {
+  const sk = roofSkeleton(ring, edges, tans.map((t) => (t === null ? 1 : tan / t)));
+  const ridges = sk.lines.filter((l) => l.kind === "ridge" && l.faces.length > 1);
+  const rise = Math.max(0, ...ridges.map((l) => l.a.run * tan));
+  const out = [...tans], set = new Map();
+  for (const l of ridges) {
+    const on = l.faces.map((i) => sk.edges[i]), e = on[0], f = on.find((q) => q.n.x * e.n.x + q.n.y * e.n.y < -0.5);
+    if (!f) continue;
+    const D = Math.abs((f.a.x - e.a.x) * e.n.x + (f.a.y - e.a.y) * e.n.y);
+    const t = Math.abs(l.a.run * tan - rise) < 0.5 ? null : rise / (D / 2); // null: at the top already
+    for (const q of on) {
+      if (set.has(q.i) && set.get(q.i) !== t) throw new Error(`polygonRoof.ridges "level": eave ${q.i} carries two ridges of different height; give a pitch per edge instead.`);
+      set.set(q.i, t);
+      if (t !== null) out[q.i] = t;
+    }
+  }
+  return { tans: out, rise };
 }
 
 /**
@@ -154,7 +187,10 @@ export function planPolygonRoof(source, config, opts = {}) {
   const c = config.polygonRoof;
   const rafter = { ...DEF.rafter, ...c.rafter }, hipR = { ...DEF.hipRafter, ...c.hipRafter };
   const valR = { ...DEF.valleyRafter, ...c.valleyRafter }, ridgeB = { ...DEF.ridgeBeam, ...c.ridgeBeam };
-  if (!(c.pitch > 0 && c.pitch < 75)) throw new Error("polygonRoof.pitch must be the roof pitch in degrees (0 < pitch < 75).");
+  if (c.ridges !== undefined && c.ridges !== "level") throw new Error('polygonRoof.ridges: only "level" (every ridge as high as the highest), or leave it out.');
+  const listed = Array.isArray(c.pitch), perEdge = listed || c.ridges === "level";
+  const okPitch = (p) => p > 0 && p < 75;
+  if (!listed && !okPitch(c.pitch)) throw new Error("polygonRoof.pitch must be the roof pitch in degrees (0 < pitch < 75), or a list with one per outline edge.");
   const notes = [];
 
   let ring = c.outline?.map(([x, y]) => ({ x, y }));
@@ -172,19 +208,37 @@ export function planPolygonRoof(source, config, opts = {}) {
     ring = roof.ring.map((p) => ({ x: p.x, y: p.y }));
   }
   let edges = c.edges;
+  if (listed && !Array.isArray(edges)) throw new Error('polygonRoof.pitch as a list needs polygonRoof.edges as a list too, not "auto".');
   if (edges === "auto" || edges === undefined) {
-    const pick = simplestEdges(ring, c.pitch);
+    const pick = simplestEdges(ring, c.pitch, c.ridges === "level");
     edges = pick.edges;
     notes.push({ code: "I_EDGES_AUTO", message: `edges "auto": ${pick.tried} valid roof forms tried, the simplest taken: ${edges.join(", ")} (${pick.why}).` });
   }
   if (!Array.isArray(edges) || edges.length !== ring.length) {
     throw new Error(`polygonRoof.edges must name every outline edge (${ring.length}): "eave" or "gable", edge i from point i to point i+1; or "auto".`);
   }
-  const sk = roofSkeleton(ring, edges);
+  if (listed && c.pitch.length !== ring.length) throw new Error(`polygonRoof.pitch as a list needs one entry per outline edge (${ring.length}), got ${c.pitch.length}.`);
+  let tans = ring.map((_, i) => {
+    const p = listed ? c.pitch[i] : c.pitch;
+    if (edges[i] !== "eave") return null;
+    const t = p && typeof p === "object" ? p.rise / p.run : typeof p === "number" ? Math.tan((p * Math.PI) / 180) : NaN;
+    if (!okPitch((Math.atan(t) * 180) / Math.PI)) throw new Error(`polygonRoof.pitch: edge ${i} is an eave and needs a pitch in degrees (0 < pitch < 75) or { rise, run }.`);
+    return t;
+  });
+  if (c.ridges === "level") {
+    if (ring.length !== roofSkeleton(ring, edges).edges.length) throw new Error('polygonRoof.ridges "level": drop the points in line with their neighbours from the outline.');
+    const lv = levelRidges(ring, edges, tans, tans.find((t) => t !== null)), was = tans;
+    tans = lv.tans;
+    const up = tans.flatMap((t, i) => (t !== was[i] ? [`${i}: ${degOf(was[i])} -> ${degOf(t)}`] : []));
+    if (up.some((_, k) => !okPitch(Number(up[k].split("-> ")[1])))) throw new Error(`polygonRoof.ridges "level" needs a pitch of 75 degrees or more (edge ${up.join(", ")}).`);
+    notes.push({ code: "I_RIDGES_LEVEL", message: up.length ? `ridges "level": all at ${Math.round((c.eaves ?? 0) + lv.rise)} mm; the pitch of edge ${up.join(", ")} deg.` : `ridges "level": they are at one height already.` });
+  }
+  // the reference pitch the run is measured in: the first eave's
+  const tan = tans.find((t) => t !== null) ?? Math.tan((c.pitch * Math.PI) / 180);
+  const sk = roofSkeleton(ring, edges, perEdge ? tans.map((t) => (t === null ? 1 : tan / t)) : undefined);
   const resolved = source ? resolvePlan(source, { world: opts.world }) : null;
   const planOk = resolved && !resolved.diagnostics.some((d) => d.severity === "error") ? resolved : null;
   const openings = collectOpenings(c, planOk, levelNo, notes);
-  const tan = Math.tan((c.pitch * Math.PI) / 180), cos = Math.cos((c.pitch * Math.PI) / 180);
   const eaves = c.eaves ?? 0;
   const z = (run) => eaves + run * tan;
 
@@ -206,6 +260,9 @@ export function planPolygonRoof(source, config, opts = {}) {
   const TOL = 2;
   for (const f of sk.faces) {
     const e = sk.edges[f.edge];
+    // this face's own slope: t below is the plan distance up from its eave
+    const tanF = tan / e.speed, cos = Math.cos(Math.atan(tanF)), z = (t) => eaves + t * tanF;
+    const pitchF = perEdge ? { pitch: degOf(tanF) } : {};
     const sOf = (p) => (p.x - e.a.x) * e.dir.x + (p.y - e.a.y) * e.dir.y;
     const tOf = (p) => (p.x - e.a.x) * e.n.x + (p.y - e.a.y) * e.n.y;
     const at = (s2, t2) => ({ x: e.a.x + e.dir.x * s2 + e.n.x * t2, y: e.a.y + e.dir.y * s2 + e.n.y * t2 });
@@ -248,7 +305,7 @@ export function planPolygonRoof(source, config, opts = {}) {
           ...(hLo ? { headerLow: hLo.o.label } : {}), ...(hHi ? { headerHigh: hHi.o.label } : {}),
           _s: s, _f: f.edge,
           a: { x: r1(pa.x), y: r1(pa.y), z: r0(z(u0)) }, b: { x: r1(pb.x), y: r1(pb.y), z: r0(z(u1)) },
-          planLength: r0(u1 - u0), length: r0((u1 - u0) / cos), width: rafter.width, depth: rafter.depth,
+          planLength: r0(u1 - u0), length: r0((u1 - u0) / cos), width: rafter.width, depth: rafter.depth, ...pitchF,
         });
       }
     }
@@ -274,15 +331,15 @@ export function planPolygonRoof(source, config, opts = {}) {
     }
   }
   for (const m of members) { delete m._s; delete m._f; delete m._t; }
-  notes.push({ code: "I_POLYGON_ROOF", message: `${sk.faces.length} roof faces, ${sk.lines.filter((l) => l.kind === "ridge").length} ridge(s), ${sk.lines.filter((l) => l.kind === "hip").length} hip(s), ${sk.lines.filter((l) => l.kind === "valley").length} valley(s), ${sk.gables.length} gable(s); pitch ${c.pitch} deg.` });
+  notes.push({ code: "I_POLYGON_ROOF", message: `${sk.faces.length} roof faces, ${sk.lines.filter((l) => l.kind === "ridge").length} ridge(s), ${sk.lines.filter((l) => l.kind === "hip").length} hip(s), ${sk.lines.filter((l) => l.kind === "valley").length} valley(s), ${sk.gables.length} gable(s); pitch ${pitchText(perEdge ? [...new Set(tans.filter((t) => t !== null).map(degOf))] : c.pitch)} deg.` });
   if (skipped) notes.push({ code: "I_SHORT_JACKS", message: `${skipped} jack(s) shorter than ${c.minJack ?? 300} mm along the slope left out (polygonRoof.minJack).` });
   if (!c.eaves) notes.push({ code: "W_NO_EAVES_HEIGHT", message: "polygonRoof.eaves not given: heights are above the eaves line." });
 
   const frame = {
-    type: "polygon", level: levelNo, pitch: c.pitch, eaves,
+    type: "polygon", level: levelNo, pitch: perEdge ? tans.map((t) => (t === null ? null : degOf(t))) : c.pitch, eaves,
     outline: ring.map((p) => ({ x: p.x, y: p.y })),
     edges: sk.edges.map((e) => ({ from: e.a, to: e.b, kind: e.kind })),
-    faces: sk.faces.map((f) => ({ eave: f.edge, poly: f.poly.map((p) => ({ x: p.x, y: p.y, z: r0(z(p.run)) })) })),
+    faces: sk.faces.map((f) => ({ eave: f.edge, ...(perEdge ? { pitch: degOf(tan / sk.edges[f.edge].speed) } : {}), poly: f.poly.map((p) => ({ x: p.x, y: p.y, z: r0(z(p.run)) })) })),
     gables: sk.gables.map((g) => ({ edge: g.edge, poly: g.poly.map((p) => ({ x: p.x, y: p.y, z: r0(z(p.run)) })) })),
     lines: sk.lines.map((l) => ({ kind: l.kind, a: { x: l.a.x, y: l.a.y, z: r0(z(l.a.run)) }, b: { x: l.b.x, y: l.b.y, z: r0(z(l.b.run)) } })),
     openings: openings.map((o) => ({ label: o.label, kind: o.kind, x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1 })),
@@ -359,6 +416,14 @@ export function polygonRoofSvg(frame, o = {}) {
     out.push(`<text x="${X(mx)}" y="${Y(my)}" font-size="2.6" fill="#222" dx="1" dy="-1">${m.label} ${(m.length / 1000).toFixed(2).replace(".", ",")}</text>`);
   }
   out.push(`<polygon points="${poly(pts)}" fill="none" stroke="#000" stroke-width="0.5"/>`);
+  // the largest point loads, design values in kN
+  const comma = (v, n) => v.toFixed(n).replace(".", ",");
+  for (const q of frame.design?.maxPoints ?? []) {
+    const cx = Number(X(q.at.x)), cy = Number(Y(q.at.y)), txt = `${q.under}: ${comma(q.Ed, 1)} kN`, w = txt.length * 1.75 + 2;
+    const left = cx + 3 + w > W - 2; // no room on the right
+    const x0 = left ? cx - 3 - w : cx + 3;
+    out.push(`<g class="load-point"><circle cx="${cx}" cy="${cy}" r="1.8" fill="#c0392b" stroke="#fff" stroke-width="0.4"/><rect x="${x0.toFixed(2)}" y="${(cy - 7).toFixed(2)}" width="${w.toFixed(2)}" height="4.6" rx="0.8" fill="#fff" stroke="#c0392b" stroke-width="0.3"/><text x="${(x0 + w / 2).toFixed(2)}" y="${(cy - 3.6).toFixed(2)}" font-size="3" font-weight="bold" text-anchor="middle" fill="#c0392b">${txt}</text></g>`);
+  }
   for (const e of frame.edges.filter((e) => e.kind === "gable")) {
     out.push(`<line x1="${X(e.from.x)}" y1="${Y(e.from.y)}" x2="${X(e.to.x)}" y2="${Y(e.to.y)}" stroke="#000" stroke-width="1.4"/>`);
   }
@@ -381,7 +446,8 @@ export function polygonRoofSvg(frame, o = {}) {
   out.push(`<line x1="${pad + 114}" y1="${ly}" x2="${pad + 126}" y2="${ly}" stroke="#000" stroke-width="1.4"/><text x="${pad + 128}" y="${ly + 1}" font-size="3">Giebel</text>`);
   const counts = {};
   for (const m of frame.members) counts[m.kind] = (counts[m.kind] ?? 0) + 1;
-  out.push(`<text x="${pad}" y="${ly + 10}" font-size="3">Dachneigung ${String(frame.pitch).replace(".", ",")}°, ${frame.eaves ? `Traufe +${(frame.eaves / 1000).toFixed(2).replace(".", ",")} über FFB` : "Höhen über Traufe (Δ)"}; M 1:${scale}</text>`);
+  if (frame.design?.maxPoints?.length) out.push(`<circle cx="${pad + 150}" cy="${ly}" r="1.8" fill="#c0392b"/><text x="${pad + 154}" y="${ly + 1}" font-size="3">Hauptlastpunkte, E_d in kN</text>`);
+  out.push(`<text x="${pad}" y="${ly + 10}" font-size="3">Dachneigung ${pitchText(frame.pitch).replaceAll(".", ",")}°, ${frame.eaves ? `Traufe +${(frame.eaves / 1000).toFixed(2).replace(".", ",")} über FFB` : "Höhen über Traufe (Δ)"}; M 1:${scale}</text>`);
   out.push(`<text x="${pad}" y="${ly + 16}" font-size="2.6">${Object.entries(counts).map(([k2, v]) => `${v} ${k2}`).join(", ")}</text>`);
   const d = frame.design;
   if (d) {

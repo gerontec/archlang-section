@@ -39,7 +39,7 @@ The tool handles **four roof types** and **two kinds of dormer**:
 | **Gable roof** (purlin roof), symmetric or with an off-centre ridge and a pitch per side | ridge beam, purlins, rafters, trimmers round chimneys and roof windows, PV layout | `planFrame` |
 | **Shed roof** (lean-to) against one wall | rafters, wall ledger, eave beam, posts | `leanTo` |
 | **Lean-to round corners**, several faces round the building's corners (e.g. a veranda along two walls) | also hips on the bisectors, jack rafters with compound cuts, eave beams mitred | `leanTo` |
-| **Polygon roof**: one pitch over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, ridge beams, hip and valley rafters, rafters with hip and valley jacks; openings (chimneys, roof windows) with headers and trimmers; preliminary design, roof loads, supports and masonry read from the plan, the largest point loads; framing plan and cut list (no BTLx or dormers yet) | `polygonRoof` |
+| **Polygon roof**: one pitch, or one per eave, over an orthogonal outline (an L, T or U house), each edge an eave or a gable: hipped roofs, cross gables, valleys | ridges, hips and valleys where the faces meet, ridge beams, hip and valley rafters, rafters with hip and valley jacks; openings (chimneys, roof windows) with headers and trimmers; preliminary design, roof loads, supports and masonry read from the plan, the largest point loads; framing plan and cut list (no BTLx or dormers yet) | `polygonRoof` |
 
 | Dormer (in a gable roof) | |
 | --- | --- |
@@ -49,7 +49,7 @@ The tool handles **four roof types** and **two kinds of dormer**:
 Every roof type gets a preliminary design to EN 1995, a cut list and BTLx. The gable roof also gets the
 comparison with the existing roof (`against`) and the search for supports. For a lean-to roof the tool
 can place the posts itself. **Not yet** supported: mansard and flat roofs, roofs on outlines that are not
-orthogonal, different pitches on one polygon roof; for the polygon roof also the design, BTLx, openings and dormers.
+orthogonal; for the polygon roof also BTLx and dormers.
 
 ## What it does
 
@@ -217,7 +217,7 @@ and hardware then hold only what is to be made.
 ## Polygon roof (hips and valleys)
 
 For a house that is not one rectangle: give the eaves outline and, for each of its edges, `eave` or
-`gable`. Every eave gets the same pitch; the faces meet in ridges, hips and valleys, as the straight
+`gable`. Every eave gets the same pitch, or `pitch` lists one per edge; the faces meet in ridges, hips and valleys, as the straight
 skeleton of the outline gives them. The outline must run along x and y (orthogonal); a gable must stand
 between two eaves that run into it at right angles.
 
@@ -233,6 +233,8 @@ between two eaves that run into it at right angles.
 
 `"edges": "auto"` (or no `edges`) lets the tool pick the simplest roof form itself: fewest hips and valleys,
 then the smallest gable walls (see [docs/PARAMETERS.md](docs/PARAMETERS.md#polygon-roof)).
+`"ridges": "level"` brings every ridge to the height of the highest: the tool works out the steeper pitch of
+the narrower wings, so that ridges meet without a step. `--mesh` writes the roof as one closed solid for 3D.
 Without `outline` the tool takes the plan's `roof polygon …` on `level` (ArchLang draws an L outline, but
 refuses `edges` on it: it builds hips only, no valleys). Edge i runs from point i to point i+1. `eaves` is
 the height of the eaves line above the level's floor; `minJack` (default 300) drops shorter jacks.

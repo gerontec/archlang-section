@@ -50,7 +50,7 @@ Das Tool beherrscht **vier Dachtypen** und **zwei Gaubenarten**:
 Für alle Dachtypen gelten: Vorbemessung nach EN 1995, Holzliste und BTLx. Beim Satteldach kommen der Abgleich
 mit dem Bestand (`against`) und die Suche nach Auflagern dazu. Beim Pultdach setzt das Tool die Stützen auf
 Wunsch selbst. **Noch nicht** unterstützt sind Mansard- und Flachdach, Dächer über nicht rechtwinkligen
-Umrissen und verschiedene Neigungen in einem Polygondach; beim Polygondach außerdem Bemessung, BTLx, Öffnungen und Gauben.
+Umrissen; beim Polygondach außerdem BTLx und Gauben.
 
 ## Was es macht
 
@@ -221,7 +221,7 @@ und Zubehör enthalten dann nur, was zu fertigen ist.
 ## Polygondach (Walme und Kehlen)
 
 Für ein Haus, das kein Rechteck ist: den Traufumriss angeben und für jede Kante `eave` (Traufe) oder `gable`
-(Giebel). Alle Traufen haben dieselbe Neigung; die Flächen treffen sich in Firsten, Graten und Kehlen, so wie
+(Giebel). Alle Traufen haben dieselbe Neigung, oder `pitch` nennt je Kante eine; die Flächen treffen sich in Firsten, Graten und Kehlen, so wie
 das gerade Skelett (straight skeleton) des Umrisses sie ergibt. Der Umriss muss entlang x und y laufen
 (rechtwinklig); ein Giebel steht zwischen zwei Traufen, die rechtwinklig auf ihn zulaufen.
 
@@ -234,6 +234,9 @@ das gerade Skelett (straight skeleton) des Umrisses sie ergibt. Der Umriss muss 
 
 `"edges": "auto"` (oder ohne `edges`) lässt das Tool die einfachste Dachform selbst wählen: möglichst wenige
 Grate und Kehlen, dann möglichst kleine Giebelwände (siehe [docs/PARAMETER.de.md](docs/PARAMETER.de.md#polygondach)).
+`"ridges": "level"` hebt alle Firste auf die Höhe des höchsten: Das Tool rechnet die steilere Neigung der
+schmaleren Flügel aus, sodass die Firste ohne Absatz zusammentreffen. `--mesh` schreibt das Dach als
+geschlossenen Körper für 3D.
 
 Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`. Kante i läuft von Punkt i zu Punkt
 i+1; `eaves` ist die Traufhöhe über dem Fußboden der Ebene; `minJack` (Standard 300) lässt kürzere Schifter weg.

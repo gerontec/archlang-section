@@ -35,6 +35,7 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `--dormer <side>` | Gable roof: a dormer in the middle of that slope (W/E or N/S) | none |
 | `--dormer-type` | `shed` (Schleppgaube) or `gable` (Giebelgaube) | `shed` |
 | `--no-design` | Ignore the config's `design` block; sections as given | off |
+| `--mesh` | Polygon roof: also write the roof as one closed solid | off |
 | `--btlx` | Also write the BTLx file (gable and lean-to roof) | off |
 
 ## What the plan gives
@@ -103,7 +104,7 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 
 ## Polygon roof
 
-`"polygonRoof": { … }`: one pitch over an orthogonal outline; ridges, hips and valleys from its straight
+`"polygonRoof": { … }`: one pitch, or one per eave, over an orthogonal outline; ridges, hips and valleys from its straight
 skeleton.
 
 ### Geometry and timber
@@ -114,7 +115,9 @@ skeleton.
 | `roof` | Index of the level's `roof polygon`, when `outline` is not given | 0 |
 | `outline` | Eaves outline `[[x, y], …]`, orthogonal | the plan's `roof polygon` |
 | `edges` | One per outline edge: `eave` or `gable`, edge i from point i to i+1; or `"auto"`: the simplest roof form, below | `"auto"` |
-| `pitch` | Degrees, every eave the same | required |
+| `pitch` | Degrees, every eave the same; or a list, one per outline edge (needs `edges` as a list): degrees, an exact slope `{ rise, run }`, `null` for a gable | required |
+| `ridges` | `"level"`: every ridge at the height of the highest. The tool steepens the eaves of each lower ridge; the eaves' height stays (`I_RIDGES_LEVEL` names the pitches). With `edges: "auto"` the forms are weighed that way | none |
+| `thickness` | Vertical thickness of the 3D solid (`--mesh`), mm | 200 |
 | `eaves` | Height of the eaves line above the level's floor | 0, with `W_NO_EAVES_HEIGHT` |
 | `rafter.width`, `.depth`, `.clear` | Rafter section and clear spacing | 100, 200, 680 |
 | `ridgeBeam`, `hipRafter`, `valleyRafter` | `{ width, depth }` sections (start values when designed) | 160/240, 120/240, 120/240 |
@@ -179,6 +182,7 @@ that crosses it (the gables) and runs on past them as a cantilever; an end insid
 | `<prefix>.frame.json` | always | Everything computed, below |
 | `<prefix>.cutlist.csv` | always | Cut list: type/kind, section, length, count (polygon roof also total metres) |
 | `<prefix>.design.md` | gable / lean-to with `design` | Design report for the structural engineer |
+| `<prefix>.roof.obj` | `--mesh` | The polygon roof as a closed solid, metres, y up; the same in `mesh { positions, triangles }` (mm, z up) of `frame.json` |
 | `<prefix>.btlx` | `--btlx` | BTLx 2.1.0 parts for joinery software |
 | `<prefix>.hardware.csv` | `--btlx` | Hangers, anchors, bearings per item |
 | `<prefix>.demolish.csv` | `against` | What of the standing frame goes |
@@ -192,7 +196,7 @@ Each run also prints the notes on the console; a code starting `E_` stops the ru
 | Field | Content |
 | --- | --- |
 | `type` | `"polygon"` |
-| `level`, `pitch`, `eaves` | As configured |
+| `level`, `pitch`, `eaves` | As configured; `pitch` is a list per edge (`null` at a gable) with different pitches |
 | `outline` | `[{ x, y }]` |
 | `edges` | `[{ from, to, kind }]`, `kind` `eave` / `gable` |
 | `faces` | `[{ eave, poly }]`: each roof face, `eave` the index of its edge |
@@ -227,7 +231,8 @@ jack`, `cripple jack` (each also `…, cut` when an opening cuts it), `header`.
 | `pitch`, `spacing` | Pitch; rafter centres in mm |
 | `areaPlan`, `areaSurface`, `gablePlan` | Roof area in plan and along the slope, gable area, m² |
 | `totals { G, S, Ed }` | The whole roof's loads, kN; `Ed` = 1.35 G + 1.5 S |
-| `perArea { g, s, ed }` | The same per m² of plan |
+| `perArea { g, s, ed }` | The same per m² of plan (different pitches: `mu1`, `s`, `perArea` of the slope with the most snow) |
+| `byPitch[]` | Different pitches only: `mu1`, `s`, `g`, `ed` per `pitch` |
 | `rafters { section, material, eta, count }` | The rafter section for all rafters and jacks |
 | `hipsValleys[]` | `label`, `kind`, `section`, `material`, `eta`, `plan` (plan length, m) |
 | `ridgeBeams[]` | `label`, `section`, `material`, `eta`, `spans` (support positions along it, m) |
@@ -237,7 +242,7 @@ jack`, `cripple jack` (each also `…, cut` when an opening cuts it), `header`.
 | `masonry { fk, fd }` | Masonry strength used, N/mm² |
 | `supports[]` | Every ridge-beam support, fields below |
 | `feet[]` | The hip and valley rafters' feet on the eaves walls, same fields |
-| `maxPoints[]` | The `maxPoints` largest of `supports` and `feet`, largest first |
+| `maxPoints[]` | The `maxPoints` largest of `supports` and `feet`, largest first, with their height `z`; members that end at one place are one point with their sum (`F2 + F4`). Labelled in kN on the framing plan |
 | `fails` | Members that do not pass with the largest section |
 | `unplaced` | Rafter reactions with nothing found to take them (should be 0) |
 

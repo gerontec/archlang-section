@@ -85,8 +85,10 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   const sk = cfg.sk ?? (cfg.snow ? groundSnow(cfg.snow.zone ?? "3", cfg.snow.altitude ?? 0) : undefined);
   if (!(sk > 0)) throw new Error("polygonRoof.design needs sk (kN/m2) or snow { zone, altitude }.");
   const g = cfg.g ?? 1.0, ov = (cfg.overhang ?? 500) / 1000;
-  const alpha = frame.pitch, rad = (alpha * Math.PI) / 180, cosA = Math.cos(rad), tanA = Math.tan(rad);
-  const mu1 = shapeCoefficient(alpha);
+  // the pitch of each face: the roof's, or its own where the roof has a pitch per eave
+  const mixed = Array.isArray(frame.pitch);
+  const pitches = mixed ? [...new Set(frame.faces.map((f) => f.pitch))].sort((a, b) => a - b) : [frame.pitch];
+  const cosOf = (a) => Math.cos((a * Math.PI) / 180), pitchOf = (m) => m.pitch ?? pitches[0];
   const env = { serviceClass: cfg.serviceClass ?? 1, snowDuration: "short", psi2: 0 };
   const matR = MATERIALS[cfg.material ?? "C24"], matB = MATERIALS[cfg.beams ?? "GL24h"];
   const e = ((c.rafter?.width ?? 100) + (c.rafter?.clear ?? 680)) / 1000; // rafter spacing, m
@@ -100,7 +102,7 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   // --- rafters and jacks: one model each, loads per m of plan run ---
   const rafterModel = (m, pts = []) => {
     const L = m.planLength / 1000;
-    const mu = mu1;
+    const mu = shapeCoefficient(pitchOf(m)), cosA = cosOf(pitchOf(m));
     const lo = m.bottom === "eave" ? Math.min(ov, L * 0.5) : 0;
     const supports = [lo, L];
     const at = (x) => Math.min(Math.max(x, 0), L);
@@ -113,7 +115,7 @@ export function designPolygonRoof(frame, cfg, c, plan) {
     const depths = cfg.search === false ? [c.rafter?.depth ?? 200] : RAFTER_DEPTHS;
     const b = c.rafter?.width ?? 100;
     for (const h of depths) {
-      const checks = rModels.filter((r) => !r.m.trimmer).map((r) => checkMember({ section: { b, h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosA, env }));
+      const checks = rModels.filter((r) => !r.m.trimmer).map((r) => checkMember({ section: { b, h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosOf(pitchOf(r.m)), env }));
       if (checks.every((k) => k.ok) || h === depths.at(-1)) return { section: { b, h }, checks };
     }
   };
@@ -150,7 +152,7 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   rModels = rModels.map((r) => (onTrimmer.has(r.m) ? rafterModel(r.m, onTrimmer.get(r.m)) : r));
   const trim = rModels.filter((r) => onTrimmer.has(r.m)).map((r) => {
     let k = 1, chk;
-    for (k of [1, 2, 3]) { chk = checkMember({ section: { b: raf.section.b * k, h: raf.section.h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosA, env }); if (chk.ok) break; }
+    for (k of [1, 2, 3]) { chk = checkMember({ section: { b: raf.section.b * k, h: raf.section.h }, mat: matR, G: r.G, S: r.S, supports: r.supports, cos: cosOf(pitchOf(r.m)), env }); if (chk.ok) break; }
     return { r, k, check: chk };
   });
 
@@ -238,8 +240,17 @@ export function designPolygonRoof(frame, cfg, c, plan) {
   // --- totals ---
   const area = frame.faces.reduce((s, f) => s + polyArea(f.poly), 0) / 1e6; // plan, m2
   const gablePlan = (frame.gables ?? []).reduce((s, f) => s + polyArea(f.poly), 0) / 1e6;
-  const surface = area / cosA;
-  const Gk = g * surface, Sk = mu1 * sk * area;
+  // per pitch: its faces' area, snow and the load on the plan
+  const byPitch = pitches.map((a) => {
+    const plan2 = mixed ? frame.faces.filter((f) => f.pitch === a).reduce((s, f) => s + polyArea(f.poly), 0) / 1e6 : area;
+    const mu = shapeCoefficient(a), gp = g / cosOf(a);
+    return { pitch: a, mu1: mu, s: mu * sk, areaPlan: plan2, areaSurface: plan2 / cosOf(a), g: gp, ed: 1.35 * gp + 1.5 * mu * sk };
+  });
+  const surface = byPitch.reduce((s, p) => s + p.areaSurface, 0);
+  const Gk = g * surface, Sk = byPitch.reduce((s, p) => s + p.s * p.areaPlan, 0);
+  // one figure for the whole roof: the face with the most snow (the flattest)
+  const worst = byPitch.reduce((a, p) => (p.mu1 > a.mu1 ? p : a));
+  const mu1 = worst.mu1;
   const fd = (cfg.masonry?.fk ?? 2.5) / (cfg.masonry?.gammaM ?? 2.5); // N/mm2
   const below = (p) => (plan?.levels ?? []).filter((l) => l.level <= frame.level).sort((a, b) => b.level - a.level)
     .map((l) => ({ level: l.level, wall: wallUnder(wallSegs(l.ir), p) }));
@@ -256,27 +267,36 @@ export function designPolygonRoof(frame, cfg, c, plan) {
       ...(plan && (!top || down.some((d) => !d.wall)) ? { warning: "no wall below on every storey: the load needs a beam (Abfangung) onto a bearing wall" } : {}),
     };
   };
-  const supportsOut = rb.flatMap((r) => r.G.reactions.map((q, i) => point({
+  const supportsIn = rb.flatMap((r) => r.G.reactions.map((q, i) => ({
     at: { x: Math.round(r.m.a.x + ((r.m.b.x - r.m.a.x) * q.x) / r.L), y: Math.round(r.m.a.y + ((r.m.b.y - r.m.a.y) * q.x) / r.L) },
     under: r.m.label, on: r.sups.find((s2) => Math.abs(s2.x - q.x) < 1e-3)?.what ?? "post",
-    G: q.R, S: r.S.reactions[i].R, b: r.check.section.b,
+    G: q.R, S: r.S.reactions[i].R, b: r.check.section.b, z: Math.round(r.m.a.z + ((r.m.b.z - r.m.a.z) * q.x) / r.L),
   })));
+  const supportsOut = supportsIn.map(point);
   // the feet of the hip and valley rafters (the end not on a ridge beam) on the eaves walls
-  const feetOut = hv.flatMap((h) => [[h.m.a, 0], [h.m.b, 1]]
+  const feetIn = hv.flatMap((h) => [[h.m.a, 0], [h.m.b, 1]]
     .filter(([end]) => !ridges.some((t) => onSeg(end, t.a, t.b) !== null) && !beams.some((t) => t !== h.m && onSeg(end, t.a, t.b) !== null && Math.hypot(end.x - t.a.x, end.y - t.a.y) > 50 && Math.hypot(end.x - t.b.x, end.y - t.b.y) > 50))
-    .map(([end, i]) => point({ at: { x: Math.round(end.x), y: Math.round(end.y) }, under: h.m.label, on: "eave", G: h.G.reactions[i].R, S: h.S.reactions[i].R, b: h.check.section.b })));
+    .map(([end, i]) => ({ at: { x: Math.round(end.x), y: Math.round(end.y) }, under: h.m.label, on: "eave", G: h.G.reactions[i].R, S: h.S.reactions[i].R, b: h.check.section.b, z: end.z })));
+  const feetOut = feetIn.map(point);
   // the largest point loads the roof puts on the building, whatever carries them
-  const maxPoints = [...supportsOut, ...feetOut].sort((p, q) => q.Ed - p.Ed).slice(0, cfg.maxPoints ?? 4);
+  // (members that end at one place share its support: one point with their sum, e.g. two ridges that meet)
+  const joined = [];
+  for (const q of [...supportsIn, ...feetIn]) {
+    const same = joined.find((p) => p.on === q.on && Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y) < 50);
+    if (same) { same.under += ` + ${q.under}`; same.G += q.G; same.S += q.S; same.b = Math.max(same.b, q.b); } else joined.push({ ...q });
+  }
+  const maxPoints = joined.map((q) => ({ ...point(q), z: q.z })).sort((p, q) => q.Ed - p.Ed).slice(0, cfg.maxPoints ?? 4);
   const etaR = Math.max(...raf.checks.map((k) => k.eta));
   const fails = [...hv, ...rb, ...hdr].filter((r) => !r.check.ok).map((r) => r.m.label);
   for (const t of trim) if (!t.check.ok) fails.push(`trimmer ${t.r.m.headerLow ?? t.r.m.headerHigh ?? ""}`.trim());
   if (etaR > 1) fails.unshift("rafters");
   return {
     sk: round2(sk), g, mu1: round2(mu1), s: round2(mu1 * sk),
-    pitch: alpha, spacing: Math.round(e * 1000),
+    pitch: mixed ? pitches : frame.pitch, spacing: Math.round(e * 1000),
     areaPlan: round2(area), areaSurface: round2(surface), gablePlan: round2(gablePlan),
     totals: { G: Math.round(Gk), S: Math.round(Sk), Ed: Math.round(1.35 * Gk + 1.5 * Sk) },
-    perArea: { g: round2(g / cosA), s: round2(mu1 * sk), ed: round2(1.35 * g / cosA + 1.5 * mu1 * sk) },
+    perArea: { g: round2(worst.g), s: round2(worst.s), ed: round2(worst.ed) },
+    ...(mixed ? { byPitch: byPitch.map((p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, round2(v)]))) } : {}),
     rafters: { section: raf.section, material: matR.name, eta: round2(etaR), count: jacks.length },
     hipsValleys: hv.map((r) => ({ label: r.m.label, kind: r.m.kind, section: r.check.section, material: matB.name, eta: round2(r.check.eta), plan: round2(r.L) })),
     ridgeBeams: rb.map((r) => ({ label: r.m.label, section: r.check.section, material: matB.name, eta: round2(r.check.eta), spans: r.sup.map(round2) })),
