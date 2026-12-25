@@ -202,6 +202,7 @@ Rules from the carpentry manual (TM 5-460, 1960, par. 45, 50, 53, 14):
 | `<prefix>.frame.svg` (`.png`) | always | Framing plan: roof lines, every member, openings, legend, loads and sections |
 | `<prefix>.frame.json` | always | Everything computed, below |
 | `<prefix>.cutlist.csv` | always | Cut list: type/kind, section, length, count (polygon roof also total metres) |
+| `<prefix>.delta.csv` | polygon roof with `design` | Load points of the old way against glulam ridge beams: every point, and the sums per gable, inside, overhang, eaves (E_d in kN) |
 | `<prefix>.design.md` | gable / lean-to with `design` | Design report for the structural engineer |
 | `<prefix>.roof.obj` | `--mesh` | The polygon roof as a closed solid, metres, y up; the same in `mesh { positions, triangles }` (mm, z up) of `frame.json` |
 | `<prefix>.btlx` | `--btlx` | BTLx 2.1.0 parts for joinery software |
@@ -264,6 +265,7 @@ jack`, `cripple jack` (each also `…, cut` when an opening cuts it), `header`.
 | `supports[]` | Every ridge-beam support, fields below |
 | `feet[]` | The hip and valley rafters' feet on the eaves walls, same fields |
 | `maxPoints[]` | The `maxPoints` largest of `supports` and `feet`, largest first, with their height `z`; members that end at one place are one point with their sum (`F2 + F4`). Labelled in kN on the framing plan |
+| `delta` | Both ways of framing are always reckoned, whichever is drawn. Each `old` (purlins on posts), `modern` (glulam ridge beams) and `delta` = old minus modern, E_d in kN: `max` largest point, `count` number, `groups[]` sums by place (`gable <edge>`, `inside`, `overhang`, `eaves` = eaves walls with the hip and valley feet), `sum`, `points[]` per place (closer than 300 mm counts as one). `frames.old` / `frames.modern`: the sections of both |
 | `fails` | Members that do not pass with the largest section |
 | `unplaced` | Rafter reactions with nothing found to take them (should be 0) |
 
@@ -293,6 +295,8 @@ A load point (`supports`, `feet`, `maxPoints`):
 | `W_NO_EAVES_HEIGHT` | No `eaves` given |
 | `I_DESIGN` | Loads and sections picked |
 | `I_MAX_POINTS` | The largest point loads |
+| `I_LOAD_DELTA` | Load points of the old way / glulam, and their difference |
+| `I_NO_DELTA` | The other way of framing could not be reckoned, so no difference |
 | `W_SUPPORT_NO_WALL` | A support with no wall under it on some storey |
 | `W_MASONRY_BEARING` | Bearing stress over f_d: a padstone (Auflagerbank) |
 | `W_DESIGN_FAILS` | A member fails even with the largest section |

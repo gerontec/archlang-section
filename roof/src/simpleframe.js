@@ -459,6 +459,7 @@ export function designSimpleFrame(frame, cfg, c, plan) {
     ties: { count: pairs.length, section: { b: TIE.b, h: TIE.h }, Ed: round2(tieEd), eta: round2(tieEta) },
     stronger: lone.filter((t) => t.check.section.b > rw || t.check.section.h > raf.section.h).map((t) => ({ at: { x: Math.round(t.r.m.b.x), y: Math.round(t.r.m.b.y) }, section: t.check.section, eta: round2(t.check.eta) })),
     struts,
+    plateSum: ["G", "S"].reduce((o, k) => ({ ...o, [k]: round2(models.reduce((s, r) => s + r.sup.filter((q) => q.to === "eave").reduce((t, q) => t + q[k], 0), 0)) }), {}),
     wallPlate: { G: round2(plate.G), S: round2(plate.S), Ed: round2(1.35 * plate.G + 1.5 * plate.S) },
     masonry: { fk: cfg.masonry?.fk ?? 2.5, fd: round2(fd) },
     headers: hdr.map((h) => ({ label: h.m.label, opening: h.m.opening, section: h.check.section, material: mat.name, eta: round2(h.check.eta), span: round2(h.L) })),

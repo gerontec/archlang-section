@@ -32,6 +32,7 @@ import { resolvePlan } from "@chanmeng666/archlang";
 import { roofSkeleton } from "./skeleton.js";
 import { designPolygonRoof } from "./polydesign.js";
 import { designSimpleFrame } from "./simpleframe.js";
+import { frameSummary, loadDelta } from "./delta.js";
 
 const DEF = {
   rafter: { width: 100, depth: 200, clear: 680 },
@@ -386,6 +387,19 @@ export function planPolygonRoof(source, config, opts = {}) {
       if (lifts.length) notes.push({ code: "I_FOOT_LIFTS", message: `${lifts.map((q) => `${q.under} ${q.Ed} kN`).join(", ")}: the foot lifts, as the timber is reckoned free past its last post; tie it to the wall plate.` });
       const out = d.posts.filter((p) => p.stands === "outside");
       if (out.length) notes.push({ code: "I_POST_OUTSIDE", message: `${out.map((p) => `${p.label} ${p.Ed} kN`).join(", ")}: under the overhang outside the house (balcony); what carries it is not checked.` });
+    }
+    // always both ways: the same roof framed the other way too, its sections and the difference of the load points
+    if (!opts.oneWay) {
+      let o = null;
+      try { o = planPolygonRoof(source, { ...config, polygonRoof: { ...c, design: { ...c.design, frame: simple ? "ridge" : "simple" } } }, { ...opts, oneWay: true }).design; }
+      catch (err) { notes.push({ code: "I_NO_DELTA", message: `the other way of framing (${simple ? "ridge beams" : "purlins on posts"}) could not be reckoned, so no difference of the load points: ${err.message}` }); }
+      if (o) {
+        const [old, modern] = simple ? [d, o] : [o, d];
+        const t = (d.delta = { ...loadDelta(frame, old, modern, c.design.overhang), frames: { old: frameSummary(old), modern: frameSummary(modern) } });
+        const sign = (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`, one = (g) => `${g.old.toFixed(1)} / ${g.modern.toFixed(1)} kN (${sign(g.delta)})`;
+        const fails = [["old", old], ["modern", modern]].filter(([, q]) => q !== d && q.fails.length).map(([k, q]) => ` The ${k} frame has no standard section for ${q.fails.join(", ")}.`).join("");
+        notes.push({ code: "I_LOAD_DELTA", message: `purlins on posts / glulam ridge beams (difference): largest point ${one(t.max)}; ${t.count.old} / ${t.count.modern} points; ${t.groups.map((g) => `${g.where} ${one(g)}`).join("; ")}; all ${one(t.sum)}.${fails}` });
+      }
     }
     if (d.fails.length) notes.push({ code: "W_DESIGN_FAILS", message: `no standard section passes for ${d.fails.join(", ")}: ${simple ? "closer posts (polygonRoof.design.postSpacing)" : "a post under the ridge beam (polygonRoof.design.posts)"} or a bigger section.` });
   } else {

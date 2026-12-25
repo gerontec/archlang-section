@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { deltaCsv } from "../src/delta.js";
 import { planPolygonRoof, polygonCutList, polygonRoofSvg } from "../src/hipped.js";
 
 const RECT = { level: 1, outline: [[-500, -500], [10500, -500], [10500, 8500], [-500, 8500]], edges: ["eave", "gable", "eave", "gable"], pitch: 45, eaves: 800 };
@@ -108,6 +109,28 @@ test('simple frame: the default, also as "auto" and with edges "auto"; ridge bea
   assert.deepEqual(kind({ frame: "auto" }), ["simple", false]);
   assert.deepEqual(kind({}, { edges: "auto" }), ["simple", false]);
   assert.equal(kind({ frame: "ridge" })[1], true);
+});
+
+test("both ways are always reckoned: the load points of purlins on posts against glulam ridge beams", () => {
+  const f = run(src()), t = f.design.delta, near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} ${b}`);
+  const modern = run(src(), { frame: "ridge" }).design;
+  assert.deepEqual(modern.delta, t); // the same, whichever way is the one drawn
+  assert.equal(t.count.modern, modern.supports.length);
+  near(t.max.modern, modern.maxPoints[0].Ed, 0.05);
+  near(t.max.old, f.design.maxPoints[0].Ed, 0.05);
+  assert.ok(t.max.delta < 0); // more points, smaller ones
+  assert.ok(t.frames.old.posts > 0 && t.frames.modern.beams.length > 0);
+  for (const g of [...t.groups, ...t.points, t.sum]) near(g.delta, g.old - g.modern, 0.011);
+  // points and groups hold the same load; both frames carry the whole roof
+  for (const k of ["old", "modern"]) {
+    near(t.points.reduce((s, p) => s + p[k], 0), t.groups.filter((g) => g.where !== "eaves").reduce((s, g) => s + g[k], 0), 0.3);
+    assert.ok(t.sum[k] >= f.design.totals.Ed - 1 && t.sum[k] < f.design.totals.Ed * 1.08, `${k} ${t.sum[k]} ${f.design.totals.Ed}`);
+  }
+  assert.equal(t.groups.filter((g) => g.where.startsWith("gable")).length, 2);
+  assert.match(deltaCsv(t), /^kind,where/);
+  // without a plan the end supports of the purlins still count for the gables
+  const bare = planPolygonRoof("", { polygonRoof: { ...RECT, outline: [[0, 0], [12000, 0], [12000, 8000], [0, 8000]], design: { sk: 2 } } }).design.delta;
+  assert.ok(bare.groups.filter((g) => g.where.startsWith("gable")).every((g) => g.old > 0 && g.modern > g.old), JSON.stringify(bare.groups));
 });
 
 test("simple frame: wrong settings are refused", () => {

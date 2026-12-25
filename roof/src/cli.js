@@ -48,6 +48,9 @@ National Annex) and writes <prefix>.design.md for the structural engineer.
                    solid purlins on posts, collar ties and struts, no ridge beam. This is also
                    the default (design.frame left out or "auto")
 
+A polygon roof with a design block is always reckoned both ways, purlins on posts and glulam ridge
+beams; <prefix>.delta.csv holds the difference of their load points (kN).
+
 A preliminary design, not a structural proof; not an electrical or fire-safety design.`);
   process.exit(values.help ? 0 : 2);
 }
@@ -76,8 +79,9 @@ if (config.polygonRoof) {
     const { renderPngFromSvg } = await import("@chanmeng666/archlang");
     writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
   }
+  if (f.design?.delta) writeFileSync(prefix + ".delta.csv", (await import("./delta.js")).deltaCsv(f.design.delta));
   for (const n of f.notes) console.log(`${n.code}: ${n.message}`);
-  console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${values.mesh ? ", .roof.obj" : ""}${values.png ? ", .frame.png" : ""}`);
+  console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${f.design?.delta ? ", .delta.csv" : ""}${values.mesh ? ", .roof.obj" : ""}${values.png ? ", .frame.png" : ""}`);
   process.exit(0);
 }
 if (config.leanTo) {

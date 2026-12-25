@@ -209,6 +209,7 @@ Regeln aus dem Zimmererhandbuch (TM 5-460, 1960, Abs. 45, 50, 53, 14):
 | `<prefix>.frame.svg` (`.png`) | immer | Sparrenplan: Dachlinien, alle Hölzer, Öffnungen, Legende, Lasten und Querschnitte |
 | `<prefix>.frame.json` | immer | Alles Berechnete, siehe unten |
 | `<prefix>.cutlist.csv` | immer | Holzliste: Art, Querschnitt, Länge, Stückzahl (Polygondach auch laufende Meter) |
+| `<prefix>.delta.csv` | Polygondach mit `design` | Lastpunkte alte Bauweise gegen Leimholz-Firstpfetten: jeder Punkt und die Summen je Giebel, innen, Überstand, Traufen (E_d in kN) |
 | `<prefix>.design.md` | Sattel- / Pultdach mit `design` | Bemessungsbericht für den Tragwerksplaner |
 | `<prefix>.roof.obj` | `--mesh` | Das Polygondach als geschlossener Körper, Meter, y nach oben; derselbe in `mesh { positions, triangles }` (mm, z nach oben) von `frame.json` |
 | `<prefix>.btlx` | `--btlx` | BTLx 2.1.0 für Abbundsoftware |
@@ -272,6 +273,7 @@ Jeder Lauf gibt die Notizen auf der Konsole aus; ein Code mit `E_` bricht ab.
 | `supports[]` | Jedes Firstpfettenauflager, Felder unten |
 | `feet[]` | Die Füße der Grat- und Kehlsparren auf den Traufmauern, gleiche Felder |
 | `maxPoints[]` | Die `maxPoints` größten aus `supports` und `feet`, größter zuerst, mit Höhe `z`; Hölzer, die an einer Stelle enden, sind ein Punkt mit ihrer Summe (`F2 + F4`). Im Dachplan in kN beschriftet |
+| `delta` | Das Tool konstruiert immer beide Arten, gleich welche gezeichnet wird. Je `old` (Pfetten auf Stützen), `modern` (Leimholz-Firstpfetten) und `delta` = alt minus modern, E_d in kN: `max` größter Punkt, `count` Anzahl, `groups[]` Summen nach Ort (`gable <Kante>`, `inside`, `overhang`, `eaves` = Traufwände samt Grat- und Kehlfüßen), `sum`, `points[]` je Stelle (näher als 300 mm gilt als eine). `frames.old` / `frames.modern`: Querschnitte beider Arten |
 | `fails` | Hölzer, die auch mit dem größten Querschnitt nicht reichen |
 | `unplaced` | Sparrenauflagerkräfte ohne gefundenen Abnehmer (soll 0 sein) |
 
@@ -301,6 +303,8 @@ Ein Lastpunkt (`supports`, `feet`, `maxPoints`):
 | `W_NO_EAVES_HEIGHT` | Kein `eaves` angegeben |
 | `I_DESIGN` | Lasten und gewählte Querschnitte |
 | `I_MAX_POINTS` | Die größten Punktlasten |
+| `I_LOAD_DELTA` | Lastpunkte alte Bauweise / Leimholz und ihr Unterschied |
+| `I_NO_DELTA` | Die andere Bauweise ließ sich nicht rechnen, darum kein Unterschied |
 | `W_SUPPORT_NO_WALL` | Ein Auflager ohne Wand darunter in einem Geschoss |
 | `W_MASONRY_BEARING` | Pressung über f_d: Auflagerbank nötig |
 | `W_DESIGN_FAILS` | Ein Holz reicht auch mit dem größten Querschnitt nicht |

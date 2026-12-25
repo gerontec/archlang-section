@@ -306,6 +306,7 @@ export function designPolygonRoof(frame, cfg, c, plan) {
     rafters: { section: raf.section, material: matR.name, eta: round2(etaR), count: jacks.length },
     hipsValleys: hv.map((r) => ({ label: r.m.label, kind: r.m.kind, section: r.check.section, material: matB.name, eta: round2(r.check.eta), plan: round2(r.L) })),
     ridgeBeams: rb.map((r) => ({ label: r.m.label, section: r.check.section, material: matB.name, eta: round2(r.check.eta), spans: r.sup.map(round2) })),
+    plateSum: { G: round2(feet.reduce((s, f) => s + f.G * e, 0)), S: round2(feet.reduce((s, f) => s + f.S * e, 0)) },
     wallPlate: { G: round2(plate.G), S: round2(plate.S), Ed: round2(plate.Ed) },
     masonry: { fk: cfg.masonry?.fk ?? 2.5, fd: round2(fd) },
     headers: hdr.map((h) => ({ label: h.m.label, opening: h.m.opening, section: h.check.section, material: matR.name, eta: round2(h.check.eta), span: round2(h.L) })),
