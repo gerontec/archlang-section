@@ -159,7 +159,11 @@ test("a measured ridge height sets the eaves, or checks them; ridges of wings of
   assert.equal(note(f, "W_RIDGE_HEIGHT") ?? note(f, "W_NO_EAVES_HEIGHT"), undefined);
   assert.deepEqual(f.design.fails, []);
   assert.match(polygonRoofSvg(f), />\+4\.95</);
-  assert.match(note(go({ eaves: 800, ridgeHeight: 4950 }), "W_RIDGE_HEIGHT"), /\+5\.65 m, but .*\+4\.95 m.*\+0\.10 m/);
+  // the planner's ridge comes first, whatever the eaves say
+  const both = go({ eaves: 800, ridgeHeight: 4950 });
+  assert.equal(both.eaves, 100);
+  assert.deepEqual(both.members, f.members);
+  assert.match(note(both, "W_RIDGE_HEIGHT"), /\+4\.95 m comes first.*\+0\.10 m, not at \+0\.80 m.*\+5\.65 m/);
   assert.equal(note(go({ eaves: 100, ridgeHeight: 4950 }), "W_RIDGE_HEIGHT"), undefined);
   assert.match(note(go({}), "W_NO_EAVES_HEIGHT"), /ridgeHeight/);
   assert.equal(go({ ridgeHeight: 4950, ridges: "level" }).lines.filter((l) => l.kind === "ridge").every((l) => l.a.z === 4950), true);
@@ -190,6 +194,8 @@ test("the attic rooms set the pitch: one can just stand at their edges", () => {
   // from the ridge it gives the same roof back
   const top = Math.max(...f.lines.map((l) => l.a.z));
   assert.equal(go({ pitch: "rooms", ridgeHeight: top }).pitch, f.pitch);
+  const forced = go({ pitch: "rooms", ridgeHeight: top, eaves: 900 });
+  assert.equal(Math.max(...forced.lines.map((l) => l.a.z)), top); // the ridge holds against the eaves and the rooms
   // a given pitch is only checked
   assert.match(msg(go({ pitch: 30, eaves: 200, headroom: 1950 }), "W_HEADROOM"), /Bedroom/);
   assert.equal(msg(go({ pitch: f.pitch, eaves: 200, headroom: 1950 }), "W_HEADROOM"), undefined);

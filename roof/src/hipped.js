@@ -15,7 +15,7 @@
 //   eaves     height of the eaves line above the level's floor (mm), for the heights in the report
 //   headroom  clear height at the edges of the attic rooms, under the rafters (mm): checked; `pitch: "rooms"` takes the
 //             pitch from it (default 1950, one can just stand), with ridgeHeight or eaves given
-//   ridgeHeight  the highest ridge above the floor (mm), as measured: gives the eaves' height, or checks `eaves`
+//   ridgeHeight  the highest ridge above the floor (mm), as the planner gives it: comes first, the eaves follow from it
 //   rafter    { width, depth, clear }   hipRafter, valleyRafter, ridgeBeam: { width, depth }
 //   minJack   shortest jack rafter kept, along the slope (mm, default 300)
 //   design    the preliminary design and roof loads (src/polydesign.js): snow { zone, altitude } or sk, g, ...
@@ -252,14 +252,14 @@ export function planPolygonRoof(source, config, opts = {}) {
   const planOk = resolved && !resolved.diagnostics.some((d) => d.severity === "error") ? resolved : null;
   const openings = collectOpenings(c, planOk, levelNo, notes);
   const levelNameOf = resolved?.levels.find((l) => l.level === levelNo)?.name;
-  // the heights: from the eaves, or from a measured ridge; given both, they are checked against each other
   const ridgeRuns = sk.lines.filter((l) => l.kind === "ridge").map((l) => Math.max(l.a.run, l.b.run)), rise = Math.max(0, ...sk.lines.map((l) => Math.max(l.a.run, l.b.run))) * tan;
   if (c.ridgeHeight !== undefined && !(Number.isFinite(c.ridgeHeight) && c.ridgeHeight > 0)) throw new Error("polygonRoof.ridgeHeight: the highest ridge above the level's floor, mm.");
-  const eaves = c.eaves ?? (c.ridgeHeight !== undefined ? r0(c.ridgeHeight - rise) : 0);
+  // the planner's ridge height comes first: the eaves follow from it, whatever `eaves` says
+  const eaves = c.ridgeHeight !== undefined ? r0(c.ridgeHeight - rise) : c.eaves ?? 0;
   const datum = c.eaves || c.ridgeHeight !== undefined ? "floor" : "eaves";
   const m2 = (v) => `${v < 0 ? "-" : "+"}${(Math.abs(v) / 1000).toFixed(2)}`;
-  if (c.ridgeHeight !== undefined && c.eaves !== undefined && Math.abs(eaves + rise - c.ridgeHeight) > 50) notes.push({ code: "W_RIDGE_HEIGHT", message: `eaves ${m2(eaves)} m and the pitch bring the highest ridge to ${m2(eaves + rise)} m, but polygonRoof.ridgeHeight says ${m2(c.ridgeHeight)} m: eaves, pitch or outline (overhang) are off; leave eaves out to have them follow the ridge (${m2(c.ridgeHeight - rise)} m).` });
-  if (datum === "floor") notes.push({ code: "I_HEIGHTS", message: `above the floor: eaves line ${m2(eaves)} m${c.eaves === undefined ? " (from ridgeHeight)" : ""}, ${[...new Set(ridgeRuns.map((q) => m2(eaves + q * tan)))].map((q) => `ridge ${q} m`).join(", ")}.` });
+  if (c.ridgeHeight !== undefined && c.eaves !== undefined && Math.abs(eaves - c.eaves) > 50) notes.push({ code: "W_RIDGE_HEIGHT", message: `polygonRoof.ridgeHeight ${m2(c.ridgeHeight)} m comes first: the eaves line is at ${m2(eaves)} m, not at ${m2(c.eaves)} m as polygonRoof.eaves says (with that the ridge would be at ${m2(c.eaves + rise)} m). Pitch, outline (overhang) or eaves are off.` });
+  if (datum === "floor") notes.push({ code: "I_HEIGHTS", message: `above the floor: eaves line ${m2(eaves)} m${c.ridgeHeight !== undefined ? " (from ridgeHeight)" : ""}, ${[...new Set(ridgeRuns.map((q) => m2(eaves + q * tan)))].map((q) => `ridge ${q} m`).join(", ")}.` });
   const z = (run) => eaves + run * tan;
 
   const members = [];

@@ -1,5 +1,10 @@
 # Release notes: archlang-roof
 
+## 0.16.4 (2026-12-25)
+
+- Changed: a ridge height given by the planner comes first. With both `ridgeHeight` and `eaves` the eaves line now follows
+  from the ridge, and `W_RIDGE_HEIGHT` names the `eaves` it overrules; 0.16.3 kept `eaves` and only warned.
+
 ## 0.16.3 (2026-12-25)
 
 - Polygon roof: `ridgeHeight`, the highest ridge as measured above the storey's floor. The eaves' height follows from it; if

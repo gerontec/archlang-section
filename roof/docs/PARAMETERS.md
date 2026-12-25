@@ -119,7 +119,7 @@ skeleton.
 | `ridges` | `"level"`: every ridge at the height of the highest. The tool steepens the eaves of each lower ridge; the eaves' height stays (`I_RIDGES_LEVEL` names the pitches). With `edges: "auto"` the forms are weighed that way | none |
 | `thickness` | Vertical thickness of the 3D solid (`--mesh`), mm | 200 |
 | `eaves` | Height of the eaves line (top of the rafters at the outline, i.e. at the tip of the overhang) above the level's floor | from `ridgeHeight`, else 0 with `W_NO_EAVES_HEIGHT` |
-| `ridgeHeight` | The highest ridge above the level's floor as measured, top of the rafters, mm. Without `eaves` the eaves' height follows from it; with both the tool compares them (`W_RIDGE_HEIGHT` beyond 50 mm). Without `ridges: "level"` a narrower wing's ridge stays lower | none |
+| `ridgeHeight` | The highest ridge above the level's floor as the planner gives it, top of the rafters, mm. **It comes first:** the eaves' height follows from it and the pitch; an `eaves` that says otherwise by more than 50 mm is overruled (`W_RIDGE_HEIGHT`). `"pitch": "rooms"` keeps the ridge too. Without `ridges: "level"` a narrower wing's ridge stays lower | none |
 | `headroom` | Clear height at the edges of the attic rooms, floor to the underside of the rafters, mm. **`"pitch": "rooms"`** takes the pitch from it: the half degree at which one can just stand at the lowest room edge, starting from `ridgeHeight` or `eaves` (one of them is needed). With a pitch in degrees it is only checked (`W_HEADROOM`). Rooms are the plan's `room`s on the storey whose `uses` are not only storage, circulation and the like | 1950 with `"rooms"` (ASSUMED), else no check |
 | `rafter.width`, `.depth`, `.clear` | Rafter section and clear spacing | 100, 200, 680 |
 | `ridgeBeam`, `hipRafter`, `valleyRafter` | `{ width, depth }` sections (start values when designed) | 160/240, 120/240, 120/240 |
@@ -296,7 +296,7 @@ A load point (`supports`, `feet`, `maxPoints`):
 | `W_NO_RAFTER_BESIDE` | No whole rafter on one side of an opening: no headers |
 | `W_HEADER_OFF_TRIMMER` | A header would lie past a trimmer's end (a short jack): not placed |
 | `W_NO_EAVES_HEIGHT` | Neither `eaves` nor `ridgeHeight` given: heights are above the eaves line |
-| `W_RIDGE_HEIGHT` | `eaves` and pitch do not lead to the measured `ridgeHeight` |
+| `W_RIDGE_HEIGHT` | `eaves` does not fit `ridgeHeight`: the ridge comes first, the eaves line is moved |
 | `I_HEIGHTS` | Eaves line and every ridge above the floor |
 | `I_PITCH_ROOMS` | The pitch taken from the attic rooms, and the room that decided it |
 | `I_HEADROOM`, `W_HEADROOM` | Clear height at the lowest edge of each attic room; less than `headroom` |

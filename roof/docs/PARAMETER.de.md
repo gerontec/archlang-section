@@ -119,7 +119,7 @@ geraden Skelett.
 | `ridges` | `"level"`: alle Firste so hoch wie der höchste. Das Tool macht die Traufflächen jedes niedrigeren Firsts steiler, die Traufhöhe bleibt (`I_RIDGES_LEVEL` nennt die Neigungen). Mit `edges: "auto"` werden die Dachformen so verglichen | keiner |
 | `thickness` | Lotrechte Dicke des 3D-Körpers (`--mesh`), mm | 200 |
 | `eaves` | Höhe der Trauflinie (Oberkante Sparren am Umriss, also an der Spitze des Überstands) über dem Fußboden des Geschosses | aus `ridgeHeight`, sonst 0 mit `W_NO_EAVES_HEIGHT` |
-| `ridgeHeight` | Gemessener höchster First über dem Fußboden des Geschosses, Oberkante Sparren, mm. Ohne `eaves` ergibt sich daraus die Traufhöhe; sind beide angegeben, vergleicht das Tool sie (`W_RIDGE_HEIGHT` ab 50 mm). Ohne `ridges: "level"` bleibt der First eines schmaleren Flügels tiefer | keiner |
+| `ridgeHeight` | Höchster First über dem Fußboden des Geschosses, wie ihn der Planer vorgibt, Oberkante Sparren, mm. **Er hat Vorrang:** Die Traufhöhe folgt aus ihm und der Neigung; ein `eaves`, das um mehr als 50 mm abweicht, wird überstimmt (`W_RIDGE_HEIGHT`). Auch `"pitch": "rooms"` hält den First. Ohne `ridges: "level"` bleibt der First eines schmaleren Flügels tiefer | keiner |
 | `headroom` | Lichte Höhe am Rand der Dachzimmer, Fußboden bis Unterkante Sparren, mm. **`"pitch": "rooms"`** leitet daraus die Neigung ab: auf ein halbes Grad so, dass man am niedrigsten Zimmerrand gerade noch stehen kann, ausgehend von `ridgeHeight` oder `eaves` (eines davon ist nötig). Bei einer Neigung in Grad wird nur geprüft (`W_HEADROOM`). Zimmer sind die `room`s des Geschosses, deren `uses` nicht nur Lager, Flur und Ähnliches sind | 1950 bei `"rooms"` (ANGENOMMEN), sonst keine Prüfung |
 | `rafter.width`, `.depth`, `.clear` | Sparrenquerschnitt und lichter Abstand | 100, 200, 680 |
 | `ridgeBeam`, `hipRafter`, `valleyRafter` | Querschnitte `{ width, depth }` von Firstpfette, Grat- und Kehlsparren (Startwerte bei Bemessung) | 160/240, 120/240, 120/240 |
@@ -304,7 +304,7 @@ Ein Lastpunkt (`supports`, `feet`, `maxPoints`):
 | `W_NO_RAFTER_BESIDE` | Kein durchgehender Sparren auf einer Seite der Öffnung: kein Wechsel |
 | `W_HEADER_OFF_TRIMMER` | Ein Wechsel läge hinter dem Ende eines Wechselsparrens (kurzer Schifter): nicht gesetzt |
 | `W_NO_EAVES_HEIGHT` | Weder `eaves` noch `ridgeHeight` angegeben: Höhen zählen ab der Trauflinie |
-| `W_RIDGE_HEIGHT` | `eaves` und Neigung führen nicht zum gemessenen `ridgeHeight` |
+| `W_RIDGE_HEIGHT` | `eaves` passt nicht zu `ridgeHeight`: Der First hat Vorrang, die Trauflinie wird verschoben |
 | `I_HEIGHTS` | Trauflinie und jeder First über dem Fußboden |
 | `I_PITCH_ROOMS` | Die aus den Dachzimmern abgeleitete Neigung und das maßgebende Zimmer |
 | `I_HEADROOM`, `W_HEADROOM` | Lichte Höhe am niedrigsten Rand jedes Dachzimmers; weniger als `headroom` |
