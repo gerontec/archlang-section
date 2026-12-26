@@ -1,5 +1,6 @@
 """Runs against the roof package next door (ARCHLANG_ROOF_CLI defaults to ../roof/src/cli.js)."""
 import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -57,6 +58,25 @@ class RoofTest(unittest.TestCase):
         r = roof(PLAN, HERE.parent.parent / "roof" / "examples" / "haus.roof.json")
         self.assertEqual(r.kind, "gable")
         self.assertTrue(r.members)
+
+    def test_drive_through(self):
+        plan = """plan "b" {
+  units mm
+  level 0 "G" height 3700 {
+    wall id=aw exterior thickness 200 { (100,100) (15900,100) (15900,7900) (100,7900) close }
+    room id=t at (200,200) size 15600x7600 label "Barn" uses storage
+    door barn id=g1 at (100,4000) width 3500 wall aw head 3500
+    door barn id=g2 at (15900,4000) width 3500 wall aw head 3500
+    roof polygon (-800,-800) (16800,-800) (16800,8800) (-800,8800) edges eave verge eave verge pitch 20 eaves 3400
+  }
+}
+"""
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "barn.arch"
+            f.write_text(plan, encoding="utf-8")
+            r = roof(f, {"polygonRoof": {"design": {"sk": 3.9, "postSpacing": 4000}}})
+        self.assertEqual(r.passages[0]["width"], 3500)
+        self.assertEqual({p["at"]["y"] for p in r.posts}, {2150, 5850})
 
     def test_barn_posts(self):
         barn = HERE.parent.parent / "roof" / "examples" / "barn"

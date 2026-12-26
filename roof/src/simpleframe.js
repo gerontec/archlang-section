@@ -6,7 +6,8 @@
 //
 // Read from the plan: the purlin lines (attic partitions along the eave: the posts stand in them), the gable
 // walls the purlins rest on, bearing walls below (a post goes there first), stairs, doors and openings (no post
-// there). Without them: 0.6 of the way from eave to ridge, posts at `postSpacing`.
+// there), two gates facing each other in opposite exterior walls (a drive-through, src/passage.js: the purlins and posts
+// go along its sides, or posts either side where a purlin crosses it). Without them: 0.6 of the way from eave to ridge, posts at `postSpacing`.
 //
 // Rules of the old handbooks (TM 5-460 Carpentry, 1960: par. 45, 50, 53, 14):
 //   - every rafter pair is held by a collar tie at the purlins. The pair then cannot spread: leaning at the ridge, held at
@@ -27,6 +28,7 @@
 
 import { beam, checkMember, groundSnow, MATERIALS, shapeCoefficient } from "./design.js";
 import { onSeg, polyArea, round2, segDist, wallCrossings, wallSegs, wallUnder } from "./polydesign.js";
+import { BESIDE, passages } from "./passage.js";
 
 const RAFTER_DEPTHS = [100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
 const SECTIONS = [100, 120, 140, 160, 180, 200].flatMap((b) => [120, 140, 160, 180, 200, 220, 240, 260].map((h) => ({ b, h }))).filter((s) => s.h >= s.b).sort((a, b) => a.b * a.h - b.b * b.h || a.h - b.h);
@@ -58,10 +60,11 @@ export function designSimpleFrame(frame, cfg, c, plan) {
   const els = upper?.ir.elements ?? [];
 
   // --- where no post can stand: stairs, floor openings, chimneys and roof windows, doorways ---
-  const PAD = 60;
+  const PAD = 60, ways = passages(upper?.ir, walls);
   const rects = [
     ...els.filter((q) => (q.kind === "stair" || q.kind === "void") && q.size).map((q) => [q.at.x, q.at.y, q.at.x + q.size.w, q.at.y + q.size.h]),
     ...(frame.openings ?? []).map((o) => [o.x0, o.y0, o.x1, o.y1]),
+    ...ways.map((q) => [q.x0, q.y0, q.x1, q.y1]),
   ];
   const doors = els.filter((q) => q.kind === "door" && q.host);
   const isFree = (p) => !rects.some(([x0, y0, x1, y1]) => p.x > x0 - PAD && p.x < x1 + PAD && p.y > y0 - PAD && p.y < y1 + PAD)
@@ -87,6 +90,19 @@ export function designSimpleFrame(frame, cfg, c, plan) {
       }
       const best = [...byRun].sort((p, q) => q[1] - p[1])[0];
       if (best) { run = best[0]; from = "plan partition"; }
+    }
+    // a drive-through along the ridge: the purlin, and with it the posts, beside it
+    for (const w of ways) {
+      if (Math.abs(w.axis === "x" ? dir.x : dir.y) < 0.99) continue;
+      const [t0, t1] = [tOf({ x: w.x0, y: w.y0 }), tOf({ x: w.x1, y: w.y1 })].sort((p, q) => p - q);
+      const middle = t0 < top - 1 && t1 > top + 1;            // under the ridge: both purlins as far off it, for the collar ties
+      const inWay = run > t0 - BESIDE && run < t1 + BESIDE;
+      if (cfg.purlinAt !== undefined) { if (inWay) w.blocked = "design.purlinAt puts a purlin over it, where no post can stand"; continue; }
+      if (!middle && !inWay) continue;
+      const spots = middle ? [2 * top - Math.max(t1, 2 * top - t0) - BESIDE] : [t0 - BESIDE, t1 + BESIDE];
+      const spot = spots.filter((t) => t > 0.2 * top && t < 0.9 * top).sort((p, q) => Math.abs(p - run) - Math.abs(q - run))[0];
+      if (spot === undefined) w.blocked = "it leaves no room for a purlin on posts beside it";
+      else { run = spot; from = "beside the drive-through"; w.beside = true; }
     }
     const ss = [];
     for (let i = 0; i < f.poly.length; i++) {
@@ -133,6 +149,11 @@ export function designSimpleFrame(frame, cfg, c, plan) {
       const x = wallCrossings([{ ...w, exterior: true }], p.a, p.b)[0];
       const s = x && freeNear(p, x.d, w.t / 2);
       if (x && s !== null) add({ d: s, on: "post" });
+    }
+    for (const w of ways) {                         // over a drive-through it crosses: a post on either side
+      const k = w.axis === "x" ? "y" : "x", o = w.axis, u = (p.b[k] - p.a[k]) / p.L;
+      if (Math.abs(u) < 0.99 || p.a[o] < w[`${o}0`] || p.a[o] > w[`${o}1`]) continue;
+      for (const v of [w[`${k}0`] - BESIDE, w[`${k}1`] + BESIDE]) { const d = (v - p.a[k]) / u; if (d > 0 && d < p.L && isFree(along(p, d))) add({ d, on: "post" }); }
     }
     sup.sort((q, r) => q.d - r.d);
     for (let i = 0; i + 1 < sup.length; i++) {
@@ -352,7 +373,7 @@ export function designSimpleFrame(frame, cfg, c, plan) {
     if (q.on === "post") {
       const w = wallsBelow.filter((s) => s.t >= BEARING && segDist(q.at, s.a, s.b) <= s.t / 2 + 1)[0];
       const span = !w && !q.outside && between(q.at, Ed);
-      return { ...out, stands: q.outside ? "outside" : w ? "wall" : "floor", ...(w ? { wall: `${w.id} ${w.t}` } : {}), ...(span ? { floorBeam: span } : {}) };
+      return { ...out, stands: q.outside ? "outside" : w ? "wall" : lower ? "floor" : "ground", ...(w ? { wall: `${w.id} ${w.t}` } : {}), ...(span ? { floorBeam: span } : {}) };
     }
     const down = storeys.map((l) => ({ level: l.level, wall: wallUnder(l.segs, q.at) }));
     const top = down[0]?.wall, sigma = top ? (Ed * 1000) / (q.b * Math.min(top.t, 500)) : null;
@@ -425,6 +446,12 @@ export function designSimpleFrame(frame, cfg, c, plan) {
     struts++;
   }
 
+  // the drive-throughs: clear height under the purlins along or over them, against the gates' heads
+  if (frame.datum === "floor") for (const w of ways) {
+    const over = purlins.filter((p) => Math.max(p.a.x, p.b.x) >= w.x0 - 200 && Math.min(p.a.x, p.b.x) <= w.x1 + 200 && Math.max(p.a.y, p.b.y) >= w.y0 - 200 && Math.min(p.a.y, p.b.y) <= w.y1 + 200);
+    if (over.length) w.clear = Math.floor(Math.min(...over.map((p) => p.z - dropOf(p) - p.check.section.h)));
+    if (w.clear < w.head) w.blocked ??= `${w.clear} mm clear under the purlins, less than the gates' ${w.head} mm`;
+  }
   const feetE = models.flatMap((r) => r.sup.filter((q) => q.to === "eave").map((q) => ({ G: q.G / e, S: q.S / e })));
   const plate = feetE.reduce((a, f) => (1.35 * f.G + 1.5 * f.S > 1.35 * a.G + 1.5 * a.S ? f : a), { G: 0, S: 0 });
   const pitches = [...new Set(frame.faces.map(pitchOfFace))].sort((a, b) => a - b);
@@ -453,7 +480,7 @@ export function designSimpleFrame(frame, cfg, c, plan) {
     ...(mixed ? { byPitch: byPitch.map((p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, round2(v)]))) } : {}),
     rafters: { section: raf.section, material: mat.name, eta: round2(raf.eta), count: raft.length },
     hipsValleys: hv.map((h) => ({ label: h.m.label, kind: h.m.kind, section: h.check.section, material: mat.name, eta: round2(h.check.eta), plan: round2(h.L / 1000), supports: h.sup.map((q) => ({ at: round2(q.d / 1000), on: q.on })) })),
-    ridgeBeams: [],
+    ridgeBeams: [], passages: ways.map((w) => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? Math.round(v) : v]))),
     purlins: purlins.map((p) => ({ label: p.label, section: p.check.section, material: mat.name, eta: round2(p.check.eta), run: Math.round(p.run), from: p.from, splices: p.cuts.map((d) => round2(d / 1000)), supports: p.sup.map((q) => ({ at: round2(q.d / 1000), on: q.on })), maxSpan: round2(Math.max(0, ...p.sup.slice(1).map((q, i) => q.d - p.sup[i].d)) / 1000) })),
     posts: posts.map((s) => ({ label: s.label, at: s.q.at, under: s.q.under, section: { b: s.sec, h: s.sec }, material: mat.name, height: Math.round(s.l), Ed: s.out.Ed, eta: round2(s.eta), stands: s.out.stands, ...(s.out.floorBeam ? { floorBeam: s.out.floorBeam } : {}) })),
     ties: { count: pairs.length, section: { b: TIE.b, h: TIE.h }, Ed: round2(tieEd), eta: round2(tieEta) },

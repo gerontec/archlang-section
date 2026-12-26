@@ -133,11 +133,11 @@ geraden Skelett.
 | `level` | Das Geschoss, auf dem das Dach steht (seine Wände tragen es) | oberstes |
 | `roof` | Index des `roof polygon` auf dem Geschoss, wenn kein `outline` | 0 |
 | `outline` | Traufumriss `[[x, y], …]`, rechtwinklig | das `roof polygon` des Plans; ohne ein solches die geschlossene Außenwand des Geschosses, Außenkante um `design.overhang` nach außen versetzt (`I_OUTLINE_WALLS`) |
-| `edges` | Je Umrisskante `eave` (Traufe) oder `gable` (Giebel), Kante i von Punkt i nach i+1; oder `"auto"`: die einfachste Dachform, siehe unten | `"auto"` |
-| `pitch` | Dachneigung in Grad, alle Traufen gleich; oder eine Liste, je Umrisskante ein Wert (dann auch `edges` als Liste): Grad, eine genaue Steigung `{ rise, run }`, `null` beim Giebel | `"rooms"` (siehe `headroom`), das braucht `ridgeHeight` oder `eaves` |
+| `edges` | Je Umrisskante `eave` (Traufe) oder `gable` (Giebel), Kante i von Punkt i nach i+1; oder `"auto"`: die einfachste Dachform, siehe unten | das Dach des Plans, wenn es seine Neigung angibt, sonst `"auto"` |
+| `pitch` | Dachneigung in Grad, alle Traufen gleich; oder eine Liste, je Umrisskante ein Wert (dann auch `edges` als Liste): Grad, eine genaue Steigung `{ rise, run }`, `null` beim Giebel | das Dach des Plans, wenn es seine Neigung angibt (`I_ROOF_PLAN`), sonst `"rooms"` (siehe `headroom`), das braucht `ridgeHeight` oder `eaves` |
 | `ridges` | `"level"`: alle Firste so hoch wie der höchste. Das Tool macht die Traufflächen jedes niedrigeren Firsts steiler, die Traufhöhe bleibt (`I_RIDGES_LEVEL` nennt die Neigungen). Mit `edges: "auto"` werden die Dachformen so verglichen | keiner |
 | `thickness` | Lotrechte Dicke des 3D-Körpers (`--mesh`), mm | 200 |
-| `eaves` | Höhe der Trauflinie (Oberkante Sparren am Umriss, also an der Spitze des Überstands) über dem Fußboden des Geschosses | aus `ridgeHeight`, sonst 0 mit `W_NO_EAVES_HEIGHT` |
+| `eaves` | Höhe der Trauflinie (Oberkante Sparren am Umriss, also an der Spitze des Überstands) über dem Fußboden des Geschosses | aus `ridgeHeight`, sonst aus dem Dach des Plans, sonst 0 mit `W_NO_EAVES_HEIGHT` |
 | `ridgeHeight` | Höchster First über dem Fußboden des Geschosses, wie ihn der Planer vorgibt, Oberkante Sparren, mm. **Er hat Vorrang:** Die Traufhöhe folgt aus ihm und der Neigung; ein `eaves`, das um mehr als 50 mm abweicht, wird überstimmt (`W_RIDGE_HEIGHT`). Auch `"pitch": "rooms"` hält den First. Ohne `ridges: "level"` bleibt der First eines schmaleren Flügels tiefer | keiner |
 | `headroom` | Lichte Höhe am Rand der Dachzimmer, Fußboden bis Unterkante Sparren, mm. **`"pitch": "rooms"`** leitet daraus die Neigung ab: auf ein halbes Grad so, dass man am niedrigsten Zimmerrand gerade noch stehen kann, ausgehend von `ridgeHeight` oder `eaves` (eines davon ist nötig). Bei einer Neigung in Grad wird nur geprüft (`W_HEADROOM`). Zimmer sind die `room`s des Geschosses, deren `uses` nicht nur Lager, Flur und Ähnliches sind | 1950 bei `"rooms"` (ANGENOMMEN), sonst keine Prüfung |
 | `rafter.width`, `.depth`, `.clear` | Sparrenquerschnitt und lichter Abstand | 100, 200, 680 |
@@ -171,7 +171,7 @@ mit den Giebeln an den Flügelenden. Die Notiz `I_EDGES_AUTO` nennt die gewählt
 | `frame` | `"auto"` und `"simple"`: alte Bauweise, schlanke Mittelpfetten auf Stützen wie vor dem Leimholz, siehe unten; `"ridge"`: Firstpfetten (Leimholz) von Giebel zu Giebel, nur auf ausdrücklichen Wunsch. CLI: `--simple` überstimmt `"ridge"` | `"auto"` |
 | `postSpacing` | Nur `"simple"`: größte Stützweite der Pfetten, mm | 3000 |
 | `stockLength` | Nur `"simple"`: längstes verfügbares Pfettenholz, mm; längere Pfetten werden über einer Stütze gestoßen | 8000 (ANGENOMMEN) |
-| `purlinAt` | Nur `"simple"`: Lage der Mittelpfette zwischen Traufe (0) und First (1) | Trennwände des Dachgeschosses, sonst 0,6 |
+| `purlinAt` | Nur `"simple"`: Lage der Mittelpfette zwischen Traufe (0) und First (1) | neben einer Durchfahrt unter dem First, sonst Trennwände des Dachgeschosses, sonst 0,6 |
 | `g` | Eigengewicht je m² Dachfläche (Deckung, Lattung, Dämmung, Sparren) | 1,0 |
 | `overhang` | Fußpfette innerhalb der Trauflinie, im Grundriss entlang des Sparrens. Passt der Wert nicht zu den Wänden, kommt `W_OVERHANG` | gemessen vom Umriss bis zur Außenkante der Wände (`I_OVERHANG`), sonst 500 |
 | `material` | Sparren, Wechsel, Wechselsparren | `C24` |
@@ -194,7 +194,7 @@ Mittelpfette je Dachfläche und lehnen am First aneinander. Pfetten, Grat- und K
 die Stützen werden auf Knicken nachgewiesen. Aus dem Plan kommen: die Pfettenlinie (Trennwand des Dachgeschosses
 parallel zur Traufe), die Giebelmauern als Auflager, tragende Mauern darunter ab 200 mm (dort steht zuerst eine Stütze) sowie
 Treppen, Türen und Öffnungen (dort steht keine). Jede Stütze meldet, worauf sie steht: `wall`, `floor` (Deckenbalken, mit den
-Mauern beidseits) oder `outside` (unter dem Dachüberstand). **Nicht nachgewiesen:** Deckenbalken unter
+Mauern beidseits), `ground` (unterstes Geschoss) oder `outside` (unter dem Dachüberstand). **Nicht nachgewiesen:** Deckenbalken unter
 den Stützen, Nagelung der Zangen und Streben.
 
 Regeln aus dem Zimmererhandbuch (TM 5-460, 1960, Abs. 45, 50, 53, 14):
@@ -316,6 +316,11 @@ Ein Lastpunkt (`supports`, `feet`, `maxPoints`):
 | Code | Bedeutung |
 | --- | --- |
 | `I_EDGES_AUTO` | `edges "auto"`: die gewählte Dachform und warum |
+| `I_ROOF_PLAN` | Neigung, Kanten und Traufhöhe aus dem Dach des Plans übernommen |
+| `W_ROOF_PLAN` | Neigung oder Traufhöhe der Konfiguration weichen vom Dach des Plans ab (die Konfiguration gilt), oder dessen Flächen sind nicht lesbar |
+| `I_PASSAGE` | Durchfahrt zwischen zwei Toren (ab 2,40 m), die sich in gegenüberliegenden Außenwänden gegenüberstehen: Breite, lichte Höhe unter den Pfetten, keine Säule darin |
+| `W_PASSAGE` | Die Durchfahrt ist niedriger als ihre Tore, hat daneben keinen Platz, oder `purlinAt` legt eine Pfette darüber |
+| `I_POST_ON_GROUND` | Säulen im untersten Geschoss: je ein Fundament nötig, nicht bemessen |
 | `I_POLYGON_ROOF` | Flächen, Firste, Grate, Kehlen, Giebel, Neigung |
 | `I_SHORT_JACKS` | Schifter kürzer als `minJack` entfallen |
 | `I_OPENINGS` | Die gefundenen Öffnungen |

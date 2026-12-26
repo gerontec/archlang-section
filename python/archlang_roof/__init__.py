@@ -28,9 +28,9 @@ from pathlib import Path
 from typing import Any
 
 __all__ = ["roof", "Roof", "RoofError", "NPM_VERSION", "__version__"]
-__version__ = "0.18.1"
+__version__ = "0.19.0"
 #: the npm version npx fetches when nothing else is installed
-NPM_VERSION = "0.18.1"
+NPM_VERSION = "0.19.0"
 
 
 class RoofError(RuntimeError):
@@ -89,8 +89,15 @@ class Roof:
 
     @property
     def posts(self) -> list[dict[str, Any]]:
-        """Gable roof with ``design.posts``: per beam its posts and head braces (section, height, loads); else []."""
-        return ((self.design or {}).get("posts") or {}).get("lines", [])
+        """The posts. Gable roof with ``design.posts``: per beam its posts and head braces (section, height, loads).
+        Polygon roof on purlins: one entry per post (``at``, ``section``, ``height``, ``Ed``, ``stands``). Else []."""
+        posts = (self.design or {}).get("posts") or []
+        return posts.get("lines", []) if isinstance(posts, dict) else posts
+
+    @property
+    def passages(self) -> list[dict[str, Any]]:
+        """Polygon roof on purlins: the drive-throughs between two gates (``width``, ``clear`` height, ``blocked``); else []."""
+        return (self.design or {}).get("passages") or []
 
     @property
     def load_delta(self) -> dict[str, Any] | None:

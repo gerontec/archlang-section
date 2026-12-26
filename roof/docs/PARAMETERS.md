@@ -133,11 +133,11 @@ skeleton.
 | `level` | The storey the roof stands on (its walls carry it) | top storey |
 | `roof` | Index of the level's `roof polygon`, when `outline` is not given | 0 |
 | `outline` | Eaves outline `[[x, y], …]`, orthogonal | the plan's `roof polygon`; without one the storey's closed exterior wall, its outer face moved out by `design.overhang` (`I_OUTLINE_WALLS`) |
-| `edges` | One per outline edge: `eave` or `gable`, edge i from point i to i+1; or `"auto"`: the simplest roof form, below | `"auto"` |
-| `pitch` | Degrees, every eave the same; or a list, one per outline edge (needs `edges` as a list): degrees, an exact slope `{ rise, run }`, `null` for a gable | `"rooms"` (see `headroom`), which needs `ridgeHeight` or `eaves` |
+| `edges` | One per outline edge: `eave` or `gable`, edge i from point i to i+1; or `"auto"`: the simplest roof form, below | the plan's roof when it declares its slopes, else `"auto"` |
+| `pitch` | Degrees, every eave the same; or a list, one per outline edge (needs `edges` as a list): degrees, an exact slope `{ rise, run }`, `null` for a gable | the plan's roof when it declares its slopes (`I_ROOF_PLAN`), else `"rooms"` (see `headroom`), which needs `ridgeHeight` or `eaves` |
 | `ridges` | `"level"`: every ridge at the height of the highest. The tool steepens the eaves of each lower ridge; the eaves' height stays (`I_RIDGES_LEVEL` names the pitches). With `edges: "auto"` the forms are weighed that way | none |
 | `thickness` | Vertical thickness of the 3D solid (`--mesh`), mm | 200 |
-| `eaves` | Height of the eaves line (top of the rafters at the outline, i.e. at the tip of the overhang) above the level's floor | from `ridgeHeight`, else 0 with `W_NO_EAVES_HEIGHT` |
+| `eaves` | Height of the eaves line (top of the rafters at the outline, i.e. at the tip of the overhang) above the level's floor | from `ridgeHeight`, else the plan's roof, else 0 with `W_NO_EAVES_HEIGHT` |
 | `ridgeHeight` | The highest ridge above the level's floor as the planner gives it, top of the rafters, mm. **It comes first:** the eaves' height follows from it and the pitch; an `eaves` that says otherwise by more than 50 mm is overruled (`W_RIDGE_HEIGHT`). `"pitch": "rooms"` keeps the ridge too. Without `ridges: "level"` a narrower wing's ridge stays lower | none |
 | `headroom` | Clear height at the edges of the attic rooms, floor to the underside of the rafters, mm. **`"pitch": "rooms"`** takes the pitch from it: the half degree at which one can just stand at the lowest room edge, starting from `ridgeHeight` or `eaves` (one of them is needed). With a pitch in degrees it is only checked (`W_HEADROOM`). Rooms are the plan's `room`s on the storey whose `uses` are not only storage, circulation and the like | 1950 with `"rooms"` (ASSUMED), else no check |
 | `rafter.width`, `.depth`, `.clear` | Rafter section and clear spacing | 100, 200, 680 |
@@ -166,7 +166,7 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 | `frame` | `"auto"` and `"simple"`: the old way, slender middle purlins on posts, as before glulam, see below; `"ridge"`: (glulam) ridge beams from gable to gable, only when asked for. CLI: `--simple` overrides `"ridge"` | `"auto"` |
 | `postSpacing` | `"simple"` only: longest purlin span, mm | 3000 |
 | `stockLength` | `"simple"` only: longest purlin timber to be had, mm; longer purlins are spliced over a post | 8000 (ASSUMED) |
-| `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | the attic's partitions, else 0.6 |
+| `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | beside a drive-through under the ridge, else the attic's partitions, else 0.6 |
 | `g` | Permanent load per m² of roof surface (covering, battens, insulation, rafters) | 1.0 |
 | `overhang` | Wall plate inside the eaves line, plan, along the rafter. A value that does not fit the walls gives `W_OVERHANG` | measured from the outline to the walls' outer face (`I_OVERHANG`), else 500 |
 | `material` | Rafters, headers, trimmers | `C24` |
@@ -187,7 +187,7 @@ that crosses it (the gables) and runs on past them as a cantilever; an end insid
 per roof face and lean on each other at the ridge. Purlins, hip and valley rafters are solid timber (`material`), the
 posts are checked for buckling. Read from the plan: the purlin line (an attic partition along the eave), the gable walls as supports,
 bearing walls below from 200 mm (a post goes there first), and stairs, doors and openings (no post there). Every post
-says what it stands on: `wall`, `floor` (floor beams, with the walls either side) or `outside` (under the
+says what it stands on: `wall`, `floor` (floor beams, with the walls either side), `ground` (lowest storey) or `outside` (under the
 overhang). **Not checked:** the floor beams under the posts, the ties' nailing and the struts.
 
 Rules from the carpentry manual (TM 5-460, 1960, par. 45, 50, 53, 14):
@@ -308,6 +308,11 @@ A load point (`supports`, `feet`, `maxPoints`):
 | Code | Meaning |
 | --- | --- |
 | `I_EDGES_AUTO` | `edges "auto"`: the roof form taken and why |
+| `I_ROOF_PLAN` | Pitch, edges and eaves height taken from the plan's roof |
+| `W_ROOF_PLAN` | The config's pitch or eaves differ from the plan's roof (the config comes first), or the plan's slopes cannot be read |
+| `I_PASSAGE` | A drive-through between two gates (2.40 m or wider) facing each other in opposite exterior walls: its width, the clear height under the purlins, no post in it |
+| `W_PASSAGE` | The drive-through is lower than its gates, has no room beside it, or `purlinAt` puts a purlin over it |
+| `I_POST_ON_GROUND` | Posts on the lowest storey: each needs a footing, not designed |
 | `I_POLYGON_ROOF` | Faces, ridges, hips, valleys, gables, pitch |
 | `I_SHORT_JACKS` | Jacks shorter than `minJack` left out |
 | `I_OPENINGS` | The openings found |

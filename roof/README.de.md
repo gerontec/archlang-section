@@ -244,7 +244,8 @@ schmaleren Flügel aus, sodass die Firste ohne Absatz zusammentreffen. `--mesh` 
 geschlossenen Körper für 3D.
 
 Ohne `outline` nimmt das Tool das `roof polygon …` des Plans auf `level`, ohne ein solches die Außenwände und den
-Überstand. Ohne `pitch` geben die Dachzimmer die Neigung vor: so steil, dass man an ihrem Rand gerade noch stehen kann. Kante i läuft von Punkt i zu Punkt
+Überstand. Ohne `pitch`, `edges` oder `eaves` gelten die Werte des Dachs im Plan, wenn es seine Neigung angibt; sonst geben die
+Dachzimmer die Neigung vor: so steil, dass man an ihrem Rand gerade noch stehen kann. Zwei Tore, die sich gegenüberstehen, bilden eine Durchfahrt, die frei von Säulen bleibt. Kante i läuft von Punkt i zu Punkt
 i+1; `eaves` ist die Traufhöhe über dem Fußboden der Ebene; `minJack` (Standard 300) lässt kürzere Schifter weg.
 
 **Zwei Bauweisen.** Mit `design`-Block wählt `design.frame`, welche gezeichnet wird:

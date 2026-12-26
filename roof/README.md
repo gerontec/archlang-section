@@ -242,7 +242,8 @@ then the smallest gable walls (see [docs/PARAMETERS.md](docs/PARAMETERS.md#polyg
 the narrower wings, so that ridges meet without a step. `--mesh` writes the roof as one closed solid for 3D.
 Without `outline` the tool takes the plan's `roof polygon …` on `level` (ArchLang draws an L outline, but
 refuses `edges` on it: it builds hips only, no valleys), and without one the exterior walls and the overhang.
-Without `pitch` the attic rooms set it: just steep enough to stand at their edges. Edge i runs from point i to point i+1. `eaves` is
+Without `pitch`, `edges` or `eaves` the plan's roof gives them when it declares its slopes; otherwise the attic rooms set the
+pitch: just steep enough to stand at their edges. Two gates facing each other make a drive-through, kept clear of posts. Edge i runs from point i to point i+1. `eaves` is
 the height of the eaves line above the level's floor; `minJack` (default 300) drops shorter jacks.
 
 **Two ways of framing it.** With a `design` block, `design.frame` chooses the frame that is drawn:

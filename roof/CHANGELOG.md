@@ -1,5 +1,24 @@
 # Release notes: archlang-roof
 
+## 0.19.0 (2026-12-26)
+
+Polygon roof: the plan says more, the config less.
+
+- New: `pitch`, `edges` and `eaves` left out of `polygonRoof` come from the plan's own roof when it declares its slopes
+  (`ridge x|y pitch …` or `edges eave|verge … pitch …`), measured at the outline (`I_ROOF_PLAN`). What the config gives comes
+  first; `W_ROOF_PLAN` names a pitch or eaves height that differs, and a roof whose slopes cannot be read (a single slope, an
+  edge against a wall, eaves at different heights).
+- **Changed:** without `pitch` such a plan's pitch is taken, not the one the attic rooms need; write `"pitch": "rooms"` for
+  that. Without `edges` its gables are taken, not the simplest form; write `"edges": "auto"` for that.
+- New, purlins on posts: two gates (2.40 m or wider) facing each other in opposite exterior walls are a drive-through. No post
+  stands in it: along the ridge the purlins and their posts go along its sides, across the ridge a post stands on either
+  side. `I_PASSAGE` gives its width and the clear height under the purlins, `W_PASSAGE` says when it is lower than the gates
+  or `purlinAt` puts a purlin over it; `design.passages` in `frame.json`.
+- Changed: posts on a building's lowest storey have `stands: "ground"` (`I_POST_ON_GROUND`: a footing each, not designed),
+  no longer `"floor"`.
+- Python package 0.19.0 ([PyPI](https://pypi.org/project/archlang-roof/)): runs npm 0.19.0; new `Roof.passages`. Fixed:
+  `Roof.posts` raised an error on a polygon roof with purlins on posts; it now lists its posts.
+
 ## 0.18.1 (2026-12-26)
 
 Head braces: joints that slip. **Barns designed with `braces` in 0.18.0 should be run again: their beams can come out too small.**

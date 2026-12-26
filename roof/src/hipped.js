@@ -7,6 +7,7 @@
 //   roof      index of the roof on that level (default 0), or
 //   outline   [[x, y], ...] the eaves line in plan mm, instead of the plan's roof; with neither, the exterior walls and
 //             design.overhang (src/outline.js)
+//             edges, pitch and eaves left out come from the plan's roof when it declares its planes (src/planroof.js)
 //   edges     one per outline edge: "eave" | "gable"; or "auto" (the default): the simplest roof form
 //   pitch     degrees, one for the whole roof; or a list with one per outline edge (a gable's is ignored,
 //             null will do): degrees, or { rise, run } for an exact slope, e.g. to bring two ridges of
@@ -32,6 +33,7 @@
 //
 // Not yet: dormers, BTLx, outlines that are not orthogonal, eaves at different heights.
 
+import { completeFromPlan } from "./planroof.js";
 import { resolvePlan } from "@chanmeng666/archlang";
 import { roofSkeleton } from "./skeleton.js";
 import { esc } from "./svg.js";
@@ -196,6 +198,22 @@ function levelRidges(ring, edges, tans, tan) {
  * @param {{world?: object}} [opts]
  */
 export function planPolygonRoof(source, config, opts = {}) {
+  const own = config.polygonRoof, roof = own.outline || !source ? null : drawnRoof(source, own, opts);
+  if (!roof) return framePolygonRoof(source, config, opts);
+  const { c, notes } = completeFromPlan(own, roof), frame = framePolygonRoof(source, { ...config, polygonRoof: c }, opts);
+  frame.notes.unshift(...notes);
+  return frame;
+}
+
+/** The roof element the outline is taken from, or null; a plan that does not compile is reported where the outline is read. */
+function drawnRoof(source, c, opts) {
+  const { levels } = resolvePlan(source, { world: opts.world });
+  const level = c.level === undefined ? levels?.at(-1) : levels?.find((l) => l.level === c.level);
+  return level?.ir?.elements.filter((e) => e.kind === "roof")[c.roof ?? 0] ?? null;
+}
+
+/** planPolygonRoof() with the config block already completed from the plan. */
+function framePolygonRoof(source, config, opts) {
   let c = config.polygonRoof;
   if (c.headroom !== undefined && !(Number.isFinite(c.headroom) && c.headroom > 0)) throw new Error("polygonRoof.headroom: the clear height at the edges of the attic rooms, mm.");
   if (c.pitch === "rooms" || c.pitch === undefined) return pitchFromRooms(source, config, opts);
@@ -394,6 +412,12 @@ export function planPolygonRoof(source, config, opts = {}) {
     for (const q of d.supports.filter((q) => q.etaBearing > 1)) notes.push({ code: "W_MASONRY_BEARING", message: `${q.under} at (${q.at.x}, ${q.at.y}): bearing ${q.bearing} N/mm2 over fd ${d.masonry.fd}: a bearing plate or padstone.` });
     if (simple) {
       notes.push({ code: "I_SIMPLE_FRAME", message: `purlin roof on standing posts: ${d.purlins.length} purlins (${d.purlins.map((p) => `${p.label} ${p.from}, spans to ${p.maxSpan} m`).join("; ")}), ${d.posts.length} posts, ${d.ties.count} collar ties on the rafter pairs (tension to ${d.ties.Ed} kN each), ${d.struts} struts; no ridge beam. The ties' nailing and the struts are not designed.` });
+      for (const q of d.passages) {
+        notes.push({ code: "I_PASSAGE", message: `drive-through between ${q.gates.join(" and ")}, ${q.width} mm wide: no post in it${q.beside ? ", the purlins and their posts stand along its sides" : ""}; ${q.clear === undefined ? "its height is not checked (no eaves height)" : `at least ${q.clear} mm clear under the purlins`}.` });
+        if (q.blocked) notes.push({ code: "W_PASSAGE", message: `the drive-through between ${q.gates.join(" and ")}: ${q.blocked}.` });
+      }
+      const ground = d.posts.filter((p) => p.stands === "ground");
+      if (ground.length) notes.push({ code: "I_POST_ON_GROUND", message: `${ground.map((p) => `${p.label} ${p.Ed} kN`).join(", ")}: on the ground floor; each needs a footing, not designed.` });
       const floor = d.posts.filter((p) => p.stands === "floor");
       if (floor.length) notes.push({ code: "I_POST_ON_FLOOR", message: `${floor.map((p) => `${p.label} ${p.Ed} kN${p.floorBeam ? ` (beam ${(p.floorBeam.span / 1000).toFixed(1)} m${p.floorBeam.partitions.length ? `, over ${p.floorBeam.partitions.map((w) => w.wall).join(", ")}` : ""})` : ""}`).join(", ")}: on the attic floor beams, which run with the rafters from bearing wall to bearing wall; the beams are not checked, nor whether a light partition under them (named) carries.` });
       if (d.stronger.length) notes.push({ code: "I_RAFTER_UNTIED", message: `${d.stronger.length} rafter(s) with no rafter opposite to tie to (at a valley, hip or chimney): their own stronger section, up to ${d.stronger.map((q) => q.section).sort((p, q) => q.b * q.h - p.b * p.h).map((q) => `${q.b}/${q.h}`)[0]}.` });
@@ -407,7 +431,7 @@ export function planPolygonRoof(source, config, opts = {}) {
     // always both ways: the same roof framed the other way too, its sections and the difference of the load points
     if (!opts.oneWay) {
       let o = null;
-      try { o = planPolygonRoof(source, { ...config, polygonRoof: { ...c, design: { ...c.design, frame: simple ? "ridge" : "simple" } } }, { ...opts, oneWay: true }).design; }
+      try { o = framePolygonRoof(source, { ...config, polygonRoof: { ...c, design: { ...c.design, frame: simple ? "ridge" : "simple" } } }, { ...opts, oneWay: true }).design; }
       catch (err) { notes.push({ code: "I_NO_DELTA", message: `the other way of framing (${simple ? "ridge beams" : "purlins on posts"}) could not be reckoned, so no difference of the load points: ${err.message}` }); }
       if (o) {
         const [old, modern] = simple ? [d, o] : [o, d];
@@ -459,14 +483,14 @@ function pitchFromRooms(source, config, opts) {
   const bad = plan?.diagnostics.filter((d) => d.severity === "error") ?? [];
   if (bad.length) throw new Error("The plan does not compile: " + bad.map((e) => e.message).join("; "));
   const { design: _design, ...bare } = c, { ring, levelNo } = eavesRing(source, c, opts);
-  const probe = planPolygonRoof(source, { ...config, polygonRoof: { ...bare, outline: ring.map((p) => [p.x, p.y]), level: levelNo, pitch: 45, eaves: 0, ridgeHeight: undefined } }, opts);
+  const probe = framePolygonRoof(source, { ...config, polygonRoof: { ...bare, outline: ring.map((p) => [p.x, p.y]), level: levelNo, pitch: 45, eaves: 0, ridgeHeight: undefined } }, opts);
   const ir = plan?.levels.find((l) => l.level === probe.level)?.ir;
   let depth = c.rafter?.depth ?? 160, frame, pitch;
   for (let i = 0; i < 4; i++) { // the pitch depends a little on the rafters' depth, and that on the pitch
     pitch = ir ? pitchForRooms(probe, ir, { headroom, depth, eaves: c.ridgeHeight === undefined ? c.eaves : undefined, ridgeHeight: c.ridgeHeight }) : null;
     if (pitch === null) throw new Error('polygonRoof.pitch "rooms": the storey under the roof has no habitable room (room … uses bedroom, living, …).');
     if (pitch.none) throw new Error(`polygonRoof.pitch "rooms": no pitch from 20 to 70 degrees leaves ${headroom} mm at the edges of the attic rooms (${pitch.low} mm at 20, ${pitch.high} mm at 70 degrees); check ridgeHeight, eaves and headroom.`);
-    frame = planPolygonRoof(source, { ...config, polygonRoof: { ...c, edges: probe.edges.map((e) => e.kind), pitch } }, opts);
+    frame = framePolygonRoof(source, { ...config, polygonRoof: { ...c, edges: probe.edges.map((e) => e.kind), pitch } }, opts);
     const d = frame.design?.rafters.section.h;
     if (!d || d === depth) break;
     depth = d;
