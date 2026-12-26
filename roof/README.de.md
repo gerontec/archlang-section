@@ -393,9 +393,9 @@ wie bei einer großen Scheune mit flachem Pfettendach von rund 20°:
 ```
 
 `plate` ist die Höhe der Fußpfette über dem Säulenfuß. Die Bänder verkürzen die Spannweiten: Bei einer Scheune von 14 × 30 m mit
-Säulen alle 5 m und 3,9 kN/m² Schnee am Boden werden die Mittelpfetten in C24 240/240 statt 160/520. Pfette, Säulen und Bänder
+Säulen alle 5 m und 3,9 kN/m² Schnee am Boden werden die Mittelpfetten in C24 240/360 statt 160/520. Pfette, Säulen und Bänder
 werden als ein ebener Rahmen gerechnet. Bänder und Säulenköpfe drücken, ziehen aber nicht; was unbekannt ist (wie weit die Anschlüsse
-nachgeben, wie fest das Gebäude den Rahmen in Firstrichtung hält), wird in beiden Grenzfällen gerechnet, der ungünstigste zählt.
+schlupfen und nachgeben, wie fest das Gebäude den Rahmen in Firstrichtung hält), wird in beiden Grenzfällen gerechnet, der ungünstigste zählt.
 Nachgewiesen werden die Säulen auf Knicken mit der Biegung aus ungleichen Bändern, im Restquerschnitt zwischen den Versätzen und
 auf Pfettenauflagerung, die Bänder auf Knicken und Stirnversatz. Die Kommandozeile schreibt auch `<prefix>.posts.svg`, jede Pfette
 von der Seite. Ausprobieren:

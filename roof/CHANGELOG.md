@@ -1,5 +1,18 @@
 # Release notes: archlang-roof
 
+## 0.18.1 (2026-12-26)
+
+Head braces: joints that slip. **Barns designed with `braces` in 0.18.0 should be run again: their beams can come out too small.**
+
+- Changed: `design.posts.braces` is also reckoned with joints that slip before they press, 2.5 mm each, then 100 kN/mm; the
+  worst case counts. 0.18.0 took the braces as helping from the first load on. In `examples/barn` the middle purlins go from
+  200/280 to 240/320, the ridge beam from 180/240 to 180/320. Without `braces` nothing changes.
+- New key `braces.slip` (mm, default 2.5, 0 for none); `design.posts.slip` in `frame.json`, and `design.md` names it.
+- The figures are the upper slip and the mean stiffness from tests on another brace joint, the *abgestirnter Zapfen*
+  ([H. Koch, Universität Kassel 2011](https://d-nb.info/1018055118/34)): a guide for the notched joints here, not a proof.
+- Python package 0.18.1 ([PyPI](https://pypi.org/project/archlang-roof/)): runs npm 0.18.1 (0.17.0 and 0.18.0 had none of their own);
+  new `Roof.posts`, the posts and head braces per beam.
+
 ## 0.18.0 (2026-12-26)
 
 Gable roof: big barns with a flat purlin roof (about 20°).
@@ -7,6 +20,7 @@ Gable roof: big barns with a flat purlin roof (about 20°).
 - `design.posts`: the posts under the ridge beam and the purlins are sized (buckling, the beam's bearing on them), their heights
   from the wall plate and the pitch. `braces` adds head braces (*Kopfbänder*): beam, posts and braces reckoned as one plane
   frame in which braces press but never pull; braces checked for buckling and their front notches. The beams get smaller.
+  (Too small where the brace joints slip: see 0.18.1.)
 - New drawing `<prefix>.posts.svg`; posts and braces in the framing plan, the cut list and `design.md`. Not in the BTLx.
 - `W_WIND_UPLIFT` with `design.posts` on roofs below 25°: wind is still not reckoned.
 - Example `examples/barn`: 14 × 30 m, 20°, overhang 1.5 m.

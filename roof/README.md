@@ -396,8 +396,8 @@ How it works:
 ```
 
 `plate` is the height of the wall plate above the posts' foot. The braces shorten the beam's spans: in a barn of 14 × 30 m with
-posts every 5 m under 3.9 kN/m² of ground snow the middle purlins go from 160/520 to 240/240 in C24. Beam, posts and braces are
-reckoned as one plane frame. Braces and post heads press but do not pull; what is not known (how far the joints give, how firmly
+posts every 5 m under 3.9 kN/m² of ground snow the middle purlins go from 160/520 to 240/360 in C24. Beam, posts and braces are
+reckoned as one plane frame. Braces and post heads press but do not pull; what is not known (how far the joints slip and give, how firmly
 the building holds the frame along the ridge) is reckoned both ways, and the worst counts. Posts are checked for buckling with the bending
 from unbalanced braces, for the section left between the notches and for the beam's bearing; braces for buckling and their front
 notches. The CLI also writes `<prefix>.posts.svg`, every beam seen from the side. Try it:

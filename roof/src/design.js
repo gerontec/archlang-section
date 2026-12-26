@@ -37,6 +37,8 @@ const GAMMA_G = 1.35, GAMMA_Q = 1.5;
 const KMOD = { 1: { permanent: 0.6, medium: 0.8, short: 0.9 }, 2: { permanent: 0.6, medium: 0.8, short: 0.9 }, 3: { permanent: 0.5, medium: 0.65, short: 0.7 } };
 const KDEF = { 1: 0.6, 2: 0.8, 3: 2.0 };
 
+const SLIP_STIFFNESS = 100; // kN/mm of a brace joint once it presses
+
 const RAFTER_DEPTHS = [120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
 const RIDGE_WIDTHS = [120, 140, 160, 180, 200, 240];
 const RIDGE_DEPTHS = [200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600];
@@ -180,8 +182,8 @@ export function checkMember(m) {
     { name: "1.35 G", parts: [[GAMMA_G, m.G]], kmod: km.permanent },
     { name: "1.35 G + 1.5 S", parts: [[GAMMA_G, m.G], [GAMMA_Q, m.S]], kmod: km[m.env.snowDuration] },
   ];
-  const uls = combos.map((co) => {
-    const r = combine(co.parts);
+  const uls = combos.map((co, i) => {
+    const r = m.factored?.[i] ?? combine(co.parts); // factored: a frame that is not linear, solved under the design loads
     const Md = maxAbs(r.M), Vd = maxAbs(r.V) * c; // shear across the member
     const sigma = (Md * 1e6) / W, tau = (1.5 * Vd * 1e3) / (mat.kcr * b * h);
     const fmd = (co.kmod * kh(mat, h) * mat.fmk) / GAMMA_M, fvd = (co.kmod * mat.fvk) / GAMMA_M;
@@ -273,7 +275,7 @@ function postConfig(p) {
   if (p.width && b.width > p.width) throw new Error("design.posts.braces.width: a brace no wider than its post.");
   const angle = (Math.atan2(drop, reach) * 180) / Math.PI;
   if (angle < 30 || angle > 60) throw new Error(`design.posts.braces: drop/reach gives ${Math.round(angle)}°, a head brace stands at 30 to 60°.`);
-  return { ...p, braces: { ...b, reach, drop, joint: b.joint ?? 30 } };
+  return { ...p, braces: { ...b, reach, drop, joint: b.joint ?? 30, slip: b.slip === undefined ? 2.5 : num(b.slip, "braces.slip", 0) } };
 }
 
 /**
@@ -673,8 +675,11 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     // the beam's clear length between two supports once the braces are taken off
     const reachAt = (x, s) => { const i = posts.findIndex((p) => Math.abs(p.v / 1000 - x) < 1e-3); return i >= 0 && sides[i].includes(s) ? R : 0; };
     const heads = posts.flatMap((p, i) => sides[i].map((s) => p.v / 1000 + s * R));
-    // held along the ridge or free to slide, brace joints rigid or giving; the first is the one reported as G and S
-    const variants = [[true, Infinity], [true, pc.braces.joint], [false, Infinity], [false, pc.braces.joint]];
+    // held along the ridge or free to slide; brace joints rigid, giving, or slipping before they press
+    // (each up to 2.5 mm, then about 100 kN/mm: tests on braces with an abgestirnter Zapfen, H. Koch, Universität Kassel 2011,
+    // https://d-nb.info/1018055118/34). The first is the one reported as G and S
+    const joints3 = [[Infinity, 0], [pc.braces.joint, 0], ...(pc.braces.slip ? [[SLIP_STIFFNESS, pc.braces.slip]] : [])];
+    const variants = [true, false].flatMap((held) => joints3.map(([kj, slip]) => [held, kj, slip]));
     const solve = (sec, s, bb, quick = false) => {
       const L = height(sec); need(L);
       if (L - D < 0.5) throw new Error(`design.posts.braces: drop ${drop} leaves no post under the braces of ${name} (${Math.round(L * 1000)} high).`);
@@ -683,10 +688,10 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       const cases = [{ q: q0.G + sw, points: pts.G }, { q: q0.S, points: pts.S }];
       const axial = (EP * bb * bb * 1e-6) / Lb;
       const runs = [];
-      for (const [held, kj] of variants) {
-        const f = bracedFrame({ held, pieces, EI: E * sec.b * sec.h ** 3 / 12 * 1e-12, EA: E * sec.b * sec.h * 1e-6, walls: walls.map((w) => w.v / 1000),
+      for (const [held, kj, slip] of quick ? [...variants].reverse() : variants) { // the loosest rules most often
+        const f = bracedFrame({ held, h: quick ? 0.25 : 0.1, pieces, EI: E * sec.b * sec.h ** 3 / 12 * 1e-12, EA: E * sec.b * sec.h * 1e-6, walls: walls.map((w) => w.v / 1000),
           posts: posts.map((p, i) => ({ x: p.v / 1000, L, sides: sides[i] })), post: { EA: EP * s * s * 1e-6, EI: EP * s ** 4 / 12 * 1e-12 },
-          brace: { reach: R, drop: D, k: 1 / (1 / axial + (kj === Infinity ? 0 : 2 / (kj * 1000))) }, cases, factors: [GAMMA_G, GAMMA_Q] });
+          brace: { reach: R, drop: D, slip: (2 * slip) / 1000, k: 1 / (1 / axial + (kj === Infinity ? 0 : 2 / (kj * 1000))) }, cases, factors: [GAMMA_G, GAMMA_Q] });
         const vs = all.map((x) => x.v / 1000);
         // one check per piece: the pieces are joined over the posts without bending
         const checks = pieces.map((p) => {
@@ -695,7 +700,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
           const mine = vs.filter((v) => v >= p.a - 1e-3 && v <= p.b + 1e-3);
           const shorter = (sp) => (sp.cantilever ? 0 : reachAt(sp.a, 1) + reachAt(sp.b, -1));
           const clear = Math.max(...mine.slice(1).map((v, i) => v - mine[i] - shorter({ a: mine[i], b: v })));
-          return checkMember({ section: sec, mat, G: cut(f.cases[0]), S: cut(f.cases[1]), supports: mine, bearing: bearingAt(u), cos: 1, env, shorter, clear, notched: (x) => (heads.some((h) => Math.abs(h - x) < 1e-3) ? tv : 0) });
+          return checkMember({ section: sec, mat, G: cut(f.cases[0]), S: cut(f.cases[1]), factored: f.factored?.map(cut), supports: mine, bearing: bearingAt(u), cos: 1, env, shorter, clear, notched: (x) => (heads.some((h) => Math.abs(h - x) < 1e-3) ? tv : 0) });
         });
         runs.push({ f, checks });
         if (quick && checks.some((c) => !c.ok)) break;
@@ -703,7 +708,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       return { sw, L, tv, runs };
     };
     const beamOf = (r) => { const cs = r.runs.flatMap((x) => x.checks); return { ...cs.reduce((m, c) => (c.eta > m.eta ? c : m)), ok: cs.every((c) => c.ok) }; };
-    const sum = (r, k, get) => GAMMA_G * get(r.f.cases[0]) + k * GAMMA_Q * get(r.f.cases[1]);
+    const sum = (r, k, get) => r.f.factored ? get(r.f.factored[k]) : GAMMA_G * get(r.f.cases[0]) + k * GAMMA_Q * get(r.f.cases[1]);
     const postAt = (r, sec, s, i) => {
       const w = own(s, r.L);
       return checkPost({ s, L: r.L, tv: r.tv, notches: sides[i].length, beamWidth: sec.b, glulam: mat.glulam, gammaM: GAMMA_M,
@@ -714,7 +719,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     let s = pc.width ?? POST_SIZES[1], bb = pc.braces.width ?? BRACE_SIZES[0], sec = first, ok = first, r;
     for (;;) {
       // the beam no narrower than the braces: they are notched into it over their whole width
-      if (pickBeam) { ok = secs.find((c) => c.b >= bb && beamOf(solve(c, s, bb, true)).ok); sec = ok ?? secs.at(-1); }
+      if (pickBeam) { ok = secs.find((c) => c.b >= bb && beamOf(solve(c, s, bb, true)).ok && beamOf(solve(c, s, bb)).ok); sec = ok ?? secs.at(-1); }
       r = solve(sec, s, bb);
       const badPost = posts.some((_, i) => !postAt(r, sec, s, i).ok), badBrace = r.runs[0].f.cases[0].braces.some((_, j) => !braceAt(r, bb, j, sec, s).ok);
       // a brace as wide as they come and still too weak at its notch: a stouter post takes a deeper notch
@@ -825,7 +830,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     dormers,
     ridge: { search: ridgeSearch, section: ridgeSec, pieces: ridgeRes.pieces, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
     purlins,
-    ...(pc ? { posts: { plate: pc.plate, joint: pc.braces?.joint ?? null, lines: postLines } } : {}),
+    ...(pc ? { posts: { plate: pc.plate, joint: pc.braces?.joint ?? null, slip: pc.braces?.slip ?? null, lines: postLines } } : {}),
     plates,
     notes,
   };

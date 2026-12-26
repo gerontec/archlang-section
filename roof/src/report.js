@@ -119,7 +119,7 @@ export function designReport(frame, o = {}) {
     L.push("## Posts and head braces", "");
     L.push(`Posts and braces in C24, heights from the wall plate's top ${Math.round(ps.plate)} above the posts' foot. Every post is taken as pinned at its foot and held at its head, also along the ridge: the walls or a braced bay must do that. `
       + "Checked: buckling over the whole height with the bending from braces that do not balance, the section left between the notches, the beam's bearing on the post.");
-    if (ps.joint) L.push("", `With head braces the beam, posts and braces are one plane frame. Braces and post heads only press, they never pull. Reckoned with rigid brace joints and with joints that give (${ps.joint} kN/mm each, ASSUMED), each with the frame held along the ridge and free to slide, and the worst counts. `
+    if (ps.joint) L.push("", `With head braces the beam, posts and braces are one plane frame. Braces and post heads only press, they never pull. Reckoned with rigid brace joints and with joints that give (${ps.joint} kN/mm each, ASSUMED)${ps.slip ? `, and with joints that slip ${ps.slip} mm each before they press, then 100 kN/mm (after tests by H. Koch, Universität Kassel 2011, on another brace joint, the abgestirnter Zapfen)` : ""}, each with the frame held along the ridge and free to slide, and the worst counts. `
       + "The braces are front-notched (Stirnversatz) into post and beam; the beam also carries their thrust, less the notch at their heads. The timber left ahead of a notch and the pegs are not checked.");
     L.push("", "| Under | Posts | Height | Clear below | Utilisation | Head braces | Reach / drop | Notch | Utilisation |", "|---|---|---|---|---|---|---|---|---|");
     for (const l of ps.lines) {

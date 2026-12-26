@@ -54,6 +54,25 @@ test("bracedFrame: a brace that would pull is slack", () => {
   near(g[0].N, g[1].N, 0.5, "thrust");
 });
 
+test("bracedFrame: joints that slip press later and less", () => {
+  const o = (slip, q = 10) => line({ held: true, post: { EA: 4e5, EI: 1500 }, posts: [4, 8].map((x) => ({ x, L: 4, sides: [-1, 1] })), brace: { reach: 1, drop: 1, k: 1e4, slip },
+    cases: [{ q, points: [] }, { q: 2 * q, points: [] }], factors: [1.35, 1.5] });
+  const sumN = (f) => f.cases.reduce((s, c) => s + c.braces.reduce((t, b) => t + b.N, 0), 0);
+  const tight = bracedFrame(o(0)), tiny = bracedFrame(o(1e-9)), loose = bracedFrame(o(0.002)), open = bracedFrame(o(1));
+  near(sumN(tight), sumN(tiny), 0.01, "no slip, the same");
+  assert.ok(sumN(loose) < sumN(tight) && sumN(loose) > 0, `${sumN(loose)} < ${sumN(tight)}`);
+  assert.equal(sumN(open), 0);
+  // the slip does not grow with the load: under the design loads the braces take more than their share
+  const dN = (f, k) => f.factored[k].braces[0].N;
+  assert.ok(dN(loose, 1) > 1.35 * loose.cases[0].braces[0].N + 1.5 * loose.cases[1].braces[0].N);
+  near(dN(tiny, 1), 1.35 * tight.cases[0].braces[0].N + 1.5 * tight.cases[1].braces[0].N, 0.01, "no slip, linear");
+  for (const f of [loose, open]) for (const [i, c] of f.cases.entries()) near(c.walls.reduce((s, w) => s + w.R, 0) + c.posts.reduce((s, p) => s + p.foot, 0), 140 * (i + 1), 1e-5, "vertical");
+  assert.equal(barn({ design: { posts } }).design.posts.slip, 2.5);
+  const off = barn({ design: { posts: { plate: 4500, braces: { slip: 0 } } } }), on = barn({ design: { posts } });
+  const area = (f) => f.design.purlins[0].section.b * f.design.purlins[0].section.h;
+  assert.ok(area(on) >= area(off));
+});
+
 test("post and notch: by hand", () => {
   // 200/200, 5 m: i = 57.7, lambda 86.6, lambda_rel 1.469, k 1.695, kc 0.394
   near(bucklingFactor(5000, 200), 0.394, 0.002, "kc");
@@ -71,7 +90,8 @@ test("a 20° barn: posts are sized, braces make the beams smaller, everything pa
   assert.equal(bare.design.posts, undefined);
   assert.deepEqual(on.design.purlins[0].section, bare.design.purlins[0].section);
   const area = (g) => g.design.purlins[0].section.b * g.design.purlins[0].section.h;
-  assert.ok(area(f) < area(bare), `${area(f)} < ${area(bare)}`);
+  const wide = [barn({ n: 3, design: { posts } }), barn({ n: 3 })].map(area); // posts every 5.3 m
+  assert.ok(wide[0] < wide[1], `${wide[0]} < ${wide[1]}`);
   assert.equal(f.design.posts.lines.length, 3);
   for (const l of f.design.posts.lines) {
     assert.ok(l.ok && l.braces.ok, l.beam);

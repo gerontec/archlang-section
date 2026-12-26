@@ -58,6 +58,13 @@ class RoofTest(unittest.TestCase):
         self.assertEqual(r.kind, "gable")
         self.assertTrue(r.members)
 
+    def test_barn_posts(self):
+        barn = HERE.parent.parent / "roof" / "examples" / "barn"
+        r = roof(barn / "barn.arch", barn / "barn.roof.json")
+        self.assertEqual([p["beam"] for p in r.posts], ["ridge beam", "purlin N", "purlin S"])
+        self.assertTrue(all(p["ok"] and p["braces"]["ok"] for p in r.posts))
+        self.assertIn("posts.svg", r.files)
+
     def test_refused(self):
         with self.assertRaises(RoofError) as e:
             roof(PLAN, {"polygonRoof": {"pitch": 99}})

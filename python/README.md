@@ -32,17 +32,16 @@ arguments are the command line's. Every config key and output field: the npm pac
 (German: [PARAMETER.de.md](https://github.com/gerontec/archlang-section/blob/main/roof/docs/PARAMETER.de.md)).
 
 `Roof` has `frame` (the whole `frame.json`), `kind` (`polygon` / `gable` / `leanTo`), `notes`, `warnings`,
-`design`, `members`, `max_points`, `load_delta`, `headroom`, `edges`, `cut_list()`, `files`, `prefix`. A plan or config the tool
+`design`, `members`, `posts`, `max_points`, `load_delta`, `headroom`, `edges`, `cut_list()`, `files`, `prefix`. A plan or config the tool
 refuses raises `RoofError` with its message (`.stderr` holds all of it).
 
 Which tool runs: `cli=` (a path to `src/cli.js`, or a command), else the environment variable
 `ARCHLANG_ROOF_CLI`, else `archlang-roof` on the PATH (`npm install -g archlang-roof`), else
-`npx --yes archlang-roof@0.16.4`.
+`npx --yes archlang-roof@0.18.1`.
 
-**New in 0.16.4** (with the npm package 0.16.4): `"ridgeHeight"` sets the highest ridge and the eaves follow from it;
-`"pitch": "rooms"` takes the pitch from the attic rooms, so that one can just stand at their edges, and `headroom` lists the
-clear height there; the framing plan shows the bearing walls below as dashed lines. See the
-[release notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md).
+**New in 0.18.1** (with the npm package 0.18.1): posts and head braces for big barns with a flat purlin roof (`design.posts`),
+in `Roof.posts` and drawn in `files["posts.svg"]`; a polygon roof needs no outline, overhang or pitch where the plan gives them
+(0.17.0). See the [release notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md).
 
 From the shell: `python -m archlang_roof haus.arch haus.roof.json -o out/haus` prints the totals, the
 largest point loads, their difference between the two ways of framing and the warnings as JSON.

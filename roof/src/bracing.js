@@ -6,7 +6,7 @@
 // pinned at both ends. The braces and the post heads are carpenter's joints: they press, they do not pull,
 // so a brace in tension and a beam that lifts off its post drop out. How much a joint gives is not
 // known, nor how firmly the building holds the frame along the ridge: so everything is reckoned with rigid
-// and with yielding brace joints, held and free to slide, and the worst counts.
+// and with yielding brace joints and with joints that slip first, held and free to slide, and the worst counts.
 //
 // Units inside: kN, m, kNm; sections in mm; strengths in N/mm2. w and loads downwards positive.
 
@@ -65,6 +65,13 @@ function element(EA, EI, L, cx, cz) {
   return { kT, K: kT.map((_, i) => kT.map((__, j) => kT.reduce((s, r, m) => s + t(m, i) * r[j], 0))) };
 }
 
+/** What result a adds to result b, number by number; positions and names stay. */
+function minus(a, b) {
+  if (typeof a === "number") return a - b;
+  if (Array.isArray(a)) return a.map((v, i) => minus(v, b[i]));
+  return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, ["x", "post", "side"].includes(k) ? v : minus(v, b[k])]));
+}
+
 /**
  * Solve one beam line as a plane frame.
  *
@@ -75,7 +82,10 @@ function element(EA, EI, L, cx, cz) {
  * @param {number[]} o.walls  bearings on walls (rigid, free to slide)
  * @param {{x:number, L:number, sides:number[]}[]} o.posts  L = height; sides: -1 and/or 1, where a brace goes
  * @param {{EA:number, EI:number}} o.post
- * @param {{reach:number, drop:number, k:number}} o.brace  k = axial stiffness incl. its joints, kN/m
+ * @param {{reach:number, drop:number, k:number, slip?:number}} o.brace  k = axial stiffness incl. its joints, kN/m;
+ *   slip = how far the brace shortens before it presses, m (both joints together). With slip the frame is not linear: each
+ *   sum of cases (the first, the first two, ...) is solved for itself, and a case is what it adds to the one before;
+ *   the sums under their load factors are solved apart, in `factored`, for the slip does not grow with the load
  * @param {boolean} [o.held]  the beam cannot move along the ridge
  * @param {{q:number, points:{x:number,P:number}[]}[]} o.cases  characteristic load cases
  * @param {number[]} o.factors  the cases' factors in the combination that decides which joints press
@@ -145,10 +155,13 @@ export function bracedFrame(o) {
   const Fs = o.cases.map(load);
   const Fd = Fs[0].map((_, i) => Fs.reduce((s, F, k) => s + o.factors[k] * F[i], 0));
   const KL = HARD / 10;
-  const off = new Set();
-  let solve;
-  const force = (t, u) => -o.brace.k * (t.c[0] * (u[dof(t.b, 0)] - u[dof(t.a, 0)]) + t.c[1] * (u[dof(t.b, 1)] - u[dof(t.a, 1)])); // compression +
+  const slip = o.brace.slip ?? 0;
+  const force = (t, u) => -o.brace.k * (t.c[0] * (u[dof(t.b, 0)] - u[dof(t.a, 0)]) + t.c[1] * (u[dof(t.b, 1)] - u[dof(t.a, 1)]) + slip); // compression +
   const press = (l, u) => KL * (u[dof(l.b, 1)] - u[dof(l.a, 1)]);   // the beam presses on the post +
+  // which joints press under the loads F, and the solution with them
+  const contact = (F0) => {
+  const off = new Set();
+  let solve, u;
   for (let it = 0; it < 12; it++) {
     const K = Array.from({ length: n }, () => new Float64Array(B + 1));
     const add = (i, j, v) => { if (j >= i) K[i][j - i] += v; };
@@ -158,7 +171,9 @@ export function bracedFrame(o) {
     for (const l of links) { tie(l.a, l.b, [1, 0], KL); if (!off.has(l.id)) tie(l.a, l.b, [0, 1], KL); }
     for (const s of spring) add(dof(s.n, s.d), dof(s.n, s.d), s.k);
     solve = factor(K, n, B);
-    const u = solve(Fd);
+    const F = Float64Array.from(F0);
+    if (slip) for (const t of trusses) if (!off.has(t.id)) [[t.b, -1], [t.a, 1]].forEach(([m, s]) => { for (const d of [0, 1]) F[dof(m, d)] += s * o.brace.k * slip * t.c[d]; });
+    u = solve(F);
     // open what pulls, close again what would be pressed together
     let changed = false;
     for (const [list, f, gap] of [[trusses, force, force], [links, press, press]]) for (const t of list) {
@@ -167,10 +182,11 @@ export function bracedFrame(o) {
     }
     if (!changed) break;
   }
+  return { off, solve, u };
+  };
 
   const beamNodes = nodes.map((q, i) => (q.tag === "beam" ? i : -1)).filter((i) => i >= 0);
-  const cases = o.cases.map((cs, ci) => {
-    const u = solve(Fs[ci]);
+  const forces = (cs, u, off) => {
     const M = new Map(), V = new Map(), N = new Map();
     const up = (map, k, v) => { if (!map.has(k) || Math.abs(v) > Math.abs(map.get(k))) map.set(k, v); };
     const pm = o.posts.map(() => ({ N: 0, M: 0, H: 0 }));
@@ -194,8 +210,26 @@ export function bracedFrame(o) {
       braces: trusses.map((t) => ({ post: t.post, side: t.side, N: off.has(t.id) ? 0 : force(t, u) })),
       walls: wallSprings.map((s) => ({ x: s.x, R: HARD * u[dof(s.n, 1)] })),
     };
-  });
-  return { cases, slack: trusses.filter((t) => off.has(t.id)).map((t) => ({ post: t.post, side: t.side })), lifted: [...new Set(links.filter((l) => off.has(l.id)).map((l) => l.post))] };
+  };
+  let cases, off, factored;
+  if (!slip) {
+    const c = contact(Fd);
+    off = c.off;
+    cases = o.cases.map((cs, i) => forces(cs, c.solve(Fs[i]), off));
+  } else {
+    const sums = (factors) => {
+      let F = new Float64Array(n), q = 0;
+      return o.cases.map((cs, i) => {
+        F = F.map((v, j) => v + factors[i] * Fs[i][j]); q += factors[i] * cs.q;
+        const c = contact(F);
+        off = c.off;
+        return forces({ q }, c.u, c.off);
+      });
+    };
+    cases = sums(o.cases.map(() => 1)).map((r, i, all) => (i ? minus(r, all[i - 1]) : r));
+    factored = sums(o.factors);
+  }
+  return { cases, ...(factored ? { factored } : {}), slack: trusses.filter((t) => off.has(t.id)).map((t) => ({ post: t.post, side: t.side })), lifted: [...new Set(links.filter((l) => off.has(l.id)).map((l) => l.post))] };
 }
 
 /**
