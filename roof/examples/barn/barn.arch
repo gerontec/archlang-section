@@ -1,0 +1,8 @@
+plan "Barn" {
+  units mm
+  level 0 "Threshing floor" height 4500 {
+    wall id=aw exterior thickness 200 { (0,0) (30000,0) (30000,14000) (0,14000) close }
+    room id=floor at (0,0) size 30000x14000 label "Threshing floor" uses storage
+    roof polygon (-1500,-1500) (31500,-1500) (31500,15500) (-1500,15500)
+  }
+}

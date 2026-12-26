@@ -385,6 +385,31 @@ How it works:
   checks in detail, and the support reactions: line loads on the eaves walls, point loads on the
   gables and posts, for the load path down to the foundations.
 
+### Posts and head braces
+
+`design.posts` sizes the posts under the ridge beam and the purlins, and with `"braces": true` stiffens them with head braces
+(*Kopfbänder*), as in a big barn with a flat purlin roof of about 20°:
+
+```json
+"design": { "snow": { "zone": "3", "altitude": 700 }, "ridgeMaterial": "C24", "ridgeSupports": [0, 5000, 10000],
+            "posts": { "plate": 4500, "braces": { "reach": 1200 } } }
+```
+
+`plate` is the height of the wall plate above the posts' foot. The braces shorten the beam's spans: in a barn of 14 × 30 m with
+posts every 5 m under 3.9 kN/m² of ground snow the middle purlins go from 160/520 to 240/240 in C24. Beam, posts and braces are
+reckoned as one plane frame. Braces and post heads press but do not pull; what is not known (how far the joints give, how firmly
+the building holds the frame along the ridge) is reckoned both ways, and the worst counts. Posts are checked for buckling with the bending
+from unbalanced braces, for the section left between the notches and for the beam's bearing; braces for buckling and their front
+notches. The CLI also writes `<prefix>.posts.svg`, every beam seen from the side. Try it:
+
+```sh
+archlang-roof examples/barn/barn.arch -c examples/barn/barn.roof.json -o out/barn --png
+```
+
+**Wind is not reckoned, and on a roof this flat with wide overhangs it matters** (`W_WIND_UPLIFT`): the frame must be tied down.
+Not covered: a *liegender Stuhl* (raking posts that keep the floor free), braces across the ridge, pegs, the timber ahead of a
+notch. Posts and braces are in the cut list, not in the BTLx.
+
 ### Dormers
 
 `--dormer W` (or `"dormer": { "side": "W" }` in the config) puts a shed dormer (*Schleppgaube*) in
@@ -498,7 +523,7 @@ kWp and margins. Openings are numbered, with a list below, where their names wou
   A roof outline that is not a rectangle is framed over its bounding box (with a warning). No hips, valleys,
   collar ties yet; one dormer a roof (shed or gable), in whole rafter bays.
 - The design is a preliminary one: no wind, drifted or exceptional snow, axial forces,
-  connections, bearing pressure, buckling of posts, stability of the ridge beam or fire. The end
+  connections, bearing pressure and buckling of posts (both only with `design.posts`), stability of the ridge beam or fire. The end
   rafters and those beside openings are taken with the regular rafter's load width.
 - Openings are rectangles in plan. A chimney is the bounding box of its `wall … chimney` ring.
 - PV: one rectangular grid a slope, the same module throughout.

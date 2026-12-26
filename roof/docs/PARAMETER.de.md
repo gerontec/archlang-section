@@ -87,6 +87,24 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `eaves.lo`, `eaves.hi`, `ridgeSupports` | Auflager statt der aus dem Plan gelesenen | aus dem Plan |
 | `select` | `false`: angegebene Querschnitte nur nachweisen | wählen |
 | `search` | Auflagersuche: `maxSupports`, `keep`, `beamPerM3`, `costs { exterior, partition, column }`, je Träger `maxDepth`, `candidates`, `forbid` | aus |
+| `posts` | Säulen unter Firstpfette und Mittelpfetten, auf Knicken bemessen: `plate` (Pflicht), `width`, `gables`, `braces`, siehe unten | keine |
+
+### Säulen und Kopfbänder (`design.posts`)
+
+Für Scheune oder Halle: ein flaches Pfettendach auf Säulen mit Kopfbändern. Beispiel: `examples/barn`.
+
+| Schlüssel | Bedeutung | Standard |
+| --- | --- | --- |
+| `plate` | Höhe der Oberkante Fußpfette über dem Säulenfuß, mm. Aus ihr und der Neigung folgen die Säulenhöhen | Pflicht |
+| `width` | Quadratische Säulen mit diesem Querschnitt; sonst der kleinste, der reicht, 120 bis 300 | wählen |
+| `gables` | `true`: Säulen auch in den Giebelwänden. Sonst liegt eine Pfette auf jeder Außenwand auf, die sie kreuzt, ohne Säule | `false` |
+| `braces` | `true` oder `{ reach, drop, width, joint }`: Kopfbänder an jeder Säule nach beiden Seiten, keine in den Überstand | keine |
+| `braces.reach`, `.drop` | Von der Säulenachse entlang der Pfette und von der Pfettenunterkante nach unten, mm; 30 bis 60° | 1000, wie `reach` |
+| `braces.width` | Quadratische Kopfbänder mit diesem Querschnitt; sonst der kleinste, der reicht, 100 bis 200 | wählen |
+| `braces.joint` | Nachgiebigkeit eines Kopfbandanschlusses, kN/mm | 30 (ANGENOMMEN) |
+
+`against` ist mit Säulen gesperrt, `design.search` mit Kopfbändern. Nicht gerechnet: Wind (`W_WIND_UPLIFT` unter 25°), Holznägel, das
+Vorholz am Versatz, ein liegender Stuhl (schräge Säulen, die die Tenne frei halten).
 
 ### BTLx (`btlx`, mit `--btlx`)
 
@@ -326,6 +344,10 @@ Ein Lastpunkt (`supports`, `feet`, `maxPoints`):
 (`label`, `kind`, `side`, `status`, `u0`…`v1`, `cuts`, `between`, `fits`, `headers`), `notes`, `design`
 (`basis`, `slopes`, `rafter`, `trimmers`, `headers`, `dormers`, `ridge`, `purlins`, `plates`, `notes`),
 `roofStatus`, `level`, `levelName`, `ring`, `cutList`, `pv`. Die Abschnitte der README erklären sie.
+
+`design.posts` (mit `design.posts`): `plate`, `joint`, `lines[]`, je Pfette ein Eintrag: `beam`, `section`, `height`, `clear` (lichte
+Höhe unter den Bändern), `eta`, `ok`, `items[]` (`v`, `G`, `S`, `design`, `H`, `M`, `lifted`, `check`) und `braces` (`section`, `length`,
+`notch`, `eta`, `ok`, `items[]` mit `v`, `to`, `G`, `S`, `design`, `slack`). Lasten am Säulenfuß, kN. Hölzer `post` und `brace`.
 
 ### JavaScript-API
 

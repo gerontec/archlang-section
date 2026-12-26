@@ -87,6 +87,24 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `eaves.lo`, `eaves.hi`, `ridgeSupports` | Supports, instead of those read from the plan | from the plan |
 | `select` | `false`: check the given sections, do not pick | pick |
 | `search` | Support search: `maxSupports`, `keep`, `beamPerM3`, `costs { exterior, partition, column }`, per beam `maxDepth`, `candidates`, `forbid` | off |
+| `posts` | Posts under the ridge beam and the purlins, sized with their buckling: `plate` (required), `width`, `gables`, `braces`, below | none |
+
+### Posts and head braces (`design.posts`)
+
+For a barn or a hall: a flat purlin roof on posts with head braces (*Kopfbänder*). Example: `examples/barn`.
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `plate` | Height of the wall plate's top above the posts' foot, mm. The posts' heights follow from it and the pitch | required |
+| `width` | Square posts of this section; else the smallest that passes, 120 to 300 | picked |
+| `gables` | `true`: posts in the gable walls too. Else a beam bears on every exterior wall it crosses, without a post | `false` |
+| `braces` | `true`, or `{ reach, drop, width, joint }`: head braces from every post to both sides, none into the overhang | none |
+| `braces.reach`, `.drop` | From the post's axis along the beam, and down from the beam's underside, mm; 30 to 60° | 1000, as `reach` |
+| `braces.width` | Square braces of this section; else the smallest that passes, 100 to 200 | picked |
+| `braces.joint` | How far a brace joint gives, kN/mm | 30 (ASSUMED) |
+
+`against` is refused with posts, `design.search` with braces. Not reckoned: wind (`W_WIND_UPLIFT` on roofs below 25°), pegs, the
+timber left ahead of a notch, a *liegender Stuhl* (raking posts that keep the floor free).
 
 ### BTLx (`btlx`, with `--btlx`)
 
@@ -318,6 +336,10 @@ A load point (`supports`, `feet`, `maxPoints`):
 `openings` (`label`, `kind`, `side`, `status`, `u0`…`v1`, `cuts`, `between`, `fits`, `headers`), `notes`,
 `design` (`basis`, `slopes`, `rafter`, `trimmers`, `headers`, `dormers`, `ridge`, `purlins`, `plates`,
 `notes`), `roofStatus`, `level`, `levelName`, `ring`, `cutList`, `pv`. The README's sections explain each.
+
+`design.posts` (with `design.posts`): `plate`, `joint`, `lines[]`, one per beam: `beam`, `section`, `height`, `clear` (below the
+braces), `eta`, `ok`, `items[]` (`v`, `G`, `S`, `design`, `H`, `M`, `lifted`, `check`) and `braces` (`section`, `length`, `notch`,
+`eta`, `ok`, `items[]` with `v`, `to`, `G`, `S`, `design`, `slack`). Loads at the posts' foot, kN. Members `post` and `brace`.
 
 ### JavaScript API
 

@@ -38,8 +38,8 @@ export function designReport(frame, o = {}) {
   L.push("");
   L.push("> **A preliminary design (Vorbemessung) for the talk with the structural engineer, not a structural proof.** "
     + "Made by archlang-roof, an independent community package (not part of ArchLang, not reviewed by its maintainers). "
-    + "Not included: wind, drifted and exceptional snow, axial forces in the rafters, connections and fixings, bearing pressure, "
-    + "stability of the ridge beam (taken as braced by the rafters), the posts' buckling, fire. Every value marked ASSUMED is a guess to be replaced.");
+    + "Not included: wind, drifted and exceptional snow, axial forces in the rafters, connections and fixings, bearing pressure" + (d.posts ? " (but for the beams on their posts)" : "") + ", "
+    + "stability of the ridge beam (taken as braced by the rafters), " + (d.posts ? "" : "the posts' buckling, ") + "fire. Every value marked ASSUMED is a guess to be replaced.");
   L.push("");
   if (o.plan) L.push(`Plan: \`${o.plan}\`, level ${frame.level}${frame.levelName ? ` (${frame.levelName})` : ""}.`);
   L.push("");
@@ -113,6 +113,25 @@ export function designReport(frame, o = {}) {
     L.push("");
     L.push(detail(p.check));
     L.push("");
+  }
+  if (d.posts?.lines.length) {
+    const ps = d.posts;
+    L.push("## Posts and head braces", "");
+    L.push(`Posts and braces in C24, heights from the wall plate's top ${Math.round(ps.plate)} above the posts' foot. Every post is taken as pinned at its foot and held at its head, also along the ridge: the walls or a braced bay must do that. `
+      + "Checked: buckling over the whole height with the bending from braces that do not balance, the section left between the notches, the beam's bearing on the post.");
+    if (ps.joint) L.push("", `With head braces the beam, posts and braces are one plane frame. Braces and post heads only press, they never pull. Reckoned with rigid brace joints and with joints that give (${ps.joint} kN/mm each, ASSUMED), each with the frame held along the ridge and free to slide, and the worst counts. `
+      + "The braces are front-notched (Stirnversatz) into post and beam; the beam also carries their thrust, less the notch at their heads. The timber left ahead of a notch and the pegs are not checked.");
+    L.push("", "| Under | Posts | Height | Clear below | Utilisation | Head braces | Reach / drop | Notch | Utilisation |", "|---|---|---|---|---|---|---|---|---|");
+    for (const l of ps.lines) {
+      const b = l.braces;
+      L.push(`| ${l.beam} | ${l.items.length} × ${l.section.b}/${l.section.h} | ${l.height} mm | ${l.clear} mm | **${pct(l.eta)}**${l.ok ? "" : " ✗"} | ${b ? `${b.items.length} × ${b.section.b}/${b.section.h}, axis ${b.length} mm` : "none"} | ${b ? `${b.reach} / ${b.drop}` : "–"} | ${b ? `${b.notch} mm` : "–"} | ${b ? `**${pct(b.eta)}**${b.ok ? "" : " ✗"}` : "–"} |`);
+    }
+    L.push("", "| Post | G | S | Design 1.35 G + 1.5 S | Thrust at the foot | Bending | Brace forces (design) |", "|---|---|---|---|---|---|---|");
+    for (const l of ps.lines) for (const q of l.items) {
+      const bs = (l.braces?.items ?? []).filter((x) => x.v === q.v);
+      L.push(`| ${l.beam}, ${Math.round(q.v)} | ${f(q.G)} kN | ${f(q.S)} kN | ${f(q.design)} kN | ${f(q.H)} kN | ${f(q.M)} kNm | ${bs.length ? bs.map((x) => (x.slack ? "slack" : `${f(x.design)} kN`)).join(", ") : "–"}${q.lifted ? " (the beam lifts off the post between them)" : ""} |`);
+    }
+    L.push("", "G and S at the posts' foot, own weight included.", "");
   }
   if (d.dormers.length) {
     L.push("## Dormer");

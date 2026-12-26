@@ -1,5 +1,21 @@
 # Release notes: archlang-roof
 
+## 0.18.0 (2026-12-26)
+
+Gable roof: big barns with a flat purlin roof (about 20°).
+
+- `design.posts`: the posts under the ridge beam and the purlins are sized (buckling, the beam's bearing on them), their heights
+  from the wall plate and the pitch. `braces` adds head braces (*Kopfbänder*): beam, posts and braces reckoned as one plane
+  frame in which braces press but never pull; braces checked for buckling and their front notches. The beams get smaller.
+- New drawing `<prefix>.posts.svg`; posts and braces in the framing plan, the cut list and `design.md`. Not in the BTLx.
+- `W_WIND_UPLIFT` with `design.posts` on roofs below 25°: wind is still not reckoned.
+- Example `examples/barn`: 14 × 30 m, 20°, overhang 1.5 m.
+- Fixed: a beam longer than its stock length could be jointed over the last support before its end, which left a piece on one support and
+  stopped with an error. Joints now leave every piece two supports.
+- Fixed: purlins are sorted behind the ridge beam in the cut list; `W_DESIGN_PURLIN` names the purlin's own material.
+- Python package: 0.16.4 still fetches npm 0.16.4 by itself. With `npm install -g archlang-roof@0.18.0` it runs this version; the
+  drawing is `files["posts.svg"]`.
+
 ## 0.17.0 (2026-12-25)
 
 Polygon roof: less to type in, more read from the plan. A plan, the ridge height and the snow data are now enough.

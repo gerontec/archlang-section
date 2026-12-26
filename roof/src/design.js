@@ -13,6 +13,7 @@
 
 import { searchSupports } from "./search.js";
 import { splitAtFireWalls } from "./layout.js";
+import { POST_SIZES, BRACE_SIZES, POST_TIMBER, bracedFrame, bucklingFactor, checkPost, checkBrace } from "./bracing.js";
 
 // German snow load zones (DIN EN 1991-1-3/NA): ground snow load
 // sk = factor * (c1 + c2 * ((A + 140) / 760)^2), at least min (kN/m2), A = altitude in m
@@ -26,8 +27,8 @@ export const SNOW_ZONES = {
 
 // strength classes: EN 338 (solid timber) and EN 14080 (glulam); kcr after DIN EN 1995-1-1/NA
 export const MATERIALS = {
-  C24: { name: "C24", fmk: 24, fvk: 4.0, E0mean: 11000, weight: 4.2, kcr: 2.0 / 4.0, glulam: false },
-  GL24h: { name: "GL24h", fmk: 24, fvk: 3.5, E0mean: 11500, weight: 4.2, kcr: 2.5 / 3.5, glulam: true },
+  C24: { name: "C24", fmk: 24, fvk: 4.0, E0mean: 11000, fc0k: 21, ft0k: 14.5, E005: 7400, betaC: 0.2, weight: 4.2, kcr: 2.0 / 4.0, glulam: false },
+  GL24h: { name: "GL24h", fmk: 24, fvk: 3.5, E0mean: 11500, fc0k: 24, ft0k: 19.2, E005: 9600, betaC: 0.1, weight: 4.2, kcr: 2.5 / 3.5, glulam: true },
 };
 
 const GAMMA_M = 1.3;
@@ -143,7 +144,7 @@ export function beam(o) {
 function combine(parts) {
   const base = parts[0][1];
   const z = (k) => base[k].map((_, i) => parts.reduce((s, [f, r]) => s + f * r[k][i], 0));
-  return { x: base.x, M: z("M"), w: z("w"), V: z("V"), reactions: base.reactions.map((r, i) => ({ x: r.x, R: parts.reduce((s, [f, p]) => s + f * p.reactions[i].R, 0) })) };
+  return { x: base.x, M: z("M"), w: z("w"), V: z("V"), ...(base.N ? { N: z("N") } : {}), reactions: base.reactions.map((r, i) => ({ x: r.x, R: parts.reduce((s, [f, p]) => s + f * p.reactions[i].R, 0) })) };
 }
 
 const maxAbs = (a) => a.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
@@ -184,7 +185,17 @@ export function checkMember(m) {
     const Md = maxAbs(r.M), Vd = maxAbs(r.V) * c; // shear across the member
     const sigma = (Md * 1e6) / W, tau = (1.5 * Vd * 1e3) / (mat.kcr * b * h);
     const fmd = (co.kmod * kh(mat, h) * mat.fmk) / GAMMA_M, fvd = (co.kmod * mat.fvk) / GAMMA_M;
-    return { combo: co.name, kmod: co.kmod, Md, Vd, sigma, fmd, tau, fvd, eta_m: sigma / fmd, eta_v: tau / fvd };
+    // a braced beam also carries the braces' thrust along the grain and is notched at their heads (6.2.3, 6.3.2)
+    let eta_m = sigma / fmd, Nd;
+    if (r.N) {
+      const fc = (co.kmod * mat.fc0k) / GAMMA_M, ft = (co.kmod * mat.ft0k) / GAMMA_M, kc = bucklingFactor(m.clear * 1000, h, mat);
+      Nd = maxAbs(r.N);
+      eta_m = r.M.reduce((mx, M, i) => {
+        const hn = h - (m.notched?.(r.x[i]) ?? 0);
+        return Math.max(mx, (Math.abs(M) * 1e6) / ((b * hn * hn) / 6) / fmd + (Math.abs(r.N[i]) * 1e3) / (b * hn) / (r.N[i] < 0 ? kc * fc : ft));
+      }, 0);
+    }
+    return { combo: co.name, kmod: co.kmod, Md, Vd, ...(r.N ? { Nd } : {}), sigma, fmd, tau, fvd, eta_m, eta_v: tau / fvd };
   });
   // SLS per span: between neighbouring supports, and the free ends
   const sup = [...m.supports].sort((a, b) => a - b);
@@ -199,7 +210,8 @@ export function checkMember(m) {
     const inSeg = (i) => xs[i] >= s.a - 1e-9 && xs[i] <= s.b + 1e-9;
     const wmax = (r) => r.w.reduce((mx, v, i) => (inSeg(i) ? Math.max(mx, Math.abs(v)) : mx), 0) / EI * 1000; // mm
     const wG = wmax(m.G), wQ = wmax(m.S);
-    const l = ((s.b - s.a) / c) * 1000 * (s.cantilever ? 2 : 1); // mm, along the member; 2 l for a cantilever
+    // mm, along the member; 2 l for a cantilever; between the brace heads where there are braces
+    const l = (Math.max(0.1, s.b - s.a - (m.shorter?.(s) ?? 0)) / c) * 1000 * (s.cantilever ? 2 : 1);
     const wInstQ = wQ, wFinMinusG = wG * kdef + wQ * (1 + psi2 * kdef), wNetFin = (wG + psi2 * wQ) * (1 + kdef);
     return {
       span: [s.a, s.b], cantilever: s.cantilever, l: Math.round(l),
@@ -245,7 +257,23 @@ export function planSupports(ir, axis, ridge, ridgeWidth) {
     ...segs.filter(([a, b]) => Math.abs(a.v - b.v) < 1 && Math.min(a.u, b.u) <= u && u <= Math.max(a.u, b.u)).map(([a, , half]) => ({ v: a.v, half })),
     ...posts.filter((q) => Math.abs(q.u - u) <= q.halfU + ridgeWidth / 2),
   ].map(({ v, half }) => ({ x: v / 1000, half: half / 1000 }));
-  return { eaves, eavesHalf, ridgeSupports, bearing };
+  // v of the exterior walls across the ridge at u: a beam bears on them without a post
+  const walls = (u) => segs.filter(([a, b]) => Math.abs(a.v - b.v) < 1 && Math.min(a.u, b.u) <= u && u <= Math.max(a.u, b.u)).map(([a, , half]) => ({ v: a.v, half }));
+  return { eaves, eavesHalf, ridgeSupports, bearing, walls };
+}
+
+/** The `design.posts` block, checked, with its defaults. */
+function postConfig(p) {
+  const num = (v, name, min) => { if (typeof v !== "number" || !(v >= min)) throw new Error(`design.posts.${name}: a number of mm, at least ${min}.`); return v; };
+  num(p.plate, "plate", 0);
+  if (p.width !== undefined) num(p.width, "width", 80);
+  if (!p.braces) return { ...p, braces: null };
+  const b = p.braces === true ? {} : p.braces, reach = num(b.reach ?? 1000, "braces.reach", 300), drop = num(b.drop ?? reach, "braces.drop", 300);
+  if (b.width !== undefined) num(b.width, "braces.width", 60);
+  if (p.width && b.width > p.width) throw new Error("design.posts.braces.width: a brace no wider than its post.");
+  const angle = (Math.atan2(drop, reach) * 180) / Math.PI;
+  if (angle < 30 || angle > 60) throw new Error(`design.posts.braces: drop/reach gives ${Math.round(angle)}°, a head brace stands at 30 to 60°.`);
+  return { ...p, braces: { ...b, reach, drop, joint: b.joint ?? 30 } };
 }
 
 /**
@@ -533,11 +561,13 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const piecedBeam = (name, a, b, qG0, qS0, pts, sups, mat = mB, joints = jointsOn, bearing = []) => {
     const maxLen = stockOf(mat);
     const pieces = [];
+    // supports a piece from p to q has, the fire wall faces it ends at included: two at least, or it cannot stand
+    const stands = (pc, p, q) => new Set([...sups.map((x) => x.v), ...(pc.wallA ? [pc.a] : []), ...(pc.wallB ? [pc.b] : [])].filter((v) => v >= p - 1 && v <= q + 1).map(Math.round)).size > 1;
     for (const pc of splitAtFireWalls(a * 1000, b * 1000, zones)) {
       let start = pc.a, jointA = false;
       if (joints) {
         while (pc.b - start > maxLen + 1) {
-          const cands = sups.map((x) => x.v).filter((v) => v > start + 1 && v <= start + maxLen + 1 && v < pc.b - 1);
+          const cands = sups.map((x) => x.v).filter((v) => v > start + 1 && v <= start + maxLen + 1 && v < pc.b - 1 && stands(pc, start, v) && stands(pc, v, pc.b));
           if (!cands.length) {
             notes.push({ code: "W_JOINT_NO_SUPPORT", message: `${name}: no support within ${maxLen} of ${Math.round(start)} to joint it over; a piece ${Math.round(pc.b - start)} long stays (posts, or a longer stock length).` });
             break;
@@ -566,7 +596,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     if (jointAt.length) {
       notes.push({ code: "N_JOINT", message: `${name}: longer than its stock length ${maxLen}, ${jointAt.length} joint(s) over the supports at ${jointAt.map(Math.round).join(", ")}; pieces ${runs.map((r) => Math.round(r.b - r.a)).join(", ")}. Both ends bear on the support there (bearing length and connector per engineer).` });
     }
-    return (sec) => {
+    const forSec = (sec) => {
       const res = runs.map((r) => ({ r, ...r.forSec(sec) }));
       const worst = res.reduce((m, x) => (x.check.eta > m.check.eta ? x : m), res[0]);
       return {
@@ -576,6 +606,146 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
         pieces: split || zones.length ? res.map((x) => ({ v0: x.r.a, v1: x.r.b, supports: x.r.sups.map((sp) => sp.v), joints: [x.r.jointA, x.r.jointB], eta: x.check.eta })) : undefined,
       };
     };
+    return Object.assign(forSec, { runs, split: split || zones.length > 0 });
+  };
+
+  // posts under the beams and head braces (cfg.posts, src/bracing.js)
+  const pc = cfg.posts ? postConfig(cfg.posts) : null;
+  if (pc?.braces && search) throw new Error("design.posts.braces with design.search: the search does not know the braces yet; give the supports.");
+  const postLines = [];
+  const tanOf = (sl) => Math.tan((sl.alpha * Math.PI) / 180);
+  // which supports of a beam at u are posts: all but the exterior walls it crosses and the fire walls
+  const isPost = (u) => { const ws = pc.gables ? [] : supports.walls?.(u) ?? []; return (r) => !/\(face\)|\bwall\b/i.test(pc.gables ? r.what.replace(/gable wall/i, "") : r.what) && !ws.some((w) => Math.abs(w.v - r.v) <= w.half + 1); };
+  // The beam, its posts and braces together. `top`: height of the beam's top above the posts' foot, mm.
+  // Without braces the beam stays what forSec says and only the posts are sized.
+  const framed = (name, u, forSec, secs, first, mat, q0, pts, top, pickBeam) => {
+    const plain = (sec) => forSec(sec);
+    const search1 = (f) => secs.find((sec) => f(sec).check.ok);
+    if (!pc) { const ok = pickBeam ? search1(plain) : first; return { ok, sec: ok ?? first, res: plain(ok ?? first) }; }
+    const post = isPost(u);
+    const runs = forSec.runs, all = [];
+    for (const r of runs) for (const sp of r.sups) if (!all.some((x) => Math.abs(x.v - sp.v) < 1)) all.push(sp);
+    all.sort((x, y) => x.v - y.v);
+    const posts = all.filter(post), walls = all.filter((x) => !post(x));
+    const minPost = (b) => (pc.width ? [pc.width] : POST_SIZES.filter((x) => x >= b));
+    const kmods = [KMOD[serviceClass].permanent, KMOD[serviceClass][env.snowDuration]];
+    const height = (sec) => (top - sec.h) / 1000;
+    const own = (s, L) => s * s * 1e-6 * L * POST_TIMBER.weight;
+    const line = (sec, s, res, items, braces) => {
+      const L = height(sec);
+      postLines.push({ beam: name, u, section: { b: s, h: s }, material: "C24", height: Math.round(L * 1000), clear: Math.round(braces ? L * 1000 - braces.drop - braces.section.b / Math.SQRT2 : L * 1000), eta: Math.max(0, ...items.map((i) => i.eta)), ok: items.every((i) => i.ok), items, braces: braces ?? null });
+    };
+    const need = (L) => { if (!(L > 1)) throw new Error(`design.posts.plate: ${name} would lie ${Math.round(L * 1000)} above the posts' foot; plate is the height of the wall plate's top above it, mm.`); };
+
+    if (!pc.braces || !posts.length) {
+      const ok = pickBeam ? search1(plain) : first, sec = ok ?? first, res = plain(sec), L = height(sec);
+      if (posts.length) need(L);
+      const at = posts.map((p) => {
+        const rs = res.reactions.filter((r) => Math.abs(r.v - p.v) < 1);
+        return { v: p.v, what: p.what, G: rs.reduce((t, r) => t + r.G, 0), S: rs.reduce((t, r) => t + r.S, 0), rs };
+      });
+      const checkAt = (s) => at.map((p) => ({ ...p, c: checkPost({ s, L, gammaM: GAMMA_M, beamWidth: sec.b, glulam: mat.glulam, loads: [0, 1].map((k) => ({
+        N: GAMMA_G * (p.G + own(s, L)) + k * GAMMA_Q * p.S, M: 0, heads: p.rs.map((r) => GAMMA_G * r.G + k * GAMMA_Q * r.S), kmod: kmods[k] })) }) }));
+      if (posts.length) {
+        const sizes1 = minPost(0), s = sizes1.find((x) => checkAt(x).every((p) => p.c.ok)) ?? sizes1.at(-1);
+        line(sec, s, res, checkAt(s).map(({ rs, c, ...p }) => ({ ...p, G: p.G + own(s, L), design: GAMMA_G * (p.G + own(s, L)) + GAMMA_Q * p.S, H: 0, M: 0, eta: c.eta, ok: c.ok, check: c })), null);
+      }
+      return { ok, sec, res };
+    }
+
+    const { reach, drop } = pc.braces, R = reach / 1000, D = drop / 1000;
+    const pieces = runs.map((r) => ({ a: r.a / 1000, b: r.b / 1000 }));
+    // braces to both sides, but none past the outermost post into the overhang, and none past the end of the timber
+    const inSame = (v, w) => runs.some((r) => v >= r.a - 1 && v <= r.b + 1 && w >= r.a - 1 && w <= r.b + 1);
+    const sides = posts.map((p) => {
+      const i = all.indexOf(p), out = [];
+      for (const s of [-1, 1]) {
+        const nb = all[i + s];
+        if (!nb || !inSame(p.v, p.v + s * reach) || !inSame(p.v, nb.v)) continue;
+        const room = Math.abs(nb.v - p.v) - reach * (post(nb) ? 2 : 1);
+        if (room < 300) throw new Error(`design.posts.braces: ${name}, the braces (reach ${reach}) from ${Math.round(p.v)} meet the next support at ${Math.round(nb.v)}: a shorter reach, or fewer posts.`);
+        out.push(s);
+      }
+      return out;
+    });
+    const gammas = [(Math.atan2(reach, drop) * 180) / Math.PI, (Math.atan2(drop, reach) * 180) / Math.PI];
+    const Lb = Math.hypot(R, D);
+    // the beam's clear length between two supports once the braces are taken off
+    const reachAt = (x, s) => { const i = posts.findIndex((p) => Math.abs(p.v / 1000 - x) < 1e-3); return i >= 0 && sides[i].includes(s) ? R : 0; };
+    const heads = posts.flatMap((p, i) => sides[i].map((s) => p.v / 1000 + s * R));
+    // held along the ridge or free to slide, brace joints rigid or giving; the first is the one reported as G and S
+    const variants = [[true, Infinity], [true, pc.braces.joint], [false, Infinity], [false, pc.braces.joint]];
+    const solve = (sec, s, bb, quick = false) => {
+      const L = height(sec); need(L);
+      if (L - D < 0.5) throw new Error(`design.posts.braces: drop ${drop} leaves no post under the braces of ${name} (${Math.round(L * 1000)} high).`);
+      const tv = Math.min(45, Math.floor(s / 6), Math.floor(sec.h / 4));
+      const sw = sec.b * sec.h * 1e-6 * mat.weight, E = mat.E0mean * 1000, EP = POST_TIMBER.E0mean * 1000;
+      const cases = [{ q: q0.G + sw, points: pts.G }, { q: q0.S, points: pts.S }];
+      const axial = (EP * bb * bb * 1e-6) / Lb;
+      const runs = [];
+      for (const [held, kj] of variants) {
+        const f = bracedFrame({ held, pieces, EI: E * sec.b * sec.h ** 3 / 12 * 1e-12, EA: E * sec.b * sec.h * 1e-6, walls: walls.map((w) => w.v / 1000),
+          posts: posts.map((p, i) => ({ x: p.v / 1000, L, sides: sides[i] })), post: { EA: EP * s * s * 1e-6, EI: EP * s ** 4 / 12 * 1e-12 },
+          brace: { reach: R, drop: D, k: 1 / (1 / axial + (kj === Infinity ? 0 : 2 / (kj * 1000))) }, cases, factors: [GAMMA_G, GAMMA_Q] });
+        const vs = all.map((x) => x.v / 1000);
+        // one check per piece: the pieces are joined over the posts without bending
+        const checks = pieces.map((p) => {
+          const idx = f.cases[0].x.map((x, i) => (x >= p.a - 1e-6 && x <= p.b + 1e-6 ? i : -1)).filter((i) => i >= 0);
+          const cut = (c) => ({ x: idx.map((i) => c.x[i]), w: idx.map((i) => c.w[i]), M: idx.map((i) => c.M[i]), V: idx.map((i) => c.V[i]), N: idx.map((i) => c.N[i]), reactions: [] });
+          const mine = vs.filter((v) => v >= p.a - 1e-3 && v <= p.b + 1e-3);
+          const shorter = (sp) => (sp.cantilever ? 0 : reachAt(sp.a, 1) + reachAt(sp.b, -1));
+          const clear = Math.max(...mine.slice(1).map((v, i) => v - mine[i] - shorter({ a: mine[i], b: v })));
+          return checkMember({ section: sec, mat, G: cut(f.cases[0]), S: cut(f.cases[1]), supports: mine, bearing: bearingAt(u), cos: 1, env, shorter, clear, notched: (x) => (heads.some((h) => Math.abs(h - x) < 1e-3) ? tv : 0) });
+        });
+        runs.push({ f, checks });
+        if (quick && checks.some((c) => !c.ok)) break;
+      }
+      return { sw, L, tv, runs };
+    };
+    const beamOf = (r) => { const cs = r.runs.flatMap((x) => x.checks); return { ...cs.reduce((m, c) => (c.eta > m.eta ? c : m)), ok: cs.every((c) => c.ok) }; };
+    const sum = (r, k, get) => GAMMA_G * get(r.f.cases[0]) + k * GAMMA_Q * get(r.f.cases[1]);
+    const postAt = (r, sec, s, i) => {
+      const w = own(s, r.L);
+      return checkPost({ s, L: r.L, tv: r.tv, notches: sides[i].length, beamWidth: sec.b, glulam: mat.glulam, gammaM: GAMMA_M,
+        loads: r.runs.flatMap((x) => [0, 1].map((k) => ({ N: sum(x, k, (c) => c.posts[i].N) + GAMMA_G * w, M: sum(x, k, (c) => c.posts[i].M), kmod: kmods[k],
+          heads: x.f.cases[0].posts[i].head.map((_, j) => sum(x, k, (c) => c.posts[i].head[j])) }))) });
+    };
+    const braceAt = (r, bb, j, sec, s) => checkBrace({ b: bb, bear: Math.min(bb, sec.b, s), L: Lb, tv: r.tv, gammas, gammaM: GAMMA_M, loads: r.runs.flatMap((x) => [0, 1].map((k) => ({ N: Math.max(0, sum(x, k, (c) => c.braces[j].N)), kmod: kmods[k] }))) });
+    let s = pc.width ?? POST_SIZES[1], bb = pc.braces.width ?? BRACE_SIZES[0], sec = first, ok = first, r;
+    for (;;) {
+      // the beam no narrower than the braces: they are notched into it over their whole width
+      if (pickBeam) { ok = secs.find((c) => c.b >= bb && beamOf(solve(c, s, bb, true)).ok); sec = ok ?? secs.at(-1); }
+      r = solve(sec, s, bb);
+      const badPost = posts.some((_, i) => !postAt(r, sec, s, i).ok), badBrace = r.runs[0].f.cases[0].braces.some((_, j) => !braceAt(r, bb, j, sec, s).ok);
+      // a brace as wide as they come and still too weak at its notch: a stouter post takes a deeper notch
+      const deeper = badBrace && !pc.width && (pc.braces.width || bb === BRACE_SIZES.at(-1)) && r.tv < 45 && r.tv === Math.floor(s / 6);
+      const s2 = (badPost || deeper) && !pc.width ? POST_SIZES.find((x) => x > s) : null;
+      let b2 = badBrace && !pc.braces.width ? BRACE_SIZES.find((x) => x > bb) : null;
+      if (b2 && b2 > (s2 ?? s)) { if (pc.width) b2 = null; else { s = POST_SIZES.find((x) => x >= b2); bb = b2; continue; } }
+      if (!s2 && !b2) break;
+      s = s2 ?? s; bb = b2 ?? bb;
+    }
+    const worst = beamOf(r), stiff = r.runs[0].f;
+    const list = stiff.cases[0].braces.map((b, j) => {
+      const c = braceAt(r, bb, j, sec, s), x = r.runs.map((q) => sum(q, 1, (cs) => cs.braces[j].N)), k = x.indexOf(Math.max(...x)), cs = r.runs[k].f.cases;
+      return { v: posts[b.post].v, to: Math.round(posts[b.post].v + b.side * reach), G: cs[0].braces[j].N, S: cs[1].braces[j].N, design: Math.max(0, ...x), slack: Math.max(...x) <= 1e-6, eta: c.eta, ok: c.ok, check: c };
+    });
+    const items = posts.map((p, i) => {
+      const c = postAt(r, sec, s, i), w = own(s, r.L), cs = stiff.cases;
+      return { v: p.v, what: p.what, G: cs[0].posts[i].foot + w, S: cs[1].posts[i].foot, design: GAMMA_G * (cs[0].posts[i].foot + w) + GAMMA_Q * cs[1].posts[i].foot,
+        H: Math.max(...r.runs.map((q) => sum(q, 1, (x) => x.posts[i].H))), M: Math.max(...r.runs.map((q) => sum(q, 1, (x) => x.posts[i].M))), lifted: r.runs.some((q) => q.f.lifted.includes(i)), eta: c.eta, ok: c.ok, check: c };
+    });
+    const braces = { reach, drop, section: { b: bb, h: bb }, length: Math.round(Lb * 1000), notch: r.tv, eta: Math.max(0, ...list.map((b) => b.eta)), ok: list.every((b) => b.ok), items: list };
+    line(sec, s, null, items, braces);
+    const reactions = all.map((x) => {
+      const i = posts.indexOf(x), cs = stiff.cases;
+      if (i >= 0) return { v: x.v, what: x.what + (runs.some((q) => q.jointB && Math.abs(q.b - x.v) < 1) ? " (joint)" : ""), G: cs[0].posts[i].foot, S: cs[1].posts[i].foot };
+      const at = (c) => c.walls.filter((w) => Math.abs(w.x - x.v / 1000) < 2e-3).reduce((t, w) => t + w.R, 0);
+      return { v: x.v, what: x.what, G: at(cs[0]), S: at(cs[1]) };
+    });
+    const res = { sw: r.sw, check: worst, reactions,
+      pieces: forSec.split ? runs.map((q, k) => ({ v0: q.a, v1: q.b, supports: q.sups.map((sp) => sp.v), joints: [q.jointA, q.jointB], eta: Math.max(...r.runs.map((x) => x.checks[k].eta)) })) : undefined };
+    return { ok, sec, res };
   };
   let ridgeSearch = null;
   if (searchRidge) {
@@ -583,13 +753,13 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     ridgeSup = ridgeSearch.best[0].supports.map((c) => ({ v: c.v, what: c.what }));
   }
   const ridgeFor = piecedBeam("ridge beam", v0, v1, qG, qS, ridgePoints, ridgeSup, mB, jointsOn, ridgeBearing);
-  let ridgeSec = { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth };
-  if (select) {
-    const ok = sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth).find((sec) => ridgeFor(sec).check.ok);
-    if (ok) ridgeSec = ok;
-    else notes.push({ code: "W_DESIGN_RIDGE", message: `no ridge beam in ${mB.name} up to ${RIDGE_WIDTHS.at(-1)} x ${RIDGE_DEPTHS.at(-1)} passes; more posts needed.` });
-  }
-  const ridgeRes = ridgeFor(ridgeSec);
+  // the ridge beam's top: flush with the rafters' top at its faces (butt joint, as in the BTLx)
+  const plateTop = pc?.plate ?? 0;
+  const ridgeTop = (b) => Math.min(...slopes.map((sl) => plateTop + (Math.abs(sl.xr - sl.xp) * 1000 - b / 2) * tanOf(sl) + rafterSec.h / sl.cos));
+  const ridgeFramed = framed("ridge beam", ridge, ridgeFor, sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth),
+    { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth }, mB, { G: qG, S: qS }, ridgePoints, ridgeTop(sizes.ridgeBeam.width), select);
+  if (!ridgeFramed.ok) notes.push({ code: "W_DESIGN_RIDGE", message: `no ridge beam in ${mB.name} up to ${RIDGE_WIDTHS.at(-1)} x ${RIDGE_DEPTHS.at(-1)} passes; more posts needed.` });
+  const ridgeSec = ridgeFramed.sec, ridgeRes = ridgeFramed.res;
   const ridgeReactions = ridgeRes.reactions.map((r) => ({ ...r, design: GAMMA_G * r.G + GAMMA_Q * r.S }));
   // purlins: a level beam over its posts, loaded by a regular rafter's reaction on it (the rafters
   // at openings are not corrected here), plus its own weight; picked like the ridge beam
@@ -608,14 +778,12 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     if (ps.length < 2 && !zones.length) throw new Error(`purlin ${p.label ?? k + 1}: give at least two supports (v of its posts or walls).`);
     const mP = p.material ? MATERIALS[p.material] : mB;
     const forSec = piecedBeam(p.label ?? `purlin ${p.side}`, pv0, pv1, qp("G"), qp("S"), { G: [], S: [] }, ps.map((v, i) => ({ v: v * 1000, what: what?.[i] ?? "post" })), mP, jointsOn && !p.fixed, bearingAt(p.at, p.search?.candidates));
-    let sec = { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth };
-    // an existing beam (p.fixed): its own section, checked, not picked
-    if (select && !p.fixed) {
-      const ok = sectionsUpTo(p.search?.maxDepth ?? search?.maxDepth).find((c) => forSec(c).check.ok);
-      if (ok) sec = ok;
-      else notes.push({ code: "W_DESIGN_PURLIN", message: `purlin ${p.label ?? k + 1}: no ${mB.name} section passes; more posts needed.` });
-    }
-    const res = forSec(sec);
+    // an existing beam (p.fixed): its own section, checked, not picked. Its top lies under the rafters: as far
+    // above the wall plate's as the roof rises from there
+    const { ok, sec, res } = framed(p.label ?? `purlin ${p.side}`, p.at, forSec, sectionsUpTo(p.search?.maxDepth ?? search?.maxDepth),
+      { b: p.width ?? sizes.ridgeBeam.width, h: p.depth ?? sizes.ridgeBeam.depth }, mP, { G: qp("G"), S: qp("S") }, { G: [], S: [] },
+      plateTop + Math.abs(x - sl.xp) * 1000 * tanOf(sl), select && !p.fixed);
+    if (!ok) notes.push({ code: "W_DESIGN_PURLIN", message: `purlin ${p.label ?? k + 1}: no ${mP.name} section passes; more posts needed.` });
     return {
       label: p.label ?? `purlin ${p.side}`, side: p.side, u: p.at, v0: pv0 * 1000, v1: pv1 * 1000, section: sec, material: mP.name, fixed: !!p.fixed,
       q: { G: qp("G") + res.sw, S: qp("S") }, check: res.check,
@@ -630,6 +798,16 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     return { side: r.side, u: eavesU[r.side], G: at("G"), S: at("S"), design: GAMMA_G * at("G") + GAMMA_Q * at("S") };
   });
 
+  for (const l of postLines) {
+    if (!l.ok) notes.push({ code: "W_DESIGN_POST", message: `${l.beam}: ${l.section.b}/${l.section.h} posts ${l.height} high do not pass (${l.eta.toFixed(2)}${l.items.some((i) => !i.ok && i.check.bearing === i.eta) ? ", the beam's bearing on the post's head" : ""}): more posts${pc.width ? ", or wider ones" : ""}${pc.braces ? "" : ", or head braces"}.` });
+    if (l.braces && !l.braces.ok) notes.push({ code: "W_DESIGN_BRACE", message: `${l.beam}: ${l.braces.section.b}/${l.braces.section.h} head braces do not pass (${l.braces.eta.toFixed(2)}): more posts, wider ones or a longer reach.` });
+  }
+  if (pc) {
+    notes.push({ code: postLines.length ? "N_POSTS" : "W_POSTS_NONE", message: postLines.length
+      ? postLines.map((l) => `${l.items.length} posts ${l.section.b}/${l.section.h}, ${l.height} high, under the ${l.beam}${l.braces ? `, ${l.braces.items.length} head braces ${l.braces.section.b}/${l.braces.section.h}, ${l.clear} clear under them` : ""}`).join("; ") + "."
+      : "design.posts: every support is a wall, no post to size (posts in the gable walls: \"gables\": true)." });
+    if (slopes.some((sl) => sl.alpha < 25)) notes.push({ code: "W_WIND_UPLIFT", message: `a roof this flat can be lifted by the wind, most of all at the overhangs (up to ${Math.max(...slopes.map((sl) => sl.xp)).toFixed(2)} m at the eaves): wind is not reckoned here. Head braces and post heads only press, so tie rafters, beams and posts down (per engineer).` });
+  }
   notes.push({
     code: "N_DESIGN",
     message: `preliminary design: sk ${sk.toFixed(2)} kN/m2, rafters ${rafterSec.b}/${rafterSec.h} ${mR.name} (max. utilisation ${Math.max(...rafterChecks.map((r) => r.eta)).toFixed(2)}), ridge beam ${ridgeSec.b}/${ridgeSec.h} ${mB.name} (${ridgeRes.check.eta.toFixed(2)})${purlins.map((p) => `, ${p.label} ${p.section.b}/${p.section.h} (${p.check.eta.toFixed(2)})`).join("")}. Not a structural proof.`,
@@ -647,6 +825,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     dormers,
     ridge: { search: ridgeSearch, section: ridgeSec, pieces: ridgeRes.pieces, selfWeight: ridgeRes.sw, q: { G: qG + ridgeRes.sw, S: qS }, points: ridgePoints, supports: ridgeReactions, check: ridgeRes.check },
     purlins,
+    ...(pc ? { posts: { plate: pc.plate, joint: pc.braces?.joint ?? null, lines: postLines } } : {}),
     plates,
     notes,
   };

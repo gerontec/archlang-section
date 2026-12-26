@@ -1,0 +1,17 @@
+{
+  "level": 0,
+  "ridge": { "axis": "x", "at": 7000 },
+  "pitch": 20,
+  "rafter": { "width": 120, "depth": 160, "clear": 780 },
+  "design": {
+    "snow": { "zone": "3", "altitude": 700 },
+    "g": 1.0,
+    "ridgeMaterial": "C24",
+    "ridgeSupports": [0, 5000, 10000, 15000, 20000, 25000, 30000],
+    "posts": { "plate": 4500, "braces": { "reach": 1200 } }
+  },
+  "purlins": [
+    { "side": "N", "at": 3500, "supports": [0, 5000, 10000, 15000, 20000, 25000, 30000] },
+    { "side": "S", "at": 10500, "supports": [0, 5000, 10000, 15000, 20000, 25000, 30000] }
+  ]
+}

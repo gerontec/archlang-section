@@ -31,6 +31,8 @@ import { layoutFacadePv, heightDirectives } from "./facadepv.js";
 export { layoutPv } from "./pv.js";
 export { designRoof, planSupports, beam, checkMember, groundSnow, shapeCoefficient } from "./design.js";
 export { designReport } from "./report.js";
+export { bracedFrame, checkPost, checkBrace, notchCapacity, bucklingFactor } from "./bracing.js";
+export { postsSvg } from "./postsvg.js";
 export { searchSupports, lineCandidates } from "./search.js";
 export { frameBtlx } from "./btlx.js";
 export { dormersFromPlan } from "./dormers.js";
@@ -46,6 +48,7 @@ import { compareFrames } from "./against.js";
  * status, the extensions, `against` (summary, demolition list) and the cut list of the new parts only.
  */
 export function planFrameAgainst(source, config, oldSource, oldConfig, opts = {}) {
+  if (config.design?.posts || oldConfig.design?.posts) throw new Error("against: design.posts is not supported with it yet.");
   const old = planFrame(oldSource, oldConfig, { world: opts.oldWorld ?? opts.world });
   const topN = config.btlx?.roofTop, topO = oldConfig.btlx?.roofTop;
   if (topN === undefined || topO === undefined) throw new Error("against: both configs need btlx.roofTop (the roof's top at the ridge line, same datum) to compare the planes.");
@@ -307,6 +310,13 @@ export function planFrame(source, config, opts = {}) {
     for (const op of frame.openings.filter((q) => q.side === p.side && p.at > q.u0 && p.at < q.u1)) {
       if (pieces.some(({ a, b }) => a < op.v1 && b > op.v0)) notes.push({ code: "W_PURLIN_OPENING", message: `${p.label ?? `purlin ${p.side}`} runs through ${op.label}: end it at the opening's headers or move it.` });
     }
+  }
+  // posts and head braces the design put under them (design.posts, src/bracing.js)
+  for (const l of frame.design?.posts?.lines ?? []) {
+    const s = l.section.b, br = l.braces;
+    for (const q of l.items) frame.members.push({ type: "post", label: `post, ${l.beam} at ${Math.round(q.v)}`, section: [s, s], u0: l.u - s / 2, u1: l.u + s / 2, v0: q.v - s / 2, v1: q.v + s / 2, length: l.height });
+    // a brace is cut from its axis length plus its own depth: the slanting ends and the notches
+    for (const q of br?.items ?? []) frame.members.push({ type: "brace", label: `head brace, ${l.beam} at ${Math.round(q.v)}`, section: [br.section.b, br.section.h], u0: l.u - br.section.b / 2, u1: l.u + br.section.b / 2, v0: Math.min(q.v, q.to), v1: Math.max(q.v, q.to), length: br.length + br.section.h });
   }
   if (bu) {
     frame.buildUp = bu.result(cfg, frame);

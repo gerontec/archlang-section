@@ -382,6 +382,32 @@ So funktioniert es:
   Ausnutzungen, die Nachweise im Einzelnen und die Auflagerkräfte: Linienlasten auf die Traufwände,
   Einzellasten auf Giebel und Stützen, für die Lastweiterleitung bis zu den Fundamenten.
 
+### Säulen und Kopfbänder
+
+`design.posts` bemisst die Säulen unter Firstpfette und Mittelpfetten und steift sie mit `"braces": true` durch Kopfbänder aus,
+wie bei einer großen Scheune mit flachem Pfettendach von rund 20°:
+
+```json
+"design": { "snow": { "zone": "3", "altitude": 700 }, "ridgeMaterial": "C24", "ridgeSupports": [0, 5000, 10000],
+            "posts": { "plate": 4500, "braces": { "reach": 1200 } } }
+```
+
+`plate` ist die Höhe der Fußpfette über dem Säulenfuß. Die Bänder verkürzen die Spannweiten: Bei einer Scheune von 14 × 30 m mit
+Säulen alle 5 m und 3,9 kN/m² Schnee am Boden werden die Mittelpfetten in C24 240/240 statt 160/520. Pfette, Säulen und Bänder
+werden als ein ebener Rahmen gerechnet. Bänder und Säulenköpfe drücken, ziehen aber nicht; was unbekannt ist (wie weit die Anschlüsse
+nachgeben, wie fest das Gebäude den Rahmen in Firstrichtung hält), wird in beiden Grenzfällen gerechnet, der ungünstigste zählt.
+Nachgewiesen werden die Säulen auf Knicken mit der Biegung aus ungleichen Bändern, im Restquerschnitt zwischen den Versätzen und
+auf Pfettenauflagerung, die Bänder auf Knicken und Stirnversatz. Die Kommandozeile schreibt auch `<prefix>.posts.svg`, jede Pfette
+von der Seite. Ausprobieren:
+
+```sh
+archlang-roof examples/barn/barn.arch -c examples/barn/barn.roof.json -o out/barn --png
+```
+
+**Wind ist nicht gerechnet, und bei einem so flachen Dach mit weitem Überstand zählt er** (`W_WIND_UPLIFT`): Die Konstruktion muss
+nach unten verankert werden. Nicht enthalten: liegender Stuhl (schräge Säulen, die die Tenne frei halten), Bänder quer zum First,
+Holznägel, das Vorholz am Versatz. Säulen und Bänder stehen in der Holzliste, nicht in der BTLx.
+
 ### Gauben
 
 `--dormer W` (oder `"dormer": { "side": "W" }` in der Konfiguration) setzt eine Schleppgaube in die
@@ -498,7 +524,7 @@ Platz haben.
   sein umschließendes Rechteck abgebunden (mit Warnung). Noch keine Walme, Kehlen, Kehlbalken; eine
   Gaube je Dach (Schlepp- oder Giebelgaube), in ganzen Sparrenfeldern.
 - Die Bemessung ist eine Vorbemessung: kein Wind, kein verwehter oder außergewöhnlicher Schnee,
-  keine Normalkräfte, Verbindungen, Auflagerpressung, Stützenknicken, Kippen der Firstpfette oder
+  keine Normalkräfte, Verbindungen, Auflagerpressung und Stützenknicken (beides nur mit `design.posts`), Kippen der Firstpfette oder
   Brand. Die Randsparren und die Sparren neben Öffnungen werden mit der Lasteinzugsbreite eines
   regulären Sparrens angesetzt.
 - Öffnungen sind Rechtecke im Grundriss. Ein Kamin ist das umschließende Rechteck seines

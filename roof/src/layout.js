@@ -248,6 +248,6 @@ export function cutList(members) {
     row.count++;
     rows.set(key, row);
   }
-  const order = { ridge: 0, rafter: 1, "rafter-cut": 2, header: 3 };
+  const order = { ridge: 0, purlin: 0.5, rafter: 1, "rafter-cut": 2, header: 3, post: 4, brace: 5 };
   return [...rows.values()].sort((a, b) => order[a.type] - order[b.type] || b.length - a.length);
 }

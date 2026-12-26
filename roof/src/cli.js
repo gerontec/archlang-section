@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, cutListCsv, pvCsv, pvSvg, facadeSvg, designReport, frameBtlx } from "./index.js";
+import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, postsSvg, cutListCsv, pvCsv, pvSvg, facadeSvg, designReport, frameBtlx } from "./index.js";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -27,7 +27,7 @@ if (values.help || positionals.length !== 1 || !values.config) {
 
 Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings, notes) and
 <prefix>.cutlist.csv, and <prefix>.pv.csv and <prefix>.pv.svg (PV layout plan) when the config has
-PV fields. With a "design" block in
+PV fields; with design.posts also <prefix>.posts.svg (posts and head braces from the side). With a "design" block in
 the config it also picks the sections (preliminary design after EN 1995-1-1 with the German
 National Annex) and writes <prefix>.design.md for the structural engineer.
 
@@ -130,6 +130,8 @@ const { walls, ...data } = frame;
 writeFileSync(prefix + ".frame.json", JSON.stringify(data, null, 2) + "\n");
 writeFileSync(prefix + ".cutlist.csv", cutListCsv(frame.cutList));
 if (frame.against) writeFileSync(prefix + ".demolish.csv", demolishCsv(frame.against.demolish));
+const posts = postsSvg(frame);
+if (posts) writeFileSync(prefix + ".posts.svg", posts);
 const pvPlan = frame.pv.length || frame.balconyPv?.length || frame.facadePv?.some((f) => f.count) ? pvSvg(frame) : null;
 const facades = (frame.facadePv ?? []).filter((f) => f.count).map((f) => [`.facade-${f.side}`, facadeSvg(f)]);
 for (const [name, s] of facades) writeFileSync(prefix + name + ".svg", s);
@@ -149,13 +151,16 @@ if (values.btlx) {
   writeFileSync(prefix + ".btlx", xml);
   // new posts (Stiele) the tool put under an existing beam it keeps: cut to length on site
   for (const q of frame.reusePosts ?? []) hardware.push({ item: `post (Stiel) 120/120 under the existing ${q.existing} (purlin ${q.side}) at v ${q.v}, on the floor below, with post base and head (length on site, per engineer)`, count: 1 });
+  // posts and head braces are not in the BTLx: listed here
+  for (const r of frame.cutList.filter((q) => q.type === "post" || q.type === "brace")) hardware.push({ item: `${r.type === "post" ? "post" : "head brace"} ${r.section}, ${r.length} long, not in the BTLx (joints per engineer)`, count: r.count });
   writeFileSync(prefix + ".hardware.csv", "item,count\n" + hardware.map((h) => `"${h.item.replace(/"/g, '""')}",${h.count}`).join("\n") + "\n");
 }
 if (values.png) {
   const { renderPngFromSvg } = await import("@chanmeng666/archlang");
   writeFileSync(prefix + ".frame.png", await renderPngFromSvg(svg));
+  if (posts) writeFileSync(prefix + ".posts.png", await renderPngFromSvg(posts));
   if (pvPlan) writeFileSync(prefix + ".pv.png", await renderPngFromSvg(pvPlan));
   for (const [name, s] of facades) writeFileSync(prefix + name + ".png", await renderPngFromSvg(s));
 }
 for (const n of frame.notes) console.log(`${n.code}: ${n.message}`);
-console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${pvPlan ? ", .pv.csv, .pv.svg" : ""}${facades.map(([n]) => `, ${n}.svg`).join("")}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? (pvPlan ? ", .frame.png, .pv.png" : ", .frame.png") : ""}`);
+console.log(`wrote ${prefix}.frame.svg, .frame.json, .cutlist.csv${posts ? ", .posts.svg" : ""}${pvPlan ? ", .pv.csv, .pv.svg" : ""}${facades.map(([n]) => `, ${n}.svg`).join("")}${frame.design ? ", .design.md" : ""}${values.btlx ? ", .btlx, .hardware.csv" : ""}${values.png ? (pvPlan ? ", .frame.png, .pv.png" : ", .frame.png") : ""}`);
