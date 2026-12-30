@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230mm" height="81mm" viewBox="0 0 230 81" font-family="DejaVu Sans, Arial, sans-serif">
+<style>.raw{fill:none;stroke:#999;stroke-width:.2;stroke-dasharray:2 1}.board{fill:#ecd9b4;stroke:#222;stroke-width:.4}.groove{fill:none;stroke:#b98a4a;stroke-linecap:round;stroke-linejoin:round}.axis{fill:none;stroke:#555;stroke-width:.1}.hole{fill:#fff;stroke:#222;stroke-width:.2}.blind{fill:#d3b27a;stroke:#222;stroke-width:.2}.lead{stroke:#c00;stroke-width:.35}.start{fill:#c00}.dim{fill:none;stroke:#333;stroke-width:.15}.tag{fill:#fff;stroke:#246;stroke-width:.25}.num{font-size:2.8px;fill:#246}.d{font-size:2.6px}.t{font-size:3px}.sub{font-size:2.8px;fill:#444}.title{font-size:5px;font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="26" y="24" width="58.6" height="24" class="raw"/>
+<path class="board" fill-rule="evenodd" d="M27.000 25.000L83.600 25.000L83.600 47.000L27.000 47.000L27.000 25.000Z"/>
+<path class="lead" d="M55.300 23.700L55.300 25.000"/><circle class="start" cx="55.300" cy="23.700" r="0.9"/>
+<path class="dim" d="M26.000 57H84.600"/>
+<path class="dim" d="M26.000 55.5V58.5"/>
+<path class="dim" d="M27.000 55.5V58.5"/>
+<path class="dim" d="M83.600 55.5V58.5"/>
+<text x="55.300" y="56" class="d" text-anchor="middle">566</text>
+<path class="dim" d="M84.600 55.5V58.5"/>
+<path class="dim" d="M26.000 64H84.600"/>
+<path class="dim" d="M26.000 62.5V65.5"/>
+<path class="dim" d="M84.600 62.5V65.5"/>
+<text x="55.300" y="63" class="d" text-anchor="middle">586</text>
+<path class="dim" d="M17 48.000V24.000"/>
+<path class="dim" d="M15.5 48.000H18.5"/>
+<path class="dim" d="M15.5 47.000H18.5"/>
+<path class="dim" d="M15.5 25.000H18.5"/>
+<text x="16" y="36.000" class="d" text-anchor="middle" transform="rotate(-90 16 36.000)">220</text>
+<path class="dim" d="M15.5 24.000H18.5"/>
+<path class="dim" d="M10 48.000V24.000"/>
+<path class="dim" d="M8.5 48.000H11.5"/>
+<path class="dim" d="M8.5 24.000H11.5"/>
+<text x="9" y="36.000" class="d" text-anchor="middle" transform="rotate(-90 9 36.000)">240</text>
+<text x="26" y="10" class="title">P09 Plinth back</text>
+<text x="26" y="16" class="sub">chipboard 16 mm, raw board 586 x 240 x 16 mm; net 0.12 m², about 1 kg; scale 1:10, seen from the machined face</text>
+<text x="26" y="75" class="sub">Contour cutter 16 mm, 2 pass(es) to 16.5 mm deep. Red: lead-in. Dashed: raw board. Unlabelled dimensions are under 60 mm.</text>
+</svg>

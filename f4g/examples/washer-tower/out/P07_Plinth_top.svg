@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230mm" height="120mm" viewBox="0 0 230 120" font-family="DejaVu Sans, Arial, sans-serif">
+<style>.raw{fill:none;stroke:#999;stroke-width:.2;stroke-dasharray:2 1}.board{fill:#ecd9b4;stroke:#222;stroke-width:.4}.groove{fill:none;stroke:#b98a4a;stroke-linecap:round;stroke-linejoin:round}.axis{fill:none;stroke:#555;stroke-width:.1}.hole{fill:#fff;stroke:#222;stroke-width:.2}.blind{fill:#d3b27a;stroke:#222;stroke-width:.2}.lead{stroke:#c00;stroke-width:.35}.start{fill:#c00}.dim{fill:none;stroke:#333;stroke-width:.15}.tag{fill:#fff;stroke:#246;stroke-width:.25}.num{font-size:2.8px;fill:#246}.d{font-size:2.6px}.t{font-size:3px}.sub{font-size:2.8px;fill:#444}.title{font-size:5px;font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="26" y="24" width="61.8" height="57" class="raw"/>
+<path class="board" fill-rule="evenodd" d="M27.000 25.000L86.800 25.000L86.800 80.000L27.000 80.000L27.000 25.000Z"/>
+<circle class="hole" cx="27.800" cy="74.000" r="0.250"/>
+<path class="axis" d="M26.750 74.000H28.850M27.800 75.050V72.950"/>
+<circle class="hole" cx="27.800" cy="52.500" r="0.250"/>
+<path class="axis" d="M26.750 52.500H28.850M27.800 53.550V51.450"/>
+<circle class="hole" cx="27.800" cy="31.000" r="0.250"/>
+<path class="axis" d="M26.750 31.000H28.850M27.800 32.050V29.950"/>
+<circle class="hole" cx="86.000" cy="74.000" r="0.250"/>
+<path class="axis" d="M84.950 74.000H87.050M86.000 75.050V72.950"/>
+<circle class="hole" cx="86.000" cy="52.500" r="0.250"/>
+<path class="axis" d="M84.950 52.500H87.050M86.000 53.550V51.450"/>
+<circle class="hole" cx="86.000" cy="31.000" r="0.250"/>
+<path class="axis" d="M84.950 31.000H87.050M86.000 32.050V29.950"/>
+<path class="lead" d="M56.900 23.700L56.900 25.000"/><circle class="start" cx="56.900" cy="23.700" r="0.9"/>
+<path class="dim" d="M26.000 90H87.800"/>
+<path class="dim" d="M26.000 88.5V91.5"/>
+<path class="dim" d="M27.000 88.5V91.5"/>
+<path class="dim" d="M86.800 88.5V91.5"/>
+<text x="56.900" y="89" class="d" text-anchor="middle">598</text>
+<path class="dim" d="M87.800 88.5V91.5"/>
+<path class="dim" d="M26.000 97H87.800"/>
+<path class="dim" d="M26.000 95.5V98.5"/>
+<path class="dim" d="M87.800 95.5V98.5"/>
+<text x="56.900" y="96" class="d" text-anchor="middle">618</text>
+<path class="dim" d="M17 81.000V24.000"/>
+<path class="dim" d="M15.5 81.000H18.5"/>
+<path class="dim" d="M15.5 80.000H18.5"/>
+<path class="dim" d="M15.5 25.000H18.5"/>
+<text x="16" y="52.500" class="d" text-anchor="middle" transform="rotate(-90 16 52.500)">550</text>
+<path class="dim" d="M15.5 24.000H18.5"/>
+<path class="dim" d="M10 81.000V24.000"/>
+<path class="dim" d="M8.5 81.000H11.5"/>
+<path class="dim" d="M8.5 24.000H11.5"/>
+<text x="9" y="52.500" class="d" text-anchor="middle" transform="rotate(-90 9 52.500)">570</text>
+<text x="26" y="10" class="title">P07 Plinth top, upper face</text>
+<text x="26" y="16" class="sub">chipboard 16 mm, raw board 618 x 570 x 16 mm; net 0.33 m², about 4 kg; scale 1:10, seen from the machined face</text>
+<text x="35" y="107" class="t">Screws into the sides</text>
+<text x="101" y="107" class="t">6 x dia. 5, through</text>
+<text x="26" y="114" class="sub">Contour cutter 16 mm, 2 pass(es) to 16.5 mm deep. Red: lead-in. Dashed: raw board. Unlabelled dimensions are under 60 mm.</text>
+</svg>

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288mm" height="230mm" viewBox="0 0 288 230" font-family="DejaVu Sans, Arial, sans-serif">
+<style>.raw{fill:none;stroke:#999;stroke-width:.2;stroke-dasharray:2 1}.board{fill:#ecd9b4;stroke:#222;stroke-width:.4}.groove{fill:none;stroke:#b98a4a;stroke-linecap:round;stroke-linejoin:round}.axis{fill:none;stroke:#555;stroke-width:.1}.hole{fill:#fff;stroke:#222;stroke-width:.2}.blind{fill:#d3b27a;stroke:#222;stroke-width:.2}.lead{stroke:#c00;stroke-width:.35}.start{fill:#c00}.dim{fill:none;stroke:#333;stroke-width:.15}.tag{fill:#fff;stroke:#246;stroke-width:.25}.num{font-size:2.8px;fill:#246}.d{font-size:2.6px}.t{font-size:3px}.sub{font-size:2.8px;fill:#444}.title{font-size:5px;font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="26" y="24" width="250" height="125" class="raw"/>
+<path class="board" fill-rule="evenodd" d="M26.000 69.000L84.000 69.000A2.000 2.000 0 0 0 86.000 67.000L86.000 24.000L201.000 24.000L276.000 107.000L276.000 149.000L196.000 149.000A90.833 90.833 0 0 0 96.000 149.000L26.000 149.000L26.000 69.000ZM164.000 73.000A8.000 8.000 0 0 0 148.000 73.000A8.000 8.000 0 0 0 164.000 73.000ZM200.101 96.144L205.916 112.118A1.500 1.500 0 0 0 207.838 113.014L233.210 103.779A1.500 1.500 0 0 0 234.107 101.856L228.292 85.882A1.500 1.500 0 0 0 226.370 84.986L200.998 94.221A1.500 1.500 0 0 0 200.101 96.144ZM72.000 131.000A2.000 2.000 0 0 0 72.000 127.000L56.000 127.000A2.000 2.000 0 0 0 56.000 131.000L72.000 131.000ZM108.000 99.000A3.000 3.000 0 0 0 114.000 99.000A12.000 12.000 0 0 0 102.000 87.000A3.000 3.000 0 0 0 102.000 93.000A6.000 6.000 0 0 1 108.000 99.000Z"/>
+<path class="groove" stroke-width="0.8" d="M72.000 129.000L76.000 129.000A6.000 6.000 0 0 0 82.000 123.000L82.000 117.000A6.000 6.000 0 0 1 88.000 111.000L171.000 111.000A11.000 11.000 0 0 0 182.000 100.000L182.000 49.000"/><path class="axis" d="M72.000 129.000L76.000 129.000A6.000 6.000 0 0 0 82.000 123.000L82.000 117.000A6.000 6.000 0 0 1 88.000 111.000L171.000 111.000A11.000 11.000 0 0 0 182.000 100.000L182.000 49.000"/>
+<circle class="blind" cx="182.000" cy="43.000" r="1.750"/>
+<path class="axis" d="M179.450 43.000H184.550M182.000 45.550V40.450"/>
+<circle class="hole" cx="51.000" cy="89.000" r="1.500"/>
+<path class="axis" d="M48.700 89.000H53.300M51.000 91.300V86.700"/>
+<circle class="hole" cx="251.000" cy="109.000" r="1.500"/>
+<path class="axis" d="M248.700 109.000H253.300M251.000 111.300V106.700"/>
+<circle class="hole" cx="31.000" cy="146.500" r="0.250"/>
+<path class="axis" d="M29.950 146.500H32.050M31.000 147.550V145.450"/>
+<circle class="hole" cx="31.000" cy="131.500" r="0.250"/>
+<path class="axis" d="M29.950 131.500H32.050M31.000 132.550V130.450"/>
+<circle class="hole" cx="31.000" cy="116.500" r="0.250"/>
+<path class="axis" d="M29.950 116.500H32.050M31.000 117.550V115.450"/>
+<circle class="hole" cx="31.000" cy="101.500" r="0.250"/>
+<path class="axis" d="M29.950 101.500H32.050M31.000 102.550V100.450"/>
+<circle class="hole" cx="31.000" cy="86.500" r="0.250"/>
+<path class="axis" d="M29.950 86.500H32.050M31.000 87.550V85.450"/>
+<circle class="hole" cx="31.000" cy="71.500" r="0.250"/>
+<path class="axis" d="M29.950 71.500H32.050M31.000 72.550V70.450"/>
+<circle class="hole" cx="93.500" cy="146.500" r="0.250"/>
+<path class="axis" d="M92.450 146.500H94.550M93.500 147.550V145.450"/>
+<circle class="hole" cx="93.500" cy="131.500" r="0.250"/>
+<path class="axis" d="M92.450 131.500H94.550M93.500 132.550V130.450"/>
+<circle class="hole" cx="93.500" cy="116.500" r="0.250"/>
+<path class="axis" d="M92.450 116.500H94.550M93.500 117.550V115.450"/>
+<circle class="hole" cx="93.500" cy="101.500" r="0.250"/>
+<path class="axis" d="M92.450 101.500H94.550M93.500 102.550V100.450"/>
+<circle class="hole" cx="93.500" cy="86.500" r="0.250"/>
+<path class="axis" d="M92.450 86.500H94.550M93.500 87.550V85.450"/>
+<circle class="hole" cx="93.500" cy="71.500" r="0.250"/>
+<path class="axis" d="M92.450 71.500H94.550M93.500 72.550V70.450"/>
+<circle class="hole" cx="93.500" cy="56.500" r="0.250"/>
+<path class="axis" d="M92.450 56.500H94.550M93.500 57.550V55.450"/>
+<circle class="hole" cx="93.500" cy="41.500" r="0.250"/>
+<path class="axis" d="M92.450 41.500H94.550M93.500 42.550V40.450"/>
+<circle class="hole" cx="93.500" cy="26.500" r="0.250"/>
+<path class="axis" d="M92.450 26.500H94.550M93.500 27.550V25.450"/>
+<circle class="hole" cx="146.000" cy="116.500" r="0.250"/>
+<path class="axis" d="M144.950 116.500H147.050M146.000 117.550V115.450"/>
+<circle class="hole" cx="146.000" cy="101.500" r="0.250"/>
+<path class="axis" d="M144.950 101.500H147.050M146.000 102.550V100.450"/>
+<circle class="hole" cx="146.000" cy="86.500" r="0.250"/>
+<path class="axis" d="M144.950 86.500H147.050M146.000 87.550V85.450"/>
+<circle class="hole" cx="146.000" cy="56.500" r="0.250"/>
+<path class="axis" d="M144.950 56.500H147.050M146.000 57.550V55.450"/>
+<circle class="hole" cx="146.000" cy="41.500" r="0.250"/>
+<path class="axis" d="M144.950 41.500H147.050M146.000 42.550V40.450"/>
+<circle class="hole" cx="146.000" cy="26.500" r="0.250"/>
+<path class="axis" d="M144.950 26.500H147.050M146.000 27.550V25.450"/>
+<circle class="hole" cx="218.500" cy="146.500" r="0.250"/>
+<path class="axis" d="M217.450 146.500H219.550M218.500 147.550V145.450"/>
+<circle class="hole" cx="218.500" cy="131.500" r="0.250"/>
+<path class="axis" d="M217.450 131.500H219.550M218.500 132.550V130.450"/>
+<circle class="hole" cx="218.500" cy="116.500" r="0.250"/>
+<path class="axis" d="M217.450 116.500H219.550M218.500 117.550V115.450"/>
+<circle class="hole" cx="218.500" cy="71.500" r="0.250"/>
+<path class="axis" d="M217.450 71.500H219.550M218.500 72.550V70.450"/>
+<circle class="hole" cx="218.500" cy="56.500" r="0.250"/>
+<path class="axis" d="M217.450 56.500H219.550M218.500 57.550V55.450"/>
+<circle class="hole" cx="271.000" cy="146.500" r="0.250"/>
+<path class="axis" d="M269.950 146.500H272.050M271.000 147.550V145.450"/>
+<circle class="hole" cx="271.000" cy="131.500" r="0.250"/>
+<path class="axis" d="M269.950 131.500H272.050M271.000 132.550V130.450"/>
+<circle class="hole" cx="271.000" cy="116.500" r="0.250"/>
+<path class="axis" d="M269.950 116.500H272.050M271.000 117.550V115.450"/>
+<path class="lead" d="M156.000 66.300L156.000 65.000"/><circle class="start" cx="156.000" cy="66.300" r="0.9"/>
+<path class="lead" d="M220.080 107.175L220.524 108.397"/><circle class="start" cx="220.080" cy="107.175" r="0.9"/>
+<path class="lead" d="M64.000 128.300L64.000 127.000"/><circle class="start" cx="64.000" cy="128.300" r="0.9"/>
+<path class="lead" d="M109.566 91.434L110.485 90.515"/><circle class="start" cx="109.566" cy="91.434" r="0.9"/>
+<path class="lead" d="M201.093 22.164L200.128 23.035"/><circle class="start" cx="201.093" cy="22.164" r="0.9"/>
+<path class="lead" d="M196.370 150.801L197.085 149.716"/><circle class="start" cx="196.370" cy="150.801" r="0.9"/>
+<path class="lead" d="M24.700 67.700L24.700 69.000"/><circle class="start" cx="24.700" cy="67.700" r="0.9"/>
+<circle class="tag" cx="156.000" cy="73.000" r="2.6"/>
+<text x="156.000" y="74.000" class="num" text-anchor="middle">1</text>
+<circle class="tag" cx="217.104" cy="99.000" r="2.6"/>
+<text x="217.104" y="100.000" class="num" text-anchor="middle">2</text>
+<circle class="tag" cx="64.000" cy="129.000" r="2.6"/>
+<text x="64.000" y="130.000" class="num" text-anchor="middle">3</text>
+<circle class="tag" cx="106.500" cy="94.500" r="2.6"/>
+<text x="106.500" y="95.500" class="num" text-anchor="middle">4</text>
+<circle class="tag" cx="129.500" cy="107.000" r="2.6"/>
+<text x="129.500" y="108.000" class="num" text-anchor="middle">5</text>
+<path class="dim" d="M26.000 158H276.000"/>
+<path class="dim" d="M26.000 156.5V159.5"/>
+<path class="dim" d="M84.000 156.5V159.5"/>
+<text x="55.000" y="157" class="d" text-anchor="middle">580</text>
+<path class="dim" d="M86.000 156.5V159.5"/>
+<path class="dim" d="M96.000 156.5V159.5"/>
+<text x="91.000" y="157" class="d" text-anchor="middle">100</text>
+<path class="dim" d="M196.000 156.5V159.5"/>
+<text x="146.000" y="157" class="d" text-anchor="middle">1000</text>
+<path class="dim" d="M201.000 156.5V159.5"/>
+<path class="dim" d="M276.000 156.5V159.5"/>
+<text x="238.500" y="157" class="d" text-anchor="middle">750</text>
+<path class="dim" d="M26.000 165H276.000"/>
+<path class="dim" d="M26.000 163.5V166.5"/>
+<path class="dim" d="M276.000 163.5V166.5"/>
+<text x="151.000" y="164" class="d" text-anchor="middle">2500</text>
+<path class="dim" d="M17 149.000V24.000"/>
+<path class="dim" d="M15.5 149.000H18.5"/>
+<path class="dim" d="M15.5 107.000H18.5"/>
+<text x="16" y="128.000" class="d" text-anchor="middle" transform="rotate(-90 16 128.000)">420</text>
+<path class="dim" d="M15.5 69.000H18.5"/>
+<text x="16" y="88.000" class="d" text-anchor="middle" transform="rotate(-90 16 88.000)">380</text>
+<path class="dim" d="M15.5 67.000H18.5"/>
+<path class="dim" d="M15.5 24.000H18.5"/>
+<text x="16" y="45.500" class="d" text-anchor="middle" transform="rotate(-90 16 45.500)">430</text>
+<path class="dim" d="M10 149.000V24.000"/>
+<path class="dim" d="M8.5 149.000H11.5"/>
+<path class="dim" d="M8.5 24.000H11.5"/>
+<text x="9" y="86.500" class="d" text-anchor="middle" transform="rotate(-90 9 86.500)">1250</text>
+<text x="26" y="10" class="title">Roof sheathing D-07: hip, eyebrow dormer, roof window</text>
+<text x="26" y="16" class="sub">OSB/3 (assumed), raw board 2500 x 1250 x 22 mm; net 2.34 m², about 32 kg; scale 1:10, seen from the machined face</text>
+<circle class="tag" cx="29" cy="174.000" r="2.6"/>
+<text x="29" y="175.000" class="num" text-anchor="middle">1</text>
+<text x="35" y="175" class="t">Vent pipe</text>
+<text x="101" y="175" class="t">160 x 160 overall, x 1220 to 1380, y 680 to 840</text>
+<circle class="tag" cx="29" cy="180.000" r="2.6"/>
+<text x="29" y="181.000" class="num" text-anchor="middle">2</text>
+<text x="35" y="181" class="t">Flue, turned 20 degrees</text>
+<text x="101" y="181" class="t">341.8 x 282.1 overall, x 1740.1 to 2082, y 359 to 641</text>
+<circle class="tag" cx="29" cy="186.000" r="2.6"/>
+<text x="29" y="187.000" class="num" text-anchor="middle">3</text>
+<text x="35" y="187" class="t">Cable slot</text>
+<text x="101" y="187" class="t">200 x 40 overall, x 280 to 480, y 180 to 220</text>
+<circle class="tag" cx="29" cy="192.000" r="2.6"/>
+<text x="29" y="193.000" class="num" text-anchor="middle">4</text>
+<text x="35" y="193" class="t">Kidney opening</text>
+<text x="101" y="193" class="t">150 x 150 overall, x 730 to 880, y 470 to 620</text>
+<circle class="tag" cx="29" cy="198.000" r="2.6"/>
+<text x="29" y="199.000" class="num" text-anchor="middle">5</text>
+<text x="35" y="199" class="t">Cable groove</text>
+<text x="101" y="199" class="t">8 wide, 9 deep, 1801.3 long</text>
+<text x="35" y="205" class="t">Junction box, blind</text>
+<text x="101" y="205" class="t">1 x dia. 35, 14 deep</text>
+<text x="35" y="211" class="t">Lifting holes</text>
+<text x="101" y="211" class="t">2 x dia. 30, through</text>
+<text x="35" y="217" class="t">Screws on the rafters</text>
+<text x="101" y="217" class="t">29 x dia. 5, through</text>
+<text x="26" y="224" class="sub">Contour cutter 16 mm, groove cutter 8 mm, 2 pass(es) to 22.5 mm deep. Red: lead-in. Dashed: raw board. Unlabelled dimensions are under 60 mm.</text>
+</svg>

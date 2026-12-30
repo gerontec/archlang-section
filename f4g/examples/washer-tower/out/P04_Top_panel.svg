@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230mm" height="133.5mm" viewBox="0 0 230 133.5" font-family="DejaVu Sans, Arial, sans-serif">
+<style>.raw{fill:none;stroke:#999;stroke-width:.2;stroke-dasharray:2 1}.board{fill:#ecd9b4;stroke:#222;stroke-width:.4}.groove{fill:none;stroke:#b98a4a;stroke-linecap:round;stroke-linejoin:round}.axis{fill:none;stroke:#555;stroke-width:.1}.hole{fill:#fff;stroke:#222;stroke-width:.2}.blind{fill:#d3b27a;stroke:#222;stroke-width:.2}.lead{stroke:#c00;stroke-width:.35}.start{fill:#c00}.dim{fill:none;stroke:#333;stroke-width:.15}.tag{fill:#fff;stroke:#246;stroke-width:.25}.num{font-size:2.8px;fill:#246}.d{font-size:2.6px}.t{font-size:3px}.sub{font-size:2.8px;fill:#444}.title{font-size:5px;font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="26" y="24" width="65.2" height="70.5" class="raw"/>
+<path class="board" fill-rule="evenodd" d="M27.000 25.000L90.200 25.000L90.200 93.500L27.000 93.500L27.000 25.000Z"/>
+<circle class="hole" cx="27.800" cy="87.500" r="0.250"/>
+<path class="axis" d="M26.750 87.500H28.850M27.800 88.550V86.450"/>
+<circle class="hole" cx="27.800" cy="68.500" r="0.250"/>
+<path class="axis" d="M26.750 68.500H28.850M27.800 69.550V67.450"/>
+<circle class="hole" cx="27.800" cy="50.000" r="0.250"/>
+<path class="axis" d="M26.750 50.000H28.850M27.800 51.050V48.950"/>
+<circle class="hole" cx="27.800" cy="31.000" r="0.250"/>
+<path class="axis" d="M26.750 31.000H28.850M27.800 32.050V29.950"/>
+<circle class="hole" cx="89.400" cy="87.500" r="0.250"/>
+<path class="axis" d="M88.350 87.500H90.450M89.400 88.550V86.450"/>
+<circle class="hole" cx="89.400" cy="68.500" r="0.250"/>
+<path class="axis" d="M88.350 68.500H90.450M89.400 69.550V67.450"/>
+<circle class="hole" cx="89.400" cy="50.000" r="0.250"/>
+<path class="axis" d="M88.350 50.000H90.450M89.400 51.050V48.950"/>
+<circle class="hole" cx="89.400" cy="31.000" r="0.250"/>
+<path class="axis" d="M88.350 31.000H90.450M89.400 32.050V29.950"/>
+<path class="lead" d="M91.500 59.250L90.200 59.250"/><circle class="start" cx="91.500" cy="59.250" r="0.9"/>
+<path class="dim" d="M26.000 103.5H91.200"/>
+<path class="dim" d="M26.000 102V105"/>
+<path class="dim" d="M27.000 102V105"/>
+<path class="dim" d="M90.200 102V105"/>
+<text x="58.600" y="102.5" class="d" text-anchor="middle">632</text>
+<path class="dim" d="M91.200 102V105"/>
+<path class="dim" d="M26.000 110.5H91.200"/>
+<path class="dim" d="M26.000 109V112"/>
+<path class="dim" d="M91.200 109V112"/>
+<text x="58.600" y="109.5" class="d" text-anchor="middle">652</text>
+<path class="dim" d="M17 94.500V24.000"/>
+<path class="dim" d="M15.5 94.500H18.5"/>
+<path class="dim" d="M15.5 93.500H18.5"/>
+<path class="dim" d="M15.5 25.000H18.5"/>
+<text x="16" y="59.250" class="d" text-anchor="middle" transform="rotate(-90 16 59.250)">685</text>
+<path class="dim" d="M15.5 24.000H18.5"/>
+<path class="dim" d="M10 94.500V24.000"/>
+<path class="dim" d="M8.5 94.500H11.5"/>
+<path class="dim" d="M8.5 24.000H11.5"/>
+<text x="9" y="59.250" class="d" text-anchor="middle" transform="rotate(-90 9 59.250)">705</text>
+<text x="26" y="10" class="title">P04 Top panel, upper face</text>
+<text x="26" y="16" class="sub">chipboard 16 mm, raw board 652 x 705 x 16 mm; net 0.43 m², about 5 kg; scale 1:10, seen from the machined face</text>
+<text x="35" y="120.5" class="t">Screws into the sides</text>
+<text x="101" y="120.5" class="t">8 x dia. 5, through</text>
+<text x="26" y="127.5" class="sub">Contour cutter 16 mm, 2 pass(es) to 16.5 mm deep. Red: lead-in. Dashed: raw board. Unlabelled dimensions are under 60 mm.</text>
+</svg>

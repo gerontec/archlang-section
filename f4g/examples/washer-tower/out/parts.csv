@@ -1,0 +1,19 @@
+part;name;length;width;thickness;holes;machined face
+P01;Floor panel;632;685;16;0;
+P02;Side east (hinges);2156;685;16;8;inner face; x from the lower end, y from the front edge
+P03;Side west;2156;685;16;0;
+P04;Top panel;632;685;16;8;upper face
+P05;Plinth side east;550;220;16;5;outer face
+P06;Plinth side west;550;220;16;5;outer face
+P07;Plinth top;598;550;16;6;upper face
+P08;Plinth bottom;566;534;16;0;
+P09;Plinth back;566;220;16;0;
+P10;Cabinet side east;550;290;16;8;outer face
+P11;Cabinet side west;550;290;16;8;outer face
+P12;Cabinet bottom;566;550;16;0;
+P13;Cabinet top;566;550;16;0;
+P14;Cabinet back;566;258;16;0;
+P15;Lower door;858;597;19;2;back; x from the lower end, hinge side up
+P16;Upper door;858;597;19;2;back; x from the lower end, hinge side up
+P17;Cabinet flap;597;288;19;0;back
+P18;Drawer front;597;91;19;0;back

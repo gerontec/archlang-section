@@ -1,0 +1,44 @@
+{
+  "name": "Roof sheathing D-07: hip, eyebrow dormer, roof window",
+  "material": "OSB/3 (assumed)",
+  "density": 620,
+  "length": 2500, "width": 1250, "thickness": 22,
+  "outline": [
+    [0, 0],
+    [700, 0],
+    { "x": 1700, "y": 0, "arc": { "c": [1200, -758.3333], "ccw": false } },
+    [2500, 0],
+    [2500, 420],
+    [1750, 1250],
+    [600, 1250],
+    { "x": 600, "y": 800, "r": 20 },
+    [0, 800]
+  ],
+  "cutouts": [
+    { "label": "Vent pipe", "circle": [1300, 760, 160] },
+    { "label": "Flue, turned 20 degrees", "outline": [
+      { "x": 1804.29, "y": 354.73, "r": 15 }, { "x": 2086.2, "y": 457.34, "r": 15 },
+      { "x": 2017.79, "y": 645.27, "r": 15 }, { "x": 1735.88, "y": 542.66, "r": 15 } ] },
+    { "label": "Cable slot", "outline": [
+      [300, 180], { "x": 300, "y": 220, "arc": { "c": [300, 200], "ccw": false } },
+      [460, 220], { "x": 460, "y": 180, "arc": { "c": [460, 200], "ccw": false } } ] },
+    { "label": "Kidney opening", "outline": [
+      { "x": 880, "y": 500, "arc": { "c": [850, 500], "ccw": true } }, { "x": 760, "y": 620, "arc": { "c": [760, 500], "ccw": true } },
+      { "x": 760, "y": 560, "arc": { "c": [760, 590], "ccw": true } },
+      { "x": 820, "y": 500, "arc": { "c": [760, 500], "ccw": false } } ] }
+  ],
+  "grooves": [
+    { "label": "Cable groove", "depth": 9, "path": [ [460, 200], { "x": 560, "y": 200, "r": 60 }, { "x": 560, "y": 380, "r": 60 }, [1450, 380], { "x": 1560, "y": 490, "arc": { "c": [1450, 490], "ccw": true } }, [1560, 1000] ] }
+  ],
+  "holes": [
+    { "label": "Junction box, blind", "x": 1560, "y": 1060, "d": 35, "depth": 14 },
+    { "label": "Lifting holes", "x": 250, "y": 600, "d": 30 },
+    { "label": "Lifting holes", "x": 2250, "y": 400, "d": 30 }
+  ],
+  "screws": [ { "label": "Screws on the rafters", "x": [50, 675, 1200, 1925, 2450], "step": 150, "d": 5, "edge": 25 } ],
+  "tools": {
+    "contour": { "number": 1, "diameter": 16, "speed": 18000, "feed": 6000 },
+    "groove": { "number": 2, "diameter": 8, "speed": 18000, "feed": 4000 }
+  },
+  "f4g": { "area": "A1", "outfit": "Default" }
+}

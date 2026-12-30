@@ -1,0 +1,14 @@
+{
+  "name": "archlang-panel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Panels with cutouts, grooves and holes: shop drawing and F4G programs for Felder F4Integrate (experimental)",
+  "license": "MIT",
+  "author": "gerontec",
+  "type": "module",
+  "exports": { ".": "./src/index.js", "./package.json": "./package.json" },
+  "bin": { "archlang-panel": "src/cli.js" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@chanmeng666/archlang": "^1.74.1" }
+}

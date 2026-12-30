@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230mm" height="124.7mm" viewBox="0 0 230 124.7" font-family="DejaVu Sans, Arial, sans-serif">
+<style>.raw{fill:none;stroke:#999;stroke-width:.2;stroke-dasharray:2 1}.board{fill:#ecd9b4;stroke:#222;stroke-width:.4}.groove{fill:none;stroke:#b98a4a;stroke-linecap:round;stroke-linejoin:round}.axis{fill:none;stroke:#555;stroke-width:.1}.hole{fill:#fff;stroke:#222;stroke-width:.2}.blind{fill:#d3b27a;stroke:#222;stroke-width:.2}.lead{stroke:#c00;stroke-width:.35}.start{fill:#c00}.dim{fill:none;stroke:#333;stroke-width:.15}.tag{fill:#fff;stroke:#246;stroke-width:.25}.num{font-size:2.8px;fill:#246}.d{font-size:2.6px}.t{font-size:3px}.sub{font-size:2.8px;fill:#444}.title{font-size:5px;font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="26" y="24" width="87.8" height="61.7" class="raw"/>
+<path class="board" fill-rule="evenodd" d="M27.000 25.000L112.800 25.000L112.800 84.700L27.000 84.700L27.000 25.000Z"/>
+<circle class="blind" cx="36.850" cy="27.250" r="1.750"/>
+<path class="axis" d="M34.300 27.250H39.400M36.850 29.800V24.700"/>
+<circle class="blind" cx="102.950" cy="27.250" r="1.750"/>
+<path class="axis" d="M100.400 27.250H105.500M102.950 29.800V24.700"/>
+<path class="lead" d="M69.900 23.700L69.900 25.000"/><circle class="start" cx="69.900" cy="23.700" r="0.9"/>
+<path class="dim" d="M26.000 94.7H113.800"/>
+<path class="dim" d="M26.000 93.2V96.2"/>
+<path class="dim" d="M27.000 93.2V96.2"/>
+<path class="dim" d="M112.800 93.2V96.2"/>
+<text x="69.900" y="93.7" class="d" text-anchor="middle">858</text>
+<path class="dim" d="M113.800 93.2V96.2"/>
+<path class="dim" d="M26.000 101.7H113.800"/>
+<path class="dim" d="M26.000 100.2V103.2"/>
+<path class="dim" d="M113.800 100.2V103.2"/>
+<text x="69.900" y="100.7" class="d" text-anchor="middle">878</text>
+<path class="dim" d="M17 85.700V24.000"/>
+<path class="dim" d="M15.5 85.700H18.5"/>
+<path class="dim" d="M15.5 84.700H18.5"/>
+<path class="dim" d="M15.5 25.000H18.5"/>
+<text x="16" y="54.850" class="d" text-anchor="middle" transform="rotate(-90 16 54.850)">597</text>
+<path class="dim" d="M15.5 24.000H18.5"/>
+<path class="dim" d="M10 85.700V24.000"/>
+<path class="dim" d="M8.5 85.700H11.5"/>
+<path class="dim" d="M8.5 24.000H11.5"/>
+<text x="9" y="54.850" class="d" text-anchor="middle" transform="rotate(-90 9 54.850)">617</text>
+<text x="26" y="10" class="title">P16 Upper door, back; x from the lower end, hinge side up</text>
+<text x="26" y="16" class="sub">chipboard 19 mm, raw board 878 x 617 x 19 mm; net 0.51 m², about 7 kg; scale 1:10, seen from the machined face</text>
+<text x="35" y="111.7" class="t">Hinge cups</text>
+<text x="101" y="111.7" class="t">2 x dia. 35, 13 deep</text>
+<text x="26" y="118.7" class="sub">Contour cutter 16 mm, 2 pass(es) to 19.5 mm deep. Red: lead-in. Dashed: raw board. Unlabelled dimensions are under 60 mm.</text>
+</svg>

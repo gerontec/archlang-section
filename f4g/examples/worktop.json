@@ -1,0 +1,17 @@
+{
+  "name": "Kitchen worktop with sink and hob",
+  "material": "wood-based worktop 40 mm (assumed)",
+  "density": 680,
+  "length": 2800, "width": 700, "thickness": 40,
+  "outline": [[60, 0], [2800, 0], [2800, 630], [60, 630]],
+  "cutouts": [
+    { "label": "Sink cutout 952 x 494 R20", "outline": [
+      { "x": 775.5, "y": 73, "r": 20 }, { "x": 1727.5, "y": 73, "r": 20 },
+      { "x": 1727.5, "y": 567, "r": 20 }, { "x": 775.5, "y": 567, "r": 20 } ] },
+    { "label": "Hob cutout 560 x 480 R10", "outline": [
+      { "x": 1993.5, "y": 82.5, "r": 10 }, { "x": 2553.5, "y": 82.5, "r": 10 },
+      { "x": 2553.5, "y": 562.5, "r": 10 }, { "x": 1993.5, "y": 562.5, "r": 10 } ] }
+  ],
+  "tools": { "contour": { "number": 1, "diameter": 16, "step": 14, "speed": 18000, "feed": 5000 } },
+  "f4g": { "area": "A1", "outfit": "Default" }
+}
