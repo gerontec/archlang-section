@@ -1,5 +1,10 @@
 # Release notes: archlang-roof
 
+## 0.22.0 (2026-12-31)
+
+- New: `archlang-roof compare ours.btlx theirs.btlx [-o changes.csv]` lists what a carpenter's program changed: timbers that are new, gone, or differ in
+  section, length, place, slope, grade or processings. Timbers are known by where they lie, so renumbered, turned or moved files compare too.
+
 ## 0.21.0 (2026-12-31)
 
 - New: a polygon roof with a valley can stand in the plan: `roof polygon …` with `# @roof edges=eave,verge,… pitch=45 eaves=100` beside it

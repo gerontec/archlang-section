@@ -210,6 +210,33 @@ Inclination1 = Auflagefläche, Inclination2 = Lotschnitt, beide von +X gemessen)
 bevor etwas abgebunden wird. Die eigenen Formate BVN/BVX von Hundegger sind nicht veröffentlicht;
 deren Maschinen lesen auch BTLx.
 
+## Die Datei des Zimmerers gegen unsere (compare)
+
+```sh
+npx archlang-roof compare out/haus.btlx zimmerer.btlx -o out/aenderungen.csv
+```
+
+```
+changed  2 x rafter: section 100 x 220 -> 100 x 240 (no. 4, 5)
+changed  1 x purlin: moved x 0, y 0, height -40 (no. 2)
+gone     1 x header 100 x 220, 1200 long (no. 31)
+new      1 x Pfosten 120 x 120, 2300 long (no. 88)
+27 the same, 3 changed, 1 gone, 1 new
+```
+
+Die Abbundsoftware gibt nach der Bearbeitung wieder BTLx aus; hier steht, was danach anders ist (*changed* geändert, *gone* entfallen, *new* neu). Führend bleiben
+Plan und Konfiguration: Was du übernehmen willst, dort eintragen und die Bemessung neu laufen lassen.
+
+- **Nach der Lage, nicht nach der Nummer.** Andere Programme nummerieren neu, drehen Hölzer um oder wählen eine andere Bezugsseite. Ein als Ganzes verschobenes
+  Projekt wird erkannt und herausgerechnet, ein gedrehtes nicht. Liegt ein Holz weit von seinem Platz, hilft die Nummer mit dem Namen.
+- Verglichen werden Querschnitt, Länge, Lage, Neigung, Güte und je Bearbeitungsart Anzahl und größte Tiefe. Verschiebungen stehen in Planachsen (x nach rechts,
+  y auf dem Blatt nach unten). `--tol` legt fest, wie viele mm bei Lage und Länge als gleich gelten (Vorgabe 2).
+- **Nicht verglichen** werden die übrigen Werte einer Bearbeitung (eine entlang des Sparrens verschobene Kerve), Verbindungsmittel und ob die Änderung trägt.
+- Schreibt ein Programm eine Kerve als andere Bearbeitung (etwa als Blatt), erscheint das als geänderte Bearbeitung.
+- Fehlercode 0: gleich, 1: Unterschiede, 2: Datei nicht lesbar. Das alte BTL-Textformat wird nicht gelesen.
+
+Lesen und Achslage sind an öffentlichen Dateien aus cadwork 3d und COMPAS Timber erprobt; eine Datei, die von hier hinausging und aus einem Abbundprogramm zurückkam, noch nicht.
+
 ## Bestand und Delta (against)
 
 Mit `against` konstruiert das Tool auch das bestehende Dach, aus dem Bestandsplan und einer eigenen

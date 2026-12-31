@@ -5,6 +5,20 @@ import { basename, dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { planFrame, planFrameAgainst, demolishCsv, nodeWorld, frameSvg, postsSvg, cutListCsv, pvCsv, pvSvg, facadeSvg, designReport, frameBtlx } from "./index.js";
 
+if (process.argv[2] === "compare") {
+  // the carpenter's BTLx against ours (src/btlxcompare.js); exit code 1 when they differ, as diff does
+  const { readBtlx, btlxText, compareBtlx, compareText, compareCsv } = await import("./btlxcompare.js");
+  const usage = "usage: archlang-roof compare <ours.btlx> <theirs.btlx> [-o changes.csv] [--tol 2]\n\nLists the timbers that are new, gone or changed (section, length, place, grade, processings).\n--tol: mm of place and length that count as the same. Exit code 0: the same, 1: differences.";
+  let args;
+  try { args = parseArgs({ args: process.argv.slice(3), allowPositionals: true, options: { out: { type: "string", short: "o" }, tol: { type: "string" }, help: { type: "boolean", short: "h" } } }); } catch (e) { console.error(`${e.message}\n${usage}`); process.exit(2); }
+  const { values: v, positionals: files } = args, tol = v.tol === undefined ? 2 : Number(v.tol);
+  if (v.help || files.length !== 2 || !(tol >= 0)) { console.log(usage); process.exit(v.help ? 0 : 2); }
+  const [ours, theirs] = files.map((f) => { try { return readBtlx(btlxText(readFileSync(f))); } catch (e) { console.error(`${f}: ${e.message}`); process.exit(2); } });
+  const r = compareBtlx(ours, theirs, { tol });
+  for (const l of compareText(r)) console.log(l);
+  if (v.out) { mkdirSync(dirname(resolve(v.out)), { recursive: true }); writeFileSync(v.out, compareCsv(r)); console.log(`wrote ${v.out}`); }
+  process.exit(r.changed.length || r.gone.length || r.added.length ? 1 : 0);
+}
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -24,6 +38,7 @@ const { values, positionals } = parseArgs({
 if (values.help || positionals.length !== 1 || !values.config) {
   console.log(`usage: archlang-roof <plan.arch> --config <frame.json> [-o out/prefix] [--scale 50] [--png]
                      [--dormer <side>] [--no-design] [--btlx] [--mesh] [--simple]
+       archlang-roof compare <ours.btlx> <theirs.btlx> [-o changes.csv] [--tol 2]
 
 Writes <prefix>.frame.svg (framing plan), <prefix>.frame.json (members, openings, notes) and
 <prefix>.cutlist.csv, and <prefix>.pv.csv and <prefix>.pv.svg (PV layout plan) when the config has

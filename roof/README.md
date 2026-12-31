@@ -202,6 +202,33 @@ The birdsmouths follow the BTLx 2.1 manual (BirdsMouth: reference point at the n
 Inclination1 = the seat, Inclination2 = the plumb face, both from +X). Open the file in a BTLx viewer and let the carpenter's software complete it before anything is cut.
 Hundegger's own BVN/BVX formats are not published; their machines also read BTLx.
 
+## The carpenter's file against ours (compare)
+
+```sh
+npx archlang-roof compare out/haus.btlx carpenter.btlx -o out/changes.csv
+```
+
+```
+changed  2 x rafter: section 100 x 220 -> 100 x 240 (no. 4, 5)
+changed  1 x purlin: moved x 0, y 0, height -40 (no. 2)
+gone     1 x header 100 x 220, 1200 long (no. 31)
+new      1 x Pfosten 120 x 120, 2300 long (no. 88)
+27 the same, 3 changed, 1 gone, 1 new
+```
+
+The carpenter's software exports BTLx again after its work; this shows what became different. The plan and its config stay the original: take over what you agree
+with there and run the design again.
+
+- **By place, not by number.** Other programs renumber timbers, turn them end for end or pick another reference side. A project moved as a whole is recognised
+  and taken out; one that is turned is not. A timber that is far from its place is found by its number and name.
+- Compared: section, length, place, slope, grade, and per kind of processing its count and greatest depth. Changes of place are in plan axes (x to the right,
+  y down the page). `--tol` sets the mm of place and length that count as the same (default 2).
+- **Not compared:** the other parameters of a processing (a birdsmouth moved along the rafter), hardware, and whether the change carries the load.
+- A program that writes a birdsmouth as another processing (a lap, say) shows up as a change of processings.
+- Exit code 0: the same, 1: differences, 2: a file cannot be read. The old BTL text format is not read.
+
+Tried on public files written by cadwork 3d and COMPAS Timber for reading and axes; a file that went out from here and came back from a carpenter's program has not been tried yet.
+
 ## Existing and new (against)
 
 With `against` the tool also lays out the roof that stands, from the as-built plan and its own config,
