@@ -59,17 +59,18 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | --- | --- | --- |
 | `level` | The storey whose roof and chimneys are used | top storey |
 | `roof` | Index of the level's roof, when there are several | 0 |
-| `ridge.axis`, `ridge.at` | Ridge along `x` or `y`, at this coordinate of the other axis | required |
-| `pitch` | Degrees; one number, or one per side `{ "W": 26, "E": 32 }` | required |
+| `ridge.axis`, `ridge.at` | Ridge along `x` or `y`, at this coordinate of the other axis | the plan's roof, else required |
+| `pitch` | Degrees; one number, or one per side `{ "W": 26, "E": 32 }` | the plan's roof, else required |
 | `ridgeBeam.width`, `.depth` | Ridge beam section | given or designed |
 | `rafter.width`, `.depth`, `.clear` | Rafter section and clear spacing between rafters | `clear` 680 |
 | `align` | Along the ridge: the middle of one bay | none |
 | `chimneyClearance` | Gap round a chimney to the timber | 60 |
-| `roofWindows[]` | `label`, `side`, `at`, `across`, `width`, `length`, `status` | none |
+| `roofWindows[]` | `label`, `side`, `at`, `across`, `width`, `length`, `status`; the plan's `roof_window`s are added | none |
 | `dormer`, `dormers` | `side`, `type`, `at`/`length` or `from`/`to`, `pitch`, `top`, `width`, `overhang`, `front`, `status`, `pv`; `dormers: "auto"` reads them off the plan | none |
 | `purlins[]` | `side`, `at`, `supports`, `from`, `to`, `label`, `width`, `depth`, `search` | none |
 | `fireWalls[]` | `v`, `thickness`, `what`, or just the centre line | none |
 | `joints` | `{ "maxLength": … }` or `false` | 18000 glulam, 13000 solid |
+| `eavesBoarding` | Boards over the open eaves up to the wall's outer face: `thickness`, `cover`, `profile`, `material` | none |
 | `buildUp` | `exposed`, `layers[{ name, thickness, load }]`, `screwRd` | none |
 | `roofStatus` | `new` or `existing` | from the plan, else `new` |
 | `against` | `{ plan, config }`: the roof that stands, to compare with | none |
@@ -83,7 +84,9 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `g` | Permanent load per m² of roof surface | 1.0 |
 | `pvLoad` | Extra load on slopes with PV | 0.15 |
 | `serviceClass` | 1, 2 or 3 (EN 1995-1-1) | 1 |
-| `rafterMaterial`, `ridgeMaterial` | `C24` or `GL24h` | C24, GL24h |
+| `rafterMaterial`, `ridgeMaterial` | `C24`, `GL24c`, `GL28c` or `GL24h`; `ridgeMaterial` also as a list: the first that carries ridge beam and purlins | C24, GL24h |
+| `solidMaxDepth` | Deepest solid timber with a list of materials, mm | 280 (ASSUMED) |
+| `wallPlates` | Sizes the wall plates as beams: `spacing` (posts in the eaves wall), `width` (at least), `material`; with the cantilever past the gables | none; 2500, 120, C24 |
 | `eaves.lo`, `eaves.hi`, `ridgeSupports` | Supports, instead of those read from the plan | from the plan |
 | `select` | `false`: check the given sections, do not pick | pick |
 | `search` | Support search: `maxSupports`, `keep`, `beamPerM3`, `costs { exterior, partition, column }`, per beam `maxDepth`, `candidates`, `forbid` | off |
@@ -167,6 +170,7 @@ or T a cross gable with gables at the wings' ends. The note `I_EDGES_AUTO` names
 | `postSpacing` | `"simple"` only: longest purlin span, mm | 3000 |
 | `stockLength` | `"simple"` only: longest purlin timber to be had, mm; longer purlins are spliced over a post | 8000 (ASSUMED) |
 | `purlinAt` | `"simple"` only: the middle purlin between eave (0) and ridge (1) | beside a drive-through under the ridge, else the attic's partitions, else 0.6 |
+| `purlinSize`, `postSize` | `"simple"` only: purlins `[width, depth]` and the side of the square posts, mm, checked instead of picked | pick |
 | `g` | Permanent load per m² of roof surface (covering, battens, insulation, rafters) | 1.0 |
 | `overhang` | Wall plate inside the eaves line, plan, along the rafter. A value that does not fit the walls gives `W_OVERHANG` | measured from the outline to the walls' outer face (`I_OVERHANG`), else 500 |
 | `material` | Rafters, headers, trimmers | `C24` |

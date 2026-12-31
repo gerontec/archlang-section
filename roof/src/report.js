@@ -67,6 +67,7 @@ export function designReport(frame, o = {}) {
     ...d.headers.map((h) => ({ name: `${h.label}, span ${h.span} mm`, ...h })),
     { name: `ridge beam, supports at ${d.ridge.supports.map((s) => Math.round(s.v)).join(", ")}`, ...d.ridge.check },
 
+    ...d.plates.filter((p) => p.section).map((p) => ({ name: `wall plate ${p.side}, on posts at ${p.supports.map((s) => s.v).join(", ")}`, ...p.check })),
     ...(d.purlins ?? []).map((p) => ({ name: `${p.label} (purlin at ${Math.round(p.u)}), supports at ${p.supports.map((s) => Math.round(s.v)).join(", ")}`, ...p.check })),
   ];
   L.push(memberTable(rows));
@@ -152,6 +153,14 @@ export function designReport(frame, o = {}) {
         + "The dormer's own framing (front wall, cheeks, dormer rafters) is not designed here.");
     }
     L.push("");
+  }
+  const bo = frame.boarding;
+  if (bo) {
+    L.push("## Eaves boarding", "");
+    L.push(`${bo.profile} boards ${bo.thickness} mm, cover ${bo.cover} mm, on top of the rafters from the eaves edge to the wall's outer face, along the whole eaves with the verge overhangs.`, "");
+    L.push("| Side | Overhang (plan) | Along the slope | Rows | Length | Boards | Covered |", "|---|---|---|---|---|---|---|");
+    for (const s of bo.sides) L.push(`| ${s.side} | ${Math.round(s.overhang)} mm | ${Math.round(s.slope)} mm | ${s.rows} | ${f(s.length / 1000)} m | ${f(s.metres, 1)} m | ${f(s.area, 1)} m² |`);
+    L.push("", `Together ${f(bo.metres, 1)} m of boards, ${f(bo.area, 1)} m² covered, without waste; the last row is ripped or runs in over the wall.${bo.check ? ` As a beam over the rafters (${bo.span} mm, three spans, the whole roof load on it): utilisation ${pct(bo.check.eta)}; no single load of a person checked.` : ""}`, "");
   }
   const bu = frame.buildUp;
   if (bu) {

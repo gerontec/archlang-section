@@ -1,6 +1,6 @@
 # Publish python/ (archlang-roof for Python) to PyPI with trusted publishing (OIDC): no token.
 # pypi.org -> your account -> Publishing -> add a (pending) publisher: project archlang-roof,
-# owner gerontec, repository archlang-section, workflow publish-python.yml, environment pypi.
+# owner gerontec, repository archlang-section, workflow workflow.yml, environment pypi.
 # Run it by pushing a tag py-v<version> that matches python/pyproject.toml, or by hand.
 name: publish archlang-roof (Python)
 

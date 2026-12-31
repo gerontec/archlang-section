@@ -1,5 +1,21 @@
 # Release notes: archlang-roof
 
+## 0.20.0 (2026-12-31)
+
+Gable roof: a purlin roof with wall plates and eaves boards, more of it read from the plan.
+
+- New, gable roof: ridge line, pitch and roof windows (`roof_window`) come from the plan where its roof declares them; the config still comes first.
+- New: `design.ridgeMaterial` may be a list, e.g. `["C24", "GL24c", "GL28c"]`: the first that carries the ridge beam and the purlins (solid
+  timber up to `design.solidMaxDepth`, 280). GL24c and GL28c added to the timbers.
+- New: `design.wallPlates` `{ spacing, width, material }` sizes the wall plates as beams on posts in the wall, with the cantilever past the gables.
+- New: `eavesBoarding` `{ thickness, cover, profile }`: rows, metres, area and a check of the boards over the open eaves.
+- Framing plan: a dormer's own roof with its valleys, where its `overhang` is given.
+- Fixed: posts under a ridge beam the rafters are notched over (`btlx.ridgeJoint: "birdsmouth"`) came out too long by about the rafters' depth.
+- Fixed: the BTLx names the timber grade the design used, no longer always GL24h for beams.
+- New, purlins on posts: `design.purlinSize` `[width, depth]` and `design.postSize` (square) give the sections instead of
+  having them picked; they are checked. Beside a drive-through the line moves out so that larger timbers leave it clear.
+- Python package 0.20.0 ([PyPI](https://pypi.org/project/archlang-roof/)): runs npm 0.20.0.
+
 ## 0.19.0 (2026-12-26)
 
 Polygon roof: the plan says more, the config less.

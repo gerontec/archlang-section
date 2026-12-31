@@ -18,7 +18,10 @@ import { designRoof, planSupports } from "./design.js";
 import { designReport } from "./report.js";
 import { lineCandidates } from "./search.js";
 import { dormersFromPlan } from "./dormers.js";
+import { roofFromPlan } from "./planroof.js";
+import { eavesBoarding } from "./boarding.js";
 
+export { eavesBoarding } from "./boarding.js";
 export { layoutFrame, cutList, ringBox, fireWallZones, splitAtFireWalls } from "./layout.js";
 export { frameSvg } from "./svg.js";
 export { pvSvg } from "./pvsvg.js";
@@ -159,13 +162,6 @@ const DEFAULTS = {
  */
 export function planFrame(source, config, opts = {}) {
   const cfg = { ...DEFAULTS, ...config, rafter: { ...DEFAULTS.rafter, ...config.rafter }, ridgeBeam: { ...DEFAULTS.ridgeBeam, ...config.ridgeBeam } };
-  if (!cfg.ridge || !["x", "y"].includes(cfg.ridge.axis) || typeof cfg.ridge.at !== "number") {
-    throw new Error('config.ridge must be { "axis": "x" | "y", "at": <mm> }: ArchLang\'s roof has no ridge.');
-  }
-  const okPitch = (p) => p > 0 && p < 75;
-  if (!(typeof cfg.pitch === "number" ? okPitch(cfg.pitch) : cfg.pitch && Object.values(cfg.pitch).length === 2 && Object.values(cfg.pitch).every(okPitch))) {
-    throw new Error('config.pitch must be the roof pitch in degrees, or one per side ({ "W": 26, "E": 32 }): ArchLang\'s roof has no pitch.');
-  }
 
   const { levels, diagnostics } = resolvePlan(source, { world: opts.world });
   const errors = diagnostics.filter((d) => d.severity === "error");
@@ -173,14 +169,32 @@ export function planFrame(source, config, opts = {}) {
   const level = cfg.level === undefined ? levels.at(-1) : levels.find((l) => l.level === cfg.level);
   if (!level) throw new Error(`The plan has no level ${cfg.level}.`);
   const ir = level.ir;
+  const roofs = ir.elements.filter((e) => e.kind === "roof");
+  const planNotes = ridgeFromPlan(cfg, typeof cfg.roof === "number" ? roofs[cfg.roof] : roofs.length === 1 ? roofs[0] : null);
+
+  if (!cfg.ridge || !["x", "y"].includes(cfg.ridge.axis) || typeof cfg.ridge.at !== "number") {
+    throw new Error('config.ridge must be { "axis": "x" | "y", "at": <mm> }, or the plan\'s roof must have one (ridge x|y, or edges eave verge eave verge, with a pitch).');
+  }
+  const okPitch = (p) => p > 0 && p < 75;
+  if (!(typeof cfg.pitch === "number" ? okPitch(cfg.pitch) : cfg.pitch && Object.values(cfg.pitch).length === 2 && Object.values(cfg.pitch).every(okPitch))) {
+    throw new Error('config.pitch must be the roof pitch in degrees, or one per side ({ "W": 26, "E": 32 }), or the plan\'s roof must have one.');
+  }
 
   const axis = cfg.ridge.axis;
-  const roofs = ir.elements.filter((e) => e.kind === "roof");
   const roof = typeof cfg.roof === "number" ? roofs[cfg.roof]
     : roofs.find((r) => { const b = ringBox(r.ring, axis); return b.u0 < cfg.ridge.at && cfg.ridge.at < b.u1; });
   if (!roof) throw new Error(`Level ${level.level} has no roof across the ridge line ${cfg.ridge.at}.`);
   const box = ringBox(roof.ring, axis);
-  const notes = [];
+  const notes = [...planNotes];
+  // the plan's own roof windows (`roof_window`), beside those of the config; the config's comes first at the same place
+  const given = cfg.roofWindows, near = (w, p) => Math.abs(w.at - p.at) < 50 && Math.abs(w.across - p.across) < 50;
+  const drawn = ir.elements.filter((e) => e.kind === "roof_window" && e.roof === roof.id && e.status !== "demolish")
+    .map((e) => ({ label: e.id, at: axis === "y" ? e.at.y : e.at.x, across: axis === "y" ? e.at.x : e.at.y, width: e.width, length: e.length, ...(e.status ? { status: e.status } : {}) }))
+    .filter((p) => !given.some((w) => near(w, p)));
+  if (drawn.length) {
+    cfg.roofWindows = [...given, ...drawn];
+    notes.push({ code: "I_ROOF_WINDOWS_PLAN", message: `from the plan: ${drawn.map((w) => `roof window ${w.label} ${w.width} x ${w.length}`).join(", ")}.` });
+  }
   if (!isRectangle(roof.ring)) {
     notes.push({ code: "W_ROOF_NOT_RECTANGLE", message: "The roof outline is not a rectangle; the frame uses its bounding box (a plain gable roof only)." });
   }
@@ -204,7 +218,7 @@ export function planFrame(source, config, opts = {}) {
     o.side = side((o.u0 + o.u1) / 2);
     openings.push(o);
   }
-  // roof windows (until ArchLang has its own `roof_window`): centre `at` along the ridge, `across`
+  // roof windows, the config's and the plan's: centre `at` along the ridge, `across`
   // the plan position of its centre, `length` measured along the slope
   for (const [i, rw] of cfg.roofWindows.entries()) {
     const sd = rw.side ?? side(rw.across);
@@ -276,7 +290,7 @@ export function planFrame(source, config, opts = {}) {
     // joints only in new beams: an existing roof's ridge beam is not cut
     const existingRoof = (roof.status ?? cfg.roofStatus) === "existing";
     const joints = existingRoof ? false : cfg.joints;
-    const run = () => designRoof(frame, { ...cfg.design, ...(bu ? { g: bu.g(cfg.rafter) } : {}), purlins: cfg.purlins, joints }, supports, sizes, pvSides);
+    const run = () => designRoof(frame, { ...cfg.design, ...(bu ? { g: bu.g(cfg.rafter) } : {}), purlins: cfg.purlins, joints, ...(cfg.btlx?.ridgeJoint === "birdsmouth" && cfg.btlx.birdsmouth !== false ? { seat: cfg.btlx.birdsmouth?.plate ?? 140 } : {}) }, supports, sizes, pvSides);
     let d = run();
     if (bu && cfg.design.select !== false && d.rafter.section.h !== cfg.rafter.depth) {
       // once more with the picked rafter's own weight
@@ -298,6 +312,10 @@ export function planFrame(source, config, opts = {}) {
       frame.members = frame.members.filter((m) => m.type !== "ridge");
       d.ridge.pieces.forEach((pc, k) => frame.members.splice(k, 0, { ...tpl, label: d.ridge.pieces.length > 1 ? `ridge beam ${k + 1}` : "ridge beam", v0: pc.v0, v1: pc.v1, length: Math.round(pc.v1 - pc.v0) }));
     }
+  }
+  // wall plates (Fußpfetten), where the design sized them as beams
+  for (const p of frame.design?.plates ?? []) {
+    if (p.section) frame.members.push({ type: "plate", label: `wall plate ${p.side}`, side: p.side, section: [p.section.b, p.section.h], u0: p.u - p.section.b / 2, u1: p.u + p.section.b / 2, v0: box.v0, v1: box.v1, length: Math.round(box.v1 - box.v0) });
   }
   // purlins (Mittelpfetten): level beams under the rafters of one slope, on posts
   for (const [k, p] of (cfg.purlins ?? []).entries()) {
@@ -346,6 +364,12 @@ export function planFrame(source, config, opts = {}) {
   frame.ring = roof.ring;
   frame.walls = ir.walls.map((w) => ({ points: w.points, closed: w.closed, thickness: w.thickness, category: w.category }));
   frame.cutList = cutList(frame.members);
+  if (cfg.eavesBoarding) {
+    frame.boarding = eavesBoarding(frame, cfg.eavesBoarding, supports);
+    frame.notes.push(...frame.boarding.notes);
+    delete frame.boarding.notes;
+    for (const s of frame.boarding.sides) frame.cutList.push({ type: "eaves boards", section: `${frame.boarding.thickness} x ${frame.boarding.cover}`, length: s.length, count: s.rows });
+  }
   // PV fields, one per entry of config.pv (a slope each)
   // A fire wall splits a field into one per stretch between the walls, kept margins.fireWall off
   // the wall faces (fireWalls: false in the entry keeps one field over them).
@@ -373,6 +397,18 @@ export function planFrame(source, config, opts = {}) {
     if (n) frame.notes.push({ code: "W_FIREWALL_PV", message: `${n} PV module(s) lie over ${z.what}: keep the field off the wall (and the distance the fire code asks for).` });
   }
   return frame;
+}
+
+/** The ridge line and the pitch from the plan's roof, where the config does not give them. Changes cfg; returns notes. */
+function ridgeFromPlan(cfg, roof) {
+  if (!roof || (cfg.ridge && cfg.pitch !== undefined)) return [];
+  const p = roofFromPlan(roof), line = roof.surfaces?.find((s) => s.ridge)?.ridge;
+  if (!p || p.cannot || !line) return [];
+  const [a, b] = line, axis = Math.abs(a.y - b.y) < 1 ? "x" : Math.abs(a.x - b.x) < 1 ? "y" : null, took = [];
+  if (!axis) return [];
+  if (!cfg.ridge) { cfg.ridge = { axis, at: axis === "x" ? a.y : a.x }; took.push(`ridge along ${axis} at ${Math.round(cfg.ridge.at)}`); }
+  if (cfg.pitch === undefined && typeof p.pitch === "number") { cfg.pitch = p.pitch; took.push(`pitch ${p.pitch} deg`); }
+  return took.length ? [{ code: "I_ROOF_PLAN", message: `from the plan's roof ${roof.id}: ${took.join("; ")}.` }] : [];
 }
 
 /**

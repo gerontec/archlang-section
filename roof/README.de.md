@@ -146,7 +146,7 @@ cutListCsv(frame.cutList);
 | `purlins` | Mittelpfetten für lange Sparren: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, die Pfettenachse `at` quer zum First, `supports` entlang der Pfette (Wände oder Stützen, `what` benennt sie); wahlweise `from`/`to`, `label` und `width`/`depth` ohne `design`-Block |
 | `fireWalls` | Brandwände quer zum First: `[{ "v": 17060, "thickness": 500, "what": "Trennwand 6/6a" }]` oder nur die Achse `[17060]` (300 dick), `v` entlang des Firsts. Kein Bauteil läuft darüber: Firstpfette und Pfetten enden an ihren Seiten und liegen dort auf, jedes Stück wird für sich bemessen; an jeder Seite liegt ein Sparren bündig an, Hinweise melden ein breiteres Feld daneben, eine Öffnung oder PV-Module darüber. Noch nicht mit `design.search`. Das Brandschutzrecht selbst (Höhe über Dach, Abstände) prüft das Tool nicht |
 
-Solange ArchLang kein eigenes Dachfenster hat, werden Dachfenster hier angegeben.
+First, Neigung und Dachfenster (`roof_window`) kommen aus dem Plan, wenn sein Dach sie angibt; die Konfiguration geht vor. Traufschalung (`eavesBoarding`) und Fußpfetten (`design.wallPlates`): siehe [PARAMETER.de.md](docs/PARAMETER.de.md).
 
 ## BTLx-Export
 

@@ -2,7 +2,7 @@
 // Posts keep clear of the strip between them (src/simpleframe.js).
 
 const GATE = 2400; // mm: a door or opening this wide is a gate, and two gates must share this much to drive through
-/** mm from the passage's side to the axis of the posts and purlins beside it: half the largest section picked, 200. */
+/** mm from the passage's side to the axis of the posts and purlins beside it: half the largest section picked, 200; more for a larger given one. */
 export const BESIDE = 100;
 
 /** [{ axis, x0, y0, x1, y1, width, gates, head? }]: axis is the way one drives, width the clear width both gates leave. */

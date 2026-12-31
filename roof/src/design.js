@@ -28,6 +28,8 @@ export const SNOW_ZONES = {
 // strength classes: EN 338 (solid timber) and EN 14080 (glulam); kcr after DIN EN 1995-1-1/NA
 export const MATERIALS = {
   C24: { name: "C24", fmk: 24, fvk: 4.0, E0mean: 11000, fc0k: 21, ft0k: 14.5, E005: 7400, betaC: 0.2, weight: 4.2, kcr: 2.0 / 4.0, glulam: false },
+  GL24c: { name: "GL24c", fmk: 24, fvk: 3.5, E0mean: 11000, fc0k: 21.5, ft0k: 17, E005: 9100, betaC: 0.1, weight: 4.2, kcr: 2.5 / 3.5, glulam: true },
+  GL28c: { name: "GL28c", fmk: 28, fvk: 3.5, E0mean: 12500, fc0k: 24, ft0k: 19.5, E005: 10400, betaC: 0.1, weight: 4.2, kcr: 2.5 / 3.5, glulam: true },
   GL24h: { name: "GL24h", fmk: 24, fvk: 3.5, E0mean: 11500, fc0k: 24, ft0k: 19.2, E005: 9600, betaC: 0.1, weight: 4.2, kcr: 2.5 / 3.5, glulam: true },
 };
 
@@ -40,6 +42,7 @@ const KDEF = { 1: 0.6, 2: 0.8, 3: 2.0 };
 const SLIP_STIFFNESS = 100; // kN/mm of a brace joint once it presses
 
 const RAFTER_DEPTHS = [120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
+const PLATE_WIDTHS = [120, 140, 160, 180, 200], PLATE_DEPTHS = [120, 140, 160, 180, 200, 220, 240, 280];
 const RIDGE_WIDTHS = [120, 140, 160, 180, 200, 240];
 const RIDGE_DEPTHS = [200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600];
 
@@ -284,13 +287,27 @@ function postConfig(p) {
  * @param {object} frame   layoutFrame() result (members, lines, openings, box, ridge, pitch, axis)
  * @param {object} cfg     the config's `design` block: snow {zone, altitude} or {sk}, g (kN/m2 of
  *                         roof surface, rafters included), pvLoad (kN/m2, on slopes with PV),
- *                         serviceClass, rafterMaterial, ridgeMaterial, eaves {lo, hi} and
+ *                         serviceClass, rafterMaterial, ridgeMaterial (or a list: the first that passes),
+ *                         solidMaxDepth, wallPlates {spacing, width, material}, eaves {lo, hi} and
  *                         ridgeSupports [v] to override the plan, select (default true)
  * @param {object} supports  planSupports() result
  * @param {object} sizes   { rafter: {width, depth}, ridgeBeam: {width, depth} } as configured
  * @param {string[]} pvSides  sides that carry PV
  */
 export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
+  // a list of ridge materials: the first that carries the ridge beam and the purlins (solid timber no deeper than
+  // solidMaxDepth, what a sawmill has), glulam only where that does not do
+  if (Array.isArray(cfg.ridgeMaterial)) {
+    const mats = cfg.ridgeMaterial, solidMaxDepth = cfg.solidMaxDepth ?? 280, failed = [];
+    if (!mats.length || mats.some((m) => !MATERIALS[m])) throw new Error(`design.ridgeMaterial: a list of ${Object.keys(MATERIALS).join(", ")}.`);
+    for (const m of mats) {
+      const d = designRoof(frame, { ...cfg, ridgeMaterial: m, solidMaxDepth }, supports, sizes, pvSides);
+      const ok = d.ridge.check.ok && d.purlins.every((p) => p.check.ok) && !d.posts?.lines.some((l) => !l.ok);
+      if (!ok && m !== mats.at(-1)) { failed.push(m); continue; }
+      d.notes.push({ code: "N_RIDGE_MATERIAL", message: `ridge beam and purlins in ${m}, ${failed.length ? `as ${failed.join(" and ")}${failed.some((q) => !MATERIALS[q].glulam) ? ` (solid timber up to ${solidMaxDepth} deep)` : ""} does not pass` : "the first of the materials given"}.` });
+      return d;
+    }
+  }
   const notes = [];
   const { box, ridge, axis } = frame;
   const [sLo, sHi] = axis === "y" ? ["W", "E"] : ["N", "S"];
@@ -303,6 +320,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const env = { serviceClass, snowDuration: high ? "medium" : "short", psi2: high ? 0.2 : 0 };
   const g = cfg.g ?? 1.0, pvLoad = cfg.pvLoad ?? 0.15;
   const mR = MATERIALS[cfg.rafterMaterial ?? "C24"], mB = MATERIALS[cfg.ridgeMaterial ?? "GL24h"];
+  if (!mR || !mB) throw new Error(`design: unknown timber ${mR ? cfg.ridgeMaterial : cfg.rafterMaterial} (one of ${Object.keys(MATERIALS).join(", ")})`);
   const e = frame.centres / 1000; // rafter centres, m
 
   const eavesU = { [sLo]: cfg.eaves?.lo ?? supports.eaves.lo, [sHi]: cfg.eaves?.hi ?? supports.eaves.hi };
@@ -500,7 +518,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const qG = rx("G"), qS = rx("S");
   const v0 = box.v0 / 1000, v1 = box.v1 / 1000;
   const kmodS = KMOD[serviceClass][env.snowDuration];
-  const sectionsUpTo = (maxDepth) => RIDGE_WIDTHS.flatMap((b) => RIDGE_DEPTHS.filter((h) => h >= b && h <= (maxDepth ?? Infinity)).map((h) => ({ b, h })))
+  const sectionsUpTo = (maxDepth) => RIDGE_WIDTHS.flatMap((b) => RIDGE_DEPTHS.filter((h) => h >= b && h <= Math.min(maxDepth ?? Infinity, mB.glulam ? Infinity : cfg.solidMaxDepth ?? Infinity)).map((h) => ({ b, h })))
     .sort((p, q) => p.b * p.h - q.b * q.h || p.h - q.h);
   // a level beam from a to b (m) under line loads qG, qS (kN/m) and point loads, on supports vs:
   // forSec(sec) adds its own weight and checks it
@@ -760,7 +778,9 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   const ridgeFor = piecedBeam("ridge beam", v0, v1, qG, qS, ridgePoints, ridgeSup, mB, jointsOn, ridgeBearing);
   // the ridge beam's top: flush with the rafters' top at its faces (butt joint, as in the BTLx)
   const plateTop = pc?.plate ?? 0;
-  const ridgeTop = (b) => Math.min(...slopes.map((sl) => plateTop + (Math.abs(sl.xr - sl.xp) * 1000 - b / 2) * tanOf(sl) + rafterSec.h / sl.cos));
+  // or, with the rafters notched over it (cfg.seat: the wall plate's width), as high over the plate's top as the roof
+  // rises from the outer face of the one to that of the other, the notches being equally deep
+  const ridgeTop = (b) => cfg.seat ? Math.min(...slopes.map((sl) => plateTop + (Math.abs(sl.xr - sl.xp) * 1000 + cfg.seat / 2 - b / 2) * tanOf(sl))) : Math.min(...slopes.map((sl) => plateTop + (Math.abs(sl.xr - sl.xp) * 1000 - b / 2) * tanOf(sl) + rafterSec.h / sl.cos));
   const ridgeFramed = framed("ridge beam", ridge, ridgeFor, sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth),
     { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth }, mB, { G: qG, S: qS }, ridgePoints, ridgeTop(sizes.ridgeBeam.width), select);
   if (!ridgeFramed.ok) notes.push({ code: "W_DESIGN_RIDGE", message: `no ridge beam in ${mB.name} up to ${RIDGE_WIDTHS.at(-1)} x ${RIDGE_DEPTHS.at(-1)} passes; more posts needed.` });
@@ -802,6 +822,39 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const at = (lc) => r.reactions[lc].find((q) => Math.abs(q.x - sl.xp) < 1e-6).R / e;
     return { side: r.side, u: eavesU[r.side], G: at("G"), S: at("S"), design: GAMMA_G * at("G") + GAMMA_Q * at("S") };
   });
+
+  // the wall plates as beams (cfg.wallPlates): over the posts of a timber eaves wall, evenly spaced between the gable
+  // walls, and free past the gables, where they carry the verge rafters. Loaded by the regular rafters' feet, by
+  // what the trimming rafters bring more, and by a gable dormer's ridge purlin on its front wall.
+  if (cfg.wallPlates) {
+    const wp = cfg.wallPlates === true ? {} : cfg.wallPlates, spacing = wp.spacing ?? 2500, mW = MATERIALS[wp.material ?? "C24"];
+    if (!mW) throw new Error(`design.wallPlates.material: one of ${Object.keys(MATERIALS).join(", ")}.`);
+    if (!(spacing >= 500)) throw new Error("design.wallPlates.spacing: at least 500 mm.");
+    const secs = PLATE_WIDTHS.filter((b) => b >= (wp.width ?? 0)).flatMap((b) => PLATE_DEPTHS.filter((h) => h >= b).map((h) => ({ b, h }))).sort((p, q) => p.b * p.h - q.b * q.h || p.h - q.h);
+    if (!secs.length) throw new Error(`design.wallPlates.width: at most ${PLATE_WIDTHS.at(-1)}.`);
+    for (const p of plates) {
+      const ends = (supports.walls?.(p.u) ?? []).map((w) => w.v).sort((a, b) => a - b);
+      if (ends.length < 2) throw new Error(`design.wallPlates: no gable wall at both ends of the eaves wall ${p.side}.`);
+      const [a, b] = [ends[0], ends.at(-1)], n = Math.max(1, Math.ceil((b - a) / spacing - 1e-9));
+      const vs = Array.from({ length: n + 1 }, (_, i) => (a + ((b - a) * i) / n) / 1000);
+      const sl = slopes.find((s) => s.side === p.side), pts = { G: [], S: [] };
+      const foot = (r, lc) => r.reactions[lc].find((q) => Math.abs(q.x - sl.xp) < 1e-6).R;
+      const usual = rafterChecks.find((r) => r.side === p.side);
+      for (const t of trimmerChecks.filter((q) => q.side === p.side)) for (const lc of ["G", "S"]) pts[lc].push({ x: t.line / 1000, P: Math.max(0, foot(t, lc) - foot(usual, lc)) });
+      for (const dm of dormers.filter((q) => q.side === p.side && q.type === "gable")) {
+        const op = frame.openings.find((q) => q.label === dm.label);
+        for (const lc of ["G", "S"]) pts[lc].push({ x: (op.v0 + op.v1) / 2000, P: dm.P[lc] });
+      }
+      const forSec = levelBeam(v0, v1, p.G, p.S, pts, mW, supports.bearing?.(p.u) ?? [])(vs);
+      const sec = secs.find((s) => forSec(s).check.ok) ?? secs.at(-1), r = forSec(sec);
+      Object.assign(p, { section: sec, material: mW.name, check: r.check, supports: vs.map((v, i) => {
+        const [G, S] = [r.G.reactions[i].R, r.S.reactions[i].R];
+        return { v: Math.round(v * 1000), G, S, design: GAMMA_G * G + GAMMA_Q * S };
+      }) });
+      if (!r.check.ok) notes.push({ code: "W_DESIGN_PLATE", message: `wall plate ${p.side}: no ${mW.name} section up to ${sec.b}/${sec.h} passes (${r.check.eta.toFixed(2)}): closer posts in the wall, or a shorter overhang at the verge.` });
+    }
+    notes.push({ code: "N_WALL_PLATES", message: `${plates.map((p) => `wall plate ${p.side} ${p.section.b}/${p.section.h} ${p.material} (${p.check.eta.toFixed(2)})`).join(", ")}: on posts in the wall every ${Math.round(((plates[0].supports[1].v - plates[0].supports[0].v)))}, past the gables ${Math.round(plates[0].supports[0].v - box.v0)} and ${Math.round(box.v1 - plates[0].supports.at(-1).v)} from their axes.` });
+  }
 
   for (const l of postLines) {
     if (!l.ok) notes.push({ code: "W_DESIGN_POST", message: `${l.beam}: ${l.section.b}/${l.section.h} posts ${l.height} high do not pass (${l.eta.toFixed(2)}${l.items.some((i) => !i.ok && i.check.bearing === i.eta) ? ", the beam's bearing on the post's head" : ""}): more posts${pc.width ? ", or wider ones" : ""}${pc.braces ? "" : ", or head braces"}.` });

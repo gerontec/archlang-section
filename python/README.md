@@ -37,11 +37,10 @@ refuses raises `RoofError` with its message (`.stderr` holds all of it).
 
 Which tool runs: `cli=` (a path to `src/cli.js`, or a command), else the environment variable
 `ARCHLANG_ROOF_CLI`, else `archlang-roof` on the PATH (`npm install -g archlang-roof`), else
-`npx --yes archlang-roof@0.19.0`.
+`npx --yes archlang-roof@0.20.0`.
 
-**New in 0.19.0** (with the npm package 0.19.0): a polygon roof takes pitch, gables and eaves height from the plan's roof when it
-declares its slopes, and keeps a drive-through between two facing gates clear of posts (`Roof.passages`); `Roof.posts` works
-for polygon roofs too. See the [release notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md).
+**New in 0.20.0** (with the npm package 0.20.0): a gable roof takes ridge, pitch and roof windows from the plan's roof, picks solid timber
+or glulam from a list, sizes the wall plates past the gables and counts and checks the eaves boards. See the [release notes](https://github.com/gerontec/archlang-section/blob/main/roof/CHANGELOG.md).
 
 From the shell: `python -m archlang_roof haus.arch haus.roof.json -o out/haus` prints the totals, the
 largest point loads, their difference between the two ways of framing and the warnings as JSON.

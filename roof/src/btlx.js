@@ -302,9 +302,10 @@ export function frameBtlx(frame, o = {}) {
   for (const [item, count] of hardware) L.push(`      <UserAttribute Name="Hardware" Value="${count} x ${esc(item)}"/>`);
   L.push("    </UserAttributes>");
   L.push("    <Parts>");
-  const MAT = { ridge: "GL24h", purlin: "GL24h", rafter: "C24", "rafter-cut": "C24" };
+  const beamGrade = D?.basis?.materials?.ridge?.name ?? "GL24h", rafterGrade = D?.basis?.materials?.rafter?.name ?? "C24";
+  const MAT = { ridge: beamGrade, purlin: beamGrade, rafter: rafterGrade, "rafter-cut": rafterGrade };
   for (const p of exported) {
-    const grade = p.grade ?? (p.m.type === "header" ? (p.h > rafterH ? "GL24h" : "C24") : MAT[p.m.type]);
+    const grade = p.grade ?? (p.m.type === "header" ? (p.h > rafterH ? beamGrade : rafterGrade) : MAT[p.m.type]);
     const desig = p.dormerPurlin ? "dormer ridge purlin" : p.doubling ? "doubling, trimming rafter" : p.m.type === "rafter-cut" ? "rafter (cut)" : p.trimmer ? "trimming rafter" : p.m.type === "ridge" ? "ridge beam" : p.m.type;
     L.push(`      <Part SingleMemberNumber="${p.n}" Designation="${esc(desig)}" Annotation="${esc(p.m.label)}${p.m.side ? " " + p.m.side : ""}" Group="roof" Material="timber" TimberGrade="${grade}" Package="${p.status}" Count="1"${visible ? ' ProcessingQuality="visible"' : ""} Length="${f1(p.L)}" Height="${f1(p.h)}" Width="${f1(p.b)}">`);
     L.push("        <Transformations>");

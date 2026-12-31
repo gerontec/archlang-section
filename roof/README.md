@@ -145,7 +145,8 @@ cutListCsv(frame.cutList);
 | `purlins` | Purlins (*Mittelpfetten*) for long rafters: `[{ "side": "W", "at": 1230, "supports": [-8490, 0] }]`, the purlin's axis `at` across the ridge, `supports` along it (walls or posts, `what` names them); optional `from`/`to`, `label`, and `width`/`depth` without a `design` block |
 | `fireWalls` | Fire walls (*Brandwände*) across the ridge: `[{ "v": 17060, "thickness": 500, "what": "party wall 6/6a" }]` or just the centre line `[17060]` (300 thick), `v` along the ridge. No member runs across one: the ridge beam and the purlins end at its faces and bear there, each piece designed on its own; a rafter sits flush against each face, and notes flag a wider bay beside it, an opening or PV modules over it. Not yet with `design.search`. It does not check the fire code itself (how far the wall rises above the roof, distances) |
 
-Until ArchLang has a roof window of its own, roof windows are given here.
+Ridge, pitch and roof windows (`roof_window`) come from the plan where its roof declares them; the config comes first. Eaves boards (`eavesBoarding`) and wall
+plates (`design.wallPlates`): see [PARAMETERS.md](docs/PARAMETERS.md).
 
 ## BTLx export
 

@@ -151,7 +151,8 @@ if (values.btlx) {
   writeFileSync(prefix + ".btlx", xml);
   // new posts (Stiele) the tool put under an existing beam it keeps: cut to length on site
   for (const q of frame.reusePosts ?? []) hardware.push({ item: `post (Stiel) 120/120 under the existing ${q.existing} (purlin ${q.side}) at v ${q.v}, on the floor below, with post base and head (length on site, per engineer)`, count: 1 });
-  // posts and head braces are not in the BTLx: listed here
+  // posts, head braces and wall plates are not in the BTLx: listed here
+  for (const r of frame.cutList.filter((q) => q.type === "plate")) hardware.push({ item: `wall plate ${r.section}, ${r.length} long, not in the BTLx (joints and anchors per engineer)`, count: r.count });
   for (const r of frame.cutList.filter((q) => q.type === "post" || q.type === "brace")) hardware.push({ item: `${r.type === "post" ? "post" : "head brace"} ${r.section}, ${r.length} long, not in the BTLx (joints per engineer)`, count: r.count });
   writeFileSync(prefix + ".hardware.csv", "item,count\n" + hardware.map((h) => `"${h.item.replace(/"/g, '""')}",${h.count}`).join("\n") + "\n");
 }

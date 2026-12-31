@@ -24,11 +24,13 @@
 // Config (`polygonRoof.design`, besides sk / snow, g, overhang, masonry, maxPoints, material, serviceClass):
 //   postSpacing  the longest purlin span (mm, default 3000)
 //   stockLength  the longest timber to be had for a purlin (mm, default 8000, ASSUMED)
+//   purlinSize   [width, depth] of the purlins (mm), checked, not picked
+//   postSize     side of the square posts (mm), checked, not picked
 //   purlinAt     the purlin's place from eave (0) to ridge (1); default: the plan's partitions, else 0.6
 
 import { beam, checkMember, groundSnow, MATERIALS, shapeCoefficient } from "./design.js";
 import { onSeg, polyArea, round2, segDist, wallCrossings, wallSegs, wallUnder } from "./polydesign.js";
-import { BESIDE, passages } from "./passage.js";
+import { BESIDE as HALF_LARGEST, passages } from "./passage.js";
 
 const RAFTER_DEPTHS = [100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
 const SECTIONS = [100, 120, 140, 160, 180, 200].flatMap((b) => [120, 140, 160, 180, 200, 220, 240, 260].map((h) => ({ b, h }))).filter((s) => s.h >= s.b).sort((a, b) => a.b * a.h - b.b * b.h || a.h - b.h);
@@ -47,6 +49,10 @@ export function designSimpleFrame(frame, cfg, c, plan) {
   if (!(maxSpan >= 1000)) throw new Error("polygonRoof.design.postSpacing: mm, 1000 or more.");
   if (!(stock >= 3000)) throw new Error("polygonRoof.design.stockLength: mm, 3000 or more.");
   if (cfg.purlinAt !== undefined && !(cfg.purlinAt > 0.2 && cfg.purlinAt < 0.9)) throw new Error("polygonRoof.design.purlinAt: between 0.2 and 0.9 of the way from eave to ridge.");
+  const okSize = (v) => Number.isFinite(v) && v >= 60 && v <= 600;
+  if (cfg.purlinSize !== undefined && !(Array.isArray(cfg.purlinSize) && cfg.purlinSize.length === 2 && cfg.purlinSize.every(okSize))) throw new Error("polygonRoof.design.purlinSize: [width, depth], mm, 60 to 600.");
+  if (cfg.postSize !== undefined && !okSize(cfg.postSize)) throw new Error("polygonRoof.design.postSize: the side of a square post, mm, 60 to 600.");
+  const BESIDE = Math.max(HALF_LARGEST, (cfg.purlinSize?.[0] ?? 0) / 2, (cfg.postSize ?? 0) / 2);
   const mat = MATERIALS[cfg.material ?? "C24"];
   const env = { serviceClass: cfg.serviceClass ?? 1, snowDuration: "short", psi2: 0 };
   const e = ((c.rafter?.width ?? 100) + (c.rafter?.clear ?? 680)) / 1000;
@@ -321,7 +327,7 @@ export function designSimpleFrame(frame, cfg, c, plan) {
     return checks.reduce((a, b) => (b.eta > a.eta ? b : a));
   };
   const size = (t, L, cos, loads, given) => {
-    for (const s of cfg.search === false ? [given] : SECTIONS) { t.check = t.cuts ? purlinLine(t, loads, s) : line(t, L, cos, loads, s); if (t.check.ok) break; }
+    for (const s of t.cuts && cfg.purlinSize ? [{ b: cfg.purlinSize[0], h: cfg.purlinSize[1] }] : cfg.search === false ? [given] : SECTIONS) { t.check = t.cuts ? purlinLine(t, loads, s) : line(t, L, cos, loads, s); if (t.check.ok) break; }
   };
   for (let round = 0; round < 4; round++) {
     for (const h of hv) {
@@ -389,7 +395,7 @@ export function designSimpleFrame(frame, cfg, c, plan) {
   const posts = all.filter((s) => s.q.on === "post").sort((s, t) => t.out.Ed - s.out.Ed).map((s, i) => {
     const l = Math.max(s.q.head, 300);
     let sec, eta;
-    for (sec of POSTS) {
+    for (sec of cfg.postSize ? [cfg.postSize] : POSTS) {
       const lam = (l / (sec / Math.sqrt(12))) / Math.PI * Math.sqrt(21 / 7400), k = 0.5 * (1 + 0.2 * (lam - 0.3) + lam * lam);
       const kc = lam <= 0.3 ? 1 : 1 / (k + Math.sqrt(k * k - lam * lam));
       eta = (s.out.Ed * 1000) / (sec * sec) / (kc * 0.6 * 21 / 1.3);  // kmod of the permanent load: on the safe side

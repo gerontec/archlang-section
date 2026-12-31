@@ -1,5 +1,7 @@
 // The framing plan: the roof frame seen from above, over the storey's walls, at 1:50.
 
+import { dormerRoof } from "./dormerpv.js";
+
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** About how wide a text is, paper mm (DejaVu Sans). */
@@ -52,7 +54,7 @@ export function frameSvg(frame, o = {}) {
   const labels = openingLabels(frame, k, 2.4);
   const perCol = Math.max(1, Math.floor(((Math.max(...xs) - Math.min(...xs)) / k + 50 - 130) / 85));
   const listRows = Math.max(frame.cutList.length, Math.ceil(labels.list.length / perCol));
-  const margin = 25 * k, legendH = (30 + (listRows + 2) * 3.8 + ((frame.pv ?? []).length ? 6 : 0) + (frame.members.some((m) => m.type === "post") ? 6 : 0)) * k;
+  const margin = 25 * k, legendH = (30 + (listRows + 2) * 3.8 + ((frame.pv ?? []).length ? 6 : 0) + (frame.members.some((m) => m.type === "post") ? 6 : 0) + (frame.boarding || frame.members.some((m) => m.type === "plate") || frame.openings.some((q) => q.front !== undefined) ? 6 : 0)) * k;
   const x0 = Math.min(...xs) - margin, y0 = Math.min(...ys) - margin - 14 * k;
   const w = Math.max(...xs) - Math.min(...xs) + 2 * margin;
   const h = Math.max(...ys) - Math.min(...ys) + 2 * margin + 14 * k + legendH;
@@ -70,6 +72,8 @@ export function frameSvg(frame, o = {}) {
     .header{fill:#c0392b;stroke:#6e1d14;stroke-width:${pen(0.18)}}
     .open{fill:rgba(52,120,200,.12);stroke:#2f6fb5;stroke-width:${pen(0.3)};stroke-dasharray:${pen(1.2)} ${pen(0.8)}}
     .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
+    .boards{fill:#f3e3c3;stroke:none}
+    .dormer{fill:none;stroke:#7a2d8f;stroke-width:${pen(0.35)};stroke-dasharray:${pen(4)} ${pen(1)}}
     .dim{stroke:#222;stroke-width:${pen(0.18)};fill:none}
     .pv{fill:#d3dbec;stroke:#7f8fb3;stroke-width:${pen(0.18)}}
 ${frame.members.some((m) => m.type === "post") ? `    .post{fill:#4a2f14;stroke:#1d1208;stroke-width:${pen(0.25)}}
@@ -96,11 +100,24 @@ ${frame.members.some((m) => m.type === "post") ? `    .post{fill:#4a2f14;stroke:
   }
   // the PV modules under the timber: the frame stays readable (the PV plan is pvSvg)
   for (const f of frame.pv ?? []) for (const mo of f.modules) out.push(rect(mo, "pv"));
+  // the boarding over the eaves, seen between the rafters
+  for (const s of frame.boarding?.sides ?? []) {
+    out.push(rect(s, "boards"));
+    const lo = s.side === "N" || s.side === "W", step = frame.boarding.cover * s.cos;
+    for (let i = 1; i < s.rows; i++) { const u = lo ? s.u0 + i * step : s.u1 - i * step, [xa, ya] = P(u, s.v0), [xb, yb] = P(u, s.v1); out.push(`<line class="dim" x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" style="stroke:#c9ab74"/>`); }
+  }
   for (const op of frame.openings) out.push(rect(op, `open ${op.kind}`));
-  for (const m of frame.members) if (!["ridge", "purlin", "post", "brace"].includes(m.type)) out.push(rect(m, m.type));
-  for (const m of frame.members) if (m.type === "ridge" || m.type === "purlin") out.push(rect(m, "ridge"));
+  for (const m of frame.members) if (!["ridge", "purlin", "plate", "post", "brace"].includes(m.type)) out.push(rect(m, m.type));
+  for (const m of frame.members) if (m.type === "ridge" || m.type === "purlin" || m.type === "plate") out.push(rect(m, "ridge"));
   // under the beams: the head braces dashed, the posts as squares
   for (const t of ["brace", "post"]) for (const m of frame.members) if (m.type === t) out.push(rect(m, t));
+
+  // a dormer's own roof, where its overhang is given: outline with the valleys, and its ridge
+  for (const op of frame.openings) if (op.front !== undefined) {
+    const R = dormerRoof(frame, op), line = (q) => q.map(([u, v]) => P(u, v).join(",")).join(" ");
+    out.push(`<polygon class="dormer" points="${line(R.outline)}"/>`);
+    if (op.dormerType === "gable") out.push(`<polyline class="dormer" points="${line([[R.U(0), R.vm], [R.U(R.depth), R.vm]])}"/>`);
+  }
 
   // opening labels, outside the opening on the eaves side
   for (const op of frame.openings) {
@@ -132,6 +149,12 @@ ${frame.members.some((m) => m.type === "post") ? `    .post{fill:#4a2f14;stroke:
   if (frame.members.some((m) => m.type === "post")) {
     ly += 6 * k;
     out.push(sw("post", "post", 0) + (frame.members.some((m) => m.type === "brace") ? sw("brace", "head brace, under the beam", 1) : ""));
+  }
+  const extra = [...(frame.members.some((m) => m.type === "plate") ? [["ridge", "wall plate (outer beams)"]] : []), ...(frame.boarding ? [["boards", `eaves boards ${frame.boarding.thickness} mm`]] : []),
+    ...(frame.openings.some((q) => q.front !== undefined) ? [["dormer", "dormer roof, valleys"]] : [])];
+  if (extra.length) {
+    ly += 6 * k;
+    out.push(extra.map(([c, t], i) => sw(c, t, i)).join(""));
   }
   if ((frame.pv ?? []).length) {
     ly += 6 * k;

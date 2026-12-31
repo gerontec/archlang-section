@@ -73,3 +73,12 @@ test("a drive-through that cannot be kept is named: too low, or purlinAt over it
   assert.match(run(barn(ROOF, LONG()), { purlinAt: 0.8 }).notes.find((n) => n.code === "W_PASSAGE").message, /purlinAt/);
   assert.equal(run(barn(ROOF, LONG(4000, 1200))).design.passages.length, 0);
 });
+
+test("given sections are checked, not picked, and still leave the drive-through clear", () => {
+  const f = run(barn(ROOF, LONG()), { purlinSize: [300, 390], postSize: 240 }), d = f.design;
+  assert.deepEqual(d.purlins.map((p) => p.section), [{ b: 300, h: 390 }, { b: 300, h: 390 }]);
+  assert.ok(d.posts.every((p) => p.section.b === 240 && p.eta < 1));
+  assert.equal(inWay(f, 2250, 5750).length, 0);
+  assert.deepEqual([...new Set(d.posts.map((p) => p.at.y))].sort(), [2100, 5900]);
+  assert.deepEqual(run(barn(ROOF, LONG()), { postSize: 80 }).design.fails.length, 6);
+});

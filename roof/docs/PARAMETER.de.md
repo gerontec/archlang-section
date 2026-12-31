@@ -59,17 +59,18 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | --- | --- | --- |
 | `level` | Das Geschoss, dessen Dach und Kamine gelten | oberstes |
 | `roof` | Index des Dachs auf dem Geschoss, wenn es mehrere gibt | 0 |
-| `ridge.axis`, `ridge.at` | First entlang `x` oder `y`, bei dieser Koordinate der anderen Achse | Pflicht |
-| `pitch` | Grad; eine Zahl oder je Seite `{ "W": 26, "E": 32 }` | Pflicht |
+| `ridge.axis`, `ridge.at` | First entlang `x` oder `y`, bei dieser Koordinate der anderen Achse | aus dem Dach des Plans, sonst Pflicht |
+| `pitch` | Grad; eine Zahl oder je Seite `{ "W": 26, "E": 32 }` | aus dem Dach des Plans, sonst Pflicht |
 | `ridgeBeam.width`, `.depth` | Querschnitt der Firstpfette | angegeben oder bemessen |
 | `rafter.width`, `.depth`, `.clear` | Sparrenquerschnitt und lichter Abstand | `clear` 680 |
 | `align` | Entlang des Firsts: die Mitte eines Sparrenfelds | keine |
 | `chimneyClearance` | Abstand Kamin–Holz | 60 |
-| `roofWindows[]` | `label`, `side`, `at`, `across`, `width`, `length`, `status` | keine |
+| `roofWindows[]` | `label`, `side`, `at`, `across`, `width`, `length`, `status`; dazu die `roof_window` des Plans | keine |
 | `dormer`, `dormers` | `side`, `type`, `at`/`length` oder `from`/`to`, `pitch`, `top`, `width`, `overhang`, `front`, `status`, `pv`; `dormers: "auto"` liest sie aus dem Plan | keine |
 | `purlins[]` | Mittelpfetten: `side`, `at`, `supports`, `from`, `to`, `label`, `width`, `depth`, `search` | keine |
 | `fireWalls[]` | Brandwände: `v`, `thickness`, `what`, oder nur die Achse | keine |
 | `joints` | Stöße: `{ "maxLength": … }` oder `false` | 18000 BSH, 13000 KVH |
+| `eavesBoarding` | Traufschalung bis zur Außenkante der Wand: `thickness`, `cover` (Deckbreite), `profile`, `material` | keine |
 | `buildUp` | Dachaufbau: `exposed`, `layers[{ name, thickness, load }]`, `screwRd` | keiner |
 | `roofStatus` | `new` oder `existing` | aus dem Plan, sonst `new` |
 | `against` | `{ plan, config }`: das stehende Dach zum Vergleich | keins |
@@ -83,7 +84,9 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `g` | Eigengewicht je m² Dachfläche | 1,0 |
 | `pvLoad` | Zusatzlast auf Dachseiten mit PV | 0,15 |
 | `serviceClass` | Nutzungsklasse 1, 2 oder 3 | 1 |
-| `rafterMaterial`, `ridgeMaterial` | `C24` oder `GL24h` | C24, GL24h |
+| `rafterMaterial`, `ridgeMaterial` | `C24`, `GL24c`, `GL28c` oder `GL24h`; `ridgeMaterial` auch als Liste: das erste, das Firstpfette und Pfetten trägt | C24, GL24h |
+| `solidMaxDepth` | Größte Höhe von Vollholz bei einer Materialliste, mm | 280 (ANGENOMMEN) |
+| `wallPlates` | Fußpfetten als Träger bemessen: `spacing` (Stiele in der Traufwand), `width` (Mindestbreite), `material`; mit Kragarm über die Giebel | keine; 2500, 120, C24 |
 | `eaves.lo`, `eaves.hi`, `ridgeSupports` | Auflager statt der aus dem Plan gelesenen | aus dem Plan |
 | `select` | `false`: angegebene Querschnitte nur nachweisen | wählen |
 | `search` | Auflagersuche: `maxSupports`, `keep`, `beamPerM3`, `costs { exterior, partition, column }`, je Träger `maxDepth`, `candidates`, `forbid` | aus |
@@ -172,6 +175,7 @@ mit den Giebeln an den Flügelenden. Die Notiz `I_EDGES_AUTO` nennt die gewählt
 | `postSpacing` | Nur `"simple"`: größte Stützweite der Pfetten, mm | 3000 |
 | `stockLength` | Nur `"simple"`: längstes verfügbares Pfettenholz, mm; längere Pfetten werden über einer Stütze gestoßen | 8000 (ANGENOMMEN) |
 | `purlinAt` | Nur `"simple"`: Lage der Mittelpfette zwischen Traufe (0) und First (1) | neben einer Durchfahrt unter dem First, sonst Trennwände des Dachgeschosses, sonst 0,6 |
+| `purlinSize`, `postSize` | Nur `"simple"`: Pfetten `[Breite, Höhe]` und Seite der quadratischen Stützen, mm, nachgewiesen statt gewählt | wählen |
 | `g` | Eigengewicht je m² Dachfläche (Deckung, Lattung, Dämmung, Sparren) | 1,0 |
 | `overhang` | Fußpfette innerhalb der Trauflinie, im Grundriss entlang des Sparrens. Passt der Wert nicht zu den Wänden, kommt `W_OVERHANG` | gemessen vom Umriss bis zur Außenkante der Wände (`I_OVERHANG`), sonst 500 |
 | `material` | Sparren, Wechsel, Wechselsparren | `C24` |
