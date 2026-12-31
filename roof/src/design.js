@@ -13,6 +13,7 @@
 
 import { searchSupports } from "./search.js";
 import { splitAtFireWalls } from "./layout.js";
+import { dormerGeometry, dormerLines } from "./dormerframe.js";
 import { POST_SIZES, BRACE_SIZES, POST_TIMBER, bracedFrame, bucklingFactor, checkPost, checkBrace } from "./bracing.js";
 
 // German snow load zones (DIN EN 1991-1-3/NA): ground snow load
@@ -416,6 +417,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const gD = (cfg.dormerG ?? g) + (op.pv ? pvLoad : 0), sD = shapeCoefficient(beta) * sk;
     const qa = { G: gD / cb, S: sD };                       // per m2 of plan
     if (!gable) return { type: "shed", pitch: beta, run, G: qa.G * run / 2, S: qa.S * run / 2 };
+    if (op.framing) return framedDormer(op, sl, beta, qa);
     const B = (op.v1 - op.v0) / 1000;                       // dormer width (between the trimming rafters)
     const dx = (B / 2) * Math.tan((beta * Math.PI) / 180) / Math.tan((sl.alpha * Math.PI) / 180);
     const eaveLen = Math.max(0, run - dx);                  // front .. where the eave meets the main roof
@@ -429,6 +431,35 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       purlin: { span: Math.round(run * 1000), q: purlinQ, ...pickHeader(bm, [0, run]) },
       G: 0, S: 0,
     };
+  };
+  // a framed dormer (dormerframe.js): its timbers as given, checked over the supports they really have. The purlins' back
+  // ends load the upper header and the trimming rafters, their front ends the front frame, whose posts stand on the wall plate.
+  const framedDormer = (op, sl, beta, qa) => {
+    const f = op.framing, mat = MATERIALS[f.material];
+    if (!mat) throw new Error(`${op.label}: frame.material: one of ${Object.keys(MATERIALS).join(", ")}.`);
+    const go = dormerGeometry(frame, op), q = dormerLines(go, f), m = (x) => x / 1000, cb = Math.cos((beta * Math.PI) / 180);
+    const half = m(q.half), ax = m(q.axis), over = m(go.front - go.wall), checks = [];
+    const sec = ([b, h]) => ({ b, h }), own = (s) => s.b * s.h * 1e-6 * mat.weight;
+    const run = (name, s, supports, x0, x1, u, pts, cos = 1) => {
+      const L = (lc, w) => beam({ x0, x1, supports, uniform: [{ x0, x1, q: u[lc] + w }], points: pts.map((p) => ({ x: p.x, P: p[lc] })) });
+      const G = L("G", own(s)), S = L("S", 0), c = checkMember({ section: s, mat, G, S, supports, cos, env });
+      checks.push({ name, ...c });
+      return { check: c, R: (i) => ({ G: G.reactions[i].R, S: S.reactions[i].R }) };
+    };
+    const line = (k) => ({ G: qa.G * k, S: qa.S * k }), none = { G: 0, S: 0 };
+    run("dormer rafter", sec(f.rafter), [0, ax], 0, half, line(m(f.spacing)), [], cb);
+    const rear = (p) => m(go.wall - (p.seat + p.back) / 2);           // front frame .. middle of the seat
+    const rq = line((2 * half * (ax - half / 2)) / ax), rr = rear(q.ridge), ridgeP = run("dormer ridge purlin", sec(f.ridge), [0, rr], -over, rr, rq, []);
+    const sq = line((half * half) / 2 / ax), sr = rear(q.side), sideP = run("dormer side purlin", sec(f.side), [0, sr], -over, sr, sq, []);
+    const wp = m(go.clear / 2 - f.post[0] / 2), end = m(q.axis + f.side[0] / 2), front = ridgeP.R(0), side = sideP.R(0);
+    const rail = run("dormer head rail", sec(f.rail), [-wp, wp], -end, end, none, [{ x: -ax, ...side }, { x: 0, ...front }, { x: ax, ...side }]);
+    const post = rail.R(0), Nd = GAMMA_G * post.G + GAMMA_Q * post.S, fc90 = (KMOD[env.serviceClass][env.snowDuration] * 2.5) / GAMMA_M;
+    const bearing = (Nd * 1e3) / (f.post[0] + 60) / f.post[1] / (1.25 * fc90);      // on the wall plate, kc,90 = 1.25
+    checks.push({ name: "front post on the wall plate", section: sec(f.post), material: mat.name, eta: bearing, ok: bearing <= 1, Nd });
+    for (const c of checks) if (!c.ok) notes.push({ code: "W_DORMER_FRAME", message: `${op.label}: ${c.name} ${c.section.b}/${c.section.h} does not pass (${c.eta.toFixed(2)}).` });
+    const bx = sl.xr - m((q.side.seat + q.side.back) / 2);
+    return { type: "gable", framed: true, pitch: beta, run: rr, over, width: m(go.clear), eaveLen: sr + over, P: ridgeP.R(1), cheek: { ...none, x0: 0, x1: 0 }, cheekPoint: { x: bx, ...sideP.R(1) },
+      purlin: { span: Math.round(rr * 1000), q: { G: rq.G + own(sec(f.ridge)), S: rq.S }, ...ridgeP.check }, posts: [-wp, wp].map((w) => ({ w: w * 1000, ...post })), checks, G: 0, S: 0 };
   };
   const rw = sizes.rafter.width;
   for (const op of frame.openings.filter((o) => o.headers?.length && o.cuts?.length)) {
@@ -467,7 +498,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const upper = hx.indexOf(xb);
     const dq = op.kind === "dormer" ? dormerLoad(op, sl) : null;
     hx.forEach((x, i) => {
-      if (dq && i !== upper) {
+      if (dq && !dq.framed && i !== upper) {
         // the dormer's sill: the lower header lies on the eaves wall under the dormer's front wall,
         // so the cut rafters' eaves pieces hand their load to the wall, not to the trimmers
         const len = hv1 - hv0;
@@ -480,11 +511,14 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       const L = (lc) => beam({ x0: hv0, x1: hv1, supports: [hv0, hv1], uniform: uni(lc), points: pts(lc) });
       const bmH = { G: L("G"), S: L("S") };
       const check = pickHeader(bmH, [hv0, hv1]);
-      headers.push({ label: `header, ${op.label}${dq ? " (upper)" : ""}`, side: op.side, at: hu[i], span: Math.round((hv1 - hv0) * 1000), ...check });
+      if (dq?.framed && i !== upper) dq.holdDown = pts("G").map((p, k) => ({ v: Math.round(p.x * 1000), G: p.P, S: pts("S")[k].P, design: GAMMA_G * p.P + GAMMA_Q * pts("S")[k].P }));
+      headers.push({ label: `header, ${op.label}${dq ? (i === upper ? " (upper)" : " (lower)") : ""}`, side: op.side, at: hu[i], span: Math.round((hv1 - hv0) * 1000), ...check });
       for (const [line, idx] of [[lo, 0], [hi, 1]]) {
         const key = `${op.side}|${line}`;
         const t = trimmers.get(key) ?? { sl, line, G: [], S: [], UG: [], US: [], ops: new Set() };
-        for (const lc of ["G", "S"]) t[lc].push({ x, P: bmH[lc].reactions[idx].R });
+        // a framed dormer's lower header holds the eaves pieces down: what lifts the trimmer is left out
+        for (const lc of ["G", "S"]) t[lc].push({ x, P: dq?.framed && i !== upper ? Math.max(0, bmH[lc].reactions[idx].R) : bmH[lc].reactions[idx].R });
+        if (dq?.framed && i === upper) for (const lc of ["G", "S"]) t[lc].push({ x: dq.cheekPoint.x, P: dq.cheekPoint[lc] });
         // a gable dormer's cheek (with its foot purlin) stands on the trimming rafter
         if (dq && dq.type === "gable" && i === upper && dq.cheek.x1 > dq.cheek.x0) {
           for (const lc of ["G", "S"]) t["U" + lc].push({ x0: dq.cheek.x0, x1: dq.cheek.x1, q: dq.cheek[lc] });
@@ -843,10 +877,17 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
       for (const t of trimmerChecks.filter((q) => q.side === p.side)) for (const lc of ["G", "S"]) pts[lc].push({ x: t.line / 1000, P: Math.max(0, foot(t, lc) - foot(usual, lc)) });
       for (const dm of dormers.filter((q) => q.side === p.side && q.type === "gable")) {
         const op = frame.openings.find((q) => q.label === dm.label);
+        if (dm.framed) { for (const q of dm.posts) for (const lc of ["G", "S"]) pts[lc].push({ x: ((op.v0 + op.v1) / 2 + q.w) / 1000, P: q[lc] }); continue; }
         for (const lc of ["G", "S"]) pts[lc].push({ x: (op.v0 + op.v1) / 2000, P: dm.P[lc] });
       }
       const forSec = levelBeam(v0, v1, p.G, p.S, pts, mW, supports.bearing?.(p.u) ?? [])(vs);
-      const sec = secs.find((s) => forSec(s).check.ok) ?? secs.at(-1), r = forSec(sec);
+      Object.assign(p, { pick: secs.find((s) => forSec(s).check.ok) ?? secs.at(-1), forSec, vs });
+    }
+    // both plates alike: the larger of the two, if it does for both
+    const both = plates.map((p) => p.pick).reduce((m, s) => (s.b * s.h > m.b * m.h ? s : m));
+    for (const p of plates) {
+      const { pick, forSec, vs } = p, sec = forSec(both).check.ok ? both : pick, r = forSec(sec);
+      delete p.pick; delete p.forSec; delete p.vs;
       Object.assign(p, { section: sec, material: mW.name, check: r.check, supports: vs.map((v, i) => {
         const [G, S] = [r.G.reactions[i].R, r.S.reactions[i].R];
         return { v: Math.round(v * 1000), G, S, design: GAMMA_G * G + GAMMA_Q * S };

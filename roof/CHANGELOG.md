@@ -1,5 +1,18 @@
 # Release notes: archlang-roof
 
+## 0.21.0 (2026-12-31)
+
+- New: a polygon roof with a valley can stand in the plan: `roof polygon …` with `# @roof edges=eave,verge,… pitch=45 eaves=100` beside it
+  (ArchLang refuses a valley). The config then has no outline, edges, pitch or height.
+- New: gable dormers written in the plan: `# @dormer down 4150 5850 ridge 3780 pitch 28 overhang 300 front 300` (ArchLang's own `dormer` is a shed
+  dormer). The plan says where, `dormerFrame` in the config with which timbers.
+- New: `dormers[].frame` builds a gable dormer as timbers that can be cut: a front frame on the wall plate, purlins that bear at both ends, valley
+  boards on the main rafters, jack rafters with their skew cuts, studs of the cheeks; checked, in the cut list, the plan and the BTLx.
+- New: `eavesBoarding.notch` lets the rafters in for the boards, `eavesBoarding.verge` boards the verges too; the weakened rafters are checked.
+- New: `btlx.trimmers: "double"` writes trimming rafters as two rafters side by side, `btlx.supports` writes wall plates and the ridge beam's posts.
+- New: `--btlx` also writes `<out>.timbers.json`, every timber as a closed body.
+- Changed: both wall plates get the same section where the larger one does for both.
+
 ## 0.20.1 (2026-12-31)
 
 **Posts under a ridge beam from 0.20.0 or earlier: check their length again.**

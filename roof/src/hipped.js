@@ -7,7 +7,8 @@
 //   roof      index of the roof on that level (default 0), or
 //   outline   [[x, y], ...] the eaves line in plan mm, instead of the plan's roof; with neither, the exterior walls and
 //             design.overhang (src/outline.js)
-//             edges, pitch and eaves left out come from the plan's roof when it declares its planes (src/planroof.js)
+//             edges, pitch and eaves left out come from the plan's roof when it declares its planes, or from its
+//             `# @roof edges=… pitch=… eaves=…` where ArchLang has no form for them, as a valley (src/planroof.js)
 //   edges     one per outline edge: "eave" | "gable"; or "auto" (the default): the simplest roof form
 //   pitch     degrees, one for the whole roof; or a list with one per outline edge (a gable's is ignored,
 //             null will do): degrees, or { rise, run } for an exact slope, e.g. to bring two ridges of
@@ -200,7 +201,7 @@ function levelRidges(ring, edges, tans, tan) {
 export function planPolygonRoof(source, config, opts = {}) {
   const own = config.polygonRoof, roof = own.outline || !source ? null : drawnRoof(source, own, opts);
   if (!roof) return framePolygonRoof(source, config, opts);
-  const { c, notes } = completeFromPlan(own, roof), frame = framePolygonRoof(source, { ...config, polygonRoof: c }, opts);
+  const { c, notes } = completeFromPlan(own, roof, source), frame = framePolygonRoof(source, { ...config, polygonRoof: c }, opts);
   frame.notes.unshift(...notes);
   return frame;
 }

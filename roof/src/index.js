@@ -17,7 +17,8 @@ import { layoutPv } from "./pv.js";
 import { designRoof, planSupports } from "./design.js";
 import { designReport } from "./report.js";
 import { lineCandidates } from "./search.js";
-import { dormersFromPlan } from "./dormers.js";
+import { dormersFromPlan, dormerDirectives } from "./dormers.js";
+import { dormerFrameConfig, dormerLines, dormerFramePlan } from "./dormerframe.js";
 import { roofFromPlan } from "./planroof.js";
 import { eavesBoarding } from "./boarding.js";
 
@@ -39,6 +40,8 @@ export { postsSvg } from "./postsvg.js";
 export { searchSupports, lineCandidates } from "./search.js";
 export { frameBtlx } from "./btlx.js";
 export { dormersFromPlan } from "./dormers.js";
+export { dormerParts, dormerLines, dormerFrameConfig } from "./dormerframe.js";
+export { partBody, placedBody, bodyVolume } from "./timber.js";
 export { compareFrames, demolishCsv } from "./against.js";
 import { compareFrames } from "./against.js";
 
@@ -252,7 +255,11 @@ export function planFrame(source, config, opts = {}) {
   const auto = cfg.dormers === "auto" ? {} : cfg.dormers && !Array.isArray(cfg.dormers) && cfg.dormers.auto ? cfg.dormers : null;
   if (cfg.dormers && !Array.isArray(cfg.dormers) && !auto) throw new Error('dormers: a list, "auto", or { "auto": true, … }.');
   let listed = Array.isArray(cfg.dormers) ? cfg.dormers : [];
-  if (auto || (!cfg.dormer && !cfg.dormers)) {
+  // gable dormers written in the plan (`# @dormer`): the plan says where, `dormerFrame` with which timbers
+  const written = dormerDirectives(source, axis);
+  if (written.length && (cfg.dormer || cfg.dormers)) throw new Error("dormers: the plan has them (# @dormer); take them out of the config.");
+  listed = [...listed, ...written.map(({ from, to, ridge, ...d }) => ({ ...d, at: (from + to) / 2, length: to - from, top: Math.abs(ridge - cfg.ridge.at) - cfg.ridgeBeam.width / 2, frame: cfg.dormerFrame }))];
+  if (auto || (!cfg.dormer && !cfg.dormers && !written.length)) {
     const { found, knee } = dormersFromPlan(ir, axis, cfg.ridge.at, box, { eaves: supports.eaves, ...(auto ?? {}) });
     const where = found.map((d) => `${d.side} ${d.from}-${d.to} (${d.rooms.join(", ")}, ${d.depth} past the knee line ${Math.round(knee[d.side])})`).join("; ");
     if (auto) {
@@ -276,6 +283,11 @@ export function planFrame(source, config, opts = {}) {
     const ls = lay().lines;
     for (const dm of dormerCfgs) openings.push(dormerOpening(cfg, dm, ir, box, axis, supports, ls, side, notes));
     const ds = openings.filter((o) => o.kind === "dormer");
+    for (const w of written) {
+      const o = ds.find((q) => q.label === `dormer ${w.label}`), off = Math.max(Math.abs(o.v0 - w.from), Math.abs(o.v1 - w.to));
+      notes.push(off < 1 ? { code: "I_DORMER_PLAN", message: `from the plan: gable dormer ${w.label}, ${w.from} to ${w.to}, ridge meets the roof at ${w.ridge}, ${w.pitch} deg.` }
+        : { code: "W_DORMER_PLAN", message: `gable dormer ${w.label}: the plan has ${w.from} to ${w.to}, between whole rafters it is ${Math.round(o.v0)} to ${Math.round(o.v1)}: change the plan or the rafters' grid (align).` });
+    }
     for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) {
       if (ds[i].side === ds[j].side && ds[i].v0 < ds[j].v1 && ds[j].v0 < ds[i].v1) notes.push({ code: "W_DORMER_OVERLAP", message: `${ds[i].label} and ${ds[j].label} overlap on ${ds[i].side}.` });
     }
@@ -363,12 +375,29 @@ export function planFrame(source, config, opts = {}) {
   frame.levelName = level.name;
   frame.ring = roof.ring;
   frame.walls = ir.walls.map((w) => ({ points: w.points, closed: w.closed, thickness: w.thickness, category: w.category }));
-  frame.cutList = cutList(frame.members);
   if (cfg.eavesBoarding) {
-    frame.boarding = eavesBoarding(frame, cfg.eavesBoarding, supports);
+    frame.boarding = eavesBoarding(frame, cfg.eavesBoarding, supports, cfg.btlx?.birdsmouth?.depth ?? cfg.rafter.depth / 4);
     frame.notes.push(...frame.boarding.notes);
     delete frame.boarding.notes;
+    for (const m of frame.members.filter((q) => q.type === "rafter")) {
+      const c = (m.v0 + m.v1) / 2, b = frame.boarding.notch?.widths?.[c];
+      if (b) Object.assign(m, { section: [b, m.section[1]], v0: c - b / 2, v1: c + b / 2 });
+    }
+  }
+  frame.cutList = cutList(frame.members);
+  if (frame.boarding) {
     for (const s of frame.boarding.sides) frame.cutList.push({ type: "eaves boards", section: `${frame.boarding.thickness} x ${frame.boarding.cover}`, length: s.length, count: s.rows });
+    for (const s of frame.boarding.verges ?? []) frame.cutList.push({ type: "verge boards", section: `${frame.boarding.thickness} x ${frame.boarding.cover}`, length: s.length, count: s.rows });
+    for (const s of frame.boarding.dormers ?? []) frame.cutList.push({ type: `boards, ${s.label}`, section: `${frame.boarding.thickness} x ${frame.boarding.cover}`, length: s.length, count: s.rows });
+  }
+  // the framed dormers' timbers, in plan and in the cut list
+  for (const op of frame.openings.filter((q) => q.framing && q.headers?.length)) {
+    const h = cfg.rafter.depth, a = ((typeof cfg.pitch === "number" ? cfg.pitch : cfg.pitch[op.side]) * Math.PI) / 180, bm = cfg.btlx?.birdsmouth || {}, w = bm.plate ?? 140;
+    const s = Math.abs(op.wall - cfg.ridge.at) + w / 2;       // the wall plate's downslope face; its top is the birdsmouth's seat
+    const df = dormerFramePlan(frame, op, -s * Math.tan(a) - h / Math.cos(a) + Math.min((bm.depth ?? h / 4) / Math.cos(a), w * Math.tan(a)));
+    (frame.dormerFrames ??= []).push(df);
+    frame.cutList.push(...cutList(df.timbers.map((t) => ({ type: t.kind, section: t.section, length: t.length }))));
+    frame.notes.push({ code: "N_DORMER_FRAME", message: `${op.label}: ${df.timbers.length} timbers; front frame on the wall plate, purlins cut to the roof slope on the upper header and the trimming rafters, valley boards ${op.framing.valley.join("/")}, ${df.pairs} pairs of rafters; window opening ${Math.round(df.window.width)} x ${Math.round(df.window.height)}. The lower header holds the cut rafters' eaves pieces down.` });
   }
   // PV fields, one per entry of config.pv (a slope each)
   // A fire wall splits a field into one per stretch between the walls, kept margins.fireWall off
@@ -454,9 +483,21 @@ function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
   const plate = dm.side === lo ? supports.eaves.lo : supports.eaves.hi;
   if (plate === undefined) throw new Error(`dormer: no eaves wall on side ${dm.side}.`);
   const top = dm.top ?? 1000, rb = cfg.ridgeBeam.width, gap = 150;
-  const [u0, u1] = dm.side === lo
+  let [u0, u1] = dm.side === lo
     ? [plate + gap + ra.width, cfg.ridge.at - rb / 2 - top]
     : [cfg.ridge.at + rb / 2 + top, plate - gap - ra.width];
+  // framed (Satteldachgaube, src/dormerframe.js): the opening begins where the dormer's ridge purlin meets the main
+  // rafters' top and ends `frame.lower` inside the eaves wall, where the cut rafters' eaves pieces are held down
+  const framing = dm.frame ? dormerFrameConfig(dm.frame, dm.label) : null;
+  if (framing) {
+    if ((dm.type ?? "shed") !== "gable" || explicit) throw new Error(`${dm.label}: frame is for a gable dormer placed by at and length.`);
+    const d = dm.side === lo ? -1 : 1, apex = rb / 2 + top;
+    const main = typeof cfg.pitch === "number" ? cfg.pitch : cfg.pitch[dm.side];
+    const q = dormerLines({ pitch: main, dormerPitch: dm.pitch ?? 20, apex, clear: place.v1 - place.v0, overhang: dm.overhang ?? 300, rafter: ra.width }, framing);
+    if (q.ridge.back < rb / 2) throw new Error(`${dm.label}: its ridge purlin runs into the ridge beam; a larger top.`);
+    framing.apex = cfg.ridge.at + d * apex;
+    [u0, u1] = [cfg.ridge.at + d * q.ridge.seat, plate - d * framing.lower].sort((a, b) => a - b);
+  }
   if (u1 - u0 < 500) throw new Error("dormer: no room between the eaves wall and the ridge (top too large?).");
   const type = dm.type ?? "shed";
   if (!["shed", "gable"].includes(type)) throw new Error('dormer.type must be "shed" or "gable".');
@@ -466,12 +507,13 @@ function dormerOpening(cfg, dm, ir, box, axis, supports, lines, sideOf, notes) {
   };
   // the dormer's roof past its walls: `overhang` past the cheeks, `front` past the front wall, which
   // stands over the eaves wall; needed for PV on it, and the main roof's modules keep clear of it
-  if (dm.pv || dm.overhang !== undefined) {
+  if (dm.pv || dm.overhang !== undefined || framing) {
     op.overhang = dm.overhang ?? 300;
     const wall = ir.walls.filter((w) => w.category === "exterior" && w.points.some((p) => Math.abs((axis === "y" ? p.x : p.y) - plate) < 1));
     const out = Math.max(0, ...wall.map((w) => w.thickness ?? 0)) / 2 + (dm.front ?? op.overhang);
     op.front = dm.side === lo ? plate - out : plate + out;
     if (dm.pv) op.pv = dm.pv;
+    if (framing) { const { apex, ...f } = framing; Object.assign(op, { apex, wall: plate, framing: f }); }
     if (dm.overhang === undefined) notes.push({ code: "N_DORMER_OVERHANG", message: `${dm.label}: its roof reaches 300 past the cheeks and the front wall (ASSUMED: give overhang and front).` });
   }
   notes.push({

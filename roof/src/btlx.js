@@ -39,8 +39,11 @@
 // on the side of the part that stays and the cut plane (90 = square).
 
 import { randomUUID } from "node:crypto";
+import { dormerGeometry, dormerParts } from "./dormerframe.js";
+import { bodyVolume, partBody, placedBody } from "./timber.js";
 
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+const f3 = (x) => String(Math.round(x * 1000) / 1000);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const guid = () => `{${randomUUID()}}`;
 const add = (a, b, k = 1) => a.map((x, i) => x + k * b[i]);
@@ -65,7 +68,7 @@ export function frameBtlx(frame, o = {}) {
     if (m.status) return m.status;                 // from the comparison with the existing frame (against)
     if (!existingRoof) return "new";
     if (extra.doubling) return "new";
-    if (extra.dormerPurlin) return extra.opening?.status ?? "new";
+    if (extra.dormerPurlin || extra.dormerFrame) return extra.opening?.status ?? "new";
     if (m.type === "header") return openingOf(m.label)?.status ?? "existing";
     if (m.type === "rafter-cut") return extra.atNewHeader ? "modified" : "existing";
     return "existing";
@@ -193,12 +196,23 @@ export function frameBtlx(frame, o = {}) {
         procs.push({ kind: "BirdsMouth", x: xAt(down), root: xAt(down) + t * s, t, depth: t * c, incl1: deg(a), incl2: 90 + deg(a),
           support: Math.abs(up - down), what: `birdsmouth, ${sp.what}` });
       }
+      // let in for the boards, so that they lie flush: at the eaves up to the wall, over the verges all along
+      const nt = frame.boarding?.notch, bs = frame.boarding?.sides.find((q) => q.side === sd);
+      if (nt && nt.verge.some((q) => Math.abs(q - line) < 1)) procs.push({ kind: "Lap", x: 0, length: len, depth: nt.depth, what: "notch for the verge boards" });
+      else if (nt && plumbLo) procs.push({ kind: "Lap", x: 0, length: bs.slope - xmin, depth: nt.depth, what: "notch for the eaves boards" });
       const atNewHeader = m.type === "rafter-cut" && [uLow, uHigh].some((ue) => {
         const hd = headerAt(m, ue);
         return hd && (!existingRoof || openingOf(hd.label)?.status === "new");
       });
       const cutAt = m.type === "rafter-cut" ? [uLow, uHigh].map((ue) => headerAt(m, ue)).filter(Boolean) : [];
-      part(m, len, b, h, origin, X, Y, procs, { trimmer: b !== b0, atNewHeader, cutAt, plumbHi });
+      if (o.trimmers === "double" && !existingRoof && b > b0) {
+        // on its line and beside it away from the opening, each as wide as a rafter
+        const op = openingOf(trimmer.carries[0]), sgn = vc >= (op.v0 + op.v1) / 2 ? 1 : -1;
+        for (let k = 0; k < Math.ceil(b / b0 - 1e-6); k++) {
+          const c = vc + sgn * k * b0;
+          part(m, len, b0, h, fitZ(origin0, X, Y, Pd(0, 1, 0), c - b0 / 2, c + b0 / 2), X, Y, procs, { trimmer: true, atNewHeader, cutAt, plumbHi });
+        }
+      } else part(m, len, b, h, origin, X, Y, procs, { trimmer: b !== b0, atNewHeader, cutAt, plumbHi });
       if (doubling > 0) {
         // beside the existing rafter, on the side away from the new opening
         const opv = (newOps[0].v0 + newOps[0].v1) / 2, sgn = vc >= opv ? 1 : -1;
@@ -233,7 +247,7 @@ export function frameBtlx(frame, o = {}) {
   // a gable dormer's ridge purlin (designed, D.dormers[].purlin): level, square to the main ridge, on
   // the dormer's centre line from its front (the eaves edge) to the upper header, its top flush with
   // the header's (on which it bears). Its foot purlins and rafters are not designed and not exported.
-  for (const op of (frame.openings ?? []).filter((q) => q.kind === "dormer" && q.dormerType === "gable")) {
+  for (const op of (frame.openings ?? []).filter((q) => q.kind === "dormer" && q.dormerType === "gable" && !q.framing)) {
     const dq = (D?.dormers ?? []).find((x) => x.label === op.label && x.purlin?.section);
     if (!dq) continue;
     const lo = op.side === sLo, d = lo ? 1 : -1;
@@ -249,6 +263,28 @@ export function frameBtlx(frame, o = {}) {
     part(m, L, b, h, origin, X, Y, [], { dormerPurlin: true, opening: op, grade: dq.purlin.material, check: "position: top flush with the upper header, check against the dormer's own framing" });
   }
 
+  // a framed dormer: all its timbers (dormerframe.js), square on the wall plate
+  for (const op of (frame.openings ?? []).filter((q) => q.framing && q.headers?.length)) {
+    const seat = supports[op.side].find((q) => q.what === `wall plate ${op.side}`);
+    if (!seat) throw new Error("btlx: a framed dormer stands on the wall plate: it needs a design and birdsmouths.");
+    const d = op.side === sLo ? -1 : 1, vm = (op.v0 + op.v1) / 2;
+    const placed = dormerParts(dormerGeometry(frame, op), op.framing, seat.top - ridgeTop, ([s, w, z]) => P(ridge + d * s, vm + w, z + ridgeTop), ([s, w, z]) => Pd(d * s, w, z));
+    for (const q of placed.parts) part({ type: q.kind, label: q.name, side: op.side, section: [q.part.b, q.part.h] }, q.part.L, q.part.b, q.part.h, q.part.origin, q.part.X, q.part.Y, q.part.procs, { dormerFrame: true, opening: op, grade: op.framing.material });
+  }
+  // wall plates and posts, on request (o.supports): plain bars
+  if (o.supports) for (const m of frame.members) {
+    const [b, h] = m.section;
+    if (m.type === "plate") {
+      const seat = supports[m.side].find((q) => q.what === `wall plate ${m.side}`);
+      if (!seat || Math.abs(seat.s1 - seat.s0 - b) > 0.5) throw new Error(`btlx.supports: birdsmouth.plate must be the wall plate's width ${b}.`);
+      part(m, m.v1 - m.v0, b, h, fitZ(P(0, m.v0, seat.top - h), Pd(0, 1, 0), [0, 0, 1], Pd(1, 0, 0), m.u0, m.u1), Pd(0, 1, 0), [0, 0, 1], [], { grade: D.plates.find((q) => q.side === m.side).material });
+    } else if (m.type === "post") {
+      const top = ridgeBeamTop - frame.members.find((q) => q.type === "ridge").section[1];
+      if (Math.abs((m.u0 + m.u1) / 2 - ridge) > 1) continue;
+      part(m, m.length, b, h, fitZ(P(m.u0, 0, top - m.length), [0, 0, 1], Pd(1, 0, 0), Pd(0, 1, 0), m.v0, m.v1), [0, 0, 1], Pd(1, 0, 0), [], { grade: "C24" });
+    }
+  }
+
   // status and hardware of every part
   const hardware = new Map();
   const need = (p, item, count) => {
@@ -257,6 +293,7 @@ export function frameBtlx(frame, o = {}) {
     hardware.set(k, (hardware.get(k) ?? 0) + count);
   };
   for (const p of parts) {
+    p.volume = bodyVolume(partBody(p));
     const kind = p.doubling ? "doubling" : p.trimmer ? "trimmer" : p.m.type;
     p.status = statusOf(kind, p.m, p);
     p.hardware = [];
@@ -269,6 +306,11 @@ export function frameBtlx(frame, o = {}) {
         if (n) need(p, "rafter anchor (Sparrenpfettenanker), rafter on its support", n);
       }
       if (p.m.extension) need(p, `splice: extension ${sec} to the existing ${p.m.type === "ridge" || p.m.type === "purlin" ? "beam" : "rafter"} (side laps or nail plates, per engineer)`, 1);
+      const per = "per engineer";
+      if (p.m.type === "dormer ridge purlin" || p.m.type === "dormer side purlin") need(p, `screws or angle brackets, back end of the ${p.m.type} on the ${p.m.type === "dormer ridge purlin" ? "upper header" : "trimming rafter"} (${per})`, 1);
+      if (p.dormerFrame && ["dormer post", "dormer stud"].includes(p.m.type)) need(p, `angle bracket, foot and head of the ${p.m.type}s (${per})`, 2);
+      if (p.m.type === "dormer sill rail") need(p, `joint, sill rail to the front posts (${per})`, 2);
+      if (p.dormerFrame && /rafter$/.test(p.m.type)) need(p, p.m.type === "dormer rafter" ? "rafter screw, dormer rafter on its purlins" : "rafter screw, jack rafter at ridge and valley board", 2);
       if (p.doubling) need(p, `fixings doubling ${sec} to the existing rafter (screws/nails per engineer)`, 1);
       if (p.dormerPurlin) {
         need(p, `joist hanger (Balkenschuh) ${sec}, dormer ridge purlin to upper header`, 1);
@@ -306,7 +348,8 @@ export function frameBtlx(frame, o = {}) {
   const MAT = { ridge: beamGrade, purlin: beamGrade, rafter: rafterGrade, "rafter-cut": rafterGrade };
   for (const p of exported) {
     const grade = p.grade ?? (p.m.type === "header" ? (p.h > rafterH ? beamGrade : rafterGrade) : MAT[p.m.type]);
-    const desig = p.dormerPurlin ? "dormer ridge purlin" : p.doubling ? "doubling, trimming rafter" : p.m.type === "rafter-cut" ? "rafter (cut)" : p.trimmer ? "trimming rafter" : p.m.type === "ridge" ? "ridge beam" : p.m.type;
+    const desig = p.dormerPurlin ? "dormer ridge purlin" : p.doubling ? "doubling, trimming rafter" : p.m.type === "rafter-cut" ? "rafter (cut)" : p.trimmer ? "trimming rafter" : p.m.type === "ridge" ? "ridge beam" : p.m.type === "plate" ? "wall plate" : p.m.type;
+    p.designation = desig; p.material = grade;
     L.push(`      <Part SingleMemberNumber="${p.n}" Designation="${esc(desig)}" Annotation="${esc(p.m.label)}${p.m.side ? " " + p.m.side : ""}" Group="roof" Material="timber" TimberGrade="${grade}" Package="${p.status}" Count="1"${visible ? ' ProcessingQuality="visible"' : ""} Length="${f1(p.L)}" Height="${f1(p.h)}" Width="${f1(p.b)}">`);
     L.push("        <Transformations>");
     L.push(`          <Transformation GUID="${guid()}">`);
@@ -341,13 +384,19 @@ export function frameBtlx(frame, o = {}) {
           L.push("          </BirdsMouth>");
           return;
         }
+        if (q.kind === "Lap") {        // from the top, across the whole width
+          L.push(`          <Lap Name="${esc(q.what)}" ProcessID="${i + 1}" ReferencePlaneID="3">`);
+          for (const [k, v] of Object.entries({ Orientation: "start", StartX: f1(q.x), StartY: "0.0", Angle: "90.0", Inclination: "90.0", Slope: "0.0", Length: f1(q.length), Width: f1(p.b), Depth: f1(q.depth) })) L.push(`            <${k}>${v}</${k}>`);
+          L.push("          </Lap>");
+          return;
+        }
         L.push(`          <JackRafterCut Name="${esc(q.what)}" ProcessID="${i + 1}" ReferencePlaneID="1">`);
         L.push(`            <Orientation>${q.orient}</Orientation>`);
         L.push(`            <StartX>${f1(q.x)}</StartX>`);
         L.push("            <StartY>0.0</StartY>");
         L.push("            <StartDepth>0.0</StartDepth>");
-        L.push("            <Angle>90.0</Angle>");
-        L.push(`            <Inclination>${f1(q.incl)}</Inclination>`);
+        L.push(`            <Angle>${q.angle === undefined ? "90.0" : f3(q.angle)}</Angle>`);
+        L.push(`            <Inclination>${q.angle === undefined ? f1(q.incl) : f3(q.incl)}</Inclination>`);
         L.push("          </JackRafterCut>");
       });
       L.push("        </Processings>");
@@ -358,5 +407,7 @@ export function frameBtlx(frame, o = {}) {
   L.push("  </Project>");
   L.push("</BTLx>");
   const hw = [...hardware].map(([item, count]) => ({ item, count }));
-  return { xml: L.join("\n") + "\n", parts, exported, hardware: hw };
+  // the same timbers as bodies, for whoever wants to see or check them (mm, project coordinates)
+  const timbers = exported.map((p) => ({ n: p.n, designation: p.designation, label: p.m.label, side: p.m.side ?? null, material: p.material, section: [p.b, p.h], length: Math.round(p.L * 10) / 10, volume: Math.round(p.volume), ...placedBody(p) }));
+  return { timbers, xml: L.join("\n") + "\n", parts, exported, hardware: hw };
 }

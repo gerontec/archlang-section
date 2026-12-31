@@ -49,6 +49,7 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | die Wände aller Geschosse unter einem Auflager | Polygondach: Lastabtragung nach unten, Mauerwerksnachweis |
 | `outdoor … balcony` mit `rail` | `balconyPv` |
 | `roof … status existing` | ein bestehendes Dach (BTLx nur mit neuen Teilen) |
+| `# @roof edges=… pitch=… eaves=…` | `polygonRoof`: eave oder verge je Kante des `roof polygon` im Plan, Neigung und Höhe des Umrisses, wo ArchLang sie ablehnt (Kehle) |
 | `# @roof ridge=… t=…`, `# @ground …` | `facadePv`: Dach- und Geländehöhe an der Fassade |
 
 ## Satteldach
@@ -70,7 +71,9 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `purlins[]` | Mittelpfetten: `side`, `at`, `supports`, `from`, `to`, `label`, `width`, `depth`, `search` | keine |
 | `fireWalls[]` | Brandwände: `v`, `thickness`, `what`, oder nur die Achse | keine |
 | `joints` | Stöße: `{ "maxLength": … }` oder `false` | 18000 BSH, 13000 KVH |
-| `eavesBoarding` | Traufschalung bis zur Außenkante der Wand: `thickness`, `cover` (Deckbreite), `profile`, `material` | keine |
+| `# @dormer` im Plan, `dormerFrame` | Satteldachgaube in der .arch-Datei: `# @dormer <up/down/left/right> <von> <bis> ridge <n> pitch <Grad> [overhang] [front] [status] [label]`; `dormerFrame` = `frame` dafür | keine |
+| `dormers[].frame` | Satteldachgaube mit `at`/`length`: `true` oder Maße `[Breite, Höhe]` für `rafter`, `ridge`, `side`, `post`, `rail`, `sill`, `valley`, dazu `spacing`, `notch`, `lower` (Öffnung bis Achse Fußpfette), `material`. Alle Hölzer mit Schnitten; ein kleines `top` gibt Höhe für das Fenster | keine |
+| `eavesBoarding` | Traufschalung bis zur Außenkante der Wand: `thickness`, `cover` (Deckbreite), `profile`, `material`; `notch: true` klinkt die Sparren aus, die Schalung liegt bündig, `verge: true` schalt auch den Giebelüberstand | keine |
 | `buildUp` | Dachaufbau: `exposed`, `layers[{ name, thickness, load }]`, `screwRd` | keiner |
 | `roofStatus` | `new` oder `existing` | aus dem Plan, sonst `new` |
 | `against` | `{ plan, config }`: das stehende Dach zum Vergleich | keins |
@@ -112,7 +115,7 @@ Vorholz am Versatz, ein liegender Stuhl (schräge Säulen, die die Tenne frei ha
 
 ### BTLx (`btlx`, mit `--btlx`)
 
-`ridgeTop` oder `roofTop`, `ridgeJoint` (`butt` / `birdsmouth`), `birdsmouth { depth, plate }` oder `false`,
+`ridgeTop` oder `roofTop`, `ridgeJoint` (`butt` / `birdsmouth`), `trimmers: "double"` (zwei Sparren nebeneinander), `supports: true` (auch Fußpfetten und Firststützen), `birdsmouth { depth, plate }` oder `false`,
 `status`, `exportExisting`.
 
 ### PV

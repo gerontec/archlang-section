@@ -49,6 +49,7 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | every storey's walls under a support | polygon roof: what carries a point load down, the masonry check |
 | `outdoor … balcony` with `rail` | `balconyPv` |
 | `roof … status existing` | an existing roof (BTLx exports only new parts) |
+| `# @roof edges=… pitch=… eaves=…` | `polygonRoof`: eave or verge per edge of the plan's `roof polygon`, the pitch and the outline's height, where ArchLang refuses them (a valley) |
 | `# @roof ridge=… t=…`, `# @ground …` | `facadePv`: roof and ground height on the facade |
 
 ## Gable roof
@@ -70,7 +71,9 @@ npx archlang-roof <plan.arch> --config <x.roof.json> [-o out/prefix] [--scale 50
 | `purlins[]` | `side`, `at`, `supports`, `from`, `to`, `label`, `width`, `depth`, `search` | none |
 | `fireWalls[]` | `v`, `thickness`, `what`, or just the centre line | none |
 | `joints` | `{ "maxLength": … }` or `false` | 18000 glulam, 13000 solid |
-| `eavesBoarding` | Boards over the open eaves up to the wall's outer face: `thickness`, `cover`, `profile`, `material` | none |
+| `# @dormer` in the plan, `dormerFrame` | A gable dormer written in the .arch file: `# @dormer <up/down/left/right> <from> <to> ridge <n> pitch <deg> [overhang] [front] [status] [label]`; `dormerFrame` = `frame` for it | none |
+| `dormers[].frame` | Gable dormer placed by `at`/`length`: `true`, or sizes `[width, height]` for `rafter`, `ridge`, `side`, `post`, `rail`, `sill`, `valley`, and `spacing`, `notch`, `lower` (opening to the wall plate's axis), `material`. Its timbers with all cuts; a small `top` gives height for the window | none |
+| `eavesBoarding` | Boards over the open eaves up to the wall's outer face: `thickness`, `cover`, `profile`, `material`; `notch: true` lets the rafters in so that the boards lie flush, `verge: true` boards the verges too | none |
 | `buildUp` | `exposed`, `layers[{ name, thickness, load }]`, `screwRd` | none |
 | `roofStatus` | `new` or `existing` | from the plan, else `new` |
 | `against` | `{ plan, config }`: the roof that stands, to compare with | none |
@@ -112,7 +115,7 @@ timber left ahead of a notch, a *liegender Stuhl* (raking posts that keep the fl
 
 ### BTLx (`btlx`, with `--btlx`)
 
-`ridgeTop` or `roofTop`, `ridgeJoint` (`butt` / `birdsmouth`), `birdsmouth { depth, plate }` or `false`,
+`ridgeTop` or `roofTop`, `ridgeJoint` (`butt` / `birdsmouth`), `trimmers: "double"` (two rafters side by side), `supports: true` (wall plates and ridge posts too), `birdsmouth { depth, plate }` or `false`,
 `status`, `exportExisting`.
 
 ### PV

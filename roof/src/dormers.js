@@ -110,3 +110,27 @@ export function dormersFromPlan(ir, axis, ridge, box, o = {}) {
   }
   return { found, knee };
 }
+
+/**
+ * Gable dormers written in the plan, which ArchLang's own `dormer` (a shed dormer) has no form for:
+ *   # @dormer <up|down|left|right> <from> <to> ridge <n> pitch <deg> [overhang <mm>] [front <mm>] [status new|existing] [label <name>]
+ * All of it as seen in the plan (mm): from/to = the clear width along the eave, between the trimming rafters; ridge = where the
+ * dormer's ridge meets the main roof, across the main ridge; overhang past the sides, front past the outer wall.
+ */
+export function dormerDirectives(source, axis) {
+  return [...source.matchAll(/^[ \t]*#[ \t]*@dormer\b(.*)$/gm)].map((m, i) => {
+    const bad = (why) => new Error(`# @dormer${m[1]}: ${why}`), w = m[1].trim().split(/\s+/), side = { up: "N", down: "S", left: "W", right: "E" }[w[0]];
+    if (!side) throw bad("starts with up, down, left or right.");
+    if ((axis === "y") !== (side === "W" || side === "E")) throw bad("this side is a gable, not an eave.");
+    const [from, to] = [Number(w[1]), Number(w[2])];
+    if (!(from < to)) throw bad("give the two coordinates along the eave, the smaller first.");
+    const o = {};
+    for (let k = 3; k < w.length; k += 2) {
+      if (!["ridge", "pitch", "overhang", "front", "status", "label"].includes(w[k])) throw bad(`"${w[k]}" is not known.`);
+      o[w[k]] = ["status", "label"].includes(w[k]) ? w[k + 1] : Number(w[k + 1]);
+      if (o[w[k]] === undefined || Number.isNaN(o[w[k]])) throw bad(`${w[k]} needs a value.`);
+    }
+    if (o.ridge === undefined || o.pitch === undefined) throw bad("ridge and pitch are needed.");
+    return { label: o.label ?? `${side}${i ? i + 1 : ""}`, side, type: "gable", from, to, ridge: o.ridge, pitch: o.pitch, overhang: o.overhang ?? 300, front: o.front ?? 300, status: o.status };
+  });
+}

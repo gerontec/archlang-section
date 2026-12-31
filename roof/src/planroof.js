@@ -46,9 +46,29 @@ export function roofFromPlan(roof) {
   };
 }
 
+/**
+ * What ArchLang refuses to build (a valley: E_ROOF_EDGES), written beside its plain `roof polygon …` (an outline only:
+ * there `eaves` alone would mean a flat roof):
+ *   # @roof edges=eave,verge,eave,eave,verge,eave pitch=45 eaves=100
+ * a word per outline edge as in ArchLang's own `edges`; pitch in degrees, one or one per edge (a verge's is ignored);
+ * eaves = the outline's height above the floor in mm.
+ */
+export function roofDirective(source, points) {
+  const m = source?.match(/^[ \t]*#[ \t]*@roof\b(.*\bedges=.*)$/m);
+  if (!m) return null;
+  const word = (k) => m[1].match(new RegExp(`\\b${k}=(\\S+)`))?.[1].split(","), bad = (why) => new Error(`# @roof${m[1]}: ${why}`);
+  const edges = word("edges").map((w) => ({ eave: "eave", verge: "gable", gable: "gable" })[w]), pitch = word("pitch")?.map(Number), eaves = word("eaves")?.map(Number)[0];
+  if (edges.includes(undefined)) throw bad("edges are eave or verge.");
+  if (edges.length !== points) throw bad(`${edges.length} edges, but the roof's outline has ${points}.`);
+  if (pitch && ((pitch.length !== 1 && pitch.length !== points) || pitch.some((q, i) => !(q > 0 && q < 75) && (pitch.length === 1 || edges[i] === "eave")))) throw bad("pitch: degrees, one or one per edge.");
+  if (eaves !== undefined && !Number.isFinite(eaves)) throw bad("eaves: mm above the floor.");
+  return { edges, ...(eaves !== undefined ? { eaves, eavesFrom: "plan", onOutline: true } : {}), ...(pitch ? { pitch: pitch.length === 1 ? pitch[0] : pitch.map((q, i) => (edges[i] === "eave" ? q : null)) } : {}) };
+}
+
 /** The config's polygonRoof block, completed from the plan's roof: what the config gives comes first. Returns { c, notes }. */
-export function completeFromPlan(c, roof) {
-  const p = roofFromPlan(roof), notes = [];
+export function completeFromPlan(c, roof, source) {
+  const own2d = roofFromPlan(roof), notes = [];
+  const p = own2d?.edges || own2d?.cannot ? own2d : roofDirective(source, roof.ring.length) ? { ...own2d, ...roofDirective(source, roof.ring.length) } : own2d;
   if (!p) return { c, notes };
   if (p.cannot) {
     notes.push({ code: "W_ROOF_PLAN", message: `the plan's roof ${roof.id} has ${p.cannot}: only its outline is read, give pitch and eaves in the config.` });
@@ -64,7 +84,7 @@ export function completeFromPlan(c, roof) {
   }
   if (p.edges && (c.edges === undefined || (c.edges === "auto" && own && Array.isArray(p.pitch)))) { out.edges = p.edges; took.push(`edges ${p.edges.join(", ")}`); }
   // under another pitch only a height given at the outline itself still holds; the storey's height only with the plan's own planes
-  if (c.eaves === undefined && c.ridgeHeight === undefined && (fits || (p.onOutline && p.eavesFrom === "plan"))) {
+  if (p.eaves !== undefined && c.eaves === undefined && c.ridgeHeight === undefined && (fits || (p.onOutline && p.eavesFrom === "plan"))) {
     out.eaves = p.eaves;
     took.push(`eaves line +${(p.eaves / 1000).toFixed(2)} m${p.eavesFrom === "storey" ? " (the storey's height, the plan's roof gives none)" : ""}`);
   } else if (c.eaves !== undefined && c.ridgeHeight === undefined && fits && p.eavesFrom === "plan" && Math.abs(c.eaves - p.eaves) > 50) {

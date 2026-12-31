@@ -73,6 +73,7 @@ export function frameSvg(frame, o = {}) {
     .open{fill:rgba(52,120,200,.12);stroke:#2f6fb5;stroke-width:${pen(0.3)};stroke-dasharray:${pen(1.2)} ${pen(0.8)}}
     .open.chimney{fill:rgba(120,120,120,.18);stroke:#555}
     .boards{fill:#f3e3c3;stroke:none}
+    .verge{fill:rgba(217,180,110,.35);stroke:#b8934f;stroke-width:${pen(0.18)}}
     .dormer{fill:none;stroke:#7a2d8f;stroke-width:${pen(0.35)};stroke-dasharray:${pen(4)} ${pen(1)}}
     .dim{stroke:#222;stroke-width:${pen(0.18)};fill:none}
     .pv{fill:#d3dbec;stroke:#7f8fb3;stroke-width:${pen(0.18)}}
@@ -112,6 +113,8 @@ ${frame.members.some((m) => m.type === "post") ? `    .post{fill:#4a2f14;stroke:
   // under the beams: the head braces dashed, the posts as squares
   for (const t of ["brace", "post"]) for (const m of frame.members) if (m.type === t) out.push(rect(m, t));
 
+  for (const df of frame.dormerFrames ?? []) for (const t of df.timbers) if (!/post|stud/.test(t.kind)) out.push(`<polygon class="${/valley/.test(t.kind) ? "boards" : "rafter"}" points="${t.plan.map(([u, v]) => P(u, v).join(",")).join(" ")}"/>`);
+  for (const s of frame.boarding?.verges ?? []) out.push(rect(s, "verge"));
   // a dormer's own roof, where its overhang is given: outline with the valleys, and its ridge
   for (const op of frame.openings) if (op.front !== undefined) {
     const R = dormerRoof(frame, op), line = (q) => q.map(([u, v]) => P(u, v).join(",")).join(" ");

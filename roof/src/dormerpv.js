@@ -8,7 +8,7 @@ const rad = (d) => (d * Math.PI) / 180;
 /** A dormer roof's plan geometry: its faces, and how far the valley has run at a given offset. */
 export function dormerRoof(frame, op) {
   const lo = op.side === (frame.axis === "y" ? "W" : "N");
-  const apex = lo ? op.u1 : op.u0, depth = Math.abs(op.front - apex);
+  const apex = op.apex ?? (lo ? op.u1 : op.u0), depth = Math.abs(op.front - apex);
   const main = typeof frame.pitch === "number" ? frame.pitch : frame.pitch[op.side];
   const ov = op.overhang, vm = (op.v0 + op.v1) / 2, half = (op.v1 - op.v0) / 2 + ov;
   // both roofs fall from the apex: at d beside the dormer's ridge its roof meets the main one here
