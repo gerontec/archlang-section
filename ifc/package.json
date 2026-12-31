@@ -1,9 +1,18 @@
 {
   "name": "archlang-ifc",
-  "private": true,
-  "description": "IFC4 export and import for ArchLang plans (reads the plan through archlang-3d)",
-  "type": "module",
+  "version": "0.1.0",
+  "description": "IFC4 export and import for ArchLang plans: hand a plan to other building software, read planners' pipes and void requests back, and check where they go through walls and floors (needs Python with IfcOpenShell)",
+  "keywords": ["archlang", "ifc", "ifc4", "bim", "openbim", "floor-plan", "ifcopenshell", "mep", "plumbing", "provision-for-void"],
   "license": "MIT",
+  "author": "gerontec",
+  "repository": { "type": "git", "url": "git+https://github.com/gerontec/archlang-section.git", "directory": "ifc" },
+  "homepage": "https://github.com/gerontec/archlang-section/tree/main/ifc#readme",
+  "bugs": "https://github.com/gerontec/archlang-section/issues",
+  "type": "module",
+  "bin": { "archlang-ifc": "cli.js" },
+  "files": ["cli.js", "arch_facts.mjs", "arch2ifc.py", "ifc2arch.py", "services2ifc.py", "check_services.py", "lang.py", "requirements.txt", "README.md", "README.de.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "python3 -m unittest discover -s tests -v" },
   "dependencies": {
     "@chanmeng666/archlang": "^1.86.0",
     "@chanmeng666/archlang-3d": "^0.20.3"

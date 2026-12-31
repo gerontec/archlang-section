@@ -5,15 +5,20 @@
 Schreibt einen ArchLang-Plan als IFC4 und liest IFC-Dateien (2x3 und 4) zurück: das Gebäude als `.arch`-Entwurf, die Haustechnik als Liste. Prüft, wo Leitungen durch Wände und Decken gehen.
 
 ```sh
-npm install && pip install -r requirements.txt
+npm install -g archlang-ifc
+pip install ifcopenshell shapely numpy
 
-python3 arch2ifc.py haus.arch -o haus.ifc                       # Plan hinausgeben
-python3 ifc2arch.py sanitaer.ifc --services sanitaer.jsonl      # Planung eines Fachplaners einlesen
-python3 check_services.py haus.arch sanitaer.jsonl --min-fall 2 # Durchdringungen und Gefälle prüfen
-python3 services2ifc.py haus.arch sanitaer.jsonl -o entwurf.ifc # Leitungsliste als IFC-Teilmodell
-python3 ifc2arch.py architekt.ifc -o entwurf.arch               # fremdes Gebäude als Entwurf
-python3 ifc2arch.py irgendwas.ifc --report                      # nur zählen, was drinsteht
+archlang-ifc export haus.arch -o haus.ifc   # Plan hinausgeben
+archlang-ifc import sanitaer.ifc --services sanitaer.jsonl   # Planung eines Fachplaners einlesen
+archlang-ifc check haus.arch sanitaer.jsonl --min-fall 2   # Durchdringungen und Gefälle prüfen
+archlang-ifc services haus.arch sanitaer.jsonl -o entwurf.ifc   # Leitungsliste als IFC-Teilmodell
+archlang-ifc import architekt.ifc -o entwurf.arch   # fremdes Gebäude als Entwurf
+archlang-ifc import irgendwas.ifc --report   # nur zählen, was drinsteht
 ```
+
+Die Werkzeuge sind in Python (IfcOpenShell) und Node (ArchLang) geschrieben; das npm-Paket bringt einen Befehl für beides mit.
+
+Aus einer Kopie des Repositorys lassen sich die `.py`-Dateien auch direkt starten: `arch2ifc.py` (export), `ifc2arch.py` (import), `services2ifc.py` (services), `check_services.py` (check). Ein anderes Python, etwa aus einer virtuellen Umgebung: `ARCHLANG_PYTHON=/pfad/zum/venv/bin/python`.
 
 Meldungen auf Deutsch oder Englisch: `--lang de|en`, sonst nach der Systemsprache.
 

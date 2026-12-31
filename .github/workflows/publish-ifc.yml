@@ -1,0 +1,47 @@
+# Publish ifc/ (archlang-ifc) to npm with trusted publishing (OIDC): no token, no 2FA prompt.
+# npmjs.com -> archlang-ifc -> Settings -> Trusted Publisher must name this repository and this file
+# (publish-ifc.yml). A tag ifc-v<version> that matches ifc/package.json publishes; a run by hand from the
+# Actions tab only tests and packs.
+name: publish archlang-ifc
+
+on:
+  push:
+    tags: ["ifc-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ifc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: npm with trusted publishing (>= 11.5.1)
+        run: npm install -g npm@latest
+      - name: tag matches package version
+        if: startsWith(github.ref, 'refs/tags/ifc-v')
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "ifc-v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != ifc-v$v"; exit 1; }
+      - run: npm install --no-save --no-package-lock
+      - run: pip install -r requirements.txt
+      - run: npm test
+      - name: the packed command works on its own
+        run: |
+          f=$(npm pack --silent) && mkdir "$RUNNER_TEMP/try" && mv "$f" "$RUNNER_TEMP/try/" && cp ../example/demo.arch "$RUNNER_TEMP/try/"
+          cd "$RUNNER_TEMP/try" && npm init -y >/dev/null && npm install --no-audit --no-fund "./$f"
+          npx archlang-ifc export demo.arch -o demo.ifc && npx archlang-ifc import demo.ifc -o back.arch && npx archlang validate back.arch | tail -1
+      - if: startsWith(github.ref, 'refs/tags/ifc-v')
+        run: npm publish --access public

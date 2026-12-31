@@ -418,7 +418,7 @@ def write_arch(reader, name):
     corners = np.array([p for w in walls for p in (w["a"], w["b"])] or [c["lo"] for c in columns] or [p for r in rooms for p in r["ring"]])
     # surveyed coordinates are kilometres off the page: bring those, and only those, to the origin
     shift = np.array([corners[:, 0].min(), corners[:, 1].max()]).round() if np.abs(corners).max() > 1e6 else np.zeros(2)
-    num = lambda v: f"{round(float(v), 1):g}" if abs(v) < 1e5 else str(round(float(v)))
+    num = lambda v: f"{round(float(v), 1) + 0:g}" if abs(v) < 1e5 else str(round(float(v)))
     pt = lambda p: f"({num(p[0] - shift[0])},{num(-(p[1] - shift[1]))})"
     lines = ["# " + t(f"From {text(Path(reader.path).name)} by ifc2arch.py: a draft to check.", f"Aus {text(Path(reader.path).name)} mit ifc2arch.py: ein Entwurf zum Prüfen.")]
     if shift.any():

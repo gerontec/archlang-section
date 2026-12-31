@@ -5,15 +5,20 @@
 Writes an ArchLang plan as IFC4 and reads IFC files (2x3 and 4) back: the building as an `.arch` draft, the building services as a list. Checks where pipes go through walls and floors.
 
 ```sh
-npm install && pip install -r requirements.txt
+npm install -g archlang-ifc
+pip install ifcopenshell shapely numpy
 
-python3 arch2ifc.py house.arch -o house.ifc                   # hand the plan out
-python3 ifc2arch.py plumber.ifc --services plumber.jsonl      # read a planner's work back
-python3 check_services.py house.arch plumber.jsonl --min-fall 2 # check crossings and fall
-python3 services2ifc.py house.arch plumber.jsonl -o draft.ifc # a pipe list as an IFC discipline model
-python3 ifc2arch.py architect.ifc -o draft.arch               # someone else's building as a draft
-python3 ifc2arch.py any.ifc --report                          # only count what is inside
+archlang-ifc export house.arch -o house.ifc   # hand the plan out
+archlang-ifc import plumber.ifc --services plumber.jsonl   # read a planner's work back
+archlang-ifc check house.arch plumber.jsonl --min-fall 2   # check crossings and fall
+archlang-ifc services house.arch plumber.jsonl -o draft.ifc   # a pipe list as an IFC discipline model
+archlang-ifc import architect.ifc -o draft.arch   # someone else's building as a draft
+archlang-ifc import any.ifc --report   # only count what is inside
 ```
+
+The tools are Python (IfcOpenShell) and Node (ArchLang); the npm package brings one command for both.
+
+From a checkout of the repository, run the `.py` files directly instead: `arch2ifc.py` (export), `ifc2arch.py` (import), `services2ifc.py` (services), `check_services.py` (check). Another Python, for example from a virtual environment: `ARCHLANG_PYTHON=/path/to/venv/bin/python`.
 
 Messages in English or German: `--lang en|de`, otherwise from the system language.
 
