@@ -1,0 +1,60 @@
+// The feedback loop between an ArchLang plan and the planners, at fixed positions (points, y up).
+// Build: neato -n2 -Tsvg concept.dot -o concept.svg
+digraph concept {
+  graph [splines=false, bgcolor="white", pad=0.2, outputorder=nodesfirst]
+  node  [fontname="Helvetica", fontsize=13, color="#475569", fontcolor="#0f172a", fixedsize=true]
+  edge  [fontname="Helvetica", color="#475569", arrowsize=0.8, penwidth=1.3]
+
+  // bands
+  node [shape=box, style="rounded,filled", label=""]
+  A [pos="390,640", width=9.72, height=1.60, color="#bfdbfe", fillcolor="#eff6ff"]
+  B [pos="390,455", width=9.72, height=1.75, color="#fed7aa", fillcolor="#fff7ed"]
+  C [pos="390,205", width=9.72, height=3.75, color="#bbf7d0", fillcolor="#f0fdf4"]
+  node [shape=plaintext, style="", fixedsize=false]
+  At [pos="90,684",  label=<<b>ARCHITECT</b>>, fontcolor="#1d4ed8"]
+  Bt [pos="86,504",  label=<<b>PLANNERS</b>>, fontcolor="#c2410c"]
+  Ct [pos="86,326",  label=<<b>TOGETHER</b>>, fontcolor="#15803d"]
+
+  // steps
+  node [shape=box, style="rounded,filled", fillcolor="white", fixedsize=true, width=3.6, height=0.72]
+  plan   [pos="190,632", label=<<b>house.arch</b><br/>the plan, the only original>, fillcolor="#dbeafe", color="#1d4ed8", penwidth=2]
+  work   [pos="540,450", width=3.0, height=0.95, label=<<b>Plan their own trade in 3D</b><br/>each in their own software,<br/>same origin and storeys>]
+  view   [pos="570,275", label=<<b>All models overlaid in 3D</b><br/>any IFC viewer>]
+  check  [pos="190,135", label=<<b>Check every crossing</b><br/>open, existing, requested, MISSING>]
+  decide [pos="570,135", label=<<b>Structure and timber decide</b><br/>approve or reject each void>, style="rounded,filled,dashed"]
+  node [shape=note, style=filled]
+  house  [pos="570,632", label=<<b>house.ifc</b><br/>the whole building, IFC4>]
+  part   [pos="190,450", label=<<b>plumbing.ifc, electrics.ifc, ...</b><br/>own trade and void requests only>]
+  list   [pos="190,275", label=<<b>plumbing.jsonl</b><br/>pipes and requests, plan coordinates>]
+
+  // corner points
+  node [shape=point, width=0.001, height=0.001, style=invis, label=""]
+  h1 [pos="540,606"]  h2 [pos="678,606"]  v2 [pos="678,301"]  p1 [pos="300,424"]  v1 [pos="470,301"]
+  L0 [pos="570,35"]   L1 [pos="10,35"]    L2 [pos="10,632"]
+  R1 [pos="770,135"]  R2 [pos="770,450"]
+
+  plan:e -> house:w
+  h1 -> work:n
+  h2 -> v2
+  work:w -> part:e
+  part:s -> list:n
+  p1 -> v1
+  list:s -> check:n
+  check:e -> decide:w
+  view:s -> decide:n
+  edge [color="#1d4ed8", penwidth=2.2]
+  decide:s -> L0 [dir=none]  L0 -> L1 [dir=none]  L1 -> L2 [dir=none]  L2 -> plan:w
+  edge [color="#c2410c", penwidth=1.5, style=dashed]
+  decide:e -> R1 [dir=none]  R1 -> R2 [dir=none]  R2 -> work:e
+
+  // what happens on the way
+  node [shape=plaintext, style="", fixedsize=false, fontsize=11, fontcolor="#334155"]
+  t1 [pos="380,645", label=<<font face="Courier">export</font>>]
+  t2 [pos="500,560", label="reference,\nnot edited"]
+  t3 [pos="376,463", label="IFC export"]
+  t4 [pos="160,364", label=<<font face="Courier">import</font>>]
+  t5 [pos="160,205", label=<<font face="Courier">check</font>>]
+  t6 [pos="330,48",  label="approved: the architect changes the plan, element ids stay the same", fontcolor="#1d4ed8", fontsize=12]
+  t7 [pos="822,300", label="rejected\nor question:\nanswer\nby BCF", fontcolor="#c2410c", fontsize=12]
+  t8 [pos="390,8",   label="Dashed: planned, not built yet.   export, import, check: commands of archlang-ifc.   Nobody edits anybody else's file.", fontcolor="#475569"]
+}

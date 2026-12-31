@@ -49,17 +49,7 @@ Zwei Nachbarnormen von buildingSMART gehören zum Ablauf, sind hier aber **noch 
 
 **Besprochen wird in 3D.** Ob ein Rohr durch einen Balken läuft, sieht man im Grundriss nicht und im Strangschema erst recht nicht. Weil alle Teilmodelle denselben Nullpunkt haben, legt man sie in einem IFC-Betrachter übereinander und sieht das ganze Haus mit allen Gewerken.
 
-```
- haus.arch ──arch2ifc──▶ haus.ifc ──────────▶ Fachplaner
-     ▲                      │                 plant in seiner Software
-     │                      ▼                       │
-     │              3D: alle Modelle   ◀── sanitaer.ifc (nur sein Gewerk)
-     │                 übereinander                 │
-     │                      │                   ifc2arch
-     │                      ▼                       ▼
-     └── Architekt ändert ◀─ Entscheidung ◀── sanitaer.jsonl
-          den Plan           Statik, Holzbau     (Leitungen, Anfragen)
-```
+![Der Architekt gibt den Plan als IFC hinaus, die Fachplaner liefern ihr Gewerk als IFC zurück, alles wird in 3D übereinandergelegt und geprüft, Statik und Holzbau entscheiden, der Architekt ändert den Plan.](https://raw.githubusercontent.com/gerontec/archlang-section/main/ifc/docs/concept.svg)
 
 | Schritt | Wer | Was | Stand |
 |---|---|---|---|

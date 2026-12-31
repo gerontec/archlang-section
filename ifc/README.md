@@ -49,17 +49,7 @@ Two companion standards from buildingSMART belong to the workflow but are **not 
 
 **It is discussed in 3D.** Whether a pipe runs through a beam cannot be seen on a floor plan, let alone on a riser diagram. Because all models share one origin, they can be laid over each other in an IFC viewer, showing the whole house with every trade.
 
-```
- house.arch ──arch2ifc──▶ house.ifc ─────────▶ planner
-     ▲                       │                 works in their own software
-     │                       ▼                       │
-     │               3D: all models    ◀── plumber.ifc (their trade only)
-     │                  overlaid                     │
-     │                       │                   ifc2arch
-     │                       ▼                       ▼
-     └── architect ◀──── decision ◀────────── plumber.jsonl
-         changes plan    structure, timber     (pipes, requests)
-```
+![The architect exports house.arch as house.ifc; planners return their own trade as IFC; all models are overlaid in 3D and every crossing is checked; structure and timber decide; the architect changes the plan.](https://raw.githubusercontent.com/gerontec/archlang-section/main/ifc/docs/concept.svg)
 
 | Step | Who | What | State |
 |---|---|---|---|
