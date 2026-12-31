@@ -1,0 +1,121 @@
+# IFC für ArchLang
+
+[English](README.md) · **Deutsch**
+
+Schreibt einen ArchLang-Plan als IFC4 und liest IFC-Dateien (2x3 und 4) zurück: das Gebäude als `.arch`-Entwurf, die Haustechnik als Liste. Prüft, wo Leitungen durch Wände und Decken gehen.
+
+```sh
+npm install && pip install -r requirements.txt
+
+python3 arch2ifc.py haus.arch -o haus.ifc                       # Plan hinausgeben
+python3 ifc2arch.py sanitaer.ifc --services sanitaer.jsonl      # Planung eines Fachplaners einlesen
+python3 check_services.py haus.arch sanitaer.jsonl --min-fall 2 # Durchdringungen und Gefälle prüfen
+python3 services2ifc.py haus.arch sanitaer.jsonl -o entwurf.ifc # Leitungsliste als IFC-Teilmodell
+python3 ifc2arch.py architekt.ifc -o entwurf.arch               # fremdes Gebäude als Entwurf
+python3 ifc2arch.py irgendwas.ifc --report                      # nur zählen, was drinsteht
+```
+
+Meldungen auf Deutsch oder Englisch: `--lang de|en`, sonst nach der Systemsprache.
+
+## Motivation
+
+An einem Einfamilienhaus planen schnell sieben Büros: Architektur, Heizung/Lüftung/Sanitär, Elektro, Statik, Holzbau, Innenausbau, Licht. Jedes hat seine eigene Software, und beim Statiker und beim Holzbauer muss alles zusammenlaufen. Oft kommt dort nur ein Strangschema an, aus dem jemand echte Leitungen machen muss.
+
+Ein Programm für alle wird es nicht geben. Gebraucht wird eine gemeinsame Sprache zwischen den Programmen, und die gibt es schon: IFC. Dieses Modul erfindet deshalb kein neues Format, sondern schließt ArchLang an das vorhandene an.
+
+## Die Norm
+
+**IFC** (Industry Foundation Classes) ist das offene, herstellerneutrale Datenmodell für Bauwerke, gepflegt von [buildingSMART](https://technical.buildingsmart.org/standards/ifc/) und genormt als **ISO 16739-1**.
+
+| | |
+|---|---|
+| IFC 2x3 | ältere Fassung, noch weit verbreitet: wird gelesen |
+| **IFC4** (ISO 16739-1:2018) | wird gelesen und **geschrieben** |
+| IFC 4.3 (ISO 16739-1:2024) | bringt vor allem Verkehrswege und Infrastruktur: nicht getestet |
+| IFC5 | in Entwicklung |
+
+Eine IFC-Datei enthält keine Striche, sondern Bauteile: Eine Wand weiß, dass sie eine Wand ist, in welchem Geschoss sie steht und welche Öffnung in ihr sitzt. Jedes Bauteil hat eine weltweit eindeutige Kennung, die `GlobalId`. Die Datei ist Text nach ISO 10303-21 (STEP).
+
+Zwei Nachbarnormen von buildingSMART gehören zum Ablauf, sind hier aber **noch nicht eingebaut**: **BCF** transportiert Rückfragen zu einem Bauteil samt Kamerablick, **IDS** beschreibt prüfbar, welche Angaben eine Lieferung enthalten muss.
+
+## Rückkopplung: So kommt die Fachplanung zurück
+
+**Grundregel:** Jeder ändert nur sein eigenes Modell. Der Architekt gibt den Plan hinaus, der Fachplaner liefert sein **Teilmodell** zurück. Niemand schreibt in die Datei des anderen.
+
+**Besprochen wird in 3D.** Ob ein Rohr durch einen Balken läuft, sieht man im Grundriss nicht und im Strangschema erst recht nicht. Weil alle Teilmodelle denselben Nullpunkt haben, legt man sie in einem IFC-Betrachter übereinander und sieht das ganze Haus mit allen Gewerken.
+
+```
+ haus.arch ──arch2ifc──▶ haus.ifc ──────────▶ Fachplaner
+     ▲                      │                 plant in seiner Software
+     │                      ▼                       │
+     │              3D: alle Modelle   ◀── sanitaer.ifc (nur sein Gewerk)
+     │                 übereinander                 │
+     │                      │                   ifc2arch
+     │                      ▼                       ▼
+     └── Architekt ändert ◀─ Entscheidung ◀── sanitaer.jsonl
+          den Plan           Statik, Holzbau     (Leitungen, Anfragen)
+```
+
+| Schritt | Wer | Was | Stand |
+|---|---|---|---|
+| 1. Hinausgeben | Architekt | `haus.ifc` aus dem Plan, als Referenz | ✅ |
+| 2. Planen | Fachplaner | in der eigenen Software; Nullpunkt und Geschosse bleiben | seine Software |
+| 3. Zurückgeben | Fachplaner | `sanitaer.ifc`: nur eigene Bauteile in 3D, dazu Durchbruchsvorschläge (`ProvisionForVoid`) | seine Software |
+| 4. Ansehen | alle | Modelle übereinander in 3D | jeder IFC-Betrachter, der mehrere Modelle lädt |
+| 5. Einlesen | Architekt | Leitungen und Anfragen als Liste mit Maßen in Plankoordinaten | ✅ |
+| 6. Prüfen | Programm | Leitung gegen Wand und Decke, fehlende Durchbrüche, Gefälle | ✅ |
+| 7. Entscheiden | Statik, Holzbau | Freigabe oder Ablehnung je Anfrage, Antwort per BCF | geplant |
+| 8. Nächste Runde | Architekt | Plan ändern, neu hinausgeben | ✅ Kennungen bleiben gleich |
+
+**Warum Schritt 8 wichtig ist:** Die `GlobalId` wird aus Planname, Geschoss und Bauteil-ID gebildet. Dieselbe Wand behält sie in jeder Ausgabe, und das Programm des Fachplaners kann erkennen, was neu, geändert oder entfallen ist. Dafür brauchen Wände und Türen im Plan ein eigenes `id=`; automatisch vergebene Namen können sich verschieben. Der Planname darf sich ebenfalls nicht ändern.
+
+**Was 3D nicht ersetzt:** Ein Strangschema wird auch durch IFC nicht zur Leitung. Der Fachplaner muss den Verlauf im Raum planen und als 3D-Körper liefern. Ohne Körper gibt es nichts einzulesen, und das Programm meldet das.
+
+### Was die Prüfung sagt
+
+```
+Spuele    Wand kz                  bei [7052, 5650, 485]   angefragt (D1)
+Fallrohr  Decke unter Geschoss 0   bei [3750, 5750, 0]     offen im Plan (durchbruch)
+Altrohr   Wand aw                  bei [750, 5296, 2244]   Bestand
+Dusche    Wand t1                  bei [3521, 7800, 2300]  FEHLT
+```
+
+*Offen* heißt: Der Plan hat dort schon eine Öffnung. *Angefragt*: Der Fachplaner hat den Durchbruch vorgeschlagen, entschieden ist noch nichts. *Bestand*: Das Rohr liegt schon (`"status": "Bestand"`). *FEHLT*: Leitung durch die Wand, aber keine Anfrage; das Programm endet dann mit Fehlercode 1. Wände der Kategorie `vorwand` sind für Leitungen gemacht und zählen nicht.
+
+Nicht geprüft werden Leitung gegen Leitung, Möbel, Treppen, Träger und Stützen. **Ein Unterzug, der nicht im Plan steht, wird nicht gefunden.**
+
+### Eine Zeile der Liste
+
+```json
+{"id":"AW-1","type":"pipe","ifc_class":"IfcPipeSegment","level":0,"system":"Schmutzwasser","from":[1000,2000,500],"to":[1000,-1000,440],"length":3000.6,"diameter":110,"guid":"…"}
+```
+
+Millimeter in Plankoordinaten von ArchLang (y zeigt nach unten), die Höhe über dem Boden des Geschosses. Formstücke, Geräte und Durchbruchsanfragen (`void_request`) stehen mit `min` und `max` als Kasten darin.
+
+## Was übertragen wird
+
+| ArchLang | IFC | zurück nach `.arch` |
+|---|---|---|
+| Wand | je gerader Abschnitt eine `IfcWall` mit Achse und Schicht | ✅ gerade Wände, Ecken wieder verbunden |
+| Tür, Fenster, Öffnung | `IfcOpeningElement` mit `IfcDoor` / `IfcWindow`, Anschlag und Höhen | ✅ |
+| Raum | `IfcSpace` mit Nettofläche | ✅ |
+| Stütze | `IfcColumn` | ✅ als Rechteck |
+| `load_bearing` | `Pset_WallCommon.LoadBearing` | ✅ |
+| Kamin, Decke, Treppe, Dach, Möbel, Geländer, Gelände | passende Klasse mit 3D-Körper | nein, wird gemeldet |
+
+Zu beachten:
+
+- **Deckendicken sind angenommen** (Vorgabe von archlang-3d), weil der Plan keine angibt. Ein Dach wird nur geschrieben, wenn der Plan eines enthält.
+- `LoadBearing` ist die Notiz des Planers, kein statischer Nachweis. Ohne Notiz bleibt die Angabe weg, statt „nicht tragend“ zu behaupten.
+- Ein eingelesenes Gebäude ist ein **Entwurf zum Prüfen**. Was nicht passt, wird mit Klasse und Anzahl gemeldet.
+- Vermessungskoordinaten werden beim Einlesen zum Nullpunkt verschoben; der Versatz steht im Kopf der `.arch`. Die Liste der Haustechnik wird nicht verschoben.
+
+## Test
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+Geprüft werden Rundlauf (Wandflächen, Öffnungen mit Anschlag, Räume), Wandvolumen, IFC-Schema, gleichbleibende Kennungen, das Einlesen eines Sanitärmodells in IFC 2x3 und IFC4, der Weg Liste → IFC → Liste und die Prüfung der Durchdringungen. Mit der Software von Fachplanern ist das Modul noch nicht erprobt.
+
+Eigenständiges Paket, nicht Teil von ArchLang. Es prüft keine Normen und ersetzt keinen Fachplaner. MIT-Lizenz.

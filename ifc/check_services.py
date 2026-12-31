@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Where do the pipes of a list go through the building?
+
+    python3 check_services.py plan.arch plumbing.jsonl [--min-fall 2]
+
+Each segment is followed through walls and floors. A crossing is "open" (the plan has an opening or void there), "existing"
+(the pipe is there already: status "existing" or "Bestand"), "requested" (a void_request covers it) or "missing" (exit code 1). Walls of category `vorwand` or `prewall` are made for pipes and do
+not count. A request answers nothing by itself: structure and timber still decide.
+"""
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import arch2ifc
+from lang import add_option, t
+from shapely.geometry import LineString, Point
+
+PREWALL = {"vorwand", "prewall"}
+STEP = 10.0
+
+
+def whole(wall, drawn):
+    """The wall with the ends a thicker neighbour, perhaps a low prewall, took over at a joint: a pipe has to pass them too."""
+    foot = arch2ifc.region(wall["footprint"])
+    if not drawn or drawn["curved"]:
+        return foot
+    pts = [(x, -y) for x, y in drawn["points"]]
+    return foot.union(LineString(pts + pts[:1] if drawn["closed"] else pts).buffer(wall["thickness"] / 2e3, cap_style="flat", join_style="mitre"))
+
+
+def building(data):
+    out = []
+    drawn = {i["level"]: {w["id"]: w for w in i["walls"]} for i in data["info"]}
+    for l in data["scene"]["levels"]:
+        z = l["elevation"] / 1e3
+        cuts = {}
+        for o in l["openings"]:
+            cuts.setdefault(o["host"], []).append((o["id"], arch2ifc.region([{"outer": o["cut"]}]), z + o["sill"] / 1e3, z + o["head"] / 1e3))
+        walls = [(w["id"], whole(w, drawn[l["level"]].get(w["id"])), z, z + w["height"] / 1e3, cuts.get(w["id"], [])) for w in l["walls"] if w["category"].lower() not in PREWALL]
+        voids = [(v["id"], v["at"], v["size"]) for v in l["voids"] if "size" in v]
+        voids = [(i, arch2ifc.region([{"outer": [at, [at[0] + s["w"], at[1]], [at[0] + s["w"], at[1] + s["h"]], [at[0], at[1] + s["h"]]]}])) for i, at, s in voids]
+        slab = arch2ifc.region([{"outer": r} for r in l["footprint"]])
+        out.append({"level": l["level"], "z": z, "walls": walls, "voids": voids, "slab": slab})
+    return out
+
+
+def check(data, rows):
+    levels = building(data)
+    base = {l["level"]: l["z"] for l in levels}
+    up = lambda r, p: (p[0], -p[1], p[2] + base[r["level"]])
+    requests = [(r["id"], *map(lambda c: (min(c), max(c)), zip(up(r, r["min"]), up(r, r["max"])))) for r in rows if r["type"] == "void_request"]
+    found = []
+    for r in rows:
+        if "from" not in r:
+            continue
+        a, b = up(r, r["from"]), up(r, r["to"])
+        radius = r.get("diameter", max(r.get("width", 0), r.get("height", 0))) / 2
+        length = math.dist(a, b)
+        n = max(1, math.ceil(length / STEP))
+        points = [tuple(p + (q - p) * i / n for p, q in zip(a, b)) for i in range(n + 1)]
+
+        def asked(ps):
+            # the middle of the crossing decides, with room for the pipe across its direction
+            m = ps[len(ps) // 2]
+            u = [abs(q - p) / length for p, q in zip(a, b)]
+            for name, *box in requests:
+                if all(lo - 1 <= c - radius * math.sqrt(max(0, 1 - k * k)) and c + radius * math.sqrt(max(0, 1 - k * k)) <= hi + 1 for c, k, (lo, hi) in zip(m, u, box)):
+                    return name
+            return None
+
+        def add(kind, what, ps, opened=None):
+            name = asked(ps)
+            found.append({"id": r["id"], "kind": kind, "through": what, "level": r["level"], "length": round(math.dist(ps[0], ps[-1])), "at": [round(ps[len(ps) // 2][0]), round(-ps[len(ps) // 2][1]), round(ps[len(ps) // 2][2] - base[r["level"]])],
+                          "state": "open" if opened else "existing" if str(r.get("status", "")).lower().startswith(("existing", "bestand")) else "requested" if name else "missing", "by": opened or name})
+
+        path = LineString([a[:2], b[:2]]) if math.dist(a[:2], b[:2]) > 1 else Point(a[:2])
+        for l in levels:
+            for wid, foot, z0, z1, cuts in l["walls"]:
+                if not foot.intersects(path.buffer(radius)):
+                    continue
+                run = []
+                for p in points + [None]:
+                    inside = p is not None and z0 <= p[2] < z1 and foot.intersects(Point(p[:2]).buffer(max(radius - 1, 0.1)))
+                    if inside:
+                        run.append(p)
+                    elif run:
+                        m = run[len(run) // 2]
+                        gap = next((c[0] for c in cuts if c[1].buffer(1).contains(Point(m[:2])) and c[2] <= m[2] - radius and m[2] + radius <= c[3]), None)
+                        add("wall", wid, run, gap)
+                        run = []
+            if min(a[2], b[2]) < l["z"] - 1 and max(a[2], b[2]) > l["z"] + 1:
+                f = (l["z"] - a[2]) / (b[2] - a[2])
+                m = tuple(p + (q - p) * f for p, q in zip(a, b))
+                spot = Point(m[:2]).buffer(radius)
+                if l["slab"].intersects(spot):
+                    add("floor", t(f"floor of level {l['level']}", f"Decke unter Geschoss {l['level']}"), [m], next((i for i, v in l["voids"] if v.buffer(1).contains(spot)), None))
+    return found
+
+
+def falls(rows, least):
+    """Flat runs: the fall from `from` to `to` in per cent; steep ones are drops."""
+    out = []
+    for r in rows:
+        if r["type"] == "pipe":
+            (x, y, z), (u, v, w) = r["from"], r["to"]
+            run = math.dist((x, y), (u, v))
+            if run > abs(z - w) and round((z - w) / run * 100, 1) < least:
+                out.append((r["id"], round((z - w) / run * 100, 1)))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=t("Find where pipes go through walls and floors", "Finden, wo Leitungen durch Wände und Decken gehen"))
+    ap.add_argument("plan")
+    ap.add_argument("services")
+    ap.add_argument("--min-fall", type=float, help=t("also list pipes with less fall, per cent (`from` is upstream)", "auch Rohre mit weniger Gefälle nennen, Prozent (`from` liegt oben)"))
+    ap.add_argument("--json", action="store_true")
+    add_option(ap)
+    a = ap.parse_args()
+    rows = [json.loads(s) for s in Path(a.services).read_text(encoding="utf-8").splitlines() if s.strip()]
+    found = check(arch2ifc.facts(a.plan), rows)
+    if a.json:
+        print(json.dumps(found, ensure_ascii=False, indent=1))
+    else:
+        words = {"open": t("open", "offen im Plan"), "existing": t("existing pipe", "Bestand"), "requested": t("requested", "angefragt"), "missing": t("MISSING", "FEHLT")}
+        for f in found:
+            what = f["through"] if f["kind"] == "floor" else t(f"wall {f['through']}", f"Wand {f['through']}")
+            print(f"{f['id']:<16} {what:<26} {t('at', 'bei')} {f['at']}  {words[f['state']]}" + (f" ({f['by']})" if f["by"] else ""))
+        for pid, fall in falls(rows, a.min_fall) if a.min_fall else []:
+            print(t(f"{pid}: fall {fall} %", f"{pid}: Gefälle {fall} %"))
+        lost = sum(f["state"] == "missing" for f in found)
+        print(t(f"{len(found)} crossings, {lost} without an opening or a request", f"{len(found)} Durchdringungen, {lost} ohne Öffnung oder Anfrage"))
+    sys.exit(any(f["state"] == "missing" for f in found))
+
+
+if __name__ == "__main__":
+    main()

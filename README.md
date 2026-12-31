@@ -164,6 +164,10 @@ Only what the cut plane hits — nothing behind it is projected except the cut s
 rooms/walls from `walls from rooms` (authored `wall` statements are not read),
 and the cut line is not drawn in the floor plan (ArchLang has no element for it).
 
+## IFC export and import
+
+[ifc/](ifc/README.md) ([deutsch](ifc/README.de.md)) writes a plan as IFC4, reads IFC files back (the building as an .arch draft, pipes and void requests as a list) and checks where pipes go through walls and floors.
+
 ## Blender scene
 
 [blender/](blender/README.md): the example house in Blender on a survey plus the public

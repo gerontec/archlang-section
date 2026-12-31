@@ -1,0 +1,11 @@
+{
+  "name": "archlang-ifc",
+  "private": true,
+  "description": "IFC4 export and import for ArchLang plans (reads the plan through archlang-3d)",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@chanmeng666/archlang": "^1.86.0",
+    "@chanmeng666/archlang-3d": "^0.20.3"
+  }
+}
