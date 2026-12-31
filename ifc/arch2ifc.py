@@ -89,7 +89,7 @@ class Writer:
         self.name = self.scene["meta"].get("name") or "Plan"
         self.info = {i["level"]: i for i in data["info"]}
         self.f = ifcopenshell.file(schema="IFC4")
-        self.contained, self.materials, self.used = {}, {}, set()
+        self.contained, self.materials, self.used, self.segments = {}, {}, set(), {}
         self.setup()
 
     # --- small helpers -------------------------------------------------------------------------------------------
@@ -239,6 +239,7 @@ class Writer:
         for k, (axis, area) in enumerate(pieces, 1):
             wid = w["id"] if len(pieces) == 1 else f"{w['id']}#{k}"
             key = ("wall", level, wid)
+            here = self.segments.setdefault((level, w["id"]), [])
             if axis:
                 (ax, ay), (bx, by) = axis
                 length = math.dist(*axis)
@@ -250,6 +251,7 @@ class Writer:
             flat = [Polygon([local(*c) for c in p.exterior.coords], [[local(*c) for c in r.coords] for r in p.interiors]) for p in parts_of(area)]
             common = dict(GlobalId=self.guid(*key), Name=wid, ObjectType=w["category"], Tag=wid, ObjectPlacement=self.place(storey.ObjectPlacement, (ax, ay, 0), (ux, uy)),
                           Representation=self.shape([self.extrusion(p, 0, h) for p in flat], "SweptSolid", line))
+            here.append((common["GlobalId"], area))
             exterior = w["category"] == "exterior"
             if w["category"] == "chimney":
                 product = self.e("IfcChimney", PredefinedType="NOTDEFINED", **common)

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Where do the pipes of a list go through the building?
 
-    python3 check_services.py plan.arch plumbing.jsonl [--min-fall 2]
+    python3 check_services.py plan.arch plumbing.jsonl [--min-fall 2] [--answers answered.bcf]
 
 Each segment is followed through walls and floors. A crossing is "open" (the plan has an opening or void there), "existing"
 (the pipe is there already: status "existing" or "Bestand"), "requested" (a void_request covers it) or "missing" (exit code 1). Walls of category `vorwand` or `prewall` are made for pipes and do
-not count. A request answers nothing by itself: structure and timber still decide.
+not count. A request answers nothing by itself: structure and timber decide, in the BCF file ask.py writes. With --answers a
+requested crossing becomes "approved" or "rejected" (exit code 1).
 """
 import argparse
 import json
@@ -14,6 +15,7 @@ import sys
 from pathlib import Path
 
 import arch2ifc
+import bcf_file
 from lang import add_option, t
 from shapely.geometry import LineString, Point
 
@@ -50,9 +52,9 @@ def check(data, rows):
     levels = building(data)
     base = {l["level"]: l["z"] for l in levels}
     up = lambda r, p: (p[0], -p[1], p[2] + base[r["level"]])
-    requests = [(r["id"], *map(lambda c: (min(c), max(c)), zip(up(r, r["min"]), up(r, r["max"])))) for r in rows if r["type"] == "void_request"]
+    requests = [(i, *map(lambda c: (min(c), max(c)), zip(up(r, r["min"]), up(r, r["max"])))) for i, r in enumerate(rows) if r["type"] == "void_request"]
     found = []
-    for r in rows:
+    for row, r in enumerate(rows):
         if "from" not in r:
             continue
         a, b = up(r, r["from"]), up(r, r["to"])
@@ -65,15 +67,16 @@ def check(data, rows):
             # the middle of the crossing decides, with room for the pipe across its direction
             m = ps[len(ps) // 2]
             u = [abs(q - p) / length for p, q in zip(a, b)]
-            for name, *box in requests:
+            for index, *box in requests:
                 if all(lo - 1 <= c - radius * math.sqrt(max(0, 1 - k * k)) and c + radius * math.sqrt(max(0, 1 - k * k)) <= hi + 1 for c, k, (lo, hi) in zip(m, u, box)):
-                    return name
+                    return index
             return None
 
-        def add(kind, what, ps, opened=None):
-            name = asked(ps)
-            found.append({"id": r["id"], "kind": kind, "through": what, "level": r["level"], "length": round(math.dist(ps[0], ps[-1])), "at": [round(ps[len(ps) // 2][0]), round(-ps[len(ps) // 2][1]), round(ps[len(ps) // 2][2] - base[r["level"]])],
-                          "state": "open" if opened else "existing" if str(r.get("status", "")).lower().startswith(("existing", "bestand")) else "requested" if name else "missing", "by": opened or name})
+        def add(kind, what, ps, storey, opened=None):
+            index = asked(ps)
+            name = None if index is None else rows[index]["id"]
+            found.append({"id": r["id"], "kind": kind, "through": what, "level": r["level"], "storey": storey, "row": row, "request": index, "length": round(math.dist(ps[0], ps[-1])), "at": [round(ps[len(ps) // 2][0]), round(-ps[len(ps) // 2][1]), round(ps[len(ps) // 2][2] - base[r["level"]])],
+                          "state": "open" if opened else "existing" if str(r.get("status", "")).lower().startswith(("existing", "bestand")) else "requested" if index is not None else "missing", "by": opened or name})
 
         path = LineString([a[:2], b[:2]]) if math.dist(a[:2], b[:2]) > 1 else Point(a[:2])
         for l in levels:
@@ -88,15 +91,26 @@ def check(data, rows):
                     elif run:
                         m = run[len(run) // 2]
                         gap = next((c[0] for c in cuts if c[1].buffer(1).contains(Point(m[:2])) and c[2] <= m[2] - radius and m[2] + radius <= c[3]), None)
-                        add("wall", wid, run, gap)
+                        add("wall", wid, run, l["level"], gap)
                         run = []
             if min(a[2], b[2]) < l["z"] - 1 and max(a[2], b[2]) > l["z"] + 1:
                 f = (l["z"] - a[2]) / (b[2] - a[2])
                 m = tuple(p + (q - p) * f for p, q in zip(a, b))
                 spot = Point(m[:2]).buffer(radius)
                 if l["slab"].intersects(spot):
-                    add("floor", t(f"floor of level {l['level']}", f"Decke unter Geschoss {l['level']}"), [m], next((i for i, v in l["voids"] if v.buffer(1).contains(spot)), None))
+                    add("floor", t(f"floor of level {l['level']}", f"Decke unter Geschoss {l['level']}"), [m], l["level"], next((i for i, v in l["voids"] if v.buffer(1).contains(spot)), None))
     return found
+
+
+def decide(found, rows, plan, answers):
+    """Put the decisions on the requested crossings; return the topics that fit no request any more."""
+    for f in found:
+        if f["state"] == "requested":
+            a = answers.get(bcf_file.request_key(plan, rows[f["request"]]), {})
+            f["state"] = a.get("decision") or "requested"
+            f["answer"] = a or None
+    current = {bcf_file.request_key(plan, r) for r in rows if r["type"] == "void_request"}
+    return [a for g, a in answers.items() if g not in current and a["decision"]]
 
 
 def falls(rows, least):
@@ -111,28 +125,42 @@ def falls(rows, least):
     return out
 
 
+def said(answer):
+    if not answer:
+        return ""
+    parts = [" ".join(filter(None, (answer["by"], answer["date"]))) if answer["decision"] else "", answer["comment"].replace("\n", " ")]
+    if answer["unclear"]:
+        parts.append(t("status and comment disagree", "Status und Kommentar widersprechen sich"))
+    return "".join(f"; {p}" for p in parts if p)
+
+
 def main():
     ap = argparse.ArgumentParser(description=t("Find where pipes go through walls and floors", "Finden, wo Leitungen durch Wände und Decken gehen"))
     ap.add_argument("plan")
     ap.add_argument("services")
     ap.add_argument("--min-fall", type=float, help=t("also list pipes with less fall, per cent (`from` is upstream)", "auch Rohre mit weniger Gefälle nennen, Prozent (`from` liegt oben)"))
+    ap.add_argument("--answers", nargs="+", default=[], metavar="BCF", help=t("BCF files with the decisions; one rejection rejects, an approval needs every file that asks", "BCF-Dateien mit den Entscheidungen; eine Ablehnung genügt, eine Freigabe braucht jede Datei, die danach fragt"))
     ap.add_argument("--json", action="store_true")
     add_option(ap)
     a = ap.parse_args()
     rows = [json.loads(s) for s in Path(a.services).read_text(encoding="utf-8").splitlines() if s.strip()]
-    found = check(arch2ifc.facts(a.plan), rows)
+    data = arch2ifc.facts(a.plan)
+    found = check(data, rows)
+    stale = decide(found, rows, data["scene"]["meta"].get("name") or "Plan", bcf_file.merge(map(bcf_file.read, a.answers)))
     if a.json:
         print(json.dumps(found, ensure_ascii=False, indent=1))
     else:
-        words = {"open": t("open", "offen im Plan"), "existing": t("existing pipe", "Bestand"), "requested": t("requested", "angefragt"), "missing": t("MISSING", "FEHLT")}
+        words = {"open": t("open", "offen im Plan"), "existing": t("existing pipe", "Bestand"), "requested": t("requested", "angefragt"), "approved": t("approved", "freigegeben"), "rejected": t("REJECTED", "ABGELEHNT"), "missing": t("MISSING", "FEHLT")}
         for f in found:
             what = f["through"] if f["kind"] == "floor" else t(f"wall {f['through']}", f"Wand {f['through']}")
-            print(f"{f['id']:<16} {what:<26} {t('at', 'bei')} {f['at']}  {words[f['state']]}" + (f" ({f['by']})" if f["by"] else ""))
+            print(f"{f['id']:<16} {what:<26} {t('at', 'bei')} {f['at']}  {words[f['state']]}" + (f" ({f['by']})" if f["by"] else "") + said(f.get("answer")))
         for pid, fall in falls(rows, a.min_fall) if a.min_fall else []:
             print(t(f"{pid}: fall {fall} %", f"{pid}: Gefälle {fall} %"))
+        for s in stale:
+            print(t(f"answer no longer fits: {s['title']} (request changed or gone, ask again)", f"Antwort passt nicht mehr: {s['title']} (Anfrage geändert oder weg, neu fragen)"))
         lost = sum(f["state"] == "missing" for f in found)
         print(t(f"{len(found)} crossings, {lost} without an opening or a request", f"{len(found)} Durchdringungen, {lost} ohne Öffnung oder Anfrage"))
-    sys.exit(any(f["state"] == "missing" for f in found))
+    sys.exit(any(f["state"] in ("missing", "rejected") for f in found))
 
 
 if __name__ == "__main__":

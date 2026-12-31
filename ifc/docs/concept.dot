@@ -21,7 +21,7 @@ digraph concept {
   work   [pos="540,450", width=3.0, height=0.95, label=<<b>Plan their own trade in 3D</b><br/>each in their own software,<br/>same origin and storeys>]
   view   [pos="570,275", label=<<b>All models overlaid in 3D</b><br/>any IFC viewer>]
   check  [pos="190,135", label=<<b>Check every crossing</b><br/>open, existing, requested, MISSING>]
-  decide [pos="570,135", label=<<b>Structure and timber decide</b><br/>approve or reject each void>, style="rounded,filled,dashed"]
+  decide [pos="570,135", label=<<b>Structure and timber decide</b><br/>approve or reject each void, by BCF>]
   node [shape=note, style=filled]
   house  [pos="570,632", label=<<b>house.ifc</b><br/>the whole building, IFC4>]
   part   [pos="190,450", label=<<b>plumbing.ifc, electrics.ifc, ...</b><br/>own trade and void requests only>]
@@ -44,7 +44,7 @@ digraph concept {
   view:s -> decide:n
   edge [color="#1d4ed8", penwidth=2.2]
   decide:s -> L0 [dir=none]  L0 -> L1 [dir=none]  L1 -> L2 [dir=none]  L2 -> plan:w
-  edge [color="#c2410c", penwidth=1.5, style=dashed]
+  edge [color="#c2410c", penwidth=2.2]
   decide:e -> R1 [dir=none]  R1 -> R2 [dir=none]  R2 -> work:e
 
   // what happens on the way
@@ -54,7 +54,8 @@ digraph concept {
   t3 [pos="376,463", label="IFC export"]
   t4 [pos="160,364", label=<<font face="Courier">import</font>>]
   t5 [pos="160,205", label=<<font face="Courier">check</font>>]
+  t9 [pos="380,148", label=<<font face="Courier">ask</font>>]
   t6 [pos="330,48",  label="approved: the architect changes the plan, element ids stay the same", fontcolor="#1d4ed8", fontsize=12]
-  t7 [pos="822,300", label="rejected\nor question:\nanswer\nby BCF", fontcolor="#c2410c", fontsize=12]
-  t8 [pos="390,8",   label="Dashed: planned, not built yet.   export, import, check: commands of archlang-ifc.   Nobody edits anybody else's file.", fontcolor="#475569"]
+  t7 [pos="822,300", label="rejected\nor missing:\nplan again", fontcolor="#c2410c", fontsize=12]
+  t8 [pos="390,8",   label="export, import, check, ask: commands of archlang-ifc.   Nobody edits anybody else's file.", fontcolor="#475569"]
 }

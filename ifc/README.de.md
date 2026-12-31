@@ -11,6 +11,8 @@ pip install ifcopenshell shapely numpy
 archlang-ifc export haus.arch -o haus.ifc   # Plan hinausgeben
 archlang-ifc import sanitaer.ifc --services sanitaer.jsonl   # Planung eines Fachplaners einlesen
 archlang-ifc check haus.arch sanitaer.jsonl --min-fall 2   # Durchdringungen und Gefälle prüfen
+archlang-ifc ask haus.arch sanitaer.jsonl -o anfragen.bcf   # Durchbrüche, über die Statik und Holzbau entscheiden
+archlang-ifc check haus.arch sanitaer.jsonl --answers beantwortet.bcf   # mit deren Entscheidungen
 archlang-ifc services haus.arch sanitaer.jsonl -o entwurf.ifc   # Leitungsliste als IFC-Teilmodell
 archlang-ifc import architekt.ifc -o entwurf.arch   # fremdes Gebäude als Entwurf
 archlang-ifc import irgendwas.ifc --report   # nur zählen, was drinsteht
@@ -18,7 +20,7 @@ archlang-ifc import irgendwas.ifc --report   # nur zählen, was drinsteht
 
 Die Werkzeuge sind in Python (IfcOpenShell) und Node (ArchLang) geschrieben; das npm-Paket bringt einen Befehl für beides mit.
 
-Aus einer Kopie des Repositorys lassen sich die `.py`-Dateien auch direkt starten: `arch2ifc.py` (export), `ifc2arch.py` (import), `services2ifc.py` (services), `check_services.py` (check). Ein anderes Python, etwa aus einer virtuellen Umgebung: `ARCHLANG_PYTHON=/pfad/zum/venv/bin/python`.
+Aus einer Kopie des Repositorys lassen sich die `.py`-Dateien auch direkt starten: `arch2ifc.py` (export), `ifc2arch.py` (import), `services2ifc.py` (services), `check_services.py` (check), `ask.py` (ask). Ein anderes Python, etwa aus einer virtuellen Umgebung: `ARCHLANG_PYTHON=/pfad/zum/venv/bin/python`.
 
 Meldungen auf Deutsch oder Englisch: `--lang de|en`, sonst nach der Systemsprache.
 
@@ -41,7 +43,7 @@ Ein Programm für alle wird es nicht geben. Gebraucht wird eine gemeinsame Sprac
 
 Eine IFC-Datei enthält keine Striche, sondern Bauteile: Eine Wand weiß, dass sie eine Wand ist, in welchem Geschoss sie steht und welche Öffnung in ihr sitzt. Jedes Bauteil hat eine weltweit eindeutige Kennung, die `GlobalId`. Die Datei ist Text nach ISO 10303-21 (STEP).
 
-Zwei Nachbarnormen von buildingSMART gehören zum Ablauf, sind hier aber **noch nicht eingebaut**: **BCF** transportiert Rückfragen zu einem Bauteil samt Kamerablick, **IDS** beschreibt prüfbar, welche Angaben eine Lieferung enthalten muss.
+Zwei Nachbarnormen von buildingSMART gehören zum Ablauf. **BCF** transportiert Rückfragen zu einem Bauteil samt Kamerablick: Geschrieben wird 2.1, gelesen werden 2.1 und 3.0. **IDS** beschreibt prüfbar, welche Angaben eine Lieferung enthalten muss; das ist **noch nicht eingebaut**.
 
 ## Rückkopplung: So kommt die Fachplanung zurück
 
@@ -59,7 +61,7 @@ Zwei Nachbarnormen von buildingSMART gehören zum Ablauf, sind hier aber **noch 
 | 4. Ansehen | alle | Modelle übereinander in 3D | jeder IFC-Betrachter, der mehrere Modelle lädt |
 | 5. Einlesen | Architekt | Leitungen und Anfragen als Liste mit Maßen in Plankoordinaten | ✅ |
 | 6. Prüfen | Programm | Leitung gegen Wand und Decke, fehlende Durchbrüche, Gefälle | ✅ |
-| 7. Entscheiden | Statik, Holzbau | Freigabe oder Ablehnung je Anfrage, Antwort per BCF | geplant |
+| 7. Entscheiden | Statik, Holzbau | Freigabe oder Ablehnung je Anfrage in der BCF-Datei | ✅ Frage und Antwort |
 | 8. Nächste Runde | Architekt | Plan ändern, neu hinausgeben | ✅ Kennungen bleiben gleich |
 
 **Warum Schritt 8 wichtig ist:** Die `GlobalId` wird aus Planname, Geschoss und Bauteil-ID gebildet. Dieselbe Wand behält sie in jeder Ausgabe, und das Programm des Fachplaners kann erkennen, was neu, geändert oder entfallen ist. Dafür brauchen Wände und Türen im Plan ein eigenes `id=`; automatisch vergebene Namen können sich verschieben. Der Planname darf sich ebenfalls nicht ändern.
@@ -78,6 +80,25 @@ Dusche    Wand t1                  bei [3521, 7800, 2300]  FEHLT
 *Offen* heißt: Der Plan hat dort schon eine Öffnung. *Angefragt*: Der Fachplaner hat den Durchbruch vorgeschlagen, entschieden ist noch nichts. *Bestand*: Das Rohr liegt schon (`"status": "Bestand"`). *FEHLT*: Leitung durch die Wand, aber keine Anfrage; das Programm endet dann mit Fehlercode 1. Wände der Kategorie `vorwand` sind für Leitungen gemacht und zählen nicht.
 
 Nicht geprüft werden Leitung gegen Leitung, Möbel, Treppen, Träger und Stützen. **Ein Unterzug, der nicht im Plan steht, wird nicht gefunden.**
+
+### Wer entscheidet, und wie die Antwort zurückkommt
+
+`ask` schreibt eine [BCF-Datei](https://technical.buildingsmart.org/standards/bcf/) mit einem Thema je Durchbruchsanfrage. Man lädt sie zusammen mit den IFC-Dateien in ein Programm, das BCF liest: Jedes Thema stellt die Kamera vor die Durchdringung und wählt Rohr, Anfrage und Wand oder Decke aus. Auch ein Rohr ohne Anfrage wird ein Thema, für seinen Fachplaner.
+
+Wer entscheidet, setzt den Status des Themas auf `Approved` (freigegeben) oder `Rejected` (abgelehnt). Kennt das Programm beides nicht, genügt ein Kommentar nur mit diesem Wort. Danach weiß die Prüfung Bescheid:
+
+```
+$ archlang-ifc check haus.arch sanitaer.jsonl --answers beantwortet.bcf
+Spuele    Wand kz                  bei [7052, 5650, 485]   freigegeben (D1); Statiker 2026-02-03; nur mit Hülse
+Dusche    Wand t1                  bei [3521, 7800, 2300]  ABGELEHNT (D3); Statiker 2026-02-03; Träger darüber
+```
+
+- **Nichts gilt aus Versehen als freigegeben.** `Closed` oder „freigegeben, wenn verschoben“ ist keine Entscheidung. Widersprechen sich Status und Kommentar, bleibt die Anfrage offen.
+- **Eine Freigabe gilt nur für genau diesen Kasten.** Verschiebt oder ändert der Fachplaner die Anfrage, muss neu gefragt werden; die Prüfung meldet, dass die alte Antwort nicht mehr passt.
+- **Mehrere Büros:** alle Dateien bei `--answers` angeben. Eine Ablehnung genügt, eine Freigabe braucht jede Datei, die nach dem Durchbruch fragt.
+- `ask ... --answers beantwortet.bcf` lässt weg, was schon entschieden ist.
+- Das Programm prüft nicht, wer geantwortet hat. Der Name ist der, den das andere Programm in die Datei geschrieben hat.
+- Den freigegebenen Durchbruch zeichnet der Architekt noch in den Plan ein; danach ist die Durchdringung *offen*.
 
 ### Eine Zeile der Liste
 
@@ -111,6 +132,6 @@ Zu beachten:
 python3 -m unittest discover -s tests
 ```
 
-Geprüft werden Rundlauf (Wandflächen, Öffnungen mit Anschlag, Räume), Wandvolumen, IFC-Schema, gleichbleibende Kennungen, das Einlesen eines Sanitärmodells in IFC 2x3 und IFC4, der Weg Liste → IFC → Liste und die Prüfung der Durchdringungen. Mit der Software von Fachplanern ist das Modul noch nicht erprobt.
+Geprüft werden Rundlauf (Wandflächen, Öffnungen mit Anschlag, Räume), Wandvolumen, IFC-Schema, gleichbleibende Kennungen, das Einlesen eines Sanitärmodells in IFC 2x3 und IFC4, der Weg Liste → IFC → Liste, die Prüfung der Durchdringungen sowie Fragen und Antworten per BCF. Die BCF-Dateien sind außerdem gegen die offiziellen Schemas 2.1 geprüft und mit einer unabhängigen Bibliothek gelesen. Mit der Software von Fachplanern ist das Modul noch nicht erprobt.
 
 Eigenständiges Paket, nicht Teil von ArchLang. Es prüft keine Normen und ersetzt keinen Fachplaner. MIT-Lizenz.

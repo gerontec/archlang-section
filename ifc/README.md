@@ -11,6 +11,8 @@ pip install ifcopenshell shapely numpy
 archlang-ifc export house.arch -o house.ifc   # hand the plan out
 archlang-ifc import plumber.ifc --services plumber.jsonl   # read a planner's work back
 archlang-ifc check house.arch plumber.jsonl --min-fall 2   # check crossings and fall
+archlang-ifc ask house.arch plumber.jsonl -o requests.bcf   # void requests for structure and timber to decide
+archlang-ifc check house.arch plumber.jsonl --answers answered.bcf   # with their decisions
 archlang-ifc services house.arch plumber.jsonl -o draft.ifc   # a pipe list as an IFC discipline model
 archlang-ifc import architect.ifc -o draft.arch   # someone else's building as a draft
 archlang-ifc import any.ifc --report   # only count what is inside
@@ -18,7 +20,7 @@ archlang-ifc import any.ifc --report   # only count what is inside
 
 The tools are Python (IfcOpenShell) and Node (ArchLang); the npm package brings one command for both.
 
-From a checkout of the repository, run the `.py` files directly instead: `arch2ifc.py` (export), `ifc2arch.py` (import), `services2ifc.py` (services), `check_services.py` (check). Another Python, for example from a virtual environment: `ARCHLANG_PYTHON=/path/to/venv/bin/python`.
+From a checkout of the repository, run the `.py` files directly instead: `arch2ifc.py` (export), `ifc2arch.py` (import), `services2ifc.py` (services), `check_services.py` (check), `ask.py` (ask). Another Python, for example from a virtual environment: `ARCHLANG_PYTHON=/path/to/venv/bin/python`.
 
 Messages in English or German: `--lang en|de`, otherwise from the system language.
 
@@ -41,7 +43,7 @@ There will not be one program for all of them. What is needed is a common langua
 
 An IFC file holds building elements, not lines: a wall knows that it is a wall, which storey it stands in and which opening sits in it. Every element has a globally unique identifier, the `GlobalId`. The file is text according to ISO 10303-21 (STEP).
 
-Two companion standards from buildingSMART belong to the workflow but are **not built in yet**: **BCF** carries questions about an element together with the camera view, and **IDS** states in checkable form what a delivery must contain.
+Two companion standards from buildingSMART belong to the workflow. **BCF** carries questions about an element together with the camera view: 2.1 is written, 2.1 and 3.0 are read. **IDS** states in checkable form what a delivery must contain; it is **not built in yet**.
 
 ## Feedback: how the planners' work comes back
 
@@ -59,7 +61,7 @@ Two companion standards from buildingSMART belong to the workflow but are **not 
 | 4. Look | everyone | the models overlaid in 3D | any IFC viewer that loads several models |
 | 5. Read in | architect | pipes and requests as a list, measured in plan coordinates | ✅ |
 | 6. Check | program | pipe against wall and floor, missing voids, fall | ✅ |
-| 7. Decide | structure, timber | approve or reject each request, answer by BCF | planned |
+| 7. Decide | structure, timber | approve or reject each request in the BCF file | ✅ question and answer |
 | 8. Next round | architect | change the plan, hand it out again | ✅ identifiers stay |
 
 **Why step 8 matters:** the `GlobalId` is made from the plan's name, the storey and the element's id. The same wall keeps it in every issue, so the planner's program can tell what is new, changed or gone. For that, walls and doors need an `id=` of their own in the plan; names given automatically can shift. The plan's name must stay the same too.
@@ -78,6 +80,25 @@ Shower    wall t1            at [3521, 7800, 2300]  MISSING
 *Open*: the plan already has an opening there. *Requested*: the planner proposed the void; nothing is decided yet. *Existing*: the pipe is already in place (`"status": "existing"`). *MISSING*: a pipe through the wall without a request; the program then ends with exit code 1. Walls of category `prewall` (or `vorwand`) are made for pipes and do not count.
 
 Not checked: pipe against pipe, furniture, stairs, beams and columns. **A beam that is not in the plan is not found.**
+
+### Who decides, and how the answer comes back
+
+`ask` writes a [BCF](https://technical.buildingsmart.org/standards/bcf/) file with one topic per void request. Load it beside the IFC files in a program that reads BCF: each topic brings a camera in front of the crossing and selects the pipe, the request and the wall or floor. A pipe without a request becomes a topic too, for its planner.
+
+Whoever decides sets the topic's status to `Approved` or `Rejected`. If the program has neither, a comment of just that word does. Then the check knows:
+
+```
+$ archlang-ifc check house.arch plumber.jsonl --answers answered.bcf
+Sink      wall kz            at [7052, 5650, 485]   approved (D1); Engineer 2026-02-03; only with a sleeve
+Shower    wall t1            at [3521, 7800, 2300]  REJECTED (D3); Engineer 2026-02-03; beam above
+```
+
+- **Nothing is approved by accident.** `Closed` or "approved if moved" is no decision. If status and comment disagree, the request stays open.
+- **An approval covers this box only.** If the planner moves or resizes the request, it has to be asked again; the check says that the old answer no longer fits.
+- **Several offices:** give all their files to `--answers`. One rejection rejects; an approval needs every file that asks about the void.
+- `ask ... --answers answered.bcf` leaves out what is decided already.
+- The program does not check who answered. The name in the file is what the other program wrote there.
+- The approved void still has to be drawn in the plan by the architect; after that the crossing is *open*.
 
 ### One line of the list
 
@@ -111,6 +132,6 @@ Please note:
 python3 -m unittest discover -s tests
 ```
 
-Covers the round trip (wall areas, openings with their swing, rooms), wall volume, the IFC schema, stable identifiers, reading a plumbing model in IFC 2x3 and IFC4, the way list → IFC → list, and the check of crossings. The module has not been tried with planners' own software yet.
+Covers the round trip (wall areas, openings with their swing, rooms), wall volume, the IFC schema, stable identifiers, reading a plumbing model in IFC 2x3 and IFC4, the way list → IFC → list, the check of crossings, and BCF questions and answers. The BCF files were also checked against the official 2.1 schemas and read with an independent library. The module has not been tried with planners' own software yet.
 
 An independent package, not part of ArchLang. It checks no compliance with any code or standard and replaces no planner. MIT licence.

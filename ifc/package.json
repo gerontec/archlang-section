@@ -1,8 +1,8 @@
 {
   "name": "archlang-ifc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "IFC4 export and import for ArchLang plans: hand a plan to other building software, read planners' pipes and void requests back, and check where they go through walls and floors (needs Python with IfcOpenShell)",
-  "keywords": ["archlang", "ifc", "ifc4", "bim", "openbim", "floor-plan", "ifcopenshell", "mep", "plumbing", "provision-for-void"],
+  "keywords": ["archlang", "ifc", "ifc4", "bim", "openbim", "floor-plan", "ifcopenshell", "mep", "plumbing", "provision-for-void", "bcf"],
   "license": "MIT",
   "author": "gerontec",
   "repository": { "type": "git", "url": "git+https://github.com/gerontec/archlang-section.git", "directory": "ifc" },
@@ -10,7 +10,7 @@
   "bugs": "https://github.com/gerontec/archlang-section/issues",
   "type": "module",
   "bin": { "archlang-ifc": "cli.js" },
-  "files": ["cli.js", "arch_facts.mjs", "arch2ifc.py", "ifc2arch.py", "services2ifc.py", "check_services.py", "lang.py", "requirements.txt", "README.md", "README.de.md", "LICENSE"],
+  "files": ["cli.js", "arch_facts.mjs", "arch2ifc.py", "ifc2arch.py", "services2ifc.py", "check_services.py", "ask.py", "bcf_file.py", "lang.py", "requirements.txt", "README.md", "README.de.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "scripts": { "test": "python3 -m unittest discover -s tests -v" },
   "dependencies": {

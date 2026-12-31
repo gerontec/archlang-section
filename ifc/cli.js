@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const TOOLS = { export: "arch2ifc.py", import: "ifc2arch.py", services: "services2ifc.py", check: "check_services.py" };
+const TOOLS = { export: "arch2ifc.py", import: "ifc2arch.py", services: "services2ifc.py", check: "check_services.py", ask: "ask.py" };
 const args = process.argv.slice(2);
 const at = args.indexOf("--lang");
 const word = at >= 0 ? args[at + 1] : (args.find((a) => a.startsWith("--lang=")) ?? "").slice(7);
@@ -20,6 +20,8 @@ const usage = t(
   archlang-ifc import plumber.ifc --services plumber.jsonl
   archlang-ifc import architect.ifc -o draft.arch
   archlang-ifc check plan.arch plumber.jsonl --min-fall 2
+  archlang-ifc ask plan.arch plumber.jsonl -o requests.bcf
+  archlang-ifc check plan.arch plumber.jsonl --answers answered.bcf
   archlang-ifc services plan.arch plumber.jsonl -o draft.ifc
 
   archlang-ifc <command> --help      --lang en|de
@@ -30,6 +32,8 @@ const usage = t(
   archlang-ifc import sanitaer.ifc --services sanitaer.jsonl
   archlang-ifc import architekt.ifc -o entwurf.arch
   archlang-ifc check haus.arch sanitaer.jsonl --min-fall 2
+  archlang-ifc ask haus.arch sanitaer.jsonl -o anfragen.bcf
+  archlang-ifc check haus.arch sanitaer.jsonl --answers beantwortet.bcf
   archlang-ifc services haus.arch sanitaer.jsonl -o entwurf.ifc
 
   archlang-ifc <Befehl> --help       --lang en|de

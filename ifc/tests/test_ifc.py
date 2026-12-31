@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -19,6 +20,8 @@ import numpy as np
 from shapely.ops import unary_union
 
 import arch2ifc
+import ask
+import bcf_file
 import check_services
 import ifc2arch
 import services2ifc
@@ -225,6 +228,84 @@ class PlannerReturns(unittest.TestCase):
 
     def test_ifc2x3(self):
         self.check("IFC2X3")
+
+
+class Decisions(unittest.TestCase):
+    """Requests go out as BCF, the answers come back in the check."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "h.arch").write_text(HOUSE, encoding="utf-8")
+        self.data = arch2ifc.facts(self.tmp / "h.arch")
+        level = self.data["scene"]["levels"][0]["level"]
+        pipe = lambda i, y: {"id": i, "type": "pipe", "level": level, "system": "S", "from": [3000, y, 500], "to": [4000, y, 480], "diameter": 50}
+        void = lambda i, y: {"id": i, "type": "void_request", "level": level, "min": [3450, y - 50, 430], "max": [3550, y + 50, 560]}
+        self.rows = [pipe("sink", 2000), pipe("bath", 2300), pipe("lost", 1700), void("V1", 2000), void("V2", 2300)]
+        self.bcf = self.tmp / "ask.bcf"
+        self.topics = self.ask(self.rows)
+
+    def ask(self, rows, answers=None):
+        topics = ask.Asker(self.data, rows, "S").topics(answers or {})
+        bcf_file.write(self.bcf, "Notes", topics, "tester", "2026-01-02T03:04:05Z")
+        return topics
+
+    def answer(self, edits):
+        """What the engineer's program does: same topics, another status or a comment."""
+        out = self.tmp / "answered.bcf"
+        with zipfile.ZipFile(self.bcf) as a, zipfile.ZipFile(out, "w") as b:
+            for n in a.namelist():
+                s = a.read(n).decode()
+                for topic in self.topics:
+                    status, comment = edits.get(topic["title"][:2], (None, None))
+                    if n == f"{topic['guid']}/markup.bcf":
+                        s = s.replace('TopicStatus="Open"', f'TopicStatus="{status or "Open"}"')
+                        if status:
+                            s = s.replace("<Description>", "<ModifiedDate>2026-02-03T00:00:00Z</ModifiedDate><ModifiedAuthor>engineer</ModifiedAuthor><Description>")
+                        if comment:
+                            s = s.replace("<Viewpoints", f'<Comment Guid="{bcf_file.key(n)}"><Date>2026-02-04T00:00:00Z</Date><Author>engineer</Author><Comment>{comment}</Comment></Comment><Viewpoints')
+                b.writestr(n, s)
+        return bcf_file.read(out)
+
+    def states(self, rows, answers):
+        found = check_services.check(self.data, rows)
+        stale = check_services.decide(found, rows, "Notes", answers)
+        return {f["id"]: f["state"] for f in found}, [s["title"][:2] for s in stale]
+
+    def test_topics(self):
+        self.assertEqual([p["type"] for p in self.topics], ["Void request", "Void request", "Missing void"])
+        house = {e.GlobalId: e for e in arch2ifc.Writer(self.data).run().by_type("IfcElement")}
+        trade = {e.GlobalId: e for e in services2ifc.Services(self.data, self.rows, "S").run().by_type("IfcElement")}
+        names = [sorted((house.get(g) or trade[g]).Name for g in p["components"]) for p in self.topics]
+        self.assertEqual(names, [["V1", "mid", "sink"], ["V2", "bath", "mid"], ["lost", "mid"]])
+        eye, way, up = map(np.array, self.topics[0]["camera"])
+        np.testing.assert_allclose(eye + 1.8 * way, [3.5, -2.0, 0.495], atol=1e-6)  # IFC axes, metres
+        self.assertAlmostEqual(float(way @ up), 0)
+        self.assertGreater(up[2], 0)
+        self.assertEqual({a["decision"] for a in bcf_file.read(self.bcf).values()}, {None})
+
+    def test_answers(self):
+        self.assertEqual(self.states(self.rows, {}), ({"sink": "requested", "bath": "requested", "lost": "missing"}, []))
+        said = self.answer({"V1": ("Approved", "only with a sleeve"), "V2": (None, "Abgelehnt.")})
+        self.assertEqual(self.states(self.rows, said)[0], {"sink": "approved", "bath": "rejected", "lost": "missing"})
+        first = said[self.topics[0]["guid"]]
+        self.assertEqual((first["by"], first["date"], first["comment"]), ("engineer", "2026-02-03", "only with a sleeve"))
+        self.assertEqual([p["title"][:4] for p in self.ask(self.rows, said)], ["lost"])  # decided: not asked again
+
+    def test_only_a_clear_word_decides(self):
+        for status, comment in (("Closed", None), (None, "not approved"), (None, "approved if moved"), ("Approved", "rejected")):
+            self.assertEqual(self.states(self.rows, self.answer({"V1": (status, comment)}))[0]["sink"], "requested", (status, comment))
+
+    def test_moved_request_loses_its_approval(self):
+        said = self.answer({"V1": ("Approved", None)})
+        moved = json.loads(json.dumps(self.rows))
+        moved[3]["max"][2] += 40
+        states, stale = self.states(moved, said)
+        self.assertEqual((states["sink"], stale), ("requested", ["V1"]))
+
+    def test_several_offices(self):
+        yes, no, quiet = self.answer({"V1": ("Approved", None)}), self.answer({"V1": ("Rejected", None)}), self.answer({})
+        for files, state in (((yes, yes), "approved"), ((yes, no), "rejected"), ((no, yes), "rejected"), ((yes, quiet), "requested"), ((quiet, yes), "requested")):
+            self.assertEqual(self.states(self.rows, bcf_file.merge(files))[0]["sink"], state)
 
 
 if __name__ == "__main__":
