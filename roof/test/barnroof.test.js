@@ -55,8 +55,9 @@ test("eaves boarding: rows from the cover width, along the slope to the wall's f
 });
 
 test("rafters notched over the ridge beam: its post is shorter than with rafters hung beside it", () => {
-  const h = (btlx) => planFrame(plan(), cfg({ posts: { plate: 1200 } }, { btlx })).design.posts.lines[0].height;
+  const des = (btlx) => planFrame(plan(), cfg({ posts: { plate: 1200 } }, { btlx })).design, h = (btlx) => des(btlx).posts.lines[0].height;
   const seat = h({ ridgeJoint: "birdsmouth", birdsmouth: { plate: 160 } });
-  assert.ok(Math.abs(seat - (1200 + (3400 + 80 - 120) * Math.tan((28 * Math.PI) / 180) - 280)) < 45);
+  const { b, h: d } = des({ ridgeJoint: "birdsmouth", birdsmouth: { plate: 160 } }).ridge.section;   // the section picked, not the one asked for
+  assert.ok(Math.abs(seat - (1200 + (3400 + 80 - b / 2) * Math.tan((28 * Math.PI) / 180) - d)) < 1);
   assert.ok(h(undefined) - seat > 100);
 });

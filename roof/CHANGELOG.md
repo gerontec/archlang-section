@@ -1,5 +1,13 @@
 # Release notes: archlang-roof
 
+## 0.20.1 (2026-12-31)
+
+**Posts under a ridge beam from 0.20.0 or earlier: check their length again.**
+
+- Fixed: the height of posts under a ridge beam was reckoned with the beam's width asked for, not the width picked. A beam picked wider made its
+  posts too long: by 21 mm at 240 instead of 160 and 28 degrees.
+- Python package 0.20.1 ([PyPI](https://pypi.org/project/archlang-roof/)): runs npm 0.20.1.
+
 ## 0.20.0 (2026-12-31)
 
 Gable roof: a purlin roof with wall plates and eaves boards, more of it read from the plan.

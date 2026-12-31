@@ -28,9 +28,9 @@ from pathlib import Path
 from typing import Any
 
 __all__ = ["roof", "Roof", "RoofError", "NPM_VERSION", "__version__"]
-__version__ = "0.20.0"
+__version__ = "0.20.1"
 #: the npm version npx fetches when nothing else is installed
-NPM_VERSION = "0.20.0"
+NPM_VERSION = "0.20.1"
 
 
 class RoofError(RuntimeError):

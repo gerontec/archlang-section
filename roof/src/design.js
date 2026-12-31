@@ -649,7 +649,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
     const posts = all.filter(post), walls = all.filter((x) => !post(x));
     const minPost = (b) => (pc.width ? [pc.width] : POST_SIZES.filter((x) => x >= b));
     const kmods = [KMOD[serviceClass].permanent, KMOD[serviceClass][env.snowDuration]];
-    const height = (sec) => (top - sec.h) / 1000;
+    const height = (sec) => ((typeof top === "function" ? top(sec.b) : top) - sec.h) / 1000;   // the ridge's top depends on the width picked
     const own = (s, L) => s * s * 1e-6 * L * POST_TIMBER.weight;
     const line = (sec, s, res, items, braces) => {
       const L = height(sec);
@@ -782,7 +782,7 @@ export function designRoof(frame, cfg, supports, sizes, pvSides = []) {
   // rises from the outer face of the one to that of the other, the notches being equally deep
   const ridgeTop = (b) => cfg.seat ? Math.min(...slopes.map((sl) => plateTop + (Math.abs(sl.xr - sl.xp) * 1000 + cfg.seat / 2 - b / 2) * tanOf(sl))) : Math.min(...slopes.map((sl) => plateTop + (Math.abs(sl.xr - sl.xp) * 1000 - b / 2) * tanOf(sl) + rafterSec.h / sl.cos));
   const ridgeFramed = framed("ridge beam", ridge, ridgeFor, sectionsUpTo(search?.ridge?.maxDepth ?? search?.maxDepth),
-    { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth }, mB, { G: qG, S: qS }, ridgePoints, ridgeTop(sizes.ridgeBeam.width), select);
+    { b: sizes.ridgeBeam.width, h: sizes.ridgeBeam.depth }, mB, { G: qG, S: qS }, ridgePoints, ridgeTop, select);
   if (!ridgeFramed.ok) notes.push({ code: "W_DESIGN_RIDGE", message: `no ridge beam in ${mB.name} up to ${RIDGE_WIDTHS.at(-1)} x ${RIDGE_DEPTHS.at(-1)} passes; more posts needed.` });
   const ridgeSec = ridgeFramed.sec, ridgeRes = ridgeFramed.res;
   const ridgeReactions = ridgeRes.reactions.map((r) => ({ ...r, design: GAMMA_G * r.G + GAMMA_Q * r.S }));
