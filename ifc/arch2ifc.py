@@ -18,6 +18,7 @@ from pathlib import Path
 import ifcopenshell
 import ifcopenshell.guid
 from lang import add_option, t
+from shapely import set_precision
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
@@ -63,6 +64,12 @@ def region(polygons):
 def parts_of(geometry, min_area=1.0):
     geoms = getattr(geometry, "geoms", [geometry])
     return [g for g in geoms if g.geom_type == "Polygon" and g.area > min_area]
+
+
+def tidy(polygon):
+    """Without the steps of a thousandth of a millimetre that splitting leaves at corners: fast geometry kernels
+    (Bonsai's default) do not cut openings into such a wall."""
+    return [g.simplify(0) for g in parts_of(set_precision(polygon, 0.01))]
 
 
 def split_wall(footprint, points, closed, thickness):
@@ -249,6 +256,7 @@ class Writer:
                 ax, ay, ux, uy, line = 0, 0, 1, 0, None
             local = lambda x, y, ax=ax, ay=ay, ux=ux, uy=uy: ((x - ax) * ux + (y - ay) * uy, -(x - ax) * uy + (y - ay) * ux)
             flat = [Polygon([local(*c) for c in p.exterior.coords], [[local(*c) for c in r.coords] for r in p.interiors]) for p in parts_of(area)]
+            flat = [g for p in flat for g in tidy(p)]
             common = dict(GlobalId=self.guid(*key), Name=wid, ObjectType=w["category"], Tag=wid, ObjectPlacement=self.place(storey.ObjectPlacement, (ax, ay, 0), (ux, uy)),
                           Representation=self.shape([self.extrusion(p, 0, h) for p in flat], "SweptSolid", line))
             here.append((common["GlobalId"], area))

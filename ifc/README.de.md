@@ -4,6 +4,12 @@
 
 Schreibt einen ArchLang-Plan als IFC4 und liest IFC-Dateien (2x3 und 4) zurück: das Gebäude als `.arch`-Entwurf, die Haustechnik als Liste. Prüft, wo Leitungen durch Wände und Decken gehen.
 
+> archlang-ifc ist ein eigenständiges Community-Paket. Es ist nicht Teil von ArchLang und wurde von den ArchLang-Betreuern nicht geprüft. Es prüft keine Normen und Vorschriften.
+
+![Ein zweigeschossiges Haus, als IFC4 exportiert und in Bonsai geöffnet: das ganze Haus, das Erdgeschoss und das Obergeschoss.](https://raw.githubusercontent.com/gerontec/archlang-section/main/ifc/docs/two-storey.png)
+
+*ArchLangs Beispiel [two-storey.arch](https://github.com/ChanMeng666/archlang/blob/main/examples/two-storey.arch), geschrieben mit `archlang-ifc export two-storey.arch -o two-storey.ifc`, geöffnet in Bonsai (Blender). Die Farben sind für das Bild ergänzt, die Datei enthält keine.*
+
 ```sh
 npm install -g archlang-ifc
 pip install ifcopenshell shapely numpy
@@ -152,4 +158,4 @@ python3 -m unittest discover -s tests
 
 Geprüft werden Rundlauf (Wandflächen, Öffnungen mit Anschlag, Räume), Wandvolumen, IFC-Schema, gleichbleibende Kennungen, das Einlesen eines Sanitärmodells in IFC 2x3 und IFC4, der Weg Liste → IFC → Liste, die Prüfung der Durchdringungen, Formstücke mit ihren Verbindungen, Kollisionen, der Beispielplan von archlang-mep sowie Fragen und Antworten per BCF. Die BCF-Dateien sind außerdem gegen die offiziellen Schemas 2.1 geprüft und mit einer unabhängigen Bibliothek gelesen. Mit der Software von Fachplanern ist das Modul noch nicht erprobt.
 
-Eigenständiges Paket, nicht Teil von ArchLang. Es prüft keine Normen und ersetzt keinen Fachplaner. MIT-Lizenz.
+Eigenständiges Paket, nicht Teil von ArchLang und von dessen Betreuern nicht geprüft. Es prüft keine Normen und ersetzt keinen Fachplaner. MIT-Lizenz.

@@ -4,6 +4,12 @@
 
 Writes an ArchLang plan as IFC4 and reads IFC files (2x3 and 4) back: the building as an `.arch` draft, the building services as a list. Checks where pipes go through walls and floors.
 
+> archlang-ifc is an independent community package. It is not part of ArchLang and is not reviewed by ArchLang's maintainers. It checks no compliance with any code or standard.
+
+![A two-storey house exported as IFC4 and opened in Bonsai: the whole house, the ground floor and the first floor.](https://raw.githubusercontent.com/gerontec/archlang-section/main/ifc/docs/two-storey.png)
+
+*ArchLang's example [two-storey.arch](https://github.com/ChanMeng666/archlang/blob/main/examples/two-storey.arch), written by `archlang-ifc export two-storey.arch -o two-storey.ifc`, opened in Bonsai (Blender). The colours are added for the picture; the file carries none.*
+
 ```sh
 npm install -g archlang-ifc
 pip install ifcopenshell shapely numpy
@@ -152,4 +158,4 @@ python3 -m unittest discover -s tests
 
 Covers the round trip (wall areas, openings with their swing, rooms), wall volume, the IFC schema, stable identifiers, reading a plumbing model in IFC 2x3 and IFC4, the way list → IFC → list, the check of crossings, fittings with their connections, clashes, the example plan of archlang-mep, and BCF questions and answers. The BCF files were also checked against the official 2.1 schemas and read with an independent library. The module has not been tried with planners' own software yet.
 
-An independent package, not part of ArchLang. It checks no compliance with any code or standard and replaces no planner. MIT licence.
+An independent package, not part of ArchLang and not reviewed by ArchLang's maintainers. It checks no compliance with any code or standard and replaces no planner. MIT licence.

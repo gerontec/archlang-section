@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parent))
 import ifcopenshell
 import ifcopenshell.geom
 import ifcopenshell.guid
+import ifcopenshell.util.shape
 import ifcopenshell.validate
 import numpy as np
 from shapely.ops import unary_union
@@ -121,6 +122,17 @@ class RoundTrip(unittest.TestCase):
             want += sum(arch2ifc.region(w["footprint"]).area * w["height"] / 1e3 for w in l["walls"])
             want -= sum(arch2ifc.region([{"outer": o["cut"]}]).area * (o["head"] - o["sill"]) / 1e3 for o in l["openings"])
         self.assertAlmostEqual(got, want / 1e9, delta=want / 1e9 * 1e-3)
+
+    def test_openings_are_cut_by_every_kernel(self):
+        """Bonsai opens files with the hybrid kernel; steps of 0.001 mm in a wall made it leave the openings out."""
+        house = Path(tempfile.mkdtemp()) / "notes.arch"
+        house.write_text(HOUSE, encoding="utf-8")
+        for plan in (DEMO, house):
+            model = arch2ifc.convert(plan)
+            for wall in model.by_type("IfcWall"):
+                volumes = [ifcopenshell.util.shape.get_volume(ifcopenshell.geom.create_shape(ifcopenshell.geom.settings(), wall, geometry_library=k).geometry)
+                           for k in ("opencascade", "hybrid-cgal-simple-opencascade")]
+                self.assertAlmostEqual(*volumes, places=4, msg=f"{plan.name} {wall.Name}")
 
     def test_schema_and_stable_ids(self):
         a, b = arch2ifc.convert(DEMO), arch2ifc.convert(DEMO)

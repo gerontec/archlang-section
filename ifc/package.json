@@ -1,6 +1,6 @@
 {
   "name": "archlang-ifc",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "IFC4 export and import for ArchLang plans: hand a plan to other building software, read planners' pipes and void requests back, and check where they go through walls and floors (needs Python with IfcOpenShell)",
   "keywords": ["archlang", "ifc", "ifc4", "bim", "openbim", "floor-plan", "ifcopenshell", "mep", "plumbing", "provision-for-void", "bcf"],
   "license": "MIT",
