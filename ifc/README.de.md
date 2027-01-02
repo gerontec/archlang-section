@@ -14,6 +14,7 @@ archlang-ifc check haus.arch sanitaer.jsonl --min-fall 2   # Durchdringungen und
 archlang-ifc ask haus.arch sanitaer.jsonl -o anfragen.bcf   # Durchbrüche, über die Statik und Holzbau entscheiden
 archlang-ifc check haus.arch sanitaer.jsonl --answers beantwortet.bcf   # mit deren Entscheidungen
 archlang-ifc services haus.arch sanitaer.jsonl -o entwurf.ifc   # Leitungsliste als IFC-Teilmodell
+archlang-ifc mep haus.arch -o entwurf.jsonl   # die Sanitärplanung von archlang-mep als solche Liste
 archlang-ifc import architekt.ifc -o entwurf.arch   # fremdes Gebäude als Entwurf
 archlang-ifc import irgendwas.ifc --report   # nur zählen, was drinsteht
 ```
@@ -79,7 +80,9 @@ Dusche    Wand t1                  bei [3521, 7800, 2300]  FEHLT
 
 *Offen* heißt: Der Plan hat dort schon eine Öffnung. *Angefragt*: Der Fachplaner hat den Durchbruch vorgeschlagen, entschieden ist noch nichts. *Bestand*: Das Rohr liegt schon (`"status": "Bestand"`). *FEHLT*: Leitung durch die Wand, aber keine Anfrage; das Programm endet dann mit Fehlercode 1. Wände der Kategorie `vorwand` sind für Leitungen gemacht und zählen nicht.
 
-Nicht geprüft werden Leitung gegen Leitung, Möbel, Treppen, Träger und Stützen. **Ein Unterzug, der nicht im Plan steht, wird nicht gefunden.**
+Rohre, die sich überschneiden, ohne verbunden zu sein, werden als *KOLLISION* gemeldet, ebenfalls mit Fehlercode 1. Rohre, deren Enden sich treffen oder die an einem anderen Rohr enden, gelten als verbunden, auch bei verschiedenen Systemen: Ein Warmwasserrohr, das in ein Kaltwasserrohr gezeichnet ist, fällt nicht auf. Dämmung wird nicht berücksichtigt.
+
+Nicht geprüft werden Möbel, Treppen, Träger und Stützen. **Ein Unterzug, der nicht im Plan steht, wird nicht gefunden.**
 
 ### Wer entscheidet, und wie die Antwort zurückkommt
 
@@ -106,7 +109,20 @@ Dusche    Wand t1                  bei [3521, 7800, 2300]  ABGELEHNT (D3); Stati
 {"id":"AW-1","type":"pipe","ifc_class":"IfcPipeSegment","level":0,"system":"Schmutzwasser","from":[1000,2000,500],"to":[1000,-1000,440],"length":3000.6,"diameter":110,"guid":"…"}
 ```
 
-Millimeter in Plankoordinaten von ArchLang (y zeigt nach unten), die Höhe über dem Boden des Geschosses. Formstücke, Geräte und Durchbruchsanfragen (`void_request`) stehen mit `min` und `max` als Kasten darin.
+Millimeter in Plankoordinaten von ArchLang (y zeigt nach unten), die Höhe über dem Boden des Geschosses. Formstücke, Geräte und Durchbruchsanfragen (`void_request`) stehen mit `min` und `max` als Kasten darin. Wahlfrei sind `system_type` (das Medium in IFC-Schreibweise, etwa `SEWAGE` oder `DOMESTICCOLDWATER`) und bei Geräten `ifc_class` und `predefined`.
+
+### Formstücke und Verbindungen
+
+Wo sich Rohre eines Systems treffen, schreibt `services` ein `IfcPipeFitting` (`BEND`, `JUNCTION` oder `TRANSITION`) und verbindet die Anschlüsse, damit andere Programme dem Strang folgen können. Der Körper ist eine Kugel, die die Stelle markiert, kein Produkt mit echten Maßen. Eine Liste, die schon Formstücke enthält, etwa aus der IFC-Datei eines Fachplaners, bekommt keine weiteren.
+
+### Sanitärplanung aus archlang-mep
+
+[archlang-mep](https://github.com/bytesCaleb/archlang-mep) plant Haustechnik auf einem Grundriss, in 2D. `archlang-ifc mep` macht aus dem Sanitärteil eine Liste mit Höhen, die `services` und `check` weiterverarbeiten. Es muss zusätzlich installiert sein: `npm install archlang-mep`.
+
+- Aus der Planung übernommen: Wege, Nennweiten, Gefälle, Tiefe der Grundleitungen, Höhe der Anschlüsse.
+- **Hier angenommen und an jedem Stück vermerkt:** die Lagen in der Decke, die Wasserleitung vom Netz 450 mm tief, das Gelände 150 mm unter dem Fußboden (`--ground`). Durchmesser sind Nennweiten.
+- Weggelassen und gemeldet: Warmwasserspeicher, Entlüftungen, Kanalanschluss und Abwasserleitungen, die der Regelsatz nicht bemisst. Im Beispielplan bemisst sie nur `nz`.
+- Ein Geschoss je Aufruf (`--level`), nur Sanitär, keine Elektroplanung.
 
 ## Was übertragen wird
 
@@ -132,6 +148,6 @@ Zu beachten:
 python3 -m unittest discover -s tests
 ```
 
-Geprüft werden Rundlauf (Wandflächen, Öffnungen mit Anschlag, Räume), Wandvolumen, IFC-Schema, gleichbleibende Kennungen, das Einlesen eines Sanitärmodells in IFC 2x3 und IFC4, der Weg Liste → IFC → Liste, die Prüfung der Durchdringungen sowie Fragen und Antworten per BCF. Die BCF-Dateien sind außerdem gegen die offiziellen Schemas 2.1 geprüft und mit einer unabhängigen Bibliothek gelesen. Mit der Software von Fachplanern ist das Modul noch nicht erprobt.
+Geprüft werden Rundlauf (Wandflächen, Öffnungen mit Anschlag, Räume), Wandvolumen, IFC-Schema, gleichbleibende Kennungen, das Einlesen eines Sanitärmodells in IFC 2x3 und IFC4, der Weg Liste → IFC → Liste, die Prüfung der Durchdringungen, Formstücke mit ihren Verbindungen, Kollisionen, der Beispielplan von archlang-mep sowie Fragen und Antworten per BCF. Die BCF-Dateien sind außerdem gegen die offiziellen Schemas 2.1 geprüft und mit einer unabhängigen Bibliothek gelesen. Mit der Software von Fachplanern ist das Modul noch nicht erprobt.
 
 Eigenständiges Paket, nicht Teil von ArchLang. Es prüft keine Normen und ersetzt keinen Fachplaner. MIT-Lizenz.

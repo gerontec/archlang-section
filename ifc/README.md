@@ -14,6 +14,7 @@ archlang-ifc check house.arch plumber.jsonl --min-fall 2   # check crossings and
 archlang-ifc ask house.arch plumber.jsonl -o requests.bcf   # void requests for structure and timber to decide
 archlang-ifc check house.arch plumber.jsonl --answers answered.bcf   # with their decisions
 archlang-ifc services house.arch plumber.jsonl -o draft.ifc   # a pipe list as an IFC discipline model
+archlang-ifc mep house.arch -o draft.jsonl   # the plumbing archlang-mep designs, as such a list
 archlang-ifc import architect.ifc -o draft.arch   # someone else's building as a draft
 archlang-ifc import any.ifc --report   # only count what is inside
 ```
@@ -79,7 +80,9 @@ Shower    wall t1            at [3521, 7800, 2300]  MISSING
 
 *Open*: the plan already has an opening there. *Requested*: the planner proposed the void; nothing is decided yet. *Existing*: the pipe is already in place (`"status": "existing"`). *MISSING*: a pipe through the wall without a request; the program then ends with exit code 1. Walls of category `prewall` (or `vorwand`) are made for pipes and do not count.
 
-Not checked: pipe against pipe, furniture, stairs, beams and columns. **A beam that is not in the plan is not found.**
+Pipes that overlap without being joined are reported as a *CLASH*, also with exit code 1. Pipes that meet end to end, or end on another pipe, count as joined, whatever their system: a hot pipe drawn into a cold one is not found. Insulation is not considered.
+
+Not checked: furniture, stairs, beams and columns. **A beam that is not in the plan is not found.**
 
 ### Who decides, and how the answer comes back
 
@@ -106,7 +109,20 @@ Shower    wall t1            at [3521, 7800, 2300]  REJECTED (D3); Engineer 2026
 {"id":"AW-1","type":"pipe","ifc_class":"IfcPipeSegment","level":0,"system":"Waste water","from":[1000,2000,500],"to":[1000,-1000,440],"length":3000.6,"diameter":110,"guid":"…"}
 ```
 
-Millimetres in ArchLang's plan coordinates (y points down), heights above the storey's floor. Fittings, devices and void requests (`void_request`) are given as a box, `min` and `max`.
+Millimetres in ArchLang's plan coordinates (y points down), heights above the storey's floor. Fittings, devices and void requests (`void_request`) are given as a box, `min` and `max`. Optional: `system_type` (IFC's name of the medium, such as `SEWAGE`, `DOMESTICCOLDWATER`), and for devices `ifc_class` and `predefined`.
+
+### Fittings and connections
+
+Where pipes of one system meet, `services` writes an `IfcPipeFitting` (`BEND`, `JUNCTION` or `TRANSITION`) and connects the ports, so that another program can follow the run. The fitting's body is a ball that marks the joint; it is not a product with real dimensions. A list that already contains fittings, such as one read from a planner's IFC file, gets no others.
+
+### Plumbing from archlang-mep
+
+[archlang-mep](https://github.com/bytesCaleb/archlang-mep) designs services on a plan, in 2D. `archlang-ifc mep` turns its plumbing into a list with heights, which `services` and `check` then take. It has to be installed as well: `npm install archlang-mep`.
+
+- Taken from its design: routes, sizes, falls, drain depths and outlet heights.
+- **Assumed here, and noted on each piece:** the layers in the ceiling, the water main 450 mm deep, the ground 150 mm below the floor (`--ground`). Diameters are nominal sizes.
+- Left out and reported: water heater, vents, sewer connection, and drains its rule set does not size. In the example plan only `nz` sizes them.
+- One storey at a time (`--level`), plumbing only, no electrical services.
 
 ## What is carried
 
@@ -132,6 +148,6 @@ Please note:
 python3 -m unittest discover -s tests
 ```
 
-Covers the round trip (wall areas, openings with their swing, rooms), wall volume, the IFC schema, stable identifiers, reading a plumbing model in IFC 2x3 and IFC4, the way list → IFC → list, the check of crossings, and BCF questions and answers. The BCF files were also checked against the official 2.1 schemas and read with an independent library. The module has not been tried with planners' own software yet.
+Covers the round trip (wall areas, openings with their swing, rooms), wall volume, the IFC schema, stable identifiers, reading a plumbing model in IFC 2x3 and IFC4, the way list → IFC → list, the check of crossings, fittings with their connections, clashes, the example plan of archlang-mep, and BCF questions and answers. The BCF files were also checked against the official 2.1 schemas and read with an independent library. The module has not been tried with planners' own software yet.
 
 An independent package, not part of ArchLang. It checks no compliance with any code or standard and replaces no planner. MIT licence.

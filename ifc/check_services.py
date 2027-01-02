@@ -6,7 +6,7 @@
 Each segment is followed through walls and floors. A crossing is "open" (the plan has an opening or void there), "existing"
 (the pipe is there already: status "existing" or "Bestand"), "requested" (a void_request covers it) or "missing" (exit code 1). Walls of category `vorwand` or `prewall` are made for pipes and do
 not count. A request answers nothing by itself: structure and timber decide, in the BCF file ask.py writes. With --answers a
-requested crossing becomes "approved" or "rejected" (exit code 1).
+requested crossing becomes "approved" or "rejected" (exit code 1). Pipes that overlap without being joined are a clash (exit code 1).
 """
 import argparse
 import json
@@ -16,11 +16,13 @@ from pathlib import Path
 
 import arch2ifc
 import bcf_file
+import joints
 from lang import add_option, t
 from shapely.geometry import LineString, Point
 
 PREWALL = {"vorwand", "prewall"}
 STEP = 10.0
+SUPPLY = {"DOMESTICCOLDWATER", "DOMESTICHOTWATER", "WATERSUPPLY", "HEATING", "GAS", "FIREPROTECTION", "VENT"}  # need no fall
 
 
 def whole(wall, drawn):
@@ -117,7 +119,7 @@ def falls(rows, least):
     """Flat runs: the fall from `from` to `to` in per cent; steep ones are drops."""
     out = []
     for r in rows:
-        if r["type"] == "pipe":
+        if r["type"] == "pipe" and r.get("system_type") not in SUPPLY:
             (x, y, z), (u, v, w) = r["from"], r["to"]
             run = math.dist((x, y), (u, v))
             if run > abs(z - w) and round((z - w) / run * 100, 1) < least:
@@ -147,20 +149,24 @@ def main():
     data = arch2ifc.facts(a.plan)
     found = check(data, rows)
     stale = decide(found, rows, data["scene"]["meta"].get("name") or "Plan", bcf_file.merge(map(bcf_file.read, a.answers)))
+    base = {l["level"]: l["elevation"] / 1e3 for l in data["scene"]["levels"]}
+    hits = [{"id": rows[i]["id"], "kind": "clash", "with": rows[k]["id"], "level": rows[i]["level"], "at": [round(p[0]), round(-p[1]), round(p[2] - base[rows[i]["level"]])], "overlap": round(o), "state": "clash"} for i, k, p, o in joints.clashes(rows, base)]
     if a.json:
-        print(json.dumps(found, ensure_ascii=False, indent=1))
+        print(json.dumps(found + hits, ensure_ascii=False, indent=1))
     else:
         words = {"open": t("open", "offen im Plan"), "existing": t("existing pipe", "Bestand"), "requested": t("requested", "angefragt"), "approved": t("approved", "freigegeben"), "rejected": t("REJECTED", "ABGELEHNT"), "missing": t("MISSING", "FEHLT")}
         for f in found:
             what = f["through"] if f["kind"] == "floor" else t(f"wall {f['through']}", f"Wand {f['through']}")
             print(f"{f['id']:<16} {what:<26} {t('at', 'bei')} {f['at']}  {words[f['state']]}" + (f" ({f['by']})" if f["by"] else "") + said(f.get("answer")))
+        for h in hits:
+            print(f"{h['id']:<16} {t('pipe', 'Leitung') + ' ' + h['with']:<26} {t('at', 'bei')} {h['at']}  " + t(f"CLASH, {h['overlap']} mm overlap", f"KOLLISION, {h['overlap']} mm Überschneidung"))
         for pid, fall in falls(rows, a.min_fall) if a.min_fall else []:
             print(t(f"{pid}: fall {fall} %", f"{pid}: Gefälle {fall} %"))
         for s in stale:
             print(t(f"answer no longer fits: {s['title']} (request changed or gone, ask again)", f"Antwort passt nicht mehr: {s['title']} (Anfrage geändert oder weg, neu fragen)"))
         lost = sum(f["state"] == "missing" for f in found)
-        print(t(f"{len(found)} crossings, {lost} without an opening or a request", f"{len(found)} Durchdringungen, {lost} ohne Öffnung oder Anfrage"))
-    sys.exit(any(f["state"] in ("missing", "rejected") for f in found))
+        print(t(f"{len(found)} crossings, {lost} without an opening or a request", f"{len(found)} Durchdringungen, {lost} ohne Öffnung oder Anfrage") + (t(f"; {len(hits)} clashes between pipes", f"; {len(hits)} Kollisionen zwischen Leitungen") if hits else ""))
+    sys.exit(bool(hits) or any(f["state"] in ("missing", "rejected") for f in found))
 
 
 if __name__ == "__main__":

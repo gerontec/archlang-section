@@ -286,6 +286,12 @@ class Reader:
         level = self.level_at(p, v[:, 2].mean())
         systems = sorted({r.RelatingGroup.Name or r.RelatingGroup.is_a() for r in p.HasAssignments or [] if r.is_a("IfcRelAssignsToGroup") and r.RelatingGroup.is_a("IfcSystem")})
         row = {"id": p.Name or p.Tag or p.GlobalId, "type": MEDIUM.get(p.is_a(), kind) if kind == "segment" else kind, "ifc_class": p.is_a(), "level": level["level"], "system": systems[0] if systems else None}
+        medium = sorted({r.RelatingGroup.PredefinedType for r in p.HasAssignments or [] if r.is_a("IfcRelAssignsToGroup") and r.RelatingGroup.is_a("IfcDistributionSystem") and r.RelatingGroup.PredefinedType} - {"NOTDEFINED", "USERDEFINED"})
+        if medium:
+            row["system_type"] = medium[0]
+        own_type = getattr(p, "PredefinedType", None)
+        if kind not in ("segment", "void_request") and own_type not in (None, "NOTDEFINED", "USERDEFINED"):
+            row["predefined"] = own_type
         page = lambda q: [round(float(q[0]), 1), round(-float(q[1]), 1), round(float(q[2] - level["z"]), 1)]
         if kind == "segment":
             c = v.mean(0)

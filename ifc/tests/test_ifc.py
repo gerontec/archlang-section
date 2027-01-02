@@ -24,6 +24,7 @@ import ask
 import bcf_file
 import check_services
 import ifc2arch
+import joints
 import services2ifc
 
 DEMO = HERE.parent.parent / "example" / "demo.arch"
@@ -228,6 +229,81 @@ class PlannerReturns(unittest.TestCase):
 
     def test_ifc2x3(self):
         self.check("IFC2X3")
+
+
+class Joints(unittest.TestCase):
+    """Fittings, ports and clashes."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "h.arch").write_text(HOUSE, encoding="utf-8")
+        self.data = arch2ifc.facts(self.tmp / "h.arch")
+        self.level = self.data["scene"]["levels"][0]["level"]
+
+    def pipe(self, i, a, b, d=100, **k):
+        return {"id": i, "type": "pipe", "level": self.level, "system": "S", "system_type": "SEWAGE", "from": a, "to": b, "diameter": d, **k}
+
+    def net(self):
+        return [self.pipe("down", [500, 500, 900], [500, 500, 300]), self.pipe("run", [500, 500, 300], [3000, 500, 250]),
+                self.pipe("branch", [1500, 1500, 300], [1500, 500, 280], 50), self.pipe("slim", [3000, 500, 250], [3300, 500, 244], 70)]
+
+    def test_kinds(self):
+        base = {self.level: 0}
+        self.assertEqual(Counter(j["kind"] for j in joints.joints(self.net(), base)), {"BEND": 1, "JUNCTION": 1, "TRANSITION": 1})
+        self.assertEqual(joints.clashes(self.net(), base), [])
+
+    def test_clash(self):
+        base = {self.level: 0}
+        cross = self.pipe("water", [2000, 0, 310], [2000, 1000, 310], 20, system="W")
+        above = self.pipe("above", [2200, 0, 400], [2200, 1000, 400], 20, system="W")
+        hits = joints.clashes(self.net() + [cross, above], base)
+        self.assertEqual([(i, k) for i, k, _, _ in hits], [(1, 4)])
+        np.testing.assert_allclose(hits[0][2][:2], [2000, -500], atol=1)
+        old = [{**r, "status": "existing"} for r in self.net() + [cross]]
+        self.assertEqual(joints.clashes(old, base), [])
+        # a branch that ends at the skin of the other pipe, as planners draw it, is joined
+        skin = self.pipe("skin", [2000, 1500, 270], [2000, 550, 270], 50, system="other")
+        self.assertEqual(joints.clashes(self.net() + [skin], base), [])
+
+    def test_fittings_in_the_model(self):
+        model = services2ifc.Services(self.data, self.net(), "S").run()
+        log = ifcopenshell.validate.json_logger()
+        ifcopenshell.validate.validate(model, log, express_rules=True)
+        self.assertEqual(log.statements, [])
+        self.assertEqual(Counter(f.PredefinedType for f in model.by_type("IfcPipeFitting")), {"BEND": 1, "JUNCTION": 1, "TRANSITION": 1})
+        self.assertEqual([s.PredefinedType for s in model.by_type("IfcDistributionSystem")], ["SEWAGE"])
+        self.assertEqual(len(model.by_type("IfcRelConnectsPorts")), 6)
+        for rel in model.by_type("IfcRelConnectsPorts"):  # both ports of a connection lie on the same spot
+            a, b = (ifcopenshell.util.placement.get_local_placement(p.ObjectPlacement)[:3, 3] for p in (rel.RelatingPort, rel.RelatedPort))
+            np.testing.assert_allclose(a, b, atol=0.01)
+        model.write(str(self.tmp / "s.ifc"))
+        back = ifc2arch.Reader(self.tmp / "s.ifc").services()
+        bend = next(r for r in back if r.get("predefined") == "BEND")
+        np.testing.assert_allclose(np.mean([bend["min"], bend["max"]], axis=0), [500, 500, 300], atol=1.5)
+        self.assertAlmostEqual(bend["max"][0] - bend["min"][0], 115, delta=3)
+        self.assertEqual({r["system_type"] for r in back}, {"SEWAGE"})
+        again = services2ifc.Services(self.data, back, "S").run()  # a list with its own fittings gets no second set
+        self.assertEqual(len(again.by_type("IfcPipeFitting")), 3)
+
+    def test_mep(self):
+        """The design of archlang-mep becomes pipes with heights: a network that holds together and falls."""
+        ifc = HERE.parent
+        plan = ifc / "node_modules" / "archlang-mep" / "examples" / "auckland-home.arch"
+        if not plan.exists():
+            self.skipTest("archlang-mep is not installed")
+        run = subprocess.run(["node", str(ifc / "cli.js"), "mep", str(plan), "--lang", "en"], capture_output=True, text=True, check=True)
+        rows = [json.loads(s) for s in run.stdout.splitlines()]
+        self.assertEqual(len({r["id"] for r in rows}), len(rows))
+        data = arch2ifc.facts(plan)
+        base = {l["level"]: 0 for l in data["scene"]["levels"]}
+        self.assertEqual(check_services.falls(rows, 1.6), [])
+        self.assertEqual([(rows[i]["id"], rows[k]["id"]) for i, k, _, _ in joints.clashes(rows, base)], [])
+        self.assertIn("vent", run.stderr)
+        model = services2ifc.Services(data, rows, "mep").run()
+        log = ifcopenshell.validate.json_logger()
+        ifcopenshell.validate.validate(model, log)
+        self.assertEqual(log.statements, [])
+        self.assertEqual({s.PredefinedType for s in model.by_type("IfcDistributionSystem")}, {"SEWAGE", "DOMESTICCOLDWATER", "DOMESTICHOTWATER"})
 
 
 class Decisions(unittest.TestCase):

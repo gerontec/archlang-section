@@ -23,6 +23,7 @@ const usage = t(
   archlang-ifc ask plan.arch plumber.jsonl -o requests.bcf
   archlang-ifc check plan.arch plumber.jsonl --answers answered.bcf
   archlang-ifc services plan.arch plumber.jsonl -o draft.ifc
+  archlang-ifc mep plan.arch -o draft.jsonl            (needs archlang-mep)
 
   archlang-ifc <command> --help      --lang en|de
 `,
@@ -35,6 +36,7 @@ const usage = t(
   archlang-ifc ask haus.arch sanitaer.jsonl -o anfragen.bcf
   archlang-ifc check haus.arch sanitaer.jsonl --answers beantwortet.bcf
   archlang-ifc services haus.arch sanitaer.jsonl -o entwurf.ifc
+  archlang-ifc mep haus.arch -o entwurf.jsonl          (braucht archlang-mep)
 
   archlang-ifc <Befehl> --help       --lang en|de
 `,
@@ -44,6 +46,10 @@ const command = args[0];
 if (!command || command === "-h" || command === "--help" || command.startsWith("--lang")) {
   process.stdout.write(usage);
   process.exit(0);
+}
+if (command === "mep") {
+  const run = spawnSync(process.execPath, [join(here, "mep2services.mjs"), ...args.slice(1)], { stdio: "inherit" });
+  process.exit(run.status ?? 1);
 }
 if (!Object.hasOwn(TOOLS, command)) {
   process.stderr.write(t(`archlang-ifc: unknown command "${command}"\n\n`, `archlang-ifc: unbekannter Befehl „${command}“\n\n`) + usage);
