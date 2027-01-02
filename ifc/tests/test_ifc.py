@@ -228,6 +228,11 @@ class PlannerReturns(unittest.TestCase):
         self.assertEqual(len(check_services.falls(back, 2)), 0)
         self.assertEqual(len(check_services.falls(back, 2.5)), 5)
 
+    def test_unknown_level_is_named(self):
+        """Other programs count storeys from 0; a plan may start at 1."""
+        with self.assertRaisesRegex(SystemExit, "99"):
+            check_services.check(arch2ifc.facts(DEMO), [{"id": "P", "type": "pipe", "level": 99, "from": [0, 0, 0], "to": [1000, 0, 0], "diameter": 100}])
+
     def test_low_prewall_does_not_hide_a_wall(self):
         """A thick low prewall takes over the end of the wall it meets; the pipe in it still has to pass that wall."""
         tmp = Path(tempfile.mkdtemp())

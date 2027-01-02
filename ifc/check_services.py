@@ -53,6 +53,9 @@ def building(data):
 def check(data, rows):
     levels = building(data)
     base = {l["level"]: l["z"] for l in levels}
+    lost = sorted({str(r["level"]) for r in rows if r["level"] not in base})
+    if lost:
+        sys.exit("check_services: " + t(f"the plan has no level {', '.join(lost)}; it has {sorted(base)}", f"der Plan hat kein Geschoss {', '.join(lost)}; vorhanden: {sorted(base)}"))
     up = lambda r, p: (p[0], -p[1], p[2] + base[r["level"]])
     requests = [(i, *map(lambda c: (min(c), max(c)), zip(up(r, r["min"]), up(r, r["max"])))) for i, r in enumerate(rows) if r["type"] == "void_request"]
     found = []
