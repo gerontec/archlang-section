@@ -111,6 +111,8 @@ Dusche    Wand t1                  bei [3521, 7800, 2300]  ABGELEHNT (D3); Stati
 
 Millimeter in Plankoordinaten von ArchLang (y zeigt nach unten), die Höhe über dem Boden des Geschosses. Formstücke, Geräte und Durchbruchsanfragen (`void_request`) stehen mit `min` und `max` als Kasten darin. Wahlfrei sind `system_type` (das Medium in IFC-Schreibweise, etwa `SEWAGE` oder `DOMESTICCOLDWATER`) und bei Geräten `ifc_class` und `predefined`.
 
+Ein aus einem Stück gebogenes Rohr, etwa ein Heizkreis im Fußboden, hat `points` (drei oder mehr) statt `from` und `to`. Daraus wird ein `IfcPipeSegment` (`FLEXIBLESEGMENT`) mit seiner Länge und ohne Formstücke an den Bögen.
+
 ### Formstücke und Verbindungen
 
 Wo sich Rohre eines Systems treffen, schreibt `services` ein `IfcPipeFitting` (`BEND`, `JUNCTION` oder `TRANSITION`) und verbindet die Anschlüsse, damit andere Programme dem Strang folgen können. Der Körper ist eine Kugel, die die Stelle markiert, kein Produkt mit echten Maßen. Eine Liste, die schon Formstücke enthält, etwa aus der IFC-Datei eines Fachplaners, bekommt keine weiteren.

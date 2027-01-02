@@ -293,7 +293,11 @@ class Reader:
         if kind not in ("segment", "void_request") and own_type not in (None, "NOTDEFINED", "USERDEFINED"):
             row["predefined"] = own_type
         page = lambda q: [round(float(q[0]), 1), round(-float(q[1]), 1), round(float(q[2] - level["z"]), 1)]
-        if kind == "segment":
+        bent = self.bent(p) if kind == "segment" else None
+        if bent:
+            points, radius = bent
+            row.update({"points": [page(q) for q in points], "length": round(sum(map(math.dist, points, points[1:])), 1), "diameter": round(2 * radius, 1)})
+        elif kind == "segment":
             c = v.mean(0)
             axis = np.linalg.svd(np.unique(v.round(3), axis=0) - c)[2][0]
             solid = self.sweep(p)
@@ -310,6 +314,14 @@ class Reader:
         row.update({k: v for k, v in self.own(p, "ArchLang_Service").items() if k in ("status", "for", "note")})
         row["guid"] = p.GlobalId
         return row
+
+    def bent(self, p):
+        """(points, radius) of a pipe swept along a polyline, in world axes."""
+        items = [i for r in p.Representation.Representations if r.RepresentationIdentifier == "Body" for i in r.Items]
+        if len(items) != 1 or not items[0].is_a("IfcSweptDiskSolid") or not items[0].Directrix.is_a("IfcPolyline"):
+            return None
+        m = self.matrix(p)
+        return [(m @ [*(c * self.mm for c in q.Coordinates), 1])[:3] for q in items[0].Directrix.Points], items[0].Radius * self.mm
 
     def sweep(self, p):
         """Direction of a single extruded body in world axes; surer than the vertex cloud for a short pipe."""

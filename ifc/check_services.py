@@ -56,9 +56,7 @@ def check(data, rows):
     up = lambda r, p: (p[0], -p[1], p[2] + base[r["level"]])
     requests = [(i, *map(lambda c: (min(c), max(c)), zip(up(r, r["min"]), up(r, r["max"])))) for i, r in enumerate(rows) if r["type"] == "void_request"]
     found = []
-    for row, r in enumerate(rows):
-        if "from" not in r:
-            continue
+    for row, r in joints.straight(rows):
         a, b = up(r, r["from"]), up(r, r["to"])
         radius = r.get("diameter", max(r.get("width", 0), r.get("height", 0))) / 2
         length = math.dist(a, b)
@@ -76,9 +74,15 @@ def check(data, rows):
 
         def add(kind, what, ps, storey, opened=None):
             index = asked(ps)
+            last = next((f for f in reversed(found) if kind == "wall" and f["row"] == row and f["through"] == what and math.dist(f["end"], ps[0]) < 1), None)
             name = None if index is None else rows[index]["id"]
-            found.append({"id": r["id"], "kind": kind, "through": what, "level": r["level"], "storey": storey, "row": row, "request": index, "length": round(math.dist(ps[0], ps[-1])), "at": [round(ps[len(ps) // 2][0]), round(-ps[len(ps) // 2][1]), round(ps[len(ps) // 2][2] - base[r["level"]])],
-                          "state": "open" if opened else "existing" if str(r.get("status", "")).lower().startswith(("existing", "bestand")) else "requested" if index is not None else "missing", "by": opened or name})
+            now = {"id": r["id"], "kind": kind, "through": what, "level": r["level"], "storey": storey, "row": row, "request": index, "length": round(math.dist(ps[0], ps[-1])), "at": [round(ps[len(ps) // 2][0]), round(-ps[len(ps) // 2][1]), round(ps[len(ps) // 2][2] - base[r["level"]])],
+                          "state": "open" if opened else "existing" if str(r.get("status", "")).lower().startswith(("existing", "bestand")) else "requested" if index is not None else "missing", "by": opened or name, "end": ps[-1]}
+            if last:  # a bent pipe, still in the same wall: one crossing, as good as its worst piece
+                rank = ["missing", "requested", "existing", "open"].index
+                last.update(now if rank(now["state"]) < rank(last["state"]) else {"end": ps[-1]}, length=last["length"] + now["length"])
+            else:
+                found.append(now)
 
         path = LineString([a[:2], b[:2]]) if math.dist(a[:2], b[:2]) > 1 else Point(a[:2])
         for l in levels:
@@ -101,6 +105,8 @@ def check(data, rows):
                 spot = Point(m[:2]).buffer(radius)
                 if l["slab"].intersects(spot):
                     add("floor", t(f"floor of level {l['level']}", f"Decke unter Geschoss {l['level']}"), [m], l["level"], next((i for i, v in l["voids"] if v.buffer(1).contains(spot)), None))
+    for f in found:
+        del f["end"]
     return found
 
 
@@ -119,7 +125,7 @@ def falls(rows, least):
     """Flat runs: the fall from `from` to `to` in per cent; steep ones are drops."""
     out = []
     for r in rows:
-        if r["type"] == "pipe" and r.get("system_type") not in SUPPLY:
+        if r["type"] == "pipe" and "from" in r and r.get("system_type") not in SUPPLY:
             (x, y, z), (u, v, w) = r["from"], r["to"]
             run = math.dist((x, y), (u, v))
             if run > abs(z - w) and round((z - w) / run * 100, 1) < least:

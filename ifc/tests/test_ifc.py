@@ -265,6 +265,29 @@ class Joints(unittest.TestCase):
         skin = self.pipe("skin", [2000, 1500, 270], [2000, 550, 270], 50, system="other")
         self.assertEqual(joints.clashes(self.net() + [skin], base), [])
 
+    def test_bent_pipe(self):
+        """One length of pipe: no fittings at its bends, joined at its ends, read back with its points."""
+        points = [[500, 2500, 50], [3000, 2500, 50], [3000, 2000, 50], [1000, 2000, 50]]
+        rows = [{"id": "loop", "type": "pipe", "level": self.level, "system": "H", "system_type": "HEATING", "points": points, "diameter": 17},
+                self.pipe("feed", [500, 1500, 50], [500, 2500, 50], 17, system="H", system_type="HEATING")]
+        base = {self.level: 0}
+        self.assertEqual([(j["kind"], j["ends"]) for j in joints.joints(rows, base)], [("BEND", [(0, "from"), (1, "to")])])
+        self.assertEqual(joints.clashes(rows, base), [])
+        cross = self.pipe("waste", [2000, 1800, 50], [2000, 2200, 50], 50)
+        self.assertEqual([(i, k) for i, k, _, _ in joints.clashes(rows + [cross], base)], [(0, 2)])
+        model = services2ifc.Services(self.data, rows, "H").run()
+        log = ifcopenshell.validate.json_logger()
+        ifcopenshell.validate.validate(model, log, express_rules=True)
+        self.assertEqual(log.statements, [])
+        model.write(str(self.tmp / "h.ifc"))
+        back = next(r for r in ifc2arch.Reader(self.tmp / "h.ifc").services() if r["id"] == "loop")
+        np.testing.assert_allclose(back["points"], points, atol=0.1)
+        self.assertEqual((back["length"], back["diameter"], back["system_type"]), (5000, 17, "HEATING"))
+        through = {**rows[0], "points": [[1000, 1000, 500], [1000, 1500, 500], [6000, 1500, 500]]}
+        corner = {**rows[0], "points": [[2000, 1000, 500], [3520, 1000, 500], [3540, 1300, 500], [5000, 1300, 500]]}  # bends inside the wall
+        self.assertEqual([f["through"] for f in check_services.check(self.data, [corner])].count("mid"), 1)
+        self.assertIn(("loop", "mid"), [(f["id"], f["through"]) for f in check_services.check(self.data, [through])])
+
     def test_fittings_in_the_model(self):
         model = services2ifc.Services(self.data, self.net(), "S").run()
         log = ifcopenshell.validate.json_logger()

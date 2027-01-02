@@ -57,7 +57,16 @@ class Services(arch2ifc.Writer):
         e, key = self.e, (r["type"], r["level"], r["id"])
         common = dict(GlobalId=self.guid(*key), Name=r["id"])
         flat = e("IfcAxis2Placement2D", Location=self.pt(0, 0))
-        if r["type"] in CLASSES:
+        if "points" in r and r["type"] in CLASSES and "diameter" in r:  # one length of pipe, bent: no fittings in it
+            a, *_ = pts = [(p[0], -p[1], p[2]) for p in r["points"]]
+            line = e("IfcPolyline", Points=[self.pt(*(q - p for p, q in zip(a, b))) for b in pts])
+            solid = e("IfcSweptDiskSolid", Directrix=line, Radius=r["diameter"] / 2)
+            cls, kind = CLASSES[r["type"]]
+            product = e(cls, ObjectPlacement=self.place(storey.ObjectPlacement, a), Representation=self.shape([solid], "AdvancedSweptSolid"), PredefinedType="FLEXIBLESEGMENT" if r["type"] in ("pipe", "duct") else kind, **common)
+            q = e("IfcQuantityLength", Name="Length", LengthValue=sum(map(math.dist, pts, pts[1:])))
+            q = e("IfcElementQuantity", GlobalId=self.guid(*key, "length"), Name=f"Qto_{cls[3:]}BaseQuantities", Quantities=[q])
+            e("IfcRelDefinesByProperties", GlobalId=self.guid(*key, "length", "rel"), RelatedObjects=[product], RelatingPropertyDefinition=q)
+        elif r["type"] in CLASSES:
             if math.dist(r["from"], r["to"]) < 1:
                 print(t(f"note: {r['id']} has no length and is not written", f"Hinweis: {r['id']} hat keine Länge und wird nicht geschrieben"), file=sys.stderr)
                 return

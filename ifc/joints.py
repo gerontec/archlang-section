@@ -18,9 +18,19 @@ def radius(r):
     return (r["diameter"] if "diameter" in r else min(r.get("width", 0), r.get("height", 0))) / 2
 
 
+def straight(rows):
+    """(row index, row) for every straight piece; a pipe bent out of one length has `points` and gives one piece per side."""
+    for i, r in enumerate(rows):
+        if "points" in r:
+            for a, b in zip(r["points"], r["points"][1:]):
+                yield i, {**r, "from": a, "to": b}
+        elif "from" in r:
+            yield i, r
+
+
 def pieces(rows, base):
     """[(row index, start, end, radius)] in project coordinates, y up as in IFC."""
-    return [(i, (r["from"][0], -r["from"][1], r["from"][2] + base[r["level"]]), (r["to"][0], -r["to"][1], r["to"][2] + base[r["level"]]), radius(r)) for i, r in enumerate(rows) if "from" in r]
+    return [(i, (r["from"][0], -r["from"][1], r["from"][2] + base[r["level"]]), (r["to"][0], -r["to"][1], r["to"][2] + base[r["level"]]), radius(r)) for i, r in straight(rows)]
 
 
 def nearest(p, a, b):
@@ -40,8 +50,11 @@ def joints(rows, base, loose=False):
     system = lambda i: None if loose else rows[i].get("system")
     near = lambda r, s: r + s if loose else max(TOUCH, r, s)
     groups = []
-    for i, a, b, r in segs:
+    first, last = {s[0]: n for n, s in reversed(list(enumerate(segs)))}, {s[0]: n for n, s in enumerate(segs)}
+    for n, (i, a, b, r) in enumerate(segs):
         for name, p, q in (("from", a, b), ("to", b, a)):
+            if n != (first if name == "from" else last)[i]:
+                continue  # a bend within one pipe is no joint
             end = (i, name, p, unit(sub(q, p)), r)
             g = next((g for g in groups if system(g[0][0]) == system(i) and all(e[0] != i for e in g) and math.dist(g[0][2], p) <= near(r, g[0][4])), None)
             g.append(end) if g else groups.append([end])
@@ -54,7 +67,7 @@ def joints(rows, base, loose=False):
                 continue
             p, f = nearest(at, a, b)
             if 0 < f < 1 and math.dist(p, at) <= max(TOUCH, r) + (TOUCH if loose else 0):
-                through.append(i)
+                through += [i] * (i not in through)
         ways = len(g) + 2 * len(through)
         if ways < 2:
             continue
@@ -95,7 +108,7 @@ def clashes(rows, base):
     segs, out = pieces(rows, base), []
     for n, (i, a, b, r) in enumerate(segs):
         for k, c, d, s in segs[n + 1:]:
-            if frozenset((i, k)) in joined or (there(i) and there(k)):
+            if i == k or frozenset((i, k)) in joined or (there(i) and there(k)):
                 continue
             if any(max(a[x], b[x]) + r < min(c[x], d[x]) - s or max(c[x], d[x]) + s < min(a[x], b[x]) - r for x in range(3)):
                 continue

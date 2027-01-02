@@ -131,6 +131,12 @@ def _ends(line):
     return c[0], c[-1]
 
 
+def _gap(ring):
+    """Middle of the opening in a ring."""
+    (x0, y0), (x1, y1) = _ends(ring)
+    return (x0 + x1) / 2, (y0 + y1) / 2
+
+
 def spiral(c, avoid=None):
     """Pipes of one circuit: [(colour, [(x, y), …])], the floor area (m²) and pipe length in the room (m).
     `avoid`: other circuits' connection pipes crossing this room; the spiral keeps clear of them."""
@@ -145,7 +151,8 @@ def spiral(c, avoid=None):
     ex, ey = c["entry"]
     # the opening runs from the entry straight to the middle of the (remaining) area, so it cuts
     # every concentric ring exactly once whatever side of the room the entry is on
-    cen = poly.centroid
+    # core=x,y: aim there instead, where the middle of an L-shaped floor makes the opening miss the inner rings
+    cen = Point(*map(float, c["core"].split(","))) if c.get("core") else poly.centroid
     vx, vy = cen.x - ex, cen.y - ey
     n = (vx * vx + vy * vy) ** 0.5 or 1.0
     dx, dy = vx / n, vy / n
@@ -180,14 +187,16 @@ def spiral(c, avoid=None):
     pipes = []
     for i, r in enumerate(rings):
         pipes.append((SUPPLY if i % 2 == 0 else RETURN, list(r.coords)))
-    # jogs across the opening: supply ring k end B -> ring k+2 end A, return ring k+2 end B -> ring k end A
+    # jogs inwards, always from a ring's end B to the next but one's end A, through the middle of the gap between:
+    # supply ring k B -> ring k+2 A; the return is run the other way round, ring k+2 A -> ring k B, so the two
+    # pass the opening side by side (an irregular floor can still bring them together: look at the drawing)
     for i in range(len(rings) - 2):
-        pipes.append((SUPPLY if i % 2 == 0 else RETURN, [_ends(rings[i])[1], _ends(rings[i + 2])[0]]
-                      if i % 2 == 0 else [_ends(rings[i + 2])[1], _ends(rings[i])[0]]))
+        a, b = (_ends(rings[i])[1], _ends(rings[i + 2])[0]) if i % 2 == 0 else (_ends(rings[i + 2])[0], _ends(rings[i])[1])
+        pipes.append((SUPPLY if i % 2 == 0 else RETURN, [a, _gap(rings[i + 1]), b]))
     if len(rings) >= 2:                                # turn in the middle: last supply ring -> last return ring
         ls = max(i for i in range(len(rings)) if i % 2 == 0)
         lr = max(i for i in range(len(rings)) if i % 2 == 1)
-        pipes.append((SUPPLY, [_ends(rings[ls])[1], _ends(rings[lr])[0]]))
+        pipes.append((SUPPLY, [_ends(rings[ls])[1], _ends(rings[lr])[1]]))
     length = sum(LineString(p).length for _, p in pipes) / 1000
     return pipes, rings, area, length
 
@@ -198,10 +207,10 @@ def connections(c, rings):
         return [], 0.0
     path = LineString(c["via"] + [c["entry"]])
     out, total = [], 0.0
-    for colour, off, target in ((SUPPLY, -PAIR_GAP / 2, _ends(rings[0])[0]),
-                                (RETURN, PAIR_GAP / 2, _ends(rings[1])[1] if len(rings) > 1 else _ends(rings[0])[1])):
+    for colour, off, target in ((SUPPLY, -PAIR_GAP / 2, [_ends(rings[0])[0]]),
+                                (RETURN, PAIR_GAP / 2, [_gap(rings[0]), _ends(rings[1])[0]] if len(rings) > 1 else [_ends(rings[0])[1]])):
         line = path.offset_curve(off, join_style="mitre") if path.length else path
-        pts = list(line.coords) + [target]
+        pts = list(line.coords) + target
         out.append((colour, pts))
         total += LineString(pts).length / 1000
     return out, total

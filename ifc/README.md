@@ -111,6 +111,8 @@ Shower    wall t1            at [3521, 7800, 2300]  REJECTED (D3); Engineer 2026
 
 Millimetres in ArchLang's plan coordinates (y points down), heights above the storey's floor. Fittings, devices and void requests (`void_request`) are given as a box, `min` and `max`. Optional: `system_type` (IFC's name of the medium, such as `SEWAGE`, `DOMESTICCOLDWATER`), and for devices `ifc_class` and `predefined`.
 
+A pipe bent out of one length, such as a floor heating loop, has `points` (three or more) instead of `from` and `to`. It becomes one `IfcPipeSegment` (`FLEXIBLESEGMENT`) with its length and without fittings at the bends.
+
 ### Fittings and connections
 
 Where pipes of one system meet, `services` writes an `IfcPipeFitting` (`BEND`, `JUNCTION` or `TRANSITION`) and connects the ports, so that another program can follow the run. The fitting's body is a ball that marks the joint; it is not a product with real dimensions. A list that already contains fittings, such as one read from a planner's IFC file, gets no others.
