@@ -5,7 +5,7 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 freecad=${FREECADCMD:-freecadcmd}
 ifc=${ARCHLANG_IFC:-archlang-ifc}
-export FREECAD_QT_QPA_PLATFORM=offscreen
+export FREECAD_QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1  # an AppImage also runs without FUSE
 mkdir -p out
 cd out
 curl -sfLO https://raw.githubusercontent.com/ChanMeng666/archlang/main/examples/two-storey.arch
